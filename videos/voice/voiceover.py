@@ -52,10 +52,12 @@ SEGMAP = {
 }
 # Duraklamalar (sn)
 GAP_SENT = 0.45      # aynı segmentteki cümleler arası
-GAP_SEG = 0.95       # segmentler arası
+GAP_SEG = 0.7        # segmentler arası
 GAP_FINAL = 1.25     # "zordur." öncesi dramatik es
 LEAD = 0.45          # metin, sesten bu kadar önce belirmeye başlar
-TAIL = 3.4           # son kelimeden sonra kalan süre
+LEAD_LINE = 0.14     # satır, ilk kelimesinden bu kadar önce belirir
+START = 0.45         # ilk söz (kanca için kısa)
+TAIL = 2.8           # son kelimeden sonra kalan süre
 
 
 # ------------------------------------------------------------------ sentez
@@ -134,15 +136,26 @@ def piece(meta, i, a, b):
     return y, W[a]['s'] - s
 
 
+def norm(w):
+    w = w.replace('I', 'ı').replace('İ', 'i').lower()
+    return ''.join(c for c in w if c.isalnum())
+
+
 def plan(scene, cues_path):
+    """Ses izini kurar ve zaman haritasını çıkarır.
+
+    Her ekran satırı, o satırın ilk kelimesinin söylendiği ana kilitlenir
+    (LEAD_LINE kadar önce belirir); satırın giriş animasyonu 1:1 hızda oynar,
+    segment çıkışı bir sonraki cümleden hemen önce gelir. Böylece ekranda boş
+    kare kalmaz ve metin sesi kelime kelime izler.
+    """
     meta = json.load(open(os.path.join(OUT, 'words.json')))
     cues = json.load(open(cues_path))
     segs = cues['segments']
     spec = SEGMAP[scene]
     assert len(spec) == len(segs), (len(spec), len(segs))
-    parts = []
-    t = 1.0  # ilk sözden önce kısa nefes
-    seg_voice = []
+    parts, spoken, seg_voice = [], [], []
+    t = START
     for k, sp in enumerate(spec):
         if k > 0:
             t += GAP_FINAL if k == len(spec) - 1 else GAP_SEG
@@ -151,6 +164,11 @@ def plan(scene, cues_path):
             if j > 0:
                 t += GAP_SENT
             y, lead_sil = piece(meta, i, a, b)
+            W = meta[i]['words']
+            bb = len(W) - 1 if b is None else b
+            s0 = W[a]['s'] - lead_sil  # parçanın kaynak cümledeki başlangıcı
+            for w in W[a:bb + 1]:
+                spoken.append({'w': norm(w['w']), 's': t + w['s'] - s0, 'seg': k})
             if v0 is None:
                 v0 = t + lead_sil
             parts.append((t, y))
@@ -163,33 +181,60 @@ def plan(scene, cues_path):
         voice[i:i + len(y)] += y
     voice = voice[: int(total * SR)]
 
-    # zaman haritası düğümleri (video T, sahne t)
+    # ekran satırları -> söylenen kelime zamanları
+    lines = [c for c in cues['cues'] if c.get('text')]
+    lines.sort(key=lambda c: c['t'])
+    cur = 0
+    line_v = []
+    for c in lines:
+        toks = [norm(x) for x in c['text'].split() if norm(x)]
+        if not toks:
+            continue
+        j = cur
+        while j < len(spoken) and spoken[j]['w'] != toks[0]:
+            j += 1
+        if j >= len(spoken):
+            continue
+        line_v.append((c['t'], spoken[j]['s']))
+        cur = j + len(toks)
+
     knots = [(0.0, 0.0)]
     n = len(segs)
     for k in range(n):
         t0, t1 = segs[k]
-        V0 = max(knots[-1][0] + 0.05, seg_voice[k][0] - LEAD)
-        V1 = (seg_voice[k + 1][0] - LEAD) if k + 1 < n else total
+        mine = [(ts, vs) for ts, vs in line_v if t0 - 1e-3 <= ts < t1]
+        if mine:
+            ts0, vs0 = mine[0]
+            V0 = vs0 - LEAD_LINE - (ts0 - t0)
+        else:
+            V0 = seg_voice[k][0] - LEAD
+        V0 = max(V0, knots[-1][0] + 0.02)
+        if k == 0:
+            V0 = 0.0  # kanca: ilk karede animasyon başlar
+            knots = []
+        knots.append((V0, t0))
+        for ts, vs in mine:
+            T = vs - LEAD_LINE
+            d = 0.55
+            knots += [(T, ts), (T + d, ts + d)]
         if k == n - 1:
-            # final: animasyon 1:1 akar, sahne sonu videonun sonuna denk gelir
-            knots.append((V0, t0))
             knots.append((total, cues['duration']))
             break
-        span_s, span_v = t1 - t0, V1 - V0
-        e = min(1.3, span_s * 0.45, span_v * 0.45)
-        x = min(0.5, span_s * 0.2, span_v * 0.2)
-        knots += [(V0, t0), (V0 + e, t0 + e), (V1 - x, t1 - x)]
-    # monoton ve tekrarsız
+        nxt = [(ts, vs) for ts, vs in line_v if segs[k + 1][0] - 1e-3 <= ts < segs[k + 1][1]]
+        V1 = (nxt[0][1] - LEAD_LINE - (nxt[0][0] - segs[k + 1][0])) if nxt else seg_voice[k + 1][0] - LEAD
+        x = min(0.45, (t1 - t0) * 0.2)
+        knots.append((V1 - x, t1 - x))
     clean = []
-    for T, s in knots:
-        if clean and T <= clean[-1][0] + 1e-4:
+    for T, sv in knots:
+        if clean and (T <= clean[-1][0] + 1e-3 or sv <= clean[-1][1] + 1e-4):
             continue
-        clean.append((round(T, 4), round(s, 4)))
+        clean.append((round(T, 4), round(sv, 4)))
     d = os.path.join(OUT, scene)
     os.makedirs(d, exist_ok=True)
     wavfile.write(os.path.join(d, 'voice.wav'), SR, (voice * 32767).astype(np.int16))
-    json.dump({'duration': round(total, 3), 'knots': clean, 'seg_voice': seg_voice}, open(os.path.join(d, 'timemap.json'), 'w'), indent=1)
-    print(f'{scene}: {total:.1f} sn, {len(clean)} düğüm')
+    json.dump({'duration': round(total, 3), 'knots': clean, 'seg_voice': seg_voice, 'lines': line_v},
+              open(os.path.join(d, 'timemap.json'), 'w'), indent=1)
+    print(f'{scene}: {total:.1f} sn, {len(line_v)}/{len(lines)} satır sese kilitlendi, {len(clean)} düğüm')
 
 
 # ------------------------------------------------------------------ mix
@@ -230,6 +275,18 @@ def mix(scene, out_wav):
     vv = reverb(v, 1.1, 0.07, bright=6000)[: len(v)]
     n = len(bed)
     out = bed * 0.42
+    # ince ses tasarımı: cümle geçişlerinde yumuşak whoosh, finalde derin darbe
+    from synth import boom, whoosh
+    def put(sig, t, g):
+        i = int(t * SR)
+        if sig.ndim == 1:
+            sig = np.stack([sig, sig], axis=1)
+        j = min(n, i + len(sig))
+        if 0 <= i < n:
+            out[i:j] += sig[: j - i] * g
+    for k, (v0, _) in enumerate(sv[1:], start=1):
+        put(whoosh(0.55, up=True, f_lo=300, f_hi=6000), v0 - 0.62, 0.10)
+    put(reverb(boom(3.5, 38, 0.6), 3, 0.4, bright=3000), final + 0.02, 0.28)
     out[: min(n, len(vv))] += vv[:n] * 0.95
     out /= np.max(np.abs(out)) + 1e-9
     out *= 0.9

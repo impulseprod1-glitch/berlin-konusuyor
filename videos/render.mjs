@@ -6,7 +6,7 @@
  *   node render.mjs 01-enerjik --stills 2,9.5  # yalnızca kareler -> out/stills/
  *   node render.mjs all                        # tüm sahneler
  *   node render.mjs 01-enerjik --audio-only    # yalnızca sesi yeniden üret ve birleştir
- *   node render.mjs 05-bauhaus --voice         # Türkçe seslendirmeli sürüm -> out/05-bauhaus.seslendirme.mp4
+ *   node render.mjs 05-bauhaus --voice --mblur # Türkçe seslendirmeli sürüm (+ hareket bulanıklığı)
  *
  * Gerekenler: Playwright (Chromium), ffmpeg, python3 + numpy + scipy.
  */
@@ -101,7 +101,17 @@ async function renderScene(browser, port, name) {
   const silent = join(OUT, `${name}${tag}.silent.mp4`);
   const started = Date.now();
   const toScene = map ? (T) => interp(T, map.knots) : (T) => T;
-  if (!process.argv.includes('--audio-only')) await renderFrames(page, name, duration, fps, silent, toScene);
+  // Ken Burns: her cümle boyunca sahneye yavaş bir itiş (donuk kare kalmasın)
+  const push = map ? (T) => {
+    const sv = map.seg_voice;
+    let k = sv.findIndex((s, i) => T < (i + 1 < sv.length ? sv[i + 1][0] - 0.3 : Infinity));
+    if (k < 0) k = sv.length - 1;
+    const a = k === 0 ? 0 : sv[k][0] - 0.3;
+    const b = k + 1 < sv.length ? sv[k + 1][0] - 0.3 : duration;
+    const p = Math.min(1, Math.max(0, (T - a) / (b - a)));
+    return 1 + 0.045 * (1 - Math.pow(1 - p, 2));
+  } : null;
+  if (!process.argv.includes('--audio-only')) await renderFrames(page, name, duration, fps, silent, toScene, push);
   await page.close();
 
   const wav = join(OUT, `${name}${tag}.wav`);
@@ -112,18 +122,25 @@ async function renderScene(browser, port, name) {
 }
 
 /** Kareleri sırayla çizip ffmpeg'e akıtır (sessiz video). */
-async function renderFrames(page, name, duration, fps, silent, toScene) {
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
+async function renderFrames(page, name, duration, fps, silent, toScene, push) {
+  // --mblur: kare başına 2 alt kare çizilip harmanlanır (sinematik hareket bulanıklığı)
+  const sub = process.argv.includes('--mblur') ? 2 : 1;
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps * sub), '-c:v', 'mjpeg', '-i', '-',
+    ...(sub > 1 ? ['-vf', `tmix=frames=${sub},fps=${fps}`] : []),
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', silent], { stdio: ['pipe', 'inherit', 'inherit'] });
   const ffDone = new Promise((resolve, reject) => ff.on('exit', (c) => (c === 0 ? resolve() : reject(new Error('ffmpeg ' + c)))));
 
-  const frames = Math.round(duration * fps);
+  const frames = Math.round(duration * fps * sub);
   const started = Date.now();
   for (let f = 0; f < frames; f++) {
-    await page.evaluate((t) => window.seek(t), toScene(f / fps));
+    const T = f / (fps * sub);
+    await page.evaluate(([t, z]) => {
+      window.seek(t);
+      if (z) { const st = document.getElementById('stage'); st.style.transformOrigin = '50% 46%'; st.style.transform = `scale(${z})`; }
+    }, [toScene(T), push ? push(T) : 0]);
     const buf = await page.screenshot({ type: 'jpeg', quality: 94 });
     if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
-    if (f % (fps * 5) === 0) console.log(`[${name}] ${((f / frames) * 100).toFixed(0)}%  (${((Date.now() - started) / 1000).toFixed(0)} sn)`);
+    if (f % (fps * sub * 5) === 0) console.log(`[${name}] ${((f / frames) * 100).toFixed(0)}%  (${((Date.now() - started) / 1000).toFixed(0)} sn)`);
   }
   ff.stdin.end();
   await ffDone;

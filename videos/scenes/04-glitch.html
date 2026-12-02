@@ -106,16 +106,16 @@ S.ready.then(() => {
       const w = g.getBoundingClientRect().width;
       g.style.display = '';
       let fs = 100 * maxW / w;
-      fs = Math.min(fs, big ? (cls.includes('final') ? 400 : 200) : 136);
+      fs = Math.min(fs, big ? (cls.includes('final') ? 420 : 240) : 158);
       g.style.fontSize = fs.toFixed(1) + 'px';
       g.style.display = 'inline-block';
       g.style.width = Math.ceil(g.getBoundingClientRect().width + 4) + 'px';
       g.style.display = '';
       const gap = si === 6 ? 1.0 : si === ATTACK ? .75 : .55;
       const ts = t0 + .15 + li * gap;
-      const dd = si === FINAL ? 1.1 : Math.min(.9, .25 + T.length * .028);
+      const dd = si === FINAL ? .8 : Math.min(.55, .18 + T.length * .018);
       lines.push({ g, layers: [...g.children], text: T, ts, dd, si, li });
-      S.cue(ts, 'decode', { dur: dd, n: T.length, final: si === FINAL });
+      S.cue(ts, 'decode', { dur: dd, n: T.length, final: si === FINAL, text: T });
     });
     tl.set(seg, { opacity: 1 }, t0);
     if (si !== FINAL) {

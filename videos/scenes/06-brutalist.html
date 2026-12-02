@@ -154,7 +154,7 @@ S.ready.then(() => {
       if (r.sticker) {
         tl.fromTo(r.el, { boxShadow: '0px 0px 0 #111', x: 0, y: 0 }, { boxShadow: '18px 18px 0 #111', x: -6, y: -6, duration: .18, ease: 'steps(3)', immediateRender: false }, at + .12);
       }
-      S.cue(at, r.sticker ? 'stamp' : 'hit', { ri });
+      S.cue(at, r.sticker ? 'stamp' : 'hit', { ri, text: r.el.textContent });
     });
     // dekor girişleri
     tl.from(star, { scale: 0, duration: .2, ease: 'steps(3)' }, t0 + .1);
