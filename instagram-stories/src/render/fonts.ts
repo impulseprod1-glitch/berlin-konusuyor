@@ -20,9 +20,13 @@ interface Face {
   file: string;
 }
 
+/*
+ * Archivo (variable weight + width) carries the display type: heavy and
+ * condensed, in the spirit of sports and tech brand campaigns. Inter is the
+ * quiet text face for summaries and furniture.
+ */
 const FACES: Face[] = [
-  { family: 'Fraunces', pkg: '@fontsource-variable/fraunces', style: 'normal', file: 'fraunces-{subset}-full-normal.woff2' },
-  { family: 'Fraunces', pkg: '@fontsource-variable/fraunces', style: 'italic', file: 'fraunces-{subset}-full-italic.woff2' },
+  { family: 'Archivo', pkg: '@fontsource-variable/archivo', style: 'normal', file: 'archivo-{subset}-wdth-normal.woff2' },
   { family: 'Inter', pkg: '@fontsource-variable/inter', style: 'normal', file: 'inter-{subset}-opsz-normal.woff2' },
 ];
 
@@ -37,7 +41,7 @@ export function fontFaceCss(): string {
       const path = fileURLToPath(new URL(`../../node_modules/${face.pkg}/files/${name}`, import.meta.url));
       const data = readFileSync(path).toString('base64');
       rules.push(
-        `@font-face{font-family:'${face.family}';font-style:${face.style};font-weight:100 900;` +
+        `@font-face{font-family:'${face.family}';font-style:${face.style};font-weight:100 900;font-stretch:62% 125%;` +
           `src:url(data:font/woff2;base64,${data}) format('woff2');unicode-range:${range};}`,
       );
     }

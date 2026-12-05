@@ -1,13 +1,20 @@
 name: 'Stories: prepare'
 
-# 08:10 Berlin. GitHub cron is UTC and has no time zone, so both offsets are
-# scheduled; the script runs only in the slot where Berlin shows 08:xx.
+# Sabah 07:10 and akşam 18:10 Berlin. GitHub cron is UTC and has no time zone,
+# so both offsets are scheduled; --slot auto runs only in the matching hour.
 on:
   schedule:
-    - cron: '10 6 * * *' # 08:10 CEST (summer)
-    - cron: '10 7 * * *' # 08:10 CET (winter)
+    - cron: '10 5 * * *' # 07:10 CEST (summer) – sabah
+    - cron: '10 6 * * *' # 07:10 CET (winter) – sabah
+    - cron: '10 16 * * *' # 18:10 CEST (summer) – akşam
+    - cron: '10 17 * * *' # 18:10 CET (winter) – akşam
   workflow_dispatch:
     inputs:
+      slot:
+        description: 'Edition'
+        type: choice
+        options: [sabah, aksam]
+        default: sabah
       force:
         description: 'Redo today even if it is already prepared'
         type: boolean
@@ -36,9 +43,10 @@ jobs:
           cache: npm
           cache-dependency-path: instagram-stories/package-lock.json
       - run: npm ci
-      - name: Prepare today's stories and send the Telegram preview
+      - name: Prepare the edition and send the Telegram preview
         run: >-
           npm run edition:prepare --
+          --slot ${{ inputs.slot || 'auto' }}
           ${{ github.event_name == 'workflow_dispatch' && '--now' || '' }}
           ${{ inputs.force && '--force' || '' }}
         env:

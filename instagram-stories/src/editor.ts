@@ -1,11 +1,11 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
-import { config } from './config.ts';
+import { config, type Slot } from './config.ts';
 import type { NewsItem } from './feeds.ts';
 import { turkishDate } from './time.ts';
 
-export const CATEGORIES = ['BERLİN', 'ALMANYA', 'DÜNYA'] as const;
+export const CATEGORIES = ['BERLİN', 'ALMANYA', 'DİASPORA', 'DÜNYA'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export interface Story {
@@ -38,14 +38,14 @@ export type Draft = z.infer<typeof DraftSchema>;
  * A news account lives on trust, so the rules lean hard on "only what the
  * sources say" – the human veto in Telegram is the second line of defence.
  */
-const SYSTEM = `Sen "Berlin Konuşuyor" adlı Instagram sayfasının sabah editörüsün. Sayfayı Berlin'de ve Almanya'da yaşayan Türkçe konuşan insanlar takip ediyor. Her sabah 09:00'da yayınlanan story bülteni için haberleri sen seçiyor ve yazıyorsun.
+const SYSTEM = `Sen "Berlin Konuşuyor" adlı Instagram sayfasının editörüsün. Sayfayı Berlin'de ve Almanya'da yaşayan Türkçe konuşan insanlar takip ediyor. Her gün iki story bülteni çıkıyor: sabah 08:00 ve akşam 19:00. Hangi bülteni hazırladığın kullanıcı mesajında yazar; haberleri sen seçiyor ve yazıyorsun.
 
 Seçim:
-- İstenen sayıda haber seç. Dağılım: varsa en az bir BERLİN haberi, yaklaşık yarısı ALMANYA, en az bir DÜNYA haberi. Önem sırasına göre sırala; en önemli haber ilk sırada.
-- Öncelik okurun hayatına dokunan haberlerde: yasalar ve yönetmelikler, fiyatlar ve vergiler, kira ve konut, ulaşım ve grevler, sağlık, eğitim, göç ve oturum hakkı, hava uyarıları, Berlin siyaseti. Bunun yanında herkesin konuştuğu büyük dünya gelişmeleri.
+- İstenen sayıda haber seç. Dağılım: varsa en az bir BERLİN haberi, en az bir ALMANYA haberi, en az bir DÜNYA haberi; Türk diasporasını ya da Türkiye–Almanya ilişkilerini doğrudan ilgilendiren bir haber varsa mutlaka DİASPORA olarak al. Önem sırasına göre sırala; en önemli haber ilk sırada.
+- Dört odak alanı: (1) Siyaset: Bundestag, federal hükümet, Berlin Senatosu ve Abgeordnetenhaus, partiler, seçimler. (2) Bürokrasi ve günlük hayat: yasalar ve yönetmelikler, yabancılar dairesi (Landesamt für Einwanderung), Bürgeramt randevuları, vatandaşlık ve oturum hakkı, vergiler, sosyal yardımlar, kira ve konut, ulaşım ve grevler, sağlık, eğitim. (3) Uluslararası: AB kararları, savaşlar ve diplomasi, Almanya'yı etkileyen dünya gelişmeleri. (4) Diaspora: Türkiye–Almanya ilişkileri, çifte vatandaşlık, konsolosluk işlemleri, Türkiye'deki Almanya'dan takip edilen önemli gelişmeler, ırkçılık ve ayrımcılık davaları, Türkiye kökenli insanların hayatına dokunan kararlar.
 - Spor sonuçları, ünlü haberleri ve yerel küçük olaylar ancak gerçekten olağanüstüyse girer.
 - Aynı olayı anlatan birden fazla kaynak varsa tek haberde birleştir ve hepsinin id'sini sourceIds'e yaz.
-- Dünkü bültende yer alan konuları, önemli yeni bir gelişme yoksa tekrar etme.
+- Bir önceki bültende yer alan konuları, önemli yeni bir gelişme yoksa tekrar etme.
 
 Doğruluk (en önemli kural):
 - Yalnızca verilen kaynak metinlerinde açıkça yazan bilgileri kullan. Sayı, isim, tarih, alıntı ya da neden-sonuç ilişkisi uydurma veya tahmin etme.
@@ -62,11 +62,12 @@ Biçim:
 - kicker: konuyu anlatan 1–2 kelime ("Ulaşım", "Kira", "Ukrayna").
 - headline: en fazla 70 karakter, tek cümle, sonunda nokta yok.
 - summary: en fazla 230 karakter, 1–2 cümle. Ne oldu ve okuru neden ilgilendiriyor.
-- category: Berlin ve Brandenburg için BERLİN, Almanya'nın geri kalanı ve federal siyaset için ALMANYA, Almanya dışı için DÜNYA.`;
+- kicker konu alanını da göstersin: "Siyaset", "Bürokrasi", "Oturum hakkı", "AB", "Türkiye" gibi.
+- category: Berlin ve Brandenburg için BERLİN, Almanya'nın geri kalanı ve federal siyaset için ALMANYA, Türk diasporası ve Türkiye–Almanya ilişkileri için DİASPORA, Almanya dışı için DÜNYA.`;
 
 export async function writeStories(
   items: NewsItem[],
-  options: { isoDate: string; previousHeadlines: string[]; count?: number; client?: Anthropic },
+  options: { isoDate: string; slot: Slot; previousHeadlines: string[]; count?: number; client?: Anthropic },
 ): Promise<Story[]> {
   const count = options.count ?? config.storyCount;
   const client = options.client ?? new Anthropic();
@@ -85,9 +86,10 @@ export async function writeStories(
 
   const user = [
     `Bugün: ${date} ${weekday}`,
+    `Bülten: ${options.slot.brief}`,
     `Hazırlanacak haber sayısı: ${count}`,
     '',
-    'Dünkü bültenin başlıkları:',
+    'Bir önceki bültenin başlıkları:',
     ...(options.previousHeadlines.length > 0 ? options.previousHeadlines.map((h) => `- ${h}`) : ['- (yok)']),
     '',
     'Son saatlerin haber kaynakları (her satır bir JSON nesnesi):',

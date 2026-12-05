@@ -1,16 +1,18 @@
 # Berlin Konuşuyor – Günlük Story Bülteni
 
-Her sabah Almanya, Berlin ve dünya haberlerinden 5 tanesini seçer, Türkçe yazar,
-gazete tarzında story görselleri üretir ve **09:00'da** Instagram'da yayınlar.
-Yayından önce bülten Telegram'a gelir; istemediğin şeyi tek mesajla durdurursun.
+Günde iki kez – **08:00 sabah** ve **19:00 akşam** – Berlin, Almanya, Türk
+diasporası ve dünya gündeminden 5 haber seçer, Türkçe yazar, sade, editoryal
+story görselleri (sabah/akşam Berlin caddeleri arka planlı) üretir ve Instagram'da yayınlar. Yayından önce bülten
+Telegram'a gelir; istemediğin şeyi tek mesajla durdurursun.
+İçerik ve tasarım planı: [PLAN.md](PLAN.md) · Google Flow görsel prompt'ları: [assets/FLOW_PROMPTS.md](assets/FLOW_PROMPTS.md)
 
 ```
-08:10  Haberler toplanır (tagesschau, rbb24, DW Türkçe, BBC)
-       → Claude 5 haber seçer ve Türkçe yazar
-       → kapak + 5 story görseli (1080×1920) üretilir
-       → Telegram'a önizleme gelir
-08:10–09:00  Kontrol penceresi: /iptal · /cikar 2 · /devam
-09:00  Story'ler sırayla yayınlanır → Telegram'a "✅ Yayında" mesajı
+07:10 / 18:10  Haberler toplanır (tagesschau, rbb24, Berlin.de, DLF, DW Türkçe, BBC Türkçe, BBC)
+               → Claude 5 haber seçer ve Türkçe yazar
+               → kapak + 5 story görseli (1080×1920), varsa Google Flow arka planlarıyla
+               → Telegram'a önizleme gelir
+  … –08:00 / –19:00  Kontrol penceresi: /iptal · /cikar 2 · /devam
+08:00 / 19:00  Story'ler sırayla yayınlanır → Telegram'a "✅ Yayında" mesajı
 ```
 
 ## Telegram komutları
@@ -21,7 +23,7 @@ Yayından önce bülten Telegram'a gelir; istemediğin şeyi tek mesajla durduru
 | `/cikar 2` | 2 numaralı haber çıkarılır. Kapak ve numaralar yeniden üretilir. Birden fazlası için: `/cikar 2 4` |
 | `/devam` | O güne kadar verilen bütün komutları geri alır. |
 
-Komutlar 09:00'a kadar okunur. Bir şey ters giderse (kaynak okunamadı, token
+Komutlar o bültenin yayın saatine kadar okunur ve yalnızca o bülteni etkiler. Bir şey ters giderse (kaynak okunamadı, token
 süresi doldu, Instagram hata verdi) Telegram'a ❌ mesajı gelir; GitHub da
 başarısız run için e-posta gönderir.
 
@@ -92,7 +94,7 @@ sessizce atlanmaz.
 0. *Actions → Stories: connection check → Run workflow*: Her bağlantıyı tek
    tabloda kontrol eder, eksik secret'ları gösterir ve Telegram'a bir test
    mesajı yollar. Tüm satırlar ✅ olunca devam et.
-1. *Actions → Stories: prepare → Run workflow* → Telegram'a önizleme gelmeli.
+1. *Actions → Stories: prepare → Run workflow* (bülten: sabah/akşam seç) → Telegram'a önizleme gelmeli.
 2. Görseller iyi görünüyorsa: *Actions → Stories: publish → Run workflow*,
    „Publish immediately" işaretli → story'ler yayınlanır.
 3. Ertesi gün itibarıyla akış kendiliğinden çalışır.
@@ -102,7 +104,8 @@ sessizce atlanmaz.
 ```bash
 cd instagram-stories
 npm ci
-npm run preview -- --sample    # örnek verilerle tasarım → out/*.jpg
+npm run preview -- --sample                # örnek verilerle tasarım → out/*.jpg
+npm run preview -- --sample --slot aksam   # akşam kapağı
 npm run preview                # gerçek haberler + Claude (ANTHROPIC_API_KEY gerekli)
 npm run typecheck && npm test
 ```
@@ -111,25 +114,27 @@ Google Chrome kurulu değilse: `CHROME_PATH=/path/to/chrome npm run preview -- -
 
 ## Ayarlar
 
-Hepsi `src/config.ts` içinde: yayın saati, haber sayısı, haber kaynakları, model.
-Görsel tasarım `src/render/templates.ts` içinde. Editoryal kurallar (seçim,
+Hepsi `src/config.ts` içinde: bültenler ve saatleri (`SLOTS`), haber sayısı, haber kaynakları, model.
+Görsel tasarım `src/render/templates.ts`, arka plan seçimi `src/render/backgrounds.ts` içinde. Editoryal kurallar (seçim,
 doğruluk, dil) `src/editor.ts` içindeki sistem promptunda.
 
 Yayın saatini değiştirirsen kök dizindeki `.github/workflows/stories-*.yml` cron saatlerini de
-kaydır: hazırlık yayından ~50 dakika önce, publish ~25 dakika önce başlamalı.
+kaydır: hazırlık yayından ~50 dakika önce, publish ~25 dakika önce başlamalı. Her bülten için iki cron satırı var (yaz/kış saati).
 
 ## Maliyet
 
 | Kalem | Tahmini |
 | --- | --- |
-| Claude API (günde 1 çağrı) | ~0,05–0,15 $/gün |
+| Claude API (günde 2 çağrı) | ~0,10–0,30 $/gün |
 | GitHub Actions | public repoda ücretsiz |
-| Firebase Storage | ücretsiz kota içinde (günde ~1,5 MB) |
+| Firebase Storage | ücretsiz kota içinde (günde ~3–10 MB) |
 
 ## Hukuki notlar
 
 - **Görseller:** Haber ajanslarının ve yayın kuruluşlarının fotoğrafları
-  kullanılmaz. Tasarım bilinçli olarak tamamen tipografik.
+  kullanılmaz. Arka planlar yalnızca Google Flow ile üretilmiş, gerçek kişi ve
+  olay göstermeyen atmosfer görselleridir (kurallar: `assets/FLOW_PROMPTS.md`).
+  Instagram'da "Yapay zekâ ile oluşturuldu" etiketini kullan.
 - **Metinler:** Claude haberleri kaynak cümlelerini çevirmeden, kendi cümleleriyle
   özetler; her story'de kaynak belirtilir. Kaynakların RSS kullanım koşullarını
   kontrol et. Örneğin rbb24, RSS akışının ticari kullanımına izin vermiyor.
@@ -148,5 +153,5 @@ kaydır: hazırlık yayından ~50 dakika önce, publish ~25 dakika önce başlam
 | --- | --- |
 | ❌ „Instagram token geçersiz" | Token iptal edilmiş ya da süresi dolmuş → yeni token oluştur, `IG_ACCESS_TOKEN`'ı güncelle. |
 | ⚠️ „Okunamayan kaynak: …" | Bir RSS akışı geçici olarak yanıt vermiyor. Diğer kaynaklarla devam edilir. Kalıcıysa URL'yi `config.ts`'de düzelt. |
-| Önizleme 08:30'dan geç geliyor | GitHub zamanlanmış görevleri bazen 10–20 dakika geç başlatıyor. Yayın yine 09:00'da çıkar; önizleme geç gelirse kontrol penceresi en az 10 dakika olur. |
+| Önizleme yayından 30 dk'dan az önce geliyor | GitHub zamanlanmış görevleri bazen 10–20 dakika geç başlatıyor. Yayın yine zamanında çıkar; önizleme geç gelirse kontrol penceresi en az 10 dakika olur. |
 | Hiç önizleme gelmedi | *Actions* sekmesinde „Stories: prepare" çalıştı mı? Publish adımı hazır bülten bulamazsa onu kendisi hazırlar ve 10 dakika bekler. |
