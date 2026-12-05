@@ -42,11 +42,11 @@ export const SAMPLE_STORIES: Story[] = [
     links: [],
   },
   {
-    category: 'DÜNYA',
-    kicker: 'Ekonomi',
-    headline: 'Petrol fiyatları haftaya düşüşle başladı',
-    summary: 'Örnek metin: Piyasalardaki dalgalanma akaryakıt fiyatlarına birkaç gün gecikmeyle yansıyabilir.',
-    sources: ['BBC News'],
+    category: 'DİASPORA',
+    kicker: 'Konsolosluk',
+    headline: 'Berlin Başkonsolosluğu randevu sisteminde yeni dönem',
+    summary: 'Örnek metin: Pasaport ve nüfus işlemleri için randevular artık yalnızca çevrim içi alınacak.',
+    sources: ['DW Türkçe'],
     links: [],
   },
 ];

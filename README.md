@@ -15,7 +15,7 @@ Auth, Firestore, Storage, Cloud Messaging).
 | `src/data/owner.js` | Impressum bilgileri (canlıya çıkmadan doldurulmalı) |
 | `scripts/fetch-news.mjs` | 2 saatte bir haber + hava durumu (`fetch-news.yml`) |
 | `scripts/stock-images.mjs` | Unsplash görsellerini yayın sırasında kendi sunucumuza indirir |
-| `instagram-stories/` | Her sabah 09:00 Instagram story bülteni ([README](instagram-stories/README.md)) |
+| `instagram-stories/` | Günde iki Instagram story bülteni, 08:00 ve 19:00 ([README](instagram-stories/README.md), [plan](instagram-stories/PLAN.md)) |
 
 ## Komutlar
 

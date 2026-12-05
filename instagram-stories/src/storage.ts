@@ -6,7 +6,8 @@ import { getStorage } from 'firebase-admin/storage';
  * Firebase Storage (the site's own bucket) does two jobs: it hosts the story
  * JPEGs, because Instagram only accepts images by public URL, and it carries
  * state from the 08:10 run to the 09:00 run (manifest, veto decision and
- * per-slide "published" markers). Everything lives under stories/<date>/.
+ * per-slide "published" markers). Everything lives under stories/<date>/<slot>/;
+ * the `edition` argument below is that "<date>/<slot>" key (see editionKey).
  *
  * The Admin SDK bypasses storage.rules; images become fetchable through a
  * random download token in their URL, the same mechanism the Firebase web

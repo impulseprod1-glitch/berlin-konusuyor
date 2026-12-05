@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { config } from './config.ts';
+import { config, SLOTS, type SlotId } from './config.ts';
 import { runConnectionCheck } from './check.ts';
-import { prepareEdition, produce, publishEdition } from './edition.ts';
+import { editionKey, prepareEdition, produce, publishEdition } from './edition.ts';
 import { requireEnv } from './env.ts';
 import { renderSlides } from './render/render.ts';
 import { editionSlides } from './render/templates.ts';
@@ -12,9 +12,9 @@ import { localParts, zonedTime } from './time.ts';
 
 /*
  * Usage:
- *   tsx src/cli.ts prepare [--now] [--force] [--date YYYY-MM-DD]
- *   tsx src/cli.ts publish [--now] [--date YYYY-MM-DD]
- *   tsx src/cli.ts preview [--sample]        → ./out/*.jpg, nothing uploaded
+ *   tsx src/cli.ts prepare --slot sabah|aksam [--now] [--force] [--date YYYY-MM-DD]
+ *   tsx src/cli.ts publish --slot sabah|aksam [--now] [--date YYYY-MM-DD]
+ *   tsx src/cli.ts preview [--slot sabah|aksam] [--sample]   → ./out/*.jpg, nothing uploaded
  *   tsx src/cli.ts check                     → connection check, finds IG_USER_ID
  *
  * Scheduled runs pass no flags and decide from the Berlin clock whether this
@@ -32,6 +32,32 @@ const option = (name: string) => {
 const now = new Date();
 const isoDate = option('--date') ?? localParts(now).isoDate;
 const immediate = flag('--now');
+/*
+ * --slot auto (what the cron runs use) picks the edition from the Berlin clock:
+ * prepare → the slot whose prepareHour is now; publish → the slot whose
+ * publish window contains now. Outside every window the run exits quietly.
+ */
+function minutesFrom(slotId: SlotId): number {
+  const s = SLOTS[slotId];
+  return (now.getTime() - zonedTime(isoDate, s.publishAt.hour, s.publishAt.minute).getTime()) / 60_000;
+}
+const inPublishWindow = (id: SlotId) => minutesFrom(id) >= -40 && minutesFrom(id) <= config.maxPublishDelayHours * 60;
+
+function resolveSlot(): SlotId | null {
+  const requested = option('--slot') ?? 'sabah';
+  if (requested !== 'auto') {
+    if (!(requested in SLOTS)) throw new Error(`Unknown --slot "${requested}" (sabah | aksam | auto)`);
+    return requested as SlotId;
+  }
+  const ids = Object.keys(SLOTS) as SlotId[];
+  if (command === 'prepare') return ids.find((id) => SLOTS[id].prepareHour === localParts(now).hour) ?? null;
+  if (command === 'publish') return ids.find(inPublishWindow) ?? null;
+  return 'sabah';
+}
+
+const slotId = resolveSlot();
+const slot = SLOTS[slotId ?? 'sabah'];
+const key = editionKey(isoDate, slot.id);
 
 const ALL_SECRETS = [
   'ANTHROPIC_API_KEY',
@@ -47,27 +73,25 @@ async function main(): Promise<void> {
     case 'prepare': {
       requireEnv(...ALL_SECRETS);
       const hour = localParts(now).hour;
-      if (!immediate && hour !== config.prepareHour) {
-        console.log(`Berlin hour is ${hour}, prepare runs at ${config.prepareHour} – skipping (other DST slot)`);
+      if (!slotId || (!immediate && hour !== slot.prepareHour)) {
+        console.log(`Berlin hour is ${hour}, ${slot.id} prepare runs at ${slot.prepareHour} – skipping (other DST slot)`);
         return;
       }
-      if (!flag('--force') && (await storage.exists(isoDate, 'manifest'))) {
-        console.log(`Edition ${isoDate} is already prepared – skipping (use --force to redo)`);
+      if (!flag('--force') && (await storage.exists(key, 'manifest'))) {
+        console.log(`Edition ${key} is already prepared – skipping (use --force to redo)`);
         return;
       }
-      await prepareEdition(isoDate, now);
+      await prepareEdition(isoDate, slot, now);
       return;
     }
 
     case 'publish': {
       requireEnv(...ALL_SECRETS);
-      const publishAt = zonedTime(isoDate, config.publishAt.hour, config.publishAt.minute);
-      const minutesFromTarget = (now.getTime() - publishAt.getTime()) / 60_000;
-      if (!immediate && (minutesFromTarget < -40 || minutesFromTarget > config.maxPublishDelayHours * 60)) {
-        console.log(`${Math.round(minutesFromTarget)} min from publish time – outside the window, skipping`);
+      if (!slotId || (!immediate && !inPublishWindow(slot.id))) {
+        console.log(`${Math.round(minutesFrom(slot.id))} min from ${slot.id} publish time – outside the window, skipping`);
         return;
       }
-      await publishEdition(isoDate, { immediate });
+      await publishEdition(isoDate, slot, { immediate });
       return;
     }
 
@@ -80,8 +104,8 @@ async function main(): Promise<void> {
     case 'preview': {
       const stories = flag('--sample') ? SAMPLE_STORIES : null;
       const rendered = stories
-        ? await renderSlides(editionSlides(stories, isoDate, 'Tasarım Örneği'))
-        : (requireEnv('ANTHROPIC_API_KEY'), (await produce(isoDate, now)).rendered);
+        ? await renderSlides(editionSlides(stories, isoDate, slot, { sample: true }))
+        : (requireEnv('ANTHROPIC_API_KEY'), (await produce(isoDate, slot, now)).rendered);
       mkdirSync('out', { recursive: true });
       for (const slide of rendered) {
         writeFileSync(`out/${slide.name}.jpg`, slide.jpeg);
@@ -101,7 +125,7 @@ main().catch(async (err: Error) => {
   process.exitCode = 1;
   // The editor should hear about a failed morning from Telegram, not from silence.
   if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID && command !== 'preview' && command !== 'check') {
-    await sendMessage(`❌ <b>${command}</b> başarısız (${isoDate}):\n${escapeText(err.message)}`).catch(() => {});
+    await sendMessage(`❌ <b>${command}</b> başarısız (${key}):\n${escapeText(err.message)}`).catch(() => {});
   }
 });
 

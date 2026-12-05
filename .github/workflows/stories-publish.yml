@@ -1,14 +1,22 @@
 name: 'Stories: publish'
 
-# Starts at 08:35 Berlin and waits inside the job until 09:00, because GitHub
-# often starts scheduled runs 5–20 minutes late. In summer the second slot
-# (09:35) doubles as an automatic retry; markers prevent double posts.
+# Starts 25 minutes early (07:35 / 18:35 Berlin) and waits inside the job until
+# 08:00 / 19:00, because GitHub often starts scheduled runs 5–20 minutes late.
+# The other-DST slot an hour later doubles as an automatic retry; markers
+# prevent double posts.
 on:
   schedule:
-    - cron: '35 6 * * *' # 08:35 CEST (summer)
-    - cron: '35 7 * * *' # 08:35 CET (winter)
+    - cron: '35 5 * * *' # 07:35 CEST (summer) – sabah
+    - cron: '35 6 * * *' # 07:35 CET (winter) – sabah
+    - cron: '35 16 * * *' # 18:35 CEST (summer) – akşam
+    - cron: '35 17 * * *' # 18:35 CET (winter) – akşam
   workflow_dispatch:
     inputs:
+      slot:
+        description: 'Edition'
+        type: choice
+        options: [sabah, aksam]
+        default: sabah
       now:
         description: 'Publish immediately (skip the time window and the veto wait)'
         type: boolean
@@ -37,7 +45,7 @@ jobs:
           cache-dependency-path: instagram-stories/package-lock.json
       - run: npm ci
       - name: Read the veto and publish to Instagram
-        run: npm run edition:publish -- ${{ inputs.now && '--now' || '' }}
+        run: npm run edition:publish -- --slot ${{ inputs.slot || 'auto' }} ${{ inputs.now && '--now' || '' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

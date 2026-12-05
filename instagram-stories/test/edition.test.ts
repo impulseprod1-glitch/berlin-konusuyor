@@ -31,6 +31,7 @@ vi.mock('../src/render/render.ts', () => ({
 }));
 
 const { publishEdition } = await import('../src/edition.ts');
+const { SLOTS } = await import('../src/config.ts');
 const instagram = await import('../src/instagram.ts');
 const telegram = await import('../src/telegram.ts');
 
@@ -51,7 +52,7 @@ beforeEach(() => {
 
 describe('publishEdition', () => {
   it('publishes cover and stories in order, then marks the day done', async () => {
-    await publishEdition('2026-10-05', { immediate: true });
+    await publishEdition('2026-10-05', SLOTS.sabah, { immediate: true });
     expect(vi.mocked(instagram.publishStory).mock.calls.map((c) => c[0])).toEqual(manifest.imageUrls);
     expect(store.get('state-done')).toMatchObject({ status: 'published', count: 4 });
   });
@@ -60,20 +61,20 @@ describe('publishEdition', () => {
     store.set('state-decision', { cancelled: false, removed: [] });
     store.set('state-published-00', {});
     store.set('state-published-01', {});
-    await publishEdition('2026-10-05', { immediate: true });
+    await publishEdition('2026-10-05', SLOTS.sabah, { immediate: true });
     expect(vi.mocked(instagram.publishStory).mock.calls.map((c) => c[0])).toEqual(manifest.imageUrls.slice(2));
   });
 
   it('posts nothing when the editor cancelled', async () => {
     vi.mocked(telegram.readCommands).mockResolvedValueOnce([{ type: 'cancel' }]);
-    await publishEdition('2026-10-05', { immediate: true });
+    await publishEdition('2026-10-05', SLOTS.sabah, { immediate: true });
     expect(instagram.publishStory).not.toHaveBeenCalled();
     expect(store.get('state-done')).toMatchObject({ status: 'cancelled' });
   });
 
   it('re-renders without a removed story and keeps the decision for re-runs', async () => {
     vi.mocked(telegram.readCommands).mockResolvedValueOnce([{ type: 'remove', stories: [2] }]);
-    await publishEdition('2026-10-05', { immediate: true });
+    await publishEdition('2026-10-05', SLOTS.sabah, { immediate: true });
     expect(vi.mocked(instagram.publishStory).mock.calls.map((c) => c[0])).toEqual([
       'https://storage/rerendered-00-cover.jpg',
       'https://storage/rerendered-01-story.jpg',
@@ -84,7 +85,7 @@ describe('publishEdition', () => {
 
   it('does nothing once the day is done', async () => {
     store.set('state-done', { status: 'published' });
-    await publishEdition('2026-10-05', { immediate: true });
+    await publishEdition('2026-10-05', SLOTS.sabah, { immediate: true });
     expect(instagram.publishStory).not.toHaveBeenCalled();
   });
 });
