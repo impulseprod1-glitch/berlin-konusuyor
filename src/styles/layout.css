@@ -1088,3 +1088,12 @@
     min-width: 240px;
   }
 }
+/* The word-reveal animation splits the accent line into spans that get their
+   own layers; the parent's text-clipped gradient does not paint into them, so
+   each word carries the gradient itself. */
+.hero-line-accent .word-span {
+  background: linear-gradient(135deg, var(--accent) 0%, #ff8c00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
