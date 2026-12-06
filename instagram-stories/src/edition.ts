@@ -159,6 +159,7 @@ export async function publishEdition(edition: Edition, opts: { immediate: boolea
   }
 
   if (decision.cancelled) {
+    console.log(`Edition ${key} cancelled from Telegram – nothing published`);
     await storage.saveJson(key, 'state-done', { status: 'cancelled', at: new Date().toISOString() });
     await telegram.sendMessage(`⏸️ ${label} iptal edildi. Instagram'da hiçbir şey yayınlanmadı.`);
     return;
