@@ -1,13 +1,16 @@
 import { config } from '../config.ts';
 import type { Category, Story } from '../editor.ts';
 import { turkishDate } from '../time.ts';
+import { readFileSync } from 'node:fs';
+import { POOL_DIR } from '../images.ts';
 import { fontFaceCss } from './fonts.ts';
 
 /*
  * Design: a printed morning paper, not a social graphic. Monochrome paper
  * and ink, one vermilion accent, a serif for what is said and a grotesk for
- * the furniture around it. No photos: agency images cannot be licensed for
- * this, and stock photos would illustrate the wrong thing half the time.
+ * the furniture around it. No agency photos: they cannot be licensed for
+ * this. News slides may carry a background photo from our own pool
+ * (assets/arkaplan/, see images.ts); without one they fall back to paper.
  *
  * Instagram draws its own UI over the top ~13 % and bottom ~15 % of a story,
  * so text stays between y=230 and y=1620; only decoration bleeds outside.
@@ -64,38 +67,60 @@ function page(body: string, css: string): string {
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${BASE_CSS}${css}</style></head><body>${body}${FIT_SCRIPT}</body></html>`;
 }
 
+const photoCache = new Map<string, string>();
+function photoDataUri(path: string): string {
+  let uri = photoCache.get(path);
+  if (!uri) {
+    const type = path.endsWith('.png') ? 'png' : path.endsWith('.webp') ? 'webp' : 'jpeg';
+    uri = `data:image/${type};base64,${readFileSync(POOL_DIR + path).toString('base64')}`;
+    photoCache.set(path, uri);
+  }
+  return uri;
+}
+
+/*
+ * Cover: same language as the photo slides – a Berlin photo under a heavy
+ * shade, a large tightly set Inter title, and the table of contents.
+ */
 const COVER_CSS = `
-.cover{background:var(--ink);color:var(--paper)}
-.cover .masthead{border-color:rgba(243,239,230,.9)}
-.dateline{display:flex;justify-content:space-between;align-items:baseline;margin-top:44px}
-.dateline .weekday{font-weight:600;font-size:26px;letter-spacing:.24em;text-transform:uppercase;color:rgba(243,239,230,.6)}
-.dateline .date{font-family:var(--serif);font-size:46px;font-weight:400;font-variation-settings:'opsz' 72}
-.title{font-family:var(--serif);font-weight:380;font-size:236px;line-height:.88;letter-spacing:-.045em;margin-top:70px;font-variation-settings:'opsz' 144,'SOFT' 30}
-.title em{font-style:italic;font-weight:300;font-variation-settings:'opsz' 144,'SOFT' 100,'WONK' 1}
+.cover{background:#0d0d0f;color:#fff}
+.cover::after{display:none}
+.cover .photo{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center}
+.cover .shade{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(10,10,12,.7) 0%,rgba(10,10,12,.45) 22%,rgba(10,10,12,.6) 40%,rgba(10,10,12,.90) 62%,rgba(10,10,12,.96) 100%)}
+.cover .masthead{border-bottom:0;padding-bottom:0}
+.cover .wordmark{font-weight:800;font-size:28px}
+.cover .masthead .right{font-size:26px;color:rgba(255,255,255,.75)}
+.cover > *{position:relative;z-index:1}
+.cover > .photo,.cover > .shade{position:absolute}
+.dateline{display:flex;align-items:baseline;gap:18px;margin-top:64px}
+.dateline .weekday{font-weight:700;font-size:30px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.dateline .date{font-weight:600;font-size:30px;letter-spacing:.02em;color:rgba(255,255,255,.85)}
+.title{text-shadow:0 4px 40px rgba(0,0,0,.4);font-weight:800;font-size:188px;line-height:.9;letter-spacing:-.055em;margin-top:22px;font-variation-settings:'opsz' 32}
 .title .dot{color:var(--accent)}
 .toc{list-style:none;margin-top:auto}
-.toc li{display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:8px;padding:.62em 0;border-top:1.5px solid rgba(243,239,230,.2)}
-.toc li:last-child{border-bottom:1.5px solid rgba(243,239,230,.2)}
-.toc .num{font-weight:600;font-size:.62em;letter-spacing:.06em;color:var(--accent);padding-top:.42em;font-variant-numeric:tabular-nums}
-.toc .cat{display:block;font-weight:600;font-size:.5em;letter-spacing:.24em;color:rgba(243,239,230,.55);margin-bottom:.32em}
-.toc .head{font-family:var(--serif);font-weight:420;line-height:1.14;letter-spacing:-.01em;font-variation-settings:'opsz' 36;text-wrap:balance}
-.footline{display:flex;justify-content:space-between;margin-top:40px;font-weight:500;font-size:24px;letter-spacing:.06em;color:rgba(243,239,230,.6)}
-.footline .cta{color:var(--paper)}
+.toc li{display:grid;grid-template-columns:70px minmax(0,1fr);column-gap:6px;padding:.6em 0;border-top:1.5px solid rgba(255,255,255,.18)}
+.toc .num{font-weight:800;font-size:.8em;color:var(--accent);padding-top:.05em;font-variant-numeric:tabular-nums}
+.toc .cat{display:block;font-weight:700;font-size:.52em;letter-spacing:.2em;color:rgba(255,255,255,.55);margin-bottom:.3em}
+.toc .head{font-weight:650;line-height:1.16;letter-spacing:-.015em;text-wrap:balance}
+.footline{display:flex;justify-content:space-between;margin-top:34px;padding-top:22px;border-top:1.5px solid rgba(255,255,255,.18);font-weight:500;font-size:26px;letter-spacing:.02em;color:rgba(255,255,255,.65)}
+.footline .cta{color:#fff;font-weight:700}
 `;
 
-export function coverHtml(stories: Story[], isoDate: string, label: string): string {
+export function coverHtml(stories: Story[], isoDate: string, label: string, image?: string): string {
   const { date, weekday } = turkishDate(isoDate);
   const toc = stories
     .map(
       (s, i) => `<li><span class="num">${pad(i + 1)}</span><span><span class="cat">${escapeHtml(s.category)}</span><span class="head">${escapeHtml(s.headline)}</span></span></li>`,
     )
     .join('');
+  const photo = image ? `<div class="photo" style="background-image:url('${photoDataUri(image)}')"></div>` : '';
   return page(
     `<main class="frame cover">
+      ${photo}<div class="shade"></div>
       <header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${escapeHtml(label)}</span></header>
       <div class="dateline"><span class="weekday">${escapeHtml(weekday)}</span><span class="date">${escapeHtml(date)}</span></div>
-      <h1 class="title">Günün<br><em>özeti</em><span class="dot">.</span></h1>
-      <ol class="toc" data-fit="cover-toc" data-max="38" data-min="28" data-maxh="760">${toc}</ol>
+      <h1 class="title">Günün<br>özeti<span class="dot">.</span></h1>
+      <ol class="toc" data-fit="cover-toc" data-max="40" data-min="30" data-maxh="720">${toc}</ol>
       <footer class="footline"><span>${stories.length} haber · ${escapeHtml(config.brand.handle)}</span><span class="cta">Okumak için dokun →</span></footer>
     </main>`,
     COVER_CSS,
@@ -119,8 +144,53 @@ const STORY_CSS = `
 .meta b{font-weight:600;color:var(--ink-soft)}
 `;
 
+/*
+ * Photo slide: the picture fills the frame, a dark gradient rises from the
+ * bottom and the text sits on it in white. Set in Inter throughout – a heavy,
+ * tightly tracked headline and a large summary, sized for reading on a phone.
+ */
+const PHOTO_CSS = `
+.photo-slide{background:#0d0d0f;color:#fff}
+.photo-slide::after{display:none}
+.photo{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center}
+.shade{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(10,10,12,.6) 0%,rgba(10,10,12,.08) 18%,rgba(10,10,12,.12) 28%,rgba(10,10,12,.72) 42%,rgba(10,10,12,.9) 56%,rgba(10,10,12,.96) 72%,rgba(10,10,12,.97) 100%)}
+.photo-slide .masthead{border-bottom:0;padding-bottom:0}
+.photo-slide .wordmark{font-weight:800;font-size:28px;text-shadow:0 1px 12px rgba(0,0,0,.35)}
+.photo-slide .masthead .right{font-size:26px;text-shadow:0 1px 12px rgba(0,0,0,.35)}
+.photo-slide .content{position:relative;z-index:1;margin-top:auto;display:flex;flex-direction:column}
+.photo-slide .tags{display:flex;align-items:center;gap:20px;margin-bottom:32px}
+.photo-slide .tag{font-weight:700;font-size:26px;letter-spacing:.22em;padding:12px 18px 11px 20px;background:var(--accent);color:#fff}
+.photo-slide .kicker{font-weight:600;font-size:34px;letter-spacing:.01em;color:rgba(255,255,255,.88)}
+.photo-slide .headline{text-shadow:0 2px 24px rgba(0,0,0,.45);font-weight:800;line-height:1.0;letter-spacing:-.035em;font-variation-settings:'opsz' 32;text-wrap:balance}
+.photo-slide .bar{width:104px;height:8px;background:var(--accent);margin:38px 0 32px}
+.photo-slide .summary{font-weight:450;line-height:1.34;letter-spacing:-.005em;color:rgba(255,255,255,.9);text-wrap:pretty}
+.photo-slide .meta{display:flex;justify-content:space-between;gap:24px;margin-top:46px;padding-top:22px;border-top:1.5px solid rgba(255,255,255,.3);font-weight:500;font-size:26px;letter-spacing:.02em;color:rgba(255,255,255,.72)}
+.photo-slide .meta b{font-weight:600;color:#fff}
+.photo-slide .ai{margin-top:14px;align-self:flex-end;font-weight:500;font-size:18px;letter-spacing:.14em;color:rgba(255,255,255,.55)}
+`;
+
+function photoStoryHtml(story: Story, image: string, index: number, total: number, date: string): string {
+  return page(
+    `<main class="frame photo-slide">
+      <div class="photo" style="background-image:url('${photoDataUri(image)}')"></div>
+      <div class="shade"></div>
+      <header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${pad(index + 1)} / ${pad(total)}</span></header>
+      <section class="content">
+        <div class="tags"><span class="tag">${escapeHtml(story.category)}</span><span class="kicker">${escapeHtml(story.kicker)}</span></div>
+        <h2 class="headline" data-fit="headline" data-max="104" data-min="76" data-maxh="540">${escapeHtml(story.headline)}</h2>
+        <div class="bar"></div>
+        <p class="summary" data-fit="summary" data-max="44" data-min="36" data-maxh="360">${escapeHtml(story.summary)}</p>
+        <footer class="meta"><span>Kaynak: <b>${escapeHtml(story.sources.join(' · '))}</b></span><span>${escapeHtml(date)}</span></footer>
+        <span class="ai">GÖRSEL: YAPAY ZEKÂ</span>
+      </section>
+    </main>`,
+    PHOTO_CSS,
+  );
+}
+
 export function storyHtml(story: Story, index: number, total: number, isoDate: string): string {
   const { date } = turkishDate(isoDate);
+  if (story.image) return photoStoryHtml(story, story.image, index, total, date);
   const category: Category = story.category;
   return page(
     `<main class="frame story">
@@ -138,9 +208,9 @@ export function storyHtml(story: Story, index: number, total: number, isoDate: s
   );
 }
 
-export function editionSlides(stories: Story[], isoDate: string, label = 'Sabah Bülteni'): SlideSource[] {
+export function editionSlides(stories: Story[], isoDate: string, label = 'Sabah Bülteni', coverImage?: string): SlideSource[] {
   return [
-    { name: '00-cover', html: coverHtml(stories, isoDate, label) },
+    { name: '00-cover', html: coverHtml(stories, isoDate, label, coverImage) },
     ...stories.map((story, i) => ({ name: `${pad(i + 1)}-story`, html: storyHtml(story, i, stories.length, isoDate) })),
   ];
 }

@@ -9,6 +9,7 @@ export const SAMPLE_STORIES: Story[] = [
   {
     category: 'BERLİN',
     kicker: 'Ulaşım',
+    topic: 'ulasim',
     headline: 'Ring hattında hafta sonu bakım: S-Bahn seferleri kısmen duruyor',
     summary:
       'Örnek metin: Cumartesi ve pazar günleri Ring hattının bir bölümünde trenler çalışmayacak. Yolcular için yedek otobüs seferleri planlanıyor; sefer bilgisi için BVG uygulamasını kontrol edin.',
@@ -18,6 +19,7 @@ export const SAMPLE_STORIES: Story[] = [
   {
     category: 'ALMANYA',
     kicker: 'Kira',
+    topic: 'konut-kira',
     headline: 'Kira artışlarına yeni sınır tartışılıyor',
     summary:
       'Örnek metin: Federal hükümet, büyük şehirlerde kira freninin (Mietpreisbremse) süresini uzatmayı görüşüyor. Düzenleme Berlin’de kiracı olarak yaşayan milyonlarca kişiyi doğrudan ilgilendiriyor.',
@@ -27,6 +29,7 @@ export const SAMPLE_STORIES: Story[] = [
   {
     category: 'ALMANYA',
     kicker: 'Vatandaşlık',
+    topic: 'goc-oturum',
     headline: 'Vatandaşlık başvurularında bekleme süreleri uzuyor',
     summary: 'Örnek metin: Pek çok eyalette başvuruların sonuçlanması bir yılı aşıyor.',
     sources: ['tagesschau'],
@@ -35,6 +38,7 @@ export const SAMPLE_STORIES: Story[] = [
   {
     category: 'DÜNYA',
     kicker: 'İklim',
+    topic: 'dunya',
     headline: 'Avrupa Birliği ülkeleri yeni iklim hedefi üzerinde uzlaşmaya çok yakın, son karar haftaya',
     summary:
       'Örnek metin: Üye ülkelerin çevre bakanları, 2040 için belirlenecek emisyon hedefi konusunda Brüksel’de bir araya geldi. Uzlaşma sağlanırsa hedef, sanayiden ulaşıma kadar pek çok alanda yeni kuralların temelini oluşturacak.',
@@ -44,6 +48,7 @@ export const SAMPLE_STORIES: Story[] = [
   {
     category: 'DÜNYA',
     kicker: 'Ekonomi',
+    topic: 'ekonomi-fiyatlar',
     headline: 'Petrol fiyatları haftaya düşüşle başladı',
     summary: 'Örnek metin: Piyasalardaki dalgalanma akaryakıt fiyatlarına birkaç gün gecikmeyle yansıyabilir.',
     sources: ['BBC News'],
