@@ -36,6 +36,7 @@ const parser: Parser<Record<string, never>, RawEntry> = new Parser({
 export async function fetchFeeds(
   feeds: readonly FeedSource[],
   now: Date,
+  maxAgeHours: number = config.maxItemAgeHours,
 ): Promise<{ items: NewsItem[]; failed: string[] }> {
   const results = await Promise.allSettled(feeds.map((feed) => parser.parseURL(feed.url)));
   const candidates: Candidate[] = [];
@@ -52,7 +53,7 @@ export async function fetchFeeds(
     candidates.push(...normalizeEntries(feed, result.value.items ?? []));
   });
 
-  return { items: selectRecent(candidates, now), failed };
+  return { items: selectRecent(candidates, now, maxAgeHours), failed };
 }
 
 export function normalizeEntries(feed: FeedSource, entries: RawEntry[]): Candidate[] {

@@ -1,13 +1,24 @@
 name: 'Stories: prepare'
 
-# 08:10 Berlin. GitHub cron is UTC and has no time zone, so both offsets are
-# scheduled; the script runs only in the slot where Berlin shows 08:xx.
+# 50 minutes before each edition (Berlin): weekdays 06:40 for 07:30,
+# weekends 08:40 for 09:30, every evening 18:40 for 19:30. GitHub cron is UTC
+# and has no time zone, so both offsets are scheduled; the script works out
+# from the Berlin clock which edition is due and skips the other slot.
 on:
   schedule:
-    - cron: '10 6 * * *' # 08:10 CEST (summer)
-    - cron: '10 7 * * *' # 08:10 CET (winter)
+    - cron: '40 4 * * 1-5' # morning, weekdays, CEST (summer)
+    - cron: '40 5 * * 1-5' # morning, weekdays, CET (winter)
+    - cron: '40 6 * * 0,6' # morning, weekends, CEST
+    - cron: '40 7 * * 0,6' # morning, weekends, CET
+    - cron: '40 16 * * *' # evening, CEST
+    - cron: '40 17 * * *' # evening, CET
   workflow_dispatch:
     inputs:
+      edition:
+        description: 'Which edition (otomatik = the one closest to now)'
+        type: choice
+        options: [otomatik, sabah, aksam]
+        default: otomatik
       force:
         description: 'Redo today even if it is already prepared'
         type: boolean
@@ -36,11 +47,12 @@ jobs:
           cache: npm
           cache-dependency-path: instagram-stories/package-lock.json
       - run: npm ci
-      - name: Prepare today's stories and send the Telegram preview
+      - name: Prepare the due edition and send the Telegram preview
         run: >-
           npm run edition:prepare --
           ${{ github.event_name == 'workflow_dispatch' && '--now' || '' }}
           ${{ inputs.force && '--force' || '' }}
+          ${{ inputs.edition && inputs.edition != 'otomatik' && format('--edition {0}', inputs.edition) || '' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

@@ -14,4 +14,9 @@ describe('editionSlides', () => {
     expect(slide!.html).not.toContain('<script>x</script>');
     expect(escapeHtml(`"a" & 'b'`)).toBe('&quot;a&quot; &amp; &#39;b&#39;');
   });
+  it('titles the evening cover "Akşam özeti"', () => {
+    const [cover] = editionSlides(SAMPLE_STORIES, '2026-10-05', 'Akşam Bülteni', undefined, 'Akşam özeti');
+    expect(cover!.html).toContain('Akşam<br>özeti');
+    expect(cover!.html).toContain('Akşam Bülteni');
+  });
 });

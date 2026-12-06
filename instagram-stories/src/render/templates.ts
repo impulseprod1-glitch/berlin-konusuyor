@@ -106,8 +106,9 @@ const COVER_CSS = `
 .footline .cta{color:#fff;font-weight:700}
 `;
 
-export function coverHtml(stories: Story[], isoDate: string, label: string, image?: string): string {
+export function coverHtml(stories: Story[], isoDate: string, label: string, image?: string, title = 'Günün özeti'): string {
   const { date, weekday } = turkishDate(isoDate);
+  const [firstWord, ...rest] = title.split(' ');
   const toc = stories
     .map(
       (s, i) => `<li><span class="num">${pad(i + 1)}</span><span><span class="cat">${escapeHtml(s.category)}</span><span class="head">${escapeHtml(s.headline)}</span></span></li>`,
@@ -119,7 +120,7 @@ export function coverHtml(stories: Story[], isoDate: string, label: string, imag
       ${photo}<div class="shade"></div>
       <header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${escapeHtml(label)}</span></header>
       <div class="dateline"><span class="weekday">${escapeHtml(weekday)}</span><span class="date">${escapeHtml(date)}</span></div>
-      <h1 class="title">Günün<br>özeti<span class="dot">.</span></h1>
+      <h1 class="title">${escapeHtml(firstWord ?? '')}<br>${escapeHtml(rest.join(' '))}<span class="dot">.</span></h1>
       <ol class="toc" data-fit="cover-toc" data-max="40" data-min="30" data-maxh="720">${toc}</ol>
       <footer class="footline"><span>${stories.length} haber · ${escapeHtml(config.brand.handle)}</span><span class="cta">Okumak için dokun →</span></footer>
     </main>`,
@@ -208,9 +209,15 @@ export function storyHtml(story: Story, index: number, total: number, isoDate: s
   );
 }
 
-export function editionSlides(stories: Story[], isoDate: string, label = 'Sabah Bülteni', coverImage?: string): SlideSource[] {
+export function editionSlides(
+  stories: Story[],
+  isoDate: string,
+  label = 'Sabah Bülteni',
+  coverImage?: string,
+  title = 'Günün özeti',
+): SlideSource[] {
   return [
-    { name: '00-cover', html: coverHtml(stories, isoDate, label, coverImage) },
+    { name: '00-cover', html: coverHtml(stories, isoDate, label, coverImage, title) },
     ...stories.map((story, i) => ({ name: `${pad(i + 1)}-story`, html: storyHtml(story, i, stories.length, isoDate) })),
   ];
 }

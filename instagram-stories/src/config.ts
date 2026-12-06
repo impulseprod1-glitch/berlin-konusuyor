@@ -15,24 +15,50 @@ export interface FeedSource {
 export const config = {
   timeZone: 'Europe/Berlin',
 
-  /** Local Berlin time the stories go live. */
-  publishAt: { hour: 9, minute: 0 },
   /**
-   * A scheduled prepare run only proceeds inside this local hour. The cron
-   * fires twice (summer and winter UTC offset); this check discards the wrong
-   * one without having to edit the workflow at every DST switch.
+   * Two editions a day, at the hours Stories are watched most: the commute
+   * before work and the evening after it. Weekends start later. Each edition
+   * is published without approval; the Telegram preview can still stop it.
+   * Once the account has 100+ followers, Instagram reports when followers
+   * are online – check these times against that data.
    */
-  prepareHour: 8,
+  editions: {
+    sabah: {
+      label: 'Sabah Bülteni',
+      title: 'Günün özeti',
+      weekday: { hour: 7, minute: 30 },
+      weekend: { hour: 9, minute: 30 },
+      /** Covers the evening before and the night. */
+      maxItemAgeHours: 20,
+      brief: 'Sabah bülteni: gece ve sabah saatlerindeki gelişmeleri ve günün gündemini ver.',
+    },
+    aksam: {
+      label: 'Akşam Bülteni',
+      title: 'Akşam özeti',
+      weekday: { hour: 19, minute: 30 },
+      weekend: { hour: 19, minute: 30 },
+      /** The day since the morning edition. */
+      maxItemAgeHours: 12,
+      brief:
+        'Akşam bülteni: sabah bülteninden bu yana olan yeni gelişmeleri öne çıkar. Sabah verilen bir haberi ancak önemli bir yeni gelişme varsa tekrar et.',
+    },
+  },
+  /**
+   * A scheduled prepare run only proceeds this many minutes or less before an
+   * edition's publish time. The cron fires for both UTC offsets; this window
+   * discards the wrong one without editing the workflow at every DST switch.
+   */
+  prepareLeadMinutes: 75,
   /** If the preview reached Telegram late, the veto window is at least this long. */
   minVetoMinutes: 10,
-  /** A publish run started later than this after publishAt gives up for the day. */
-  maxPublishDelayHours: 4,
+  /** A publish run started later than this after the publish time gives up on that edition. */
+  maxPublishDelayHours: 3,
 
   /** News slides per day, plus one cover. */
   storyCount: 5,
   /** Fewer usable stories than this and the edition is not produced at all. */
   minStoryCount: 3,
-  /** Covers the evening before and the night – the window a 9 am digest owes its readers. */
+  /** Default news window when no edition is given (tests, previews). */
   maxItemAgeHours: 20,
   maxItemsPerFeed: 25,
 

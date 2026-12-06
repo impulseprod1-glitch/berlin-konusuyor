@@ -1,0 +1,31 @@
+name: 'Stories: audience report'
+
+# Run by hand every few weeks. Shows when followers are online (Berlin time)
+# and where they live, on the run page. The edition times in config.ts
+# should follow the busiest hours.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audience:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: instagram-stories
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: instagram-stories/package-lock.json
+      - run: npm ci
+      - run: npx tsx src/cli.ts audience
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_BASE: ${{ vars.IG_GRAPH_BASE }}

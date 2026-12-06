@@ -1,27 +1,36 @@
 # Berlin Konuşuyor – Günlük Story Bülteni
 
-Her sabah Almanya, Berlin ve dünya haberlerinden 5 tanesini seçer, Türkçe yazar,
-gazete tarzında story görselleri üretir ve **09:00'da** Instagram'da yayınlar.
+Günde iki kez (sabah ve akşam) Almanya, Berlin ve dünya haberlerinden 5 tanesini
+seçer, Türkçe yazar, story görselleri üretir ve Instagram'da onaysız yayınlar.
 Yayından önce bülten Telegram'a gelir; istemediğin şeyi tek mesajla durdurursun.
 
+| Bülten | Hafta içi | Hafta sonu |
+| --- | --- | --- |
+| Sabah („Günün özeti") | 07:30 | 09:30 |
+| Akşam („Akşam özeti") | 19:30 | 19:30 |
+
 ```
-08:10  Haberler toplanır (tagesschau, rbb24, DW Türkçe, BBC)
-       → Claude 5 haber seçer ve Türkçe yazar
-       → kapak + 5 story görseli (1080×1920) üretilir
-       → Telegram'a önizleme gelir
-08:10–09:00  Kontrol penceresi: /iptal · /cikar 2 · /devam
-09:00  Story'ler sırayla yayınlanır → Telegram'a "✅ Yayında" mesajı
+Yayından ~50 dk önce  Haberler toplanır (tagesschau, rbb24, DW Türkçe, BBC)
+                      → Claude 5 haber seçer, önceki iki bülteni tekrar etmez
+                      → kapak + 5 story görseli (1080×1920) üretilir
+                      → Telegram'a önizleme gelir
+Kontrol penceresi     /iptal · /cikar 2 · /devam
+Yayın saati           Story'ler sırayla yayınlanır → Telegram'a "✅ … yayında"
 ```
+
+Saatler `src/config.ts` → `editions` içinde. Takipçilerin hangi saatlerde
+çevrimiçi olduğunu görmek için *Actions* → „Stories: audience report" çalıştır;
+saatleri ara ara bu veriye göre güncelle.
 
 ## Telegram komutları
 
 | Komut | Etkisi |
 | --- | --- |
-| `/iptal` | Bugün hiçbir şey yayınlanmaz. |
+| `/iptal` | O bülten yayınlanmaz. |
 | `/cikar 2` | 2 numaralı haber çıkarılır. Kapak ve numaralar yeniden üretilir. Birden fazlası için: `/cikar 2 4` |
-| `/devam` | O güne kadar verilen bütün komutları geri alır. |
+| `/devam` | O bülten için verilen bütün komutları geri alır. |
 
-Komutlar 09:00'a kadar okunur. Bir şey ters giderse (kaynak okunamadı, token
+Komutlar o bültenin yayın saatine kadar okunur. Bir şey ters giderse (kaynak okunamadı, token
 süresi doldu, Instagram hata verdi) Telegram'a ❌ mesajı gelir; GitHub da
 başarısız run için e-posta gönderir.
 
@@ -148,5 +157,5 @@ kaydır: hazırlık yayından ~50 dakika önce, publish ~25 dakika önce başlam
 | --- | --- |
 | ❌ „Instagram token geçersiz" | Token iptal edilmiş ya da süresi dolmuş → yeni token oluştur, `IG_ACCESS_TOKEN`'ı güncelle. |
 | ⚠️ „Okunamayan kaynak: …" | Bir RSS akışı geçici olarak yanıt vermiyor. Diğer kaynaklarla devam edilir. Kalıcıysa URL'yi `config.ts`'de düzelt. |
-| Önizleme 08:30'dan geç geliyor | GitHub zamanlanmış görevleri bazen 10–20 dakika geç başlatıyor. Yayın yine 09:00'da çıkar; önizleme geç gelirse kontrol penceresi en az 10 dakika olur. |
+| Önizleme geç geliyor | GitHub zamanlanmış görevleri bazen 10–20 dakika geç başlatıyor. Yayın yine zamanında çıkar; önizleme geç gelirse kontrol penceresi en az 10 dakika olur. |
 | Hiç önizleme gelmedi | *Actions* sekmesinde „Stories: prepare" çalıştı mı? Publish adımı hazır bülten bulamazsa onu kendisi hazırlar ve 10 dakika bekler. |

@@ -1,5 +1,5 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { config } from './config.ts';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { audienceReport } from './audience.ts';
 import { runConnectionCheck } from './check.ts';
 import { prepareEdition, produce, publishEdition } from './edition.ts';
 import { requireEnv } from './env.ts';
@@ -9,18 +9,21 @@ import { editionSlides } from './render/templates.ts';
 import { SAMPLE_STORIES } from './sample.ts';
 import * as storage from './storage.ts';
 import { sendMessage } from './telegram.ts';
-import { localParts, zonedTime } from './time.ts';
+import { duePrepare, duePublish, editionKey, isSlot, nearestEdition, type Edition } from './schedule.ts';
+import { localParts } from './time.ts';
 
 /*
  * Usage:
- *   tsx src/cli.ts prepare [--now] [--force] [--date YYYY-MM-DD]
- *   tsx src/cli.ts publish [--now] [--date YYYY-MM-DD]
+ *   tsx src/cli.ts prepare [--now] [--force] [--edition sabah|aksam] [--date YYYY-MM-DD]
+ *   tsx src/cli.ts publish [--now] [--edition sabah|aksam] [--date YYYY-MM-DD]
  *   tsx src/cli.ts preview [--sample]        → ./out/*.jpg, nothing uploaded
  *   tsx src/cli.ts check                     → connection check, finds IG_USER_ID
+ *   tsx src/cli.ts audience                  → when followers are online, where they live
  *
- * Scheduled runs pass no flags and decide from the Berlin clock whether this
- * is the right run (the cron fires for both UTC offsets). --now skips that
- * check and the veto wait – for manual runs from the Actions tab.
+ * Scheduled runs pass no flags and decide from the Berlin clock which edition
+ * is due, if any (the cron fires for both UTC offsets). --now skips that
+ * check and the veto wait – for manual runs from the Actions tab; without
+ * --edition it takes today's edition closest to now.
  */
 
 const [command = 'help', ...args] = process.argv.slice(2);
@@ -33,6 +36,10 @@ const option = (name: string) => {
 const now = new Date();
 const isoDate = option('--date') ?? localParts(now).isoDate;
 const immediate = flag('--now');
+const slotOption = option('--edition');
+if (slotOption !== undefined && !isSlot(slotOption)) throw new Error(`Unknown edition "${slotOption}" (sabah or aksam)`);
+/** The edition a manual run means. */
+const manual = (): Edition => ({ isoDate, slot: slotOption ?? nearestEdition(now).slot });
 
 const ALL_SECRETS = [
   'ANTHROPIC_API_KEY',
@@ -47,28 +54,27 @@ async function main(): Promise<void> {
   switch (command) {
     case 'prepare': {
       requireEnv(...ALL_SECRETS);
-      const hour = localParts(now).hour;
-      if (!immediate && hour !== config.prepareHour) {
-        console.log(`Berlin hour is ${hour}, prepare runs at ${config.prepareHour} – skipping (other DST slot)`);
+      const edition = immediate ? manual() : duePrepare(now);
+      if (!edition) {
+        console.log(`No edition due for prepare at Berlin ${localParts(now).hour}:${localParts(now).minute} – skipping (other DST slot)`);
         return;
       }
-      if (!flag('--force') && (await storage.exists(isoDate, 'manifest'))) {
-        console.log(`Edition ${isoDate} is already prepared – skipping (use --force to redo)`);
+      if (!flag('--force') && (await storage.exists(editionKey(edition), 'manifest'))) {
+        console.log(`Edition ${editionKey(edition)} is already prepared – skipping (use --force to redo)`);
         return;
       }
-      await prepareEdition(isoDate, now);
+      await prepareEdition(edition, now);
       return;
     }
 
     case 'publish': {
       requireEnv(...ALL_SECRETS);
-      const publishAt = zonedTime(isoDate, config.publishAt.hour, config.publishAt.minute);
-      const minutesFromTarget = (now.getTime() - publishAt.getTime()) / 60_000;
-      if (!immediate && (minutesFromTarget < -40 || minutesFromTarget > config.maxPublishDelayHours * 60)) {
-        console.log(`${Math.round(minutesFromTarget)} min from publish time – outside the window, skipping`);
+      const edition = immediate ? manual() : duePublish(now);
+      if (!edition) {
+        console.log('No edition inside its publish window – skipping');
         return;
       }
-      await publishEdition(isoDate, { immediate });
+      await publishEdition(edition, { immediate });
       return;
     }
 
@@ -78,13 +84,22 @@ async function main(): Promise<void> {
       return;
     }
 
+    case 'audience': {
+      requireEnv('IG_USER_ID', 'IG_ACCESS_TOKEN');
+      const report = await audienceReport();
+      console.log(report);
+      if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${report}
+`);
+      return;
+    }
+
     case 'preview': {
       const pool = loadPool();
       const sample = pickImages(SAMPLE_STORIES, pool, [], isoDate);
       const stories = flag('--sample') ? SAMPLE_STORIES.map((s, i) => (sample[i] ? { ...s, image: sample[i] } : s)) : null;
       const rendered = stories
         ? await renderSlides(editionSlides(stories, isoDate, 'Tasarım Örneği', pickImages([{ category: 'BERLİN', topic: 'berlin-genel', kicker: '', headline: '', summary: '' }], pool, sample.filter((x): x is string => !!x), `${isoDate}:cover`)[0]))
-        : (requireEnv('ANTHROPIC_API_KEY'), (await produce(isoDate, now)).rendered);
+        : (requireEnv('ANTHROPIC_API_KEY'), (await produce(manual(), now)).rendered);
       mkdirSync('out', { recursive: true });
       for (const slide of rendered) {
         writeFileSync(`out/${slide.name}.jpg`, slide.jpeg);
@@ -94,7 +109,7 @@ async function main(): Promise<void> {
     }
 
     default:
-      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|check> [--now] [--force] [--sample] [--date YYYY-MM-DD]');
+      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|check|audience> [--now] [--force] [--sample] [--edition sabah|aksam] [--date YYYY-MM-DD]');
       process.exitCode = command === 'help' ? 0 : 1;
   }
 }
@@ -103,7 +118,7 @@ main().catch(async (err: Error) => {
   console.error(err);
   process.exitCode = 1;
   // The editor should hear about a failed morning from Telegram, not from silence.
-  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID && command !== 'preview' && command !== 'check') {
+  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID && command !== 'preview' && command !== 'check' && command !== 'audience') {
     await sendMessage(`❌ <b>${command}</b> başarısız (${isoDate}):\n${escapeText(err.message)}`).catch(() => {});
   }
 });

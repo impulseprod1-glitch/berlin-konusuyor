@@ -1,14 +1,24 @@
 name: 'Stories: publish'
 
-# Starts at 08:35 Berlin and waits inside the job until 09:00, because GitHub
-# often starts scheduled runs 5–20 minutes late. In summer the second slot
-# (09:35) doubles as an automatic retry; markers prevent double posts.
+# Starts 25 minutes before each edition (07:05, weekends 09:05, evenings
+# 19:05 Berlin) and waits inside the job until the publish time, because
+# GitHub often starts scheduled runs 5–20 minutes late. In summer the second
+# slot an hour later doubles as an automatic retry; markers prevent double posts.
 on:
   schedule:
-    - cron: '35 6 * * *' # 08:35 CEST (summer)
-    - cron: '35 7 * * *' # 08:35 CET (winter)
+    - cron: '5 5 * * 1-5' # morning, weekdays, CEST (summer)
+    - cron: '5 6 * * 1-5' # morning, weekdays, CET (winter)
+    - cron: '5 7 * * 0,6' # morning, weekends, CEST
+    - cron: '5 8 * * 0,6' # morning, weekends, CET
+    - cron: '5 17 * * *' # evening, CEST
+    - cron: '5 18 * * *' # evening, CET
   workflow_dispatch:
     inputs:
+      edition:
+        description: 'Which edition (otomatik = the one closest to now)'
+        type: choice
+        options: [otomatik, sabah, aksam]
+        default: otomatik
       now:
         description: 'Publish immediately (skip the time window and the veto wait)'
         type: boolean
@@ -37,7 +47,10 @@ jobs:
           cache-dependency-path: instagram-stories/package-lock.json
       - run: npm ci
       - name: Read the veto and publish to Instagram
-        run: npm run edition:publish -- ${{ inputs.now && '--now' || '' }}
+        run: >-
+          npm run edition:publish --
+          ${{ inputs.now && '--now' || '' }}
+          ${{ inputs.edition && inputs.edition != 'otomatik' && format('--edition {0}', inputs.edition) || '' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

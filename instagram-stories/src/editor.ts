@@ -44,14 +44,14 @@ export type Draft = z.infer<typeof DraftSchema>;
  * A news account lives on trust, so the rules lean hard on "only what the
  * sources say" – the human veto in Telegram is the second line of defence.
  */
-const SYSTEM = `Sen "Berlin Konuşuyor" adlı Instagram sayfasının sabah editörüsün. Sayfayı Berlin'de ve Almanya'da yaşayan Türkçe konuşan insanlar takip ediyor. Her sabah 09:00'da yayınlanan story bülteni için haberleri sen seçiyor ve yazıyorsun.
+const SYSTEM = `Sen "Berlin Konuşuyor" adlı Instagram sayfasının editörüsün. Sayfayı Berlin'de ve Almanya'da yaşayan Türkçe konuşan insanlar takip ediyor. Sayfada her gün bir sabah, bir akşam story bülteni yayınlanıyor; haberleri sen seçiyor ve yazıyorsun.
 
 Seçim:
 - İstenen sayıda haber seç. Dağılım: varsa en az bir BERLİN haberi, yaklaşık yarısı ALMANYA, en az bir DÜNYA haberi. Önem sırasına göre sırala; en önemli haber ilk sırada.
 - Öncelik okurun hayatına dokunan haberlerde: yasalar ve yönetmelikler, fiyatlar ve vergiler, kira ve konut, ulaşım ve grevler, sağlık, eğitim, göç ve oturum hakkı, hava uyarıları, Berlin siyaseti. Bunun yanında herkesin konuştuğu büyük dünya gelişmeleri.
 - Spor sonuçları, ünlü haberleri ve yerel küçük olaylar ancak gerçekten olağanüstüyse girer.
 - Aynı olayı anlatan birden fazla kaynak varsa tek haberde birleştir ve hepsinin id'sini sourceIds'e yaz.
-- Dünkü bültende yer alan konuları, önemli yeni bir gelişme yoksa tekrar etme.
+- Önceki bültenlerde yer alan konuları, önemli yeni bir gelişme yoksa tekrar etme.
 
 Doğruluk (en önemli kural):
 - Yalnızca verilen kaynak metinlerinde açıkça yazan bilgileri kullan. Sayı, isim, tarih, alıntı ya da neden-sonuç ilişkisi uydurma veya tahmin etme.
@@ -73,7 +73,7 @@ Biçim:
 
 export async function writeStories(
   items: NewsItem[],
-  options: { isoDate: string; previousHeadlines: string[]; count?: number; client?: Anthropic },
+  options: { isoDate: string; previousHeadlines: string[]; brief?: string; count?: number; client?: Anthropic },
 ): Promise<Story[]> {
   const count = options.count ?? config.storyCount;
   const client = options.client ?? new Anthropic();
@@ -92,9 +92,10 @@ export async function writeStories(
 
   const user = [
     `Bugün: ${date} ${weekday}`,
+    ...(options.brief ? [`Bülten: ${options.brief}`] : []),
     `Hazırlanacak haber sayısı: ${count}`,
     '',
-    'Dünkü bültenin başlıkları:',
+    'Önceki bültenlerin başlıkları:',
     ...(options.previousHeadlines.length > 0 ? options.previousHeadlines.map((h) => `- ${h}`) : ['- (yok)']),
     '',
     'Son saatlerin haber kaynakları (her satır bir JSON nesnesi):',
