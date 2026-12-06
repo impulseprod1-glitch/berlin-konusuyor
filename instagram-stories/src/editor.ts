@@ -69,7 +69,7 @@ Biçim:
 - headline: en fazla 70 karakter, tek cümle, sonunda nokta yok.
 - summary: en fazla 230 karakter, 1–2 cümle. Ne oldu ve okuru neden ilgilendiriyor.
 - category: Berlin ve Brandenburg için BERLİN, Almanya'nın geri kalanı ve federal siyaset için ALMANYA, Almanya dışı için DÜNYA.
-- topic: arka plan fotoğrafının konusu. Haberin asıl konusuna en uygun olanı seç: ulasim (BVG, S-Bahn, Deutsche Bahn, grev, trafik, havalimanı), konut-kira, ekonomi-fiyatlar (enflasyon, vergi, enerji, emeklilik), is-calisma (iş piyasası, maaş, Bürgergeld), goc-oturum (göç, oturum, vatandaşlık), saglik, egitim, siyaset-almanya (federal hükümet, Bundestag, seçimler), siyaset-berlin (Senato, belediyeler), polis-guvenlik (polis, yangın, mahkeme), hava-cevre (hava durumu, iklim), kultur-yasam, spor, dunya (Almanya dışı gelişmeler), berlin-genel ve almanya-genel (hiçbiri uymuyorsa).`;
+- topic: arka plan fotoğrafının konusu. Haberin asıl konusuna en uygun olanı seç: ulasim (BVG, S-Bahn, Deutsche Bahn, grev, trafik, havalimanı), konut-kira, ekonomi-fiyatlar (enflasyon, vergi, enerji, emeklilik), is-calisma (iş piyasası, maaş, Bürgergeld), goc-oturum (göç, oturum, vatandaşlık), saglik, egitim, siyaset-almanya (federal hükümet, Bundestag, seçimler), siyaset-berlin (Senato, belediyeler), polis-guvenlik (polis, yangın, mahkeme), hava-cevre (hava durumu, iklim), kultur-yasam, spor, dunya (Almanya dışı gelişmeler), turkiye (Türkiye siyaseti, ekonomisi ve Türkiye–Almanya ilişkileri), berlin-genel ve almanya-genel (hiçbiri uymuyorsa).`;
 
 export async function writeStories(
   items: NewsItem[],

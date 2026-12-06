@@ -30,6 +30,7 @@ export const TOPICS = [
   'kultur-yasam',
   'spor',
   'dunya',
+  'turkiye',
   'berlin-genel',
   'almanya-genel',
 ] as const;
