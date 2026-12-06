@@ -4,6 +4,8 @@ name: 'Stories: prepare'
 # weekends 08:40 for 09:30, every evening 18:40 for 19:30. GitHub cron is UTC
 # and has no time zone, so both offsets are scheduled; the script works out
 # from the Berlin clock which edition is due and skips the other slot.
+# GitHub often drops scheduled runs, so cron-job.org also starts this
+# workflow through the API (README → Zamanlayıcı); the crons stay as a backup.
 on:
   schedule:
     - cron: '40 4 * * 1-5' # morning, weekdays, CEST (summer)
@@ -21,6 +23,10 @@ on:
         default: otomatik
       force:
         description: 'Redo today even if it is already prepared'
+        type: boolean
+        default: false
+      scheduled:
+        description: 'Sent by the external scheduler: prepare only the edition that is due now'
         type: boolean
         default: false
 
@@ -50,7 +56,7 @@ jobs:
       - name: Prepare the due edition and send the Telegram preview
         run: >-
           npm run edition:prepare --
-          ${{ github.event_name == 'workflow_dispatch' && '--now' || '' }}
+          ${{ github.event_name == 'workflow_dispatch' && !inputs.scheduled && '--now' || '' }}
           ${{ inputs.force && '--force' || '' }}
           ${{ inputs.edition && inputs.edition != 'otomatik' && format('--edition {0}', inputs.edition) || '' }}
         env:

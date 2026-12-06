@@ -4,6 +4,8 @@ name: 'Stories: publish'
 # 19:05 Berlin) and waits inside the job until the publish time, because
 # GitHub often starts scheduled runs 5–20 minutes late. In summer the second
 # slot an hour later doubles as an automatic retry; markers prevent double posts.
+# GitHub often drops scheduled runs, so cron-job.org also starts this
+# workflow through the API (README → Zamanlayıcı); the crons stay as a backup.
 on:
   schedule:
     - cron: '5 5 * * 1-5' # morning, weekdays, CEST (summer)
