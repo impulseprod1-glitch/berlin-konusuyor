@@ -1,6 +1,7 @@
 import { config } from './config.ts';
 import { writeStories, type Story } from './editor.ts';
 import { fetchFeeds } from './feeds.ts';
+import { loadPool, pickImages, RECENT_LIMIT } from './images.ts';
 import { GraphError, publishStory } from './instagram.ts';
 import { renderSlides, type RenderedSlide } from './render/render.ts';
 import { editionSlides } from './render/templates.ts';
@@ -24,15 +25,23 @@ export interface Manifest {
   /** Cover first, then one image per story. */
   imageUrls: string[];
   failedFeeds: string[];
+  /** Background photos of the last days, newest last, so they are not repeated soon. */
+  recentImages?: string[];
+  coverImage?: string;
 }
 
 export interface Production {
   stories: Story[];
   rendered: RenderedSlide[];
   failedFeeds: string[];
+  recentImages: string[];
+  coverImage?: string;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
+
+/** The cover always shows a general Berlin view. */
+const COVER_PICK = { category: 'BERLİN', topic: 'berlin-genel', kicker: '', headline: '', summary: '' } as const;
 export const publishTimeLabel = () => `${pad(config.publishAt.hour)}:${pad(config.publishAt.minute)}`;
 
 /** News in, rendered slides out. No side effects besides API calls. */
@@ -46,16 +55,25 @@ export async function produce(isoDate: string, now: Date): Promise<Production> {
     throw new Error(`Only ${items.length} fresh news items – feeds may be down (${failed.join(', ') || 'none failed'})`);
   }
 
-  const stories = await writeStories(items, {
+  const written = await writeStories(items, {
     isoDate,
     previousHeadlines: previous?.stories.map((s) => s.headline) ?? [],
   });
-  if (stories.length < config.minStoryCount) {
-    throw new Error(`Only ${stories.length} usable stories – not enough for an edition`);
+  if (written.length < config.minStoryCount) {
+    throw new Error(`Only ${written.length} usable stories – not enough for an edition`);
   }
 
-  const rendered = await renderSlides(editionSlides(stories, isoDate));
-  return { stories, rendered, failedFeeds: failed };
+  const recent = previous?.recentImages ?? [];
+  const pool = loadPool();
+  const images = pickImages(written, pool, recent, isoDate);
+  const stories = written.map((story, i) => (images[i] ? { ...story, image: images[i] } : story));
+  const storyImages = images.filter((x): x is string => x !== undefined);
+  const [coverImage] = pickImages([COVER_PICK], pool.filter((p) => !storyImages.includes(p.path)), recent, `${isoDate}:cover`);
+  const used = [...storyImages, ...(coverImage ? [coverImage] : [])];
+  const recentImages = [...recent.filter((x) => !used.includes(x)), ...used].slice(-RECENT_LIMIT);
+
+  const rendered = await renderSlides(editionSlides(stories, isoDate, undefined, coverImage));
+  return { stories, rendered, failedFeeds: failed, recentImages, coverImage };
 }
 
 async function uploadAll(isoDate: string, rendered: RenderedSlide[]): Promise<string[]> {
@@ -63,13 +81,15 @@ async function uploadAll(isoDate: string, rendered: RenderedSlide[]): Promise<st
 }
 
 export async function prepareEdition(isoDate: string, now: Date): Promise<Manifest> {
-  const { stories, rendered, failedFeeds } = await produce(isoDate, now);
+  const { stories, rendered, failedFeeds, recentImages, coverImage } = await produce(isoDate, now);
   const manifest: Manifest = {
     isoDate,
     preparedAt: new Date().toISOString(),
     stories,
     imageUrls: await uploadAll(isoDate, rendered),
     failedFeeds,
+    recentImages,
+    coverImage,
   };
   await storage.saveJson(isoDate, 'manifest', manifest);
 
@@ -129,7 +149,7 @@ export async function publishEdition(isoDate: string, opts: { immediate: boolean
   if (decision.removed.length > 0) {
     // Removing a story changes the cover list and every "02 / 05" counter.
     const kept = manifest.stories.filter((_, i) => !decision.removed.includes(i + 1));
-    imageUrls = await uploadAll(isoDate, await renderSlides(editionSlides(kept, isoDate)));
+    imageUrls = await uploadAll(isoDate, await renderSlides(editionSlides(kept, isoDate, undefined, manifest.coverImage)));
     console.log(`Re-rendered without stories ${decision.removed.join(', ')}`);
   }
 

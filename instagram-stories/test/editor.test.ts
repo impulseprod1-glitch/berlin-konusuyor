@@ -17,8 +17,8 @@ describe('resolveDraft', () => {
     const stories = resolveDraft(
       {
         stories: [
-          { sourceIds: ['n1', 'n2', 'n1'], category: 'ALMANYA', kicker: ' Kira ', headline: 'Başlık.', summary: ' Özet  metni ' },
-          { sourceIds: ['n99'], category: 'DÜNYA', kicker: 'x', headline: 'Uydurma', summary: '' },
+          { sourceIds: ['n1', 'n2', 'n1'], category: 'ALMANYA', topic: 'konut-kira', kicker: ' Kira ', headline: 'Başlık.', summary: ' Özet  metni ' },
+          { sourceIds: ['n99'], category: 'DÜNYA', topic: 'dunya', kicker: 'x', headline: 'Uydurma', summary: '' },
         ],
       },
       [item('n1', 'tagesschau'), item('n2', 'DW Türkçe')],
@@ -27,6 +27,7 @@ describe('resolveDraft', () => {
     expect(stories).toEqual([
       {
         category: 'ALMANYA',
+        topic: 'konut-kira',
         kicker: 'Kira',
         headline: 'Başlık',
         summary: 'Özet metni',
@@ -37,7 +38,7 @@ describe('resolveDraft', () => {
   });
 
   it('caps the number of stories', () => {
-    const draft = { stories: Array.from({ length: 7 }, () => ({ sourceIds: ['n1'], category: 'DÜNYA' as const, kicker: 'k', headline: 'h', summary: 's' })) };
+    const draft = { stories: Array.from({ length: 7 }, () => ({ sourceIds: ['n1'], category: 'DÜNYA' as const, topic: 'dunya' as const, kicker: 'k', headline: 'h', summary: 's' })) };
     expect(resolveDraft(draft, [item('n1', 'BBC News')], 5)).toHaveLength(5);
   });
 });

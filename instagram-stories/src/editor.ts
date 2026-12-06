@@ -3,6 +3,7 @@ import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { config } from './config.ts';
 import type { NewsItem } from './feeds.ts';
+import { TOPICS, type Topic } from './images.ts';
 import { turkishDate } from './time.ts';
 
 export const CATEGORIES = ['BERLİN', 'ALMANYA', 'DÜNYA'] as const;
@@ -17,6 +18,10 @@ export interface Story {
   sources: string[];
   /** Original article links, shown in the Telegram preview for fact-checking. */
   links: string[];
+  /** Picks the background photo folder. Optional: manifests from before photos lack it. */
+  topic?: Topic;
+  /** Background photo, relative to assets/arkaplan/. None → typographic slide. */
+  image?: string;
 }
 
 const DraftSchema = z.object({
@@ -24,6 +29,7 @@ const DraftSchema = z.object({
     z.object({
       sourceIds: z.array(z.string()).describe('IDs of the input items (e.g. "n4") this story is based on'),
       category: z.enum(CATEGORIES),
+      topic: z.enum(TOPICS).describe('Topic folder for the background photo'),
       kicker: z.string().describe('Topic label in Turkish, one or two words'),
       headline: z.string(),
       summary: z.string(),
@@ -62,7 +68,8 @@ Biçim:
 - kicker: konuyu anlatan 1–2 kelime ("Ulaşım", "Kira", "Ukrayna").
 - headline: en fazla 70 karakter, tek cümle, sonunda nokta yok.
 - summary: en fazla 230 karakter, 1–2 cümle. Ne oldu ve okuru neden ilgilendiriyor.
-- category: Berlin ve Brandenburg için BERLİN, Almanya'nın geri kalanı ve federal siyaset için ALMANYA, Almanya dışı için DÜNYA.`;
+- category: Berlin ve Brandenburg için BERLİN, Almanya'nın geri kalanı ve federal siyaset için ALMANYA, Almanya dışı için DÜNYA.
+- topic: arka plan fotoğrafının konusu. Haberin asıl konusuna en uygun olanı seç: ulasim (BVG, S-Bahn, Deutsche Bahn, grev, trafik, havalimanı), konut-kira, ekonomi-fiyatlar (enflasyon, vergi, enerji, emeklilik), is-calisma (iş piyasası, maaş, Bürgergeld), goc-oturum (göç, oturum, vatandaşlık), saglik, egitim, siyaset-almanya (federal hükümet, Bundestag, seçimler), siyaset-berlin (Senato, belediyeler), polis-guvenlik (polis, yangın, mahkeme), hava-cevre (hava durumu, iklim), kultur-yasam, spor, dunya (Almanya dışı gelişmeler), berlin-genel ve almanya-genel (hiçbiri uymuyorsa).`;
 
 export async function writeStories(
   items: NewsItem[],
@@ -132,6 +139,7 @@ export function resolveDraft(draft: Draft, items: NewsItem[], count: number): St
     }
     stories.push({
       category: s.category,
+      topic: s.topic,
       kicker: tidy(s.kicker),
       headline: tidy(s.headline).replace(/\.$/, ''),
       summary: tidy(s.summary),

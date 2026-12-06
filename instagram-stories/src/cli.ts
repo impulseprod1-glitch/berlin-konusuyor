@@ -3,6 +3,7 @@ import { config } from './config.ts';
 import { runConnectionCheck } from './check.ts';
 import { prepareEdition, produce, publishEdition } from './edition.ts';
 import { requireEnv } from './env.ts';
+import { loadPool, pickImages } from './images.ts';
 import { renderSlides } from './render/render.ts';
 import { editionSlides } from './render/templates.ts';
 import { SAMPLE_STORIES } from './sample.ts';
@@ -78,9 +79,11 @@ async function main(): Promise<void> {
     }
 
     case 'preview': {
-      const stories = flag('--sample') ? SAMPLE_STORIES : null;
+      const pool = loadPool();
+      const sample = pickImages(SAMPLE_STORIES, pool, [], isoDate);
+      const stories = flag('--sample') ? SAMPLE_STORIES.map((s, i) => (sample[i] ? { ...s, image: sample[i] } : s)) : null;
       const rendered = stories
-        ? await renderSlides(editionSlides(stories, isoDate, 'Tasarım Örneği'))
+        ? await renderSlides(editionSlides(stories, isoDate, 'Tasarım Örneği', pickImages([{ category: 'BERLİN', topic: 'berlin-genel', kicker: '', headline: '', summary: '' }], pool, sample.filter((x): x is string => !!x), `${isoDate}:cover`)[0]))
         : (requireEnv('ANTHROPIC_API_KEY'), (await produce(isoDate, now)).rendered);
       mkdirSync('out', { recursive: true });
       for (const slide of rendered) {
