@@ -52,6 +52,8 @@ describe('pickImages', () => {
     }
     const tagged = pickImages([story('saglik', 'Vivantes kliniğinde grev')], pool, ['saglik/i.jpg'], 'x');
     expect(tagged).toEqual(['saglik/h@vivantes.jpg']);
+    const accented = [img('saglik/c@charite.jpg', ['charite'])];
+    expect(pickImages([story('saglik', 'Charité hastanesinde grev')], accented, [], 'x')).toEqual(['saglik/c@charite.jpg']);
   });
 
   it('is deterministic for a seed', () => {

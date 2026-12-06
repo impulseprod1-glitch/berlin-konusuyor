@@ -11,7 +11,8 @@ import type { Category } from './editor.ts';
  * File names may carry @tags, e.g. "hastane-girisi@vivantes.jpg": the photo
  * shows a real institution's name or logo, so it is only used when the story
  * names that institution. Otherwise a reader would take an unrelated story to
- * be about that hospital. A hyphen in a tag matches a space ("@deutsche-bahn").
+ * be about that hospital. A hyphen in a tag matches a space ("@deutsche-bahn");
+ * case and accents are ignored, so "@charite" matches "Charité".
  */
 
 export const TOPICS = [
@@ -64,7 +65,7 @@ export function loadPool(dir = POOL_DIR): PoolImage[] {
     }
     for (const file of files) {
       if (!/\.(jpe?g|png|webp)$/i.test(file)) continue;
-      const tags = [...file.matchAll(/@([\p{L}\d-]+)/gu)].map((m) => m[1]!.toLocaleLowerCase('tr').replace(/-/g, ' '));
+      const tags = [...file.matchAll(/@([\p{L}\d-]+)/gu)].map((m) => fold(m[1]!.replace(/-/g, ' ')));
       pool.push({ path: `${topic}/${file}`, topic, tags });
     }
   }
@@ -87,7 +88,7 @@ export interface Pickable {
 export function pickImages(stories: Pickable[], pool: PoolImage[], recent: string[], seed: string): (string | undefined)[] {
   const taken = new Set<string>();
   return stories.map((story, i) => {
-    const text = `${story.kicker} ${story.headline} ${story.summary}`.toLocaleLowerCase('tr');
+    const text = fold(`${story.kicker} ${story.headline} ${story.summary}`);
     const allowed = (img: PoolImage) => !taken.has(img.path) && img.tags.every((tag) => text.includes(tag));
 
     const topics = [story.topic, ...FALLBACK[story.category]].filter((t): t is Topic => t !== undefined);
@@ -109,6 +110,11 @@ export function pickImages(stories: Pickable[], pool: PoolImage[], recent: strin
 
 /** How many recently used photos the manifest remembers. */
 export const RECENT_LIMIT = 80;
+
+/** Lower case without accents: "Charité" → "charite", "İstanbul" → "istanbul". */
+function fold(text: string): string {
+  return text.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '');
+}
 
 function hash(text: string): number {
   let h = 2166136261;
