@@ -2,7 +2,8 @@ import { config } from './config.ts';
 import { writeStories, type Story } from './editor.ts';
 import { fetchFeeds } from './feeds.ts';
 import { loadPool, pickImages, RECENT_LIMIT } from './images.ts';
-import { GraphError, publishStory } from './instagram.ts';
+import { ContainerError, GraphError, publishStory } from './instagram.ts';
+import { videosIfMusic } from './music.ts';
 import { renderSlides, type RenderedSlide } from './render/render.ts';
 import { editionSlides } from './render/templates.ts';
 import * as storage from './storage.ts';
@@ -26,6 +27,10 @@ export interface Manifest {
   stories: Story[];
   /** Cover first, then one image per story. */
   imageUrls: string[];
+  /** Same slides as MP4 with background music; absent when no track is set up. */
+  videoUrls?: string[];
+  /** File name of the music track, for the preview. */
+  music?: string;
   failedFeeds: string[];
   /** Background photos of the last days, newest last, so they are not repeated soon. */
   recentImages?: string[];
@@ -97,14 +102,31 @@ async function uploadAll(key: string, rendered: RenderedSlide[]): Promise<string
   return Promise.all(rendered.map((slide) => storage.uploadImage(key, slide.name, slide.jpeg)));
 }
 
+interface Uploaded {
+  imageUrls: string[];
+  videoUrls?: string[];
+  music?: string;
+  musicIssue?: string;
+}
+
+/** Images always; music videos as well when a track is set up and encoding works. */
+async function uploadEdition(key: string, slot: string, rendered: RenderedSlide[]): Promise<Uploaded> {
+  const imageUrls = await uploadAll(key, rendered);
+  const music = await videosIfMusic(rendered, slot);
+  if (!music.videos) return { imageUrls, musicIssue: music.reason ?? undefined };
+  const videoUrls = await Promise.all(music.videos.map((v) => storage.uploadVideo(key, v.name, v.mp4)));
+  return { imageUrls, videoUrls, music: music.track.split('/').pop() };
+}
+
 export async function prepareEdition(edition: Edition, now: Date): Promise<Manifest> {
   const key = editionKey(edition);
   const { stories, rendered, failedFeeds, recentImages, coverImage } = await produce(edition, now);
+  const { musicIssue, ...uploaded } = await uploadEdition(key, edition.slot, rendered);
   const manifest: Manifest = {
     isoDate: edition.isoDate,
     preparedAt: new Date().toISOString(),
     stories,
-    imageUrls: await uploadAll(key, rendered),
+    ...uploaded,
     failedFeeds,
     recentImages,
     coverImage,
@@ -119,11 +141,29 @@ export async function prepareEdition(edition: Edition, now: Date): Promise<Manif
       publishTime: timeLabel(edition),
       stories,
       failedFeeds,
-      warnings: rendered.filter((r) => r.overflow.length > 0).map((r) => `${r.name}: metin kutuya sığmadı`),
-    }),
+      warnings: [
+        ...rendered.filter((r) => r.overflow.length > 0).map((r) => `${r.name}: metin kutuya sığmadı`),
+        ...(musicIssue ? [`Müzik eklenemedi, resim olarak yayınlanacak: ${musicIssue}`] : []),
+      ],
+    }) + (manifest.music ? `\n\n🎵 Müzik: ${manifest.music} (story'ler sesli video olarak yayınlanacak)` : ''),
   );
   console.log(`Prepared ${stories.length} stories for ${key}`);
   return manifest;
+}
+
+/**
+ * The music video when there is one; if Instagram rejects it before anything
+ * went live, the silent image keeps the edition complete.
+ */
+async function publishSlide(imageUrl: string, videoUrl: string | undefined): Promise<string> {
+  if (!videoUrl) return publishStory({ image: imageUrl });
+  try {
+    return await publishStory({ video: videoUrl });
+  } catch (err) {
+    if (!(err instanceof ContainerError) || err.isAuth) throw err;
+    console.warn(`Video story rejected (${err.message}) – publishing the image instead`);
+    return publishStory({ image: imageUrl });
+  }
 }
 
 export async function publishEdition(edition: Edition, opts: { immediate: boolean }): Promise<void> {
@@ -165,11 +205,12 @@ export async function publishEdition(edition: Edition, opts: { immediate: boolea
     return;
   }
 
-  let imageUrls = manifest.imageUrls;
+  let { imageUrls, videoUrls } = manifest;
   if (decision.removed.length > 0) {
     // Removing a story changes the cover list and every "02 / 05" counter.
     const kept = manifest.stories.filter((_, i) => !decision.removed.includes(i + 1));
-    imageUrls = await uploadAll(key, await renderSlides(slides(kept, edition, manifest.coverImage)));
+    const rendered = await renderSlides(slides(kept, edition, manifest.coverImage));
+    ({ imageUrls, videoUrls } = await uploadEdition(key, edition.slot, rendered));
     console.log(`Re-rendered without stories ${decision.removed.join(', ')}`);
   }
 
@@ -177,7 +218,7 @@ export async function publishEdition(edition: Edition, opts: { immediate: boolea
     const marker = `state-published-${pad(i)}`;
     if (await storage.exists(key, marker)) continue;
     try {
-      const mediaId = await publishStory(url);
+      const mediaId = await publishSlide(url, videoUrls?.[i]);
       await storage.saveJson(key, marker, { mediaId, at: new Date().toISOString() });
       console.log(`Published slide ${i + 1}/${imageUrls.length}: ${mediaId}`);
     } catch (err) {
