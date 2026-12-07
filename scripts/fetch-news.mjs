@@ -493,30 +493,36 @@ async function fetchWeather() {
 }
 
 /**
- * Another job writes news into Firestore with German titles only. Copy our
- * Turkish title/summary/category onto the docs with the same source URL so the
- * site shows Turkish; nothing else in those docs is touched.
+ * The live site reads Firestore `news`. Another job writes German-only items
+ * there (other source URLs, so they can't be matched). Write our Turkish-edited
+ * articles as their own docs; the site prefers docs that carry `title_tr`.
  */
 async function syncTurkishToFirestore(articles) {
   if (!fcmApp) return;
   const db = admin.firestore();
-  let updated = 0;
+  const { createHash } = await import('node:crypto');
+  let written = 0;
   for (const a of articles) {
     if (!a.url || !a.title_tr) continue;
     try {
-      const snap = await db.collection('news').where('url', '==', a.url).limit(5).get();
-      for (const d of snap.docs) {
-        const patch = { title_tr: a.title_tr };
-        if (a.summary_tr) patch.summary_tr = a.summary_tr;
-        if (a.category) patch.category = a.category;
-        await d.ref.update(patch);
-        updated++;
-      }
+      const id = `bk-${createHash('sha1').update(a.url).digest('hex').slice(0, 20)}`;
+      await db.collection('news').doc(id).set({
+        title: a.title || a.title_tr,
+        title_tr: a.title_tr,
+        summary_tr: a.summary_tr || a.title_tr,
+        content: a.description || '',
+        category: a.category || 'gundem',
+        url: a.url,
+        source: a.source || '',
+        date: a.date || new Date().toISOString(),
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      }, { merge: true });
+      written++;
     } catch (err) {
-      console.warn(`  ⚠️ Firestore eşitleme (${a.url}): ${err.message}`);
+      console.warn(`  ⚠️ Firestore yazma (${a.url}): ${err.message}`);
     }
   }
-  console.log(`  ✅ ${updated} Firestore haberi Türkçeleştirildi`);
+  console.log(`  ✅ ${written} Türkçe haber Firestore'a yazıldı`);
 }
 
 async function main() {

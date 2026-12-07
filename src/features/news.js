@@ -233,7 +233,9 @@ export async function loadNews() {
       if (firestoreNews.length === 0) {
         fetchFallbackNews();
       } else {
-        globalNews = firestoreNews;
+        // Prefer items our news job translated; another feed writes German-only ones.
+        const turkish = firestoreNews.filter((a) => a.title_tr);
+        globalNews = turkish.length >= 6 ? turkish : firestoreNews;
         renderNews(globalNews);
         renderTicker(globalNews);
         if (window.initBerlinPulse) window.initBerlinPulse(globalNews);
