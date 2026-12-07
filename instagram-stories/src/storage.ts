@@ -35,14 +35,22 @@ export async function bucketReachable(): Promise<boolean> {
 }
 
 export async function uploadImage(isoDate: string, name: string, jpeg: Buffer): Promise<string> {
+  return upload(isoDate, name, jpeg, 'jpg', 'image/jpeg');
+}
+
+export async function uploadVideo(isoDate: string, name: string, mp4: Buffer): Promise<string> {
+  return upload(isoDate, name, mp4, 'mp4', 'video/mp4');
+}
+
+async function upload(isoDate: string, name: string, data: Buffer, ext: string, contentType: string): Promise<string> {
   // A fresh name per upload: a re-rendered slide never reuses a cached URL.
-  const path = `${dir(isoDate)}${name}-${randomUUID().slice(0, 8)}.jpg`;
+  const path = `${dir(isoDate)}${name}-${randomUUID().slice(0, 8)}.${ext}`;
   const token = randomUUID();
   await bucket()
     .file(path)
-    .save(jpeg, {
+    .save(data, {
       resumable: false,
-      contentType: 'image/jpeg',
+      contentType,
       metadata: { cacheControl: 'public, max-age=86400', metadata: { firebaseStorageDownloadTokens: token } },
     });
   return `https://firebasestorage.googleapis.com/v0/b/${BUCKET}/o/${encodeURIComponent(path)}?alt=media&token=${token}`;

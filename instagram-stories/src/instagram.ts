@@ -60,29 +60,56 @@ async function retrying<T>(what: string, fn: () => Promise<T>, attempts = 3): Pr
   }
 }
 
-async function waitUntilReady(containerId: string): Promise<void> {
-  for (let i = 0; i < 30; i++) {
+/**
+ * Thrown before anything was published (container failed or never became
+ * ready), so publishing the same slide another way cannot post it twice.
+ */
+export class ContainerError extends GraphError {
+  constructor(message: string, code?: number, status?: number) {
+    super(message, code, status);
+    this.name = 'ContainerError';
+  }
+}
+
+async function waitUntilReady(containerId: string, attempts: number, everyMs: number): Promise<void> {
+  for (let i = 0; i < attempts; i++) {
     const { status_code } = await graph<{ status_code?: string }>('GET', `/${containerId}`, { fields: 'status_code' });
     if (status_code === 'FINISHED') return;
     if (status_code === 'ERROR' || status_code === 'EXPIRED') {
-      throw new GraphError(`Story container ${containerId} ended in status ${status_code}`);
+      throw new ContainerError(`Story container ${containerId} ended in status ${status_code}`);
     }
-    await sleep(3_000);
+    await sleep(everyMs);
   }
-  throw new GraphError(`Story container ${containerId} was not ready after 90 s`);
+  throw new ContainerError(`Story container ${containerId} was not ready after ${(attempts * everyMs) / 1000} s`);
 }
 
-/** Publishes one story image and returns the Instagram media id. */
-export async function publishStory(imageUrl: string): Promise<string> {
+export type StoryMedia = { image: string } | { video: string };
+
+async function createContainer(igUser: string, m: StoryMedia): Promise<string> {
+  const source: Record<string, string> = 'video' in m ? { video_url: m.video } : { image_url: m.image };
+  try {
+    const container = await retrying('Create story container', () =>
+      graph<{ id: string }>('POST', `/${igUser}/media`, { ...source, media_type: 'STORIES' }),
+    );
+    // Instagram transcodes videos first; that takes far longer than fetching an image.
+    if ('video' in m) await waitUntilReady(container.id, 60, 5_000);
+    else await waitUntilReady(container.id, 30, 3_000);
+    return container.id;
+  } catch (err) {
+    if (err instanceof ContainerError || !(err instanceof GraphError) || err.isAuth) throw err;
+    throw new ContainerError(err.message, err.code, err.status);
+  }
+}
+
+/** Publishes one story (image, or video with sound) and returns the Instagram media id. */
+export async function publishStory(media: StoryMedia | string): Promise<string> {
+  const m: StoryMedia = typeof media === 'string' ? { image: media } : media;
   const igUser = env('IG_USER_ID');
-  const container = await retrying('Create story container', () =>
-    graph<{ id: string }>('POST', `/${igUser}/media`, { image_url: imageUrl, media_type: 'STORIES' }),
-  );
-  await waitUntilReady(container.id);
+  const creationId = await createContainer(igUser, m);
   // Only rate-limit errors are retried here: a timeout after a successful
   // publish would otherwise post the same story twice.
   const published = await retrying('Publish story', () =>
-    graph<{ id: string }>('POST', `/${igUser}/media_publish`, { creation_id: container.id }),
+    graph<{ id: string }>('POST', `/${igUser}/media_publish`, { creation_id: creationId }),
   );
   return published.id;
 }
