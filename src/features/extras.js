@@ -116,6 +116,13 @@ export function initChatbot() {
 }
 
 // ── Polls ─────────────────
+// An empty or broken poll makes the page look abandoned, so the section only
+// shows while there is a question to answer.
+function hidePollSection() {
+  const section = document.getElementById('anket');
+  if (section) section.hidden = true;
+}
+
 export async function initPolls() {
   const pollQuestionEl = document.getElementById('pollQuestion');
   const pollOptionsEl = document.getElementById('pollOptions');
@@ -130,7 +137,7 @@ export async function initPolls() {
     const querySnapshot = await getDocs(q);
 
     if (querySnapshot.empty) {
-      pollQuestionEl.innerText = "Şu an aktif bir anket bulunmuyor.";
+      hidePollSection();
       return;
     }
 
@@ -153,7 +160,7 @@ export async function initPolls() {
 
   } catch (error) {
     console.error("Poll error:", error);
-    pollQuestionEl.innerText = "Anket yüklenirken bir hata oluştu.";
+    hidePollSection();
   }
 }
 
@@ -464,7 +471,7 @@ export function initTiltEffects() {
 }
 
 export function initCounters() {
-  const counters = document.querySelectorAll('.stat-number');
+  const counters = document.querySelectorAll('.stat-number[data-target]');
   if (!counters.length) return;
 
   function animateCounter(el) {
@@ -490,7 +497,7 @@ export function initCounters() {
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
-        const nums = entry.target.querySelectorAll('.stat-number');
+        const nums = entry.target.querySelectorAll('.stat-number[data-target]');
         nums.forEach((el, i) => setTimeout(() => animateCounter(el), i * 200));
         observer.unobserve(entry.target);
       }
