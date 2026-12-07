@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import { startFrom, stepsBetween } from '../src/scheduler.ts';
+
+const at = (iso: string) => new Date(iso);
+const brief = (from: string, until: string) =>
+  stepsBetween(at(from), at(until)).map((s) => `${s.at.toISOString().slice(0, 16)} ${s.name} ${s.edition.slot} ${s.workflow}`);
+
+describe('scheduler steps', () => {
+  it('starts a winter evening edition on time (19:30 CET = 18:30 UTC)', () => {
+    expect(brief('2026-12-07T13:00:00Z', '2026-12-07T18:15:00Z')).toEqual([
+      '2026-12-07T17:35 prepare aksam stories-prepare.yml',
+      '2026-12-07T18:10 publish aksam stories-publish.yml',
+    ]);
+  });
+
+  it('covers the morning, the weekend hour and summer time', () => {
+    // Saturday 09:30 CET
+    expect(brief('2026-12-05T06:00:00Z', '2026-12-05T11:00:00Z')).toEqual([
+      '2026-12-05T07:35 prepare sabah stories-prepare.yml',
+      '2026-12-05T08:10 publish sabah stories-publish.yml',
+      '2026-12-05T09:00 publish retry sabah stories-publish.yml',
+    ]);
+    // Monday 07:30 CEST
+    expect(brief('2026-07-06T04:00:00Z', '2026-07-06T05:15:00Z')).toEqual([
+      '2026-07-06T04:35 prepare sabah stories-prepare.yml',
+      '2026-07-06T05:10 publish sabah stories-publish.yml',
+    ]);
+  });
+
+  it('lists every step of a day exactly once across midnight', () => {
+    const steps = stepsBetween(at('2026-12-07T12:00:00Z'), at('2026-12-08T12:00:00Z'));
+    expect(steps).toHaveLength(6);
+    expect(new Set(steps.map((s) => s.at.getTime())).size).toBe(6);
+    expect(steps.map((s) => s.edition.isoDate)).toEqual(['2026-12-07', '2026-12-07', '2026-12-07', '2026-12-08', '2026-12-08', '2026-12-08']);
+  });
+
+  it('lets consecutive runs hand over without gaps or repeats', () => {
+    const a = stepsBetween(at('2026-12-07T15:00:00Z'), at('2026-12-07T18:10:00Z'));
+    const b = stepsBetween(at('2026-12-07T18:10:00Z'), at('2026-12-07T23:00:00Z'));
+    expect(a.map((s) => s.name)).toEqual(['prepare', 'publish']);
+    expect(b.map((s) => s.name)).toEqual(['publish retry']);
+  });
+});
+
+describe('scheduler start', () => {
+  const now = at('2026-12-07T18:00:00Z');
+
+  it('continues where the previous run stopped', () => {
+    expect(startFrom(now, at('2026-12-07T17:58:00Z'))).toEqual(at('2026-12-07T17:58:00Z'));
+  });
+
+  it('drops steps whose windows have long closed', () => {
+    expect(startFrom(now, at('2026-12-07T10:00:00Z'))).toEqual(at('2026-12-07T16:30:00Z'));
+  });
+
+  it('catches up only a few minutes on a fresh start', () => {
+    expect(startFrom(now)).toEqual(at('2026-12-07T17:45:00Z'));
+  });
+});

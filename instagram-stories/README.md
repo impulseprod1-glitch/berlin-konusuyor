@@ -22,34 +22,28 @@ Saatler `src/config.ts` → `editions` içinde. Takipçilerin hangi saatlerde
 çevrimiçi olduğunu görmek için *Actions* → „Stories: audience report" çalıştır;
 saatleri ara ara bu veriye göre güncelle.
 
-## Zamanlayıcı (cron-job.org)
+## Zamanlayıcı
 
-GitHub'ın kendi zamanlayıcısı (cron) yoğunlukta çalıştırmaları atlıyor, bazı
-günler hiç başlatmıyor. Bu yüzden iş akışlarını ücretsiz
-[cron-job.org](https://cron-job.org) GitHub API üzerinden tam saatinde başlatıyor.
-Workflow dosyalarındaki cron'lar yedek olarak duruyor. Çift çalışma zararsız:
-hazır bülten tekrar hazırlanmaz, yayınlanan story tekrar yayınlanmaz.
+GitHub bu repodaki cron çalıştırmalarını saatlerce geç başlatıyor. Bu yüzden
+bültenleri **„Stories: scheduler"** workflow'u başlatır: bir sonraki adıma kadar
+bekler, ilgili workflow'u dakikasında GitHub API ile tetikler, 5 saat sonra da
+kendi yerine yenisini başlatır. Kişisel token ya da dış servis gerekmez; public
+repoda Actions dakikaları ücretsizdir.
 
-| İş | Saat (Europe/Berlin, her gün) | Workflow | Gövde |
-| --- | --- | --- | --- |
-| Stories prepare | 06:40, 08:40, 18:40 | `stories-prepare.yml` | `{"ref":"main","inputs":{"scheduled":"true"}}` |
-| Stories publish | 07:05, 09:05, 19:05 | `stories-publish.yml` | `{"ref":"main"}` |
+| Adım | Ne zaman (yayın saatine göre) | Workflow |
+| --- | --- | --- |
+| Hazırla + Telegram önizlemesi | 55 dk önce (06:35 / hafta sonu 08:35 / 18:35) | `stories-prepare.yml` |
+| Yayınla (yayın saatini kendisi bekler) | 20 dk önce | `stories-publish.yml` |
+| Yedek yayın denemesi | 30 dk sonra | `stories-publish.yml` |
 
-Her saatte kod, Berlin saatine bakıp o an hangi bültenin sırası olduğuna karar
-verir; sırası olmayan çalıştırma hemen „skipping" deyip biter. Hafta içi
-09:05'teki publish, sabah bülteni bir sebeple çıkmadıysa ikinci denemedir.
+Çift çalışma zararsız: hazır bülten tekrar hazırlanmaz, yayınlanan story tekrar
+yayınlanmaz. Prepare başarısız olursa publish bülteni kendisi hazırlar.
 
-İstek ayarları (iki iş için aynı, yalnız URL'deki dosya adı ve gövde değişir):
-
-- URL: `https://api.github.com/repos/impulseprod1-glitch/berlin-konusuyor/actions/workflows/<dosya>/dispatches`
-- Yöntem: `POST`
-- Başlıklar: `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`,
-  `X-GitHub-Api-Version: 2022-11-28`, `Content-Type: application/json`
-- Başarılı yanıt: `204 No Content`
-
-Token: repo sahibinin hesabında *Settings → Developer settings → Fine-grained
-tokens*; yalnız bu repo, izin *Actions: Read and write*. Süresi dolunca yenisini
-oluşturup iki işteki `Authorization` başlığını güncelle.
+- **Başlatmak (bir kez):** *Actions → Stories: scheduler → Run workflow* (alanı boş bırak).
+- **Durdurmak:** *Actions → Stories: scheduler → ⋯ → Disable workflow*.
+- Zincir bir sebeple koparsa workflow'daki yedek cron onu yeniden başlatır.
+- Prepare/publish dosyalarındaki cron'lar da yedek olarak duruyor; sırası
+  olmayan çalıştırma „skipping" deyip biter.
 
 ## Telegram komutları
 
@@ -153,9 +147,10 @@ Hepsi `src/config.ts` içinde: yayın saati, haber sayısı, haber kaynakları, 
 Görsel tasarım `src/render/templates.ts` içinde. Editoryal kurallar (seçim,
 doğruluk, dil) `src/editor.ts` içindeki sistem promptunda.
 
-Yayın saatini değiştirirsen cron-job.org'daki saatleri ve yedek olarak kök
-dizindeki `.github/workflows/stories-*.yml` cron saatlerini de kaydır: hazırlık
-yayından ~50 dakika önce, publish ~25 dakika önce başlamalı.
+Yayın saatini değiştirirsen zamanlayıcı yeni saate kendiliğinden uyar. Yedek
+olarak kök dizindeki `.github/workflows/stories-prepare.yml` ve
+`stories-publish.yml` cron saatlerini de kaydır: hazırlık yayından ~50 dakika
+önce, publish ~25 dakika önce.
 
 ## Maliyet
 
@@ -188,5 +183,5 @@ yayından ~50 dakika önce, publish ~25 dakika önce başlamalı.
 | ❌ „Instagram token geçersiz" | Token iptal edilmiş ya da süresi dolmuş → yeni token oluştur, `IG_ACCESS_TOKEN`'ı güncelle. |
 | ⚠️ „Okunamayan kaynak: …" | Bir RSS akışı geçici olarak yanıt vermiyor. Diğer kaynaklarla devam edilir. Kalıcıysa URL'yi `config.ts`'de düzelt. |
 | Önizleme geç geliyor | GitHub zamanlanmış görevleri bazen 10–20 dakika geç başlatıyor. Yayın yine zamanında çıkar; önizleme geç gelirse kontrol penceresi en az 10 dakika olur. |
-| Bülten hiç çıkmadı, Actions'ta çalıştırma yok | Zamanlayıcı tetiklemedi. cron-job.org'da işin geçmişine bak; `401` token'ın süresi dolmuş demektir. |
+| Bülten hiç çıkmadı, Actions'ta çalıştırma yok | Zamanlayıcı çalışmıyor. *Actions → Stories: scheduler*: çalışan bir run yoksa *Run workflow* ile yeniden başlat; workflow devre dışıysa etkinleştir. |
 | Hiç önizleme gelmedi | *Actions* sekmesinde „Stories: prepare" çalıştı mı? Publish adımı hazır bülten bulamazsa onu kendisi hazırlar ve 10 dakika bekler. |
