@@ -122,8 +122,6 @@
   </div>
 
   <!-- ═══════════════ CURSOR GLOW ═══════════════ -->
-  <div class="cursor-glow" id="cursorGlow"></div>
-  <div class="cursor-ring" id="cursorRing"></div>
 
   <!-- ═══════════════ NAVBAR ═══════════════ -->
   <nav class="navbar" id="navbar">
@@ -258,15 +256,8 @@
             </div>
           </div>
 
-          <div class="horizontal-flow-wrapper">
-            <div class="news-horizontal-track" id="newsEngine">
-              <!-- JS tarafından metin odaklı haber blokları buraya basılacak -->
-            </div>
-            <div class="horizontal-nav-hint">
-              <span><i class="fas fa-arrow-left"></i> Kaydır</span>
-              <span>Sürükle <i class="fas fa-arrow-right"></i></span>
-            </div>
-          </div>
+          <div class="news-grid" id="newsEngine" aria-live="polite"></div>
+          <button type="button" class="news-more-btn" id="newsMore" hidden>Daha fazla haber</button>
         </div>
 
         <!-- RIGHT COLUMN: SHORTS & AI PULSE -->
@@ -275,7 +266,7 @@
           <!-- GÜNÜN YORUMU (SHORTS) WIDGET -->
           <div class="shorts-widget glass-panel" id="roportajlar">
             <div class="widget-header">
-              <div class="live-badge"><span class="pulsate-dot"></span> LIVE GÜNDEM</div>
+              <div class="live-badge"><span class="pulsate-dot"></span> GÜNÜN YORUMU</div>
             </div>
             <div class="shorts-phone-frame">
               <div class="yt-embed" data-youtube-src="https://www.youtube-nocookie.com/embed/videoseries?list=UUfTS80Ba1ZPzMlzsszGJ-_A" data-title="Berlin Konuşuyor - Günün Yorumu"></div>
@@ -348,7 +339,7 @@
       </div>
       <div class="bento-grid reveal">
         <a href="https://www.berlin.de/special/immobilien-und-wohnen/" target="_blank" rel="noopener" class="bento-item bento-large group" aria-label="Berlin Ev Bulma Rehberi">
-          <div class="bento-bg" style="background-image: url('/img/stock/photo-1599946347371-68eb71b16afc.jpg');" loading="lazy" role="img" aria-label="Berlin'de tipik bir bina ve sokak görünümü"></div>
+          <div class="bento-bg" style="background-image: url('/img/site/guide-housing.webp');" role="img" aria-label="Berlin'de tipik bir bina ve sokak görünümü"></div>
           <div class="bento-content">
             <div class="bento-icon"><i class="fas fa-home"></i></div>
             <h3 class="bento-title" data-i18n="guide_housing">Ev Bulma</h3>
@@ -356,15 +347,15 @@
           </div>
         </a>
         <a href="https://service.berlin.de/dienstleistungen/" target="_blank" rel="noopener" class="bento-item bento-tall group" aria-label="Berlin Resmi İşlemler Rehberi">
-          <div class="bento-bg" style="background-image: url('/img/stock/photo-1560969184-10fe8719e047.jpg');" role="img" aria-label="Berlin'in resmi binaları ve Türk konsolosluğu"></div>
+          <div class="bento-bg" style="background-image: url('/img/site/guide-official.webp');" role="img" aria-label="Berlin'in resmi binaları ve Türk konsolosluğu"></div>
           <div class="bento-content">
             <div class="bento-icon"><i class="fas fa-file-signature"></i></div>
             <h3 class="bento-title" data-i18n="guide_official">Resmi İşlemler</h3>
             <p class="bento-desc" data-i18n="guide_official_desc">Anmeldung, vize, çalışma izni ve vatandaşlık süreçleri.</p>
           </div>
         </a>
-        <a href="#etkinlikler" class="bento-item group">
-          <div class="bento-bg" style="background-color: var(--accent);"></div>
+        <a href="https://www.berlin.de/events/" target="_blank" rel="noopener" class="bento-item bento-tall group" aria-label="Berlin etkinlik takvimi">
+          <div class="bento-bg" style="background-image: url('/img/site/guide-events.webp');" role="img" aria-label="Akşam ışıklarında Berlin Filarmoni binası"></div>
           <div class="bento-content">
             <div class="bento-icon"><i class="fas fa-calendar-alt"></i></div>
             <h3 class="bento-title" data-i18n="guide_events">Etkinlikler</h3>
@@ -372,15 +363,15 @@
           </div>
         </a>
         <a href="https://www.bvg.de/en" target="_blank" rel="noopener" class="bento-item bento-wide group" aria-label="Berlin Ulaşım Rehberi">
-          <div class="bento-bg" style="background-color: var(--card-bg);"></div>
+          <div class="bento-bg" style="background-image: url('/img/site/guide-transport.webp');" role="img" aria-label="Alexanderplatz'ta sarı tramvay"></div>
           <div class="bento-content">
             <div class="bento-icon"><i class="fas fa-train"></i></div>
             <h3 class="bento-title" data-i18n="guide_transport">Ulaşım</h3>
             <p class="bento-desc" data-i18n="guide_transport_desc">U-Bahn, S-Bahn bilet çeşitleri ve rotalar.</p>
           </div>
         </a>
-        <a href="#is-ilanlari" class="bento-item group">
-          <div class="bento-bg" style="background-color: var(--card-bg);"></div>
+        <a href="#is-ilanlari" class="bento-item group" aria-label="Berlin İş İlanları">
+          <div class="bento-bg" style="background-image: url('/img/site/guide-jobs.webp');" role="img" aria-label="Sabah saatlerinde Berlin'de ofis kulesi"></div>
           <div class="bento-content">
             <div class="bento-icon"><i class="fas fa-briefcase"></i></div>
             <h3 class="bento-title" data-i18n="guide_jobs">İş Bulmak</h3>
@@ -388,7 +379,7 @@
           </div>
         </a>
         <a href="#berlinMap" class="bento-item group" aria-label="Berlin Yeme İçme Rehberi">
-          <div class="bento-bg" style="background-image: url('/img/stock/photo-1555396273-367ea4eb4db5.jpg');" role="img" aria-label="Berlin'de popüler bir restoran ve yemek masası"></div>
+          <div class="bento-bg" style="background-image: url('/img/site/guide-food.webp');" role="img" aria-label="Berlin'de popüler bir restoran ve yemek masası"></div>
           <div class="bento-content">
             <div class="bento-icon"><i class="fas fa-utensils"></i></div>
             <h3 class="bento-title">Yeme & İçme</h3>

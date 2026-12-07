@@ -1,4 +1,4 @@
-import { CATEGORY_IMAGES, PLACEHOLDER_IMG } from './news.js';
+import { CATEGORY_IMAGES, PLACEHOLDER_IMG, getNewsImage, headline } from './news.js';
 
 /**
  * Berlin Pulse (Şehrin Nabzı) özelliğini başlatır.
@@ -16,8 +16,8 @@ export function initBerlinPulse(articles) {
   articles.slice(0, 5).forEach((article, idx) => {
     pulseItems.push({
       id: article.id || `news-${idx}`,
-      label: article.title.substring(0, 15) + '...',
-      img: article.image || CATEGORY_IMAGES[article.category] || PLACEHOLDER_IMG,
+      label: headline(article).slice(0, 15) + '…',
+      img: getNewsImage(article),
       action: () => {
         if (window.openNewsModal) window.openNewsModal(articles.indexOf(article));
       },
@@ -33,7 +33,7 @@ export function initBerlinPulse(articles) {
     pulseItems.push({
       id: `cat-${cat}`,
       label: translateCategory(cat),
-      img: CATEGORY_IMAGES[cat] || PLACEHOLDER_IMG,
+      img: (CATEGORY_IMAGES[cat] || CATEGORY_IMAGES.default)[0] || PLACEHOLDER_IMG,
       action: () => {
         const filterBtn = document.querySelector(`.filter-btn[data-category="${cat}"]`);
         if (filterBtn) {
