@@ -492,6 +492,33 @@ async function fetchWeather() {
   }
 }
 
+/**
+ * Another job writes news into Firestore with German titles only. Copy our
+ * Turkish title/summary/category onto the docs with the same source URL so the
+ * site shows Turkish; nothing else in those docs is touched.
+ */
+async function syncTurkishToFirestore(articles) {
+  if (!fcmApp) return;
+  const db = admin.firestore();
+  let updated = 0;
+  for (const a of articles) {
+    if (!a.url || !a.title_tr) continue;
+    try {
+      const snap = await db.collection('news').where('url', '==', a.url).limit(5).get();
+      for (const d of snap.docs) {
+        const patch = { title_tr: a.title_tr };
+        if (a.summary_tr) patch.summary_tr = a.summary_tr;
+        if (a.category) patch.category = a.category;
+        await d.ref.update(patch);
+        updated++;
+      }
+    } catch (err) {
+      console.warn(`  ⚠️ Firestore eşitleme (${a.url}): ${err.message}`);
+    }
+  }
+  console.log(`  ✅ ${updated} Firestore haberi Türkçeleştirildi`);
+}
+
 async function main() {
   await fetchWeather();
   console.log('╔═══════════════════════════════════════╗');
@@ -564,6 +591,10 @@ async function main() {
 
   writeFileSync(DATA_PATH, JSON.stringify(output, null, 2), 'utf-8');
   console.log(`\n💾 Kaydedildi: ${DATA_PATH}`);
+
+  // The live site reads Firestore `news`; give those docs our Turkish text.
+  console.log('\n🔁 Katman 5.5: Firestore Türkçe başlık eşitleme...');
+  await syncTurkishToFirestore(allArticles);
 
   // Katman 6: SEO Dosyaları
   generateSitemap(allArticles);
