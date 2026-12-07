@@ -1,4 +1,4 @@
-import { db, auth, collection, query, orderBy, onSnapshot, setDoc, doc, serverTimestamp, deleteDoc } from '../firebase-config.js';
+import { db, auth, collection, query, orderBy, limit, onSnapshot, setDoc, doc, serverTimestamp, deleteDoc } from '../firebase-config.js';
 import { translations, currentLang } from '../utils/i18n.js';
 import { renderAIDashboard } from './dashboard.js';
 
@@ -87,6 +87,15 @@ export function getTimeAgo(isoDate) {
 export let currentEngineIndex = 0;
 export let currentEngineArticles = [];
 
+const CATEGORY_LABELS = { politics: 'Siyaset', economy: 'Ekonomi', culture: 'Kültür', lifestyle: 'Yaşam', berlin: 'Berlin', almanya: 'Almanya' };
+const categoryLabel = (c) => CATEGORY_LABELS[c] || 'Gündem';
+
+// Feed text is third-party: never let it become markup.
+const escapeHtml = (text) => String(text ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+/** The Turkish headline when the news job translated it, otherwise the original. */
+export const headline = (a) => a.title_tr || a.summary_tr || a.title || '';
+
 export function renderNews(articles, category = 'all') {
   const dashboardContainer = document.getElementById('newsEngine') || document.getElementById('newsGrid');
   const premiumContainer = document.getElementById('premiumNewsEngine');
@@ -107,17 +116,17 @@ export function renderNews(articles, category = 'all') {
     : dashboardArticles;
 
   dashboardContainer.innerHTML = tickerArticles.map((article, idx) => {
-    const rawTitle = article.summary_tr || article.title || '';
+    const rawTitle = escapeHtml(headline(article));
     const globalIdx = globalNews.indexOf(article);
     
     return `
       <article class="text-news-block reveal" data-action="open-news" data-index="${globalIdx}">
         <div class="text-news-top">
-          <span class="text-news-category">${article.category || 'GÜNDEM'}</span>
+          <span class="text-news-category">${categoryLabel(article.category)}</span>
           <h3 class="text-news-title">${rawTitle}</h3>
         </div>
         <div class="text-news-footer">
-          <span class="text-news-source">${article.source}</span>
+          <span class="text-news-source">${escapeHtml(article.source)}</span>
           <a href="#" class="text-news-action">Oku <i class="fas fa-chevron-right"></i></a>
         </div>
       </article>
@@ -135,7 +144,7 @@ export function renderNews(articles, category = 'all') {
   }
 
   if (countSpan) {
-    countSpan.textContent = `Berlin Rehberi: ${filtered.length} Aktif Gelişme`;
+    countSpan.textContent = `${filtered.length} haber`;
   }
 
   // Re-observe
@@ -222,7 +231,7 @@ export function renderTicker(articles) {
   if (!ticker || !articles.length) return;
 
   const items = [...articles, ...articles].map((a, i) => `
-    <span class="ticker-item" data-action="open-news" data-index="${i % articles.length}">${a.summary_tr || a.title}</span>
+    <span class="ticker-item" data-action="open-news" data-index="${i % articles.length}">${escapeHtml(headline(a))}</span>
   `).join('');
 
   ticker.innerHTML = items;
@@ -266,7 +275,8 @@ export async function loadNews() {
       fetchFallbackNews();
     }, 5000);
 
-    const q = query(collection(db, "news"), orderBy("date", "desc"));
+    // The page shows a few dozen items; the collection keeps every item ever imported.
+    const q = query(collection(db, "news"), orderBy("date", "desc"), limit(40));
 
     onSnapshot(q, async (snapshot) => {
       if (newsLoadingTimeout) clearTimeout(newsLoadingTimeout);
@@ -331,7 +341,7 @@ export async function toggleBookmark(index, btnEl) {
     if (isBookmarking) {
       await setDoc(bookmarkRef, {
         userId: auth.currentUser.uid,
-        title: article.summary_tr || article.title,
+        title: headline(article),
         source: article.source || 'Haber',
         dateAdded: serverTimestamp()
       });
@@ -346,7 +356,7 @@ export async function toggleBookmark(index, btnEl) {
 // ── Dynamic SEO Update ──
 function updateNewsMeta(article) {
   if (!article) return;
-  const title = article.summary_tr || article.title;
+  const title = headline(article);
   const desc = (article.content || title).substring(0, 160);
   const img = getNewsImage(article);
   const url = `https://berlinkonusuyor.com/#!news/${article.id || ''}`;
@@ -414,10 +424,10 @@ window.openNewsModal = (index) => {
   window.history.pushState(null, null, `#!news/${newsId}`);
 
   // UI Güncelleme
-  document.getElementById('newsModalTitle').innerText = article.summary_tr || article.title;
+  document.getElementById('newsModalTitle').innerText = headline(article);
   document.getElementById('newsModalSource').innerText = article.source || 'Berlin Konuşuyor';
   document.getElementById('newsModalDate').innerText = formatDate(article.date);
-  document.getElementById('newsModalDesc').innerHTML = article.content || article.summary_tr || article.title;
+  document.getElementById('newsModalDesc').innerHTML = article.content || escapeHtml(article.summary_tr || article.description || article.title);
   document.getElementById('newsModalImg').style.backgroundImage = `url('${getNewsImage(article)}')`;
   
   if (linkBtn) linkBtn.href = article.url || '#';

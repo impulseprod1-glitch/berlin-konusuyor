@@ -35,23 +35,26 @@
   animation: shimmer 2s infinite linear;
 }
 
-/* ── Reveal Animations (Scroll Observer) ──── */
-.reveal {
+/* ── Reveal Animations (Scroll Observer) ────
+   Content is hidden for the entrance animation only when scripts run (the
+   `js` class is set in <head>) and the visitor allows motion; otherwise it
+   simply shows. Previews, crawlers and slow phones never see blank sections. */
+.js .reveal {
   opacity: 0;
   transform: translateY(30px);
   transition: all 0.8s var(--ease);
 }
-.reveal-small {
+.js .reveal-small {
   opacity: 0;
   transform: translateY(15px);
   transition: all 0.6s var(--ease);
 }
-.reveal-left {
+.js .reveal-left {
   opacity: 0;
   transform: translateX(-40px);
   transition: all 1s var(--ease);
 }
-.reveal-right {
+.js .reveal-right {
   opacity: 0;
   transform: translateX(40px);
   transition: all 1s var(--ease);
@@ -93,4 +96,11 @@
   border-color: rgba(255, 255, 255, 0.15);
   transform: translateY(-5px);
   box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal, .js .reveal-small, .js .reveal-left, .js .reveal-right {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }

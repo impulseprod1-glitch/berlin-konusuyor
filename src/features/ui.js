@@ -307,6 +307,8 @@ export function initLangSwitcher() {
       setLanguage(btn.dataset.lang);
     });
   });
+  const select = document.getElementById('langSelect');
+  select?.addEventListener('change', () => setLanguage(select.value));
 
   const saved = localStorage.getItem('bk-lang');
   if (saved && translations[saved]) {

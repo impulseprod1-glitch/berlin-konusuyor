@@ -41,6 +41,9 @@
   <link rel="alternate" hreflang="x-default" href="https://berlinkonusuyor.com/" />
 
   <!-- Structured Data (JSON-LD) -->
+  <script>document.documentElement.classList.add('js')</script>
+  <link rel="preload" as="image" href="/img/hero/hero-desktop.webp" media="(min-width: 769px)">
+  <link rel="preload" as="image" href="/img/hero/hero-mobile.webp" media="(max-width: 768px)">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -169,13 +172,14 @@
       <button id="themeToggle" class="theme-toggle-btn" aria-label="Tema Değiştir">
         <i class="fas fa-moon"></i>
       </button>
-      <div class="lang-switcher" id="langSwitcher">
-        <button class="lang-btn active" data-lang="tr">TR</button>
-        <span class="lang-sep">·</span>
-        <button class="lang-btn" data-lang="de">DE</button>
-        <span class="lang-sep">·</span>
-        <button class="lang-btn" data-lang="en">EN</button>
-      </div>
+      <label class="lang-select-wrap" id="langSwitcher">
+        <i class="fas fa-globe" aria-hidden="true"></i>
+        <select class="lang-select" id="langSelect" aria-label="Dil / Sprache / Language">
+          <option value="tr">TR</option>
+          <option value="de">DE</option>
+          <option value="en">EN</option>
+        </select>
+      </label>
       <button id="loginBtn" class="nav-login-btn magnetic-btn" data-i18n="nav_login">Giriş Yap</button>
       <button class="hamburger" id="hamburger" aria-label="Menu">
 
@@ -206,8 +210,8 @@
           </h1>
           <p class="hero-sub" data-i18n="hero_sub">Sokak röportajları, derinlemesine analizler ve modern şehir rehberi.</p>
           <div class="hero-actions">
-            <a href="#haberler" class="hero-cta magnetic-btn" data-i18n="hero_cta">Keşfet</a>
-            <a href="#roportajlar" class="hero-secondary-cta magnetic-btn"><i class="fas fa-play"></i> <span data-i18n="hero_watch">İzle</span></a>
+            <a href="#haberler" class="hero-cta magnetic-btn" data-i18n="hero_cta">Bugünün Gündemi</a>
+            <a href="https://www.instagram.com/berlin.konusuyor/" target="_blank" rel="noopener" class="hero-secondary-cta magnetic-btn"><i class="fab fa-instagram"></i> <span data-i18n="hero_watch">Instagram'da Takip Et</span></a>
           </div>
         </div>
       </div>
@@ -224,48 +228,6 @@
     <svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,40 C360,80 720,0 1440,40 L1440,60 L0,60 Z" fill="var(--bg-primary)"/></svg>
   </div>
 
-  <!-- ═══════════════ YAKLAŞAN ETKİNLİKLER (ÖNE ÇIKAN) ═══════════════ -->
-  <section class="upcoming-event-section section-padding" id="yaklasan-etkinlikler" style="padding-top: 0; padding-bottom: 20px;">
-    <div class="upcoming-event-container reveal">
-      <div class="upcoming-event-glass">
-        <div class="ue-badge"><i class="fas fa-star"></i> Öne Çıkan Etkinlik</div>
-        <div class="ue-content">
-          <div class="ue-text-content">
-            <h2 class="ue-title"><span class="highlight">BERLİN & HAMBURG</span><br>TEKNOLOJİ VE YETKİNLİK BULUŞMALARI</h2>
-            <p class="ue-desc">Savunma Sanayii Başkanlığı ve Savunma Sanayii Akademi liderliğinde Türkiye’nin önde gelen Savunma Sanayi şirketleriyle tanışma fırsatı! Staj, iş imkanları ve sektörel gelişmeler sizi bekliyor.</p>
-            <div class="ue-details">
-              <div class="ue-detail-item">
-                <i class="fas fa-map-marker-alt"></i>
-                <div class="ue-detail-text">
-                  <strong>18 Nisan 2026 - Berlin</strong>
-                  <span>Hotel Berlin, Lützowpl. 17, 10785</span>
-                </div>
-              </div>
-              <div class="ue-detail-item">
-                <i class="fas fa-map-marker-alt"></i>
-                <div class="ue-detail-text">
-                  <strong>19 Nisan 2026 - Hamburg</strong>
-                  <span>Radisson Blu, Congressplatz 2, D-20355</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="ue-action-panel">
-            <div class="ue-deadline">
-              <i class="fas fa-hourglass-half"></i> Son Başvuru: <strong>15 Nisan 2026</strong>
-            </div>
-            <a href="https://forms.gle/gDgMJ36m3Hqj85jg7" target="_blank" rel="noopener" class="ue-cta magnetic-btn">
-              Hemen Kayıt Ol <i class="fas fa-arrow-right"></i>
-            </a>
-          </div>
-        </div>
-        <!-- Decorative Glow -->
-        <div class="ue-glow-1"></div>
-        <div class="ue-glow-2"></div>
-      </div>
-    </div>
-  </section>
-
   <!-- ═══════════════ SON HABERLER (Dinamik) ═══════════════ -->
   <section class="news-dashboard-section section-padding" id="haberler">
     <div class="news-dashboard-container">
@@ -274,7 +236,7 @@
       <div class="dashboard-header reveal">
         <span class="section-tag" data-i18n="section_news">Gündem</span>
         <h2 class="section-title" data-i18n="news_title">Berlin'de Neler Oluyor?</h2>
-        <p class="dashboard-subtitle">Önemli başlıklar, yapay zeka özetleri ve canlı yorumlar.</p>
+        <p class="dashboard-subtitle">Berlin ve Almanya gündeminden öne çıkanlar, Türkçe özetleriyle.</p>
       </div>
 
       <!-- BENTO GRID LAYOUT -->
@@ -354,46 +316,26 @@
     </div>
   </section>
   
-  <!-- ═══════════════ BERLİN DERİN BAKIŞ (Premium Discovery) ═══════════════ -->
-  <section class="premium-discovery-section section-padding" id="kesfet">
-    <div class="container overflow-hidden">
-      <div class="section-header reveal text-center" style="max-width: 800px; margin: 0 auto 50px;">
-        <span class="section-tag" data-i18n="section_deep_dive">Derin Bakış</span>
-        <h2 class="section-title" data-i18n="deep_dive_title">Haftalık Analiz & Görüşler</h2>
-        <p class="section-desc">Berlin'in kültürel dokusu, yaşam tarzı ve ekonomi dünyasına daha yakından bir bakış.</p>
-      </div>
-
-      <div class="premium-magazine-grid" id="premiumNewsEngine">
-        <!-- JS tarafından Cinematic kartlar buraya yüklenecek -->
-        <div class="skeleton-card-premium"></div>
-        <div class="skeleton-card-premium"></div>
-        <div class="skeleton-card-premium"></div>
-      </div>
-    </div>
-  </section>
-
-
-
   <!-- ═══════════════ ŞEHİR & KEŞİF BÖLÜMÜ (City Life) ═══════════════ -->
   <div id="sehir-kesif">
     <!-- ISTATISTIKLER -->
     <section class="section" id="statsBar">
       <div class="stats-grid reveal">
         <div class="stat-item glass-panel">
-          <h3 class="stat-number" data-target="150000" data-suffix="+">0</h3>
-          <p class="stat-label" data-i18n="stat_reach">Aylık Erişim</p>
+          <h3 class="stat-number"><i class="fas fa-sun"></i> <i class="fas fa-moon"></i></h3>
+          <p class="stat-label" data-i18n="stat_reach">Sabah ve akşam bülteni</p>
         </div>
         <div class="stat-item glass-panel">
-          <h3 class="stat-number" data-target="500" data-suffix="">0</h3>
-          <p class="stat-label" data-i18n="stat_videos">Video</p>
+          <h3 class="stat-number"><i class="fas fa-microphone-alt"></i></h3>
+          <p class="stat-label" data-i18n="stat_videos">Sokak röportajları</p>
         </div>
         <div class="stat-item glass-panel">
-          <h3 class="stat-number" data-target="45000" data-suffix="+">0</h3>
-          <p class="stat-label" data-i18n="stat_subscribers">Abone</p>
+          <h3 class="stat-number"><i class="fas fa-compass"></i></h3>
+          <p class="stat-label" data-i18n="stat_subscribers">Bürokrasi ve şehir rehberi</p>
         </div>
         <div class="stat-item glass-panel">
-          <h3 class="stat-number" data-target="3" data-suffix="">0</h3>
-          <p class="stat-label" data-i18n="stat_languages">Dil</p>
+          <h3 class="stat-number">TR · DE · EN</h3>
+          <p class="stat-label" data-i18n="stat_languages">Üç dilde</p>
         </div>
       </div>
     </section>
@@ -405,7 +347,7 @@
         <h2 class="section-title" data-i18n="guide_title">Berlin Rehberi</h2>
       </div>
       <div class="bento-grid reveal">
-        <a href="#" class="bento-item bento-large group" aria-label="Berlin Ev Bulma Rehberi">
+        <a href="https://www.berlin.de/special/immobilien-und-wohnen/" target="_blank" rel="noopener" class="bento-item bento-large group" aria-label="Berlin Ev Bulma Rehberi">
           <div class="bento-bg" style="background-image: url('/img/stock/photo-1599946347371-68eb71b16afc.jpg');" loading="lazy" role="img" aria-label="Berlin'de tipik bir bina ve sokak görünümü"></div>
           <div class="bento-content">
             <div class="bento-icon"><i class="fas fa-home"></i></div>
@@ -413,7 +355,7 @@
             <p class="bento-desc" data-i18n="guide_housing_desc">Kiralık ev arama, başvuru süreci ve ipuçları.</p>
           </div>
         </a>
-        <a href="#" class="bento-item bento-tall group" aria-label="Berlin Resmi İşlemler Rehberi">
+        <a href="https://service.berlin.de/dienstleistungen/" target="_blank" rel="noopener" class="bento-item bento-tall group" aria-label="Berlin Resmi İşlemler Rehberi">
           <div class="bento-bg" style="background-image: url('/img/stock/photo-1560969184-10fe8719e047.jpg');" role="img" aria-label="Berlin'in resmi binaları ve Türk konsolosluğu"></div>
           <div class="bento-content">
             <div class="bento-icon"><i class="fas fa-file-signature"></i></div>
@@ -421,7 +363,7 @@
             <p class="bento-desc" data-i18n="guide_official_desc">Anmeldung, vize, çalışma izni ve vatandaşlık süreçleri.</p>
           </div>
         </a>
-        <a href="#" class="bento-item group">
+        <a href="#etkinlikler" class="bento-item group">
           <div class="bento-bg" style="background-color: var(--accent);"></div>
           <div class="bento-content">
             <div class="bento-icon"><i class="fas fa-calendar-alt"></i></div>
@@ -429,7 +371,7 @@
             <p class="bento-desc">Haftalık kültür ve sanat ajandası.</p>
           </div>
         </a>
-        <a href="#" class="bento-item bento-wide group" aria-label="Berlin Ulaşım Rehberi">
+        <a href="https://www.bvg.de/en" target="_blank" rel="noopener" class="bento-item bento-wide group" aria-label="Berlin Ulaşım Rehberi">
           <div class="bento-bg" style="background-color: var(--card-bg);"></div>
           <div class="bento-content">
             <div class="bento-icon"><i class="fas fa-train"></i></div>
@@ -437,7 +379,7 @@
             <p class="bento-desc" data-i18n="guide_transport_desc">U-Bahn, S-Bahn bilet çeşitleri ve rotalar.</p>
           </div>
         </a>
-        <a href="#" class="bento-item group">
+        <a href="#is-ilanlari" class="bento-item group">
           <div class="bento-bg" style="background-color: var(--card-bg);"></div>
           <div class="bento-content">
             <div class="bento-icon"><i class="fas fa-briefcase"></i></div>
@@ -445,7 +387,7 @@
             <p class="bento-desc">Mülakat teknikleri ve staj.</p>
           </div>
         </a>
-        <a href="#" class="bento-item group" aria-label="Berlin Yeme İçme Rehberi">
+        <a href="#berlinMap" class="bento-item group" aria-label="Berlin Yeme İçme Rehberi">
           <div class="bento-bg" style="background-image: url('/img/stock/photo-1555396273-367ea4eb4db5.jpg');" role="img" aria-label="Berlin'de popüler bir restoran ve yemek masası"></div>
           <div class="bento-content">
             <div class="bento-icon"><i class="fas fa-utensils"></i></div>

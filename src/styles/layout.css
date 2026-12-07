@@ -1097,3 +1097,127 @@
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+
+/* ── Hero: a cinematic Berlin street behind the headline ────────────────────
+   Karl-Marx-Allee at dawn (Google Flow). The dark lower half of the photo
+   carries the text; a gradient keeps it readable in both themes. */
+#hero.hero {
+  background:
+    linear-gradient(180deg, rgba(8, 8, 10, 0.15) 0%, rgba(8, 8, 10, 0.3) 60%, var(--bg-primary) 100%),
+    url('/img/hero/hero-desktop.webp') center 30% / cover no-repeat !important;
+  margin-top: 0 !important;
+  padding-top: 180px !important;
+}
+@media (max-width: 768px) {
+  #hero.hero {
+    background:
+      linear-gradient(180deg, rgba(8, 8, 10, 0.1) 0%, rgba(8, 8, 10, 0.4) 65%, var(--bg-primary) 100%),
+      url('/img/hero/hero-mobile.webp') center top / cover no-repeat !important;
+    padding-top: 150px !important;
+  }
+}
+/* The photo is the point: the panel only frames the text, a soft shadow
+   behind the letters keeps it readable. */
+#hero .hero-glass-core {
+  background: rgba(10, 10, 12, 0.12);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+#hero .hero-content {
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+}
+#hero .hero-eyebrow,
+#hero .hero-line:not(.hero-line-accent),
+#hero .hero-sub {
+  color: #fff;
+}
+#hero .hero-sub {
+  opacity: 0.85;
+}
+#hero .hero-secondary-cta {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* ── Language: one compact selector instead of three pills ── */
+.lang-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.lang-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: 0;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.lang-select option {
+  color: #111;
+}
+@media (max-width: 768px) {
+  .lang-select-wrap {
+    display: none;
+  }
+}
+
+/* ── Value tiles (formerly unverifiable audience numbers) ── */
+#statsBar .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 5vw;
+}
+#statsBar .stat-item {
+  padding: 28px 20px;
+  text-align: center;
+  border-radius: 20px;
+}
+#statsBar .stat-label {
+  margin-top: 10px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+@media (max-width: 768px) {
+  #statsBar .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+#hero .hero-secondary-cta i {
+  margin-right: 8px;
+}
+#statsBar .stat-number {
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  letter-spacing: 0.04em;
+}
+#statsBar .stat-number i {
+  color: var(--accent);
+}
+
+[hidden] {
+  display: none !important;
+}
+/* Gradient-clipped text paints its text-shadow over the letters; a drop
+   shadow on the line keeps the accent words crisp. */
+#hero .hero-line-accent,
+#hero .hero-line-accent .word-span {
+  text-shadow: none;
+}
+#hero .hero-line-accent {
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.45));
+}
