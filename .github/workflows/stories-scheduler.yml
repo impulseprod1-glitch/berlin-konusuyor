@@ -1,0 +1,71 @@
+name: 'Stories: scheduler'
+
+# GitHub starts this repository's cron runs hours late, so "Stories: prepare"
+# and "Stories: publish" are started from here instead, on the minute. One run
+# covers five hours: it sleeps until each step of an edition (prepare 55
+# minutes before the publish time, publish 20 minutes before, a retry 30
+# minutes after), starts that workflow, and at the end starts its own
+# successor. It needs no personal token and no outside service; Actions
+# minutes are free for a public repository.
+#
+# Start: Actions → "Stories: scheduler" → Run workflow (leave the field empty).
+# Stop:  Actions → "Stories: scheduler" → ⋯ → Disable workflow.
+# The cron below only restarts the chain if it ever breaks.
+on:
+  workflow_dispatch:
+    inputs:
+      after:
+        description: 'Leave empty (set by the previous run)'
+        type: string
+        default: ''
+  schedule:
+    - cron: '17 */6 * * *'
+
+# One run at a time. A waiting run is replaced by a newer one, so a late cron
+# run and the successor of the running chain never both start.
+concurrency:
+  group: stories-scheduler
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  scheduler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    defaults:
+      run:
+        working-directory: instagram-stories
+    env:
+      AFTER: ${{ inputs.after }}
+      DISPATCH_REF: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: instagram-stories/package-lock.json
+      - run: npm ci
+      - name: Start each edition step on time
+        timeout-minutes: 310
+        run: npm run scheduler -- --hours 5 --progress "$RUNNER_TEMP/handled-until" ${AFTER:+--after "$AFTER"}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Hand over to the next run
+        if: success() || failure()
+        run: |
+          # A failing run waits before handing over, so a broken run cannot loop fast.
+          if [ "${{ job.status }}" = failure ]; then sleep 600; fi
+          after=$(cat "$RUNNER_TEMP/handled-until" 2>/dev/null || echo "$AFTER")
+          curl -fsS --retry 5 --retry-all-errors -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            -H 'X-GitHub-Api-Version: 2022-11-28' \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/stories-scheduler.yml/dispatches" \
+            -d "{\"ref\":\"$DISPATCH_REF\",\"inputs\":{\"after\":\"$after\"}}"
+          echo "Next run starts after $after"
+        env:
+          GH_TOKEN: ${{ github.token }}

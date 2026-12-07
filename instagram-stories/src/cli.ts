@@ -10,6 +10,7 @@ import { SAMPLE_STORIES } from './sample.ts';
 import * as storage from './storage.ts';
 import { sendMessage } from './telegram.ts';
 import { duePrepare, duePublish, editionKey, isSlot, nearestEdition, type Edition } from './schedule.ts';
+import { runScheduler } from './scheduler.ts';
 import { localParts } from './time.ts';
 
 /*
@@ -19,6 +20,8 @@ import { localParts } from './time.ts';
  *   tsx src/cli.ts preview [--sample]        → ./out/*.jpg, nothing uploaded
  *   tsx src/cli.ts check                     → connection check, finds IG_USER_ID
  *   tsx src/cli.ts audience                  → when followers are online, where they live
+ *   tsx src/cli.ts scheduler [--after ISO] [--hours 5] [--progress FILE]
+ *                                            → starts prepare/publish on time (Actions only)
  *
  * Scheduled runs pass no flags and decide from the Berlin clock which edition
  * is due, if any (the cron fires for both UTC offsets). --now skips that
@@ -78,6 +81,20 @@ async function main(): Promise<void> {
       return;
     }
 
+    case 'scheduler': {
+      requireEnv('GITHUB_TOKEN', 'GITHUB_REPOSITORY');
+      const after = option('--after');
+      await runScheduler({
+        repo: process.env.GITHUB_REPOSITORY!,
+        token: process.env.GITHUB_TOKEN!,
+        ref: process.env.DISPATCH_REF || 'main',
+        hours: Number(option('--hours') ?? 5),
+        after: after && !Number.isNaN(Date.parse(after)) ? new Date(after) : undefined,
+        progressFile: option('--progress'),
+      });
+      return;
+    }
+
     case 'check': {
       // Reports every missing piece at once instead of stopping at the first.
       if (!(await runConnectionCheck())) process.exitCode = 1;
@@ -109,7 +126,7 @@ async function main(): Promise<void> {
     }
 
     default:
-      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|check|audience> [--now] [--force] [--sample] [--edition sabah|aksam] [--date YYYY-MM-DD]');
+      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|check|audience|scheduler> [--now] [--force] [--sample] [--edition sabah|aksam] [--date YYYY-MM-DD]');
       process.exitCode = command === 'help' ? 0 : 1;
   }
 }
