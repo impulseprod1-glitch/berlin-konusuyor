@@ -28,7 +28,7 @@ Masaüstü (1440 px) ve mobil (390 px) üzerinde canlı derleme incelendi.
 
 ### Tasarım
 - **P1 – Hero boş:** Koyu kart, görsel yok; marka hissi zayıf. Aşağıdaki Flow görseliyle tam ekran Berlin sahnesi önerilir.
-- **P2 – Tipografi:** Playfair (serif) + Inter + farklı ağırlıklar karışık. Story'lerde kullanılan dil (Archivo kondanse başlık + Inter) siteye taşınırsa Instagram ile site aynı marka gibi görünür.
+- **P2 – Tipografi:** Playfair (serif) + Inter + farklı ağırlıklar karışık. Story'lerde kullanılan yazı tipleri (Fraunces + Inter) siteye de taşınırsa Instagram ile site aynı marka gibi görünür.
 - **P2 – Dil seçici:** TR/DE/EN için üç büyük hap buton menüyü kalabalıklaştırıyor; tek bir açılır seçici yeterli.
 - **P2 – Mobil:** Sohbet robotu butonu "İzle" ve alt menünün üzerine biniyor.
 
