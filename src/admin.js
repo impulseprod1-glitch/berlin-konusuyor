@@ -99,7 +99,7 @@ if (addNewsForm) {
       title: document.getElementById('newsTitle').value,
       category: document.getElementById('newsCat').value,
       source: document.getElementById('newsSource').value || 'Berlin Konuşuyor',
-      image: imageUrl || '/img/stock/photo-1560969184-10fe8719e047.jpg',
+      image: imageUrl || '/img/site/cat-default-1.webp',
       summary_tr: document.getElementById('newsSummary').value,
       updatedAt: serverTimestamp()
     };

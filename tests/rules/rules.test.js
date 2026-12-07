@@ -54,6 +54,11 @@ describe('admin identity', () => {
     await assertSucceeds(getDoc(doc(anon(), 'news/n1')));
     await assertSucceeds(getDocs(collection(anon(), 'events')));
   });
+
+  it('keeps videos publicly readable but not writable by visitors', async () => {
+    await assertSucceeds(getDocs(collection(anon(), 'videos')));
+    await assertFails(setDoc(doc(user('mallory'), 'videos/youtube_x'), { title: 'x' }));
+  });
 });
 
 describe('chat (src/features/chat.js)', () => {

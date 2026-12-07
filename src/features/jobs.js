@@ -1,52 +1,38 @@
-import { db, auth, collection, query, where, orderBy, onSnapshot, getDocs, addDoc, serverTimestamp } from '../firebase-config.js';
+import { db, auth, collection, query, where, orderBy, onSnapshot, addDoc, serverTimestamp } from '../firebase-config.js';
 
-export const DEMO_JOBS = [
-  { id: 'demo1', title: 'Barista / Servis Elemanı', company: 'The Barn Coffee Roasters', location: 'Mitte', type: 'Part-time', contact: 'jobs@thebarn.de', status: 'approved' },
-  { id: 'demo2', title: 'Senior Software Engineer', company: 'Zalando SE', location: 'Friedrichshain', type: 'Full-time', contact: 'careers@zalando.de', status: 'approved' },
-  { id: 'demo3', title: 'Satış Danışmanı', company: 'KaDeWe', location: 'Schöneberg', type: 'Minijob', contact: 'hr@kadewe.de', status: 'approved' },
-  { id: 'demo4', title: 'Kurye / Teslimat Sorumlusu', company: 'Lieferando', location: 'Berlin Geneli', type: 'Full-time', contact: 'apply@lieferando.de', status: 'approved' }
-];
 
 export async function initJobBoard() {
   const jobsGrid = document.getElementById('jobsGrid');
   const jobFilters = document.querySelectorAll('.job-filter-btn');
   if (!jobsGrid) return;
 
-  try {
-    const jobsRef = collection(db, "jobs");
-    const q = query(jobsRef, where("status", "==", "approved"), orderBy("createdAt", "desc"));
-
-    onSnapshot(q, (snap) => {
-      let jobs = [];
-      snap.forEach(doc => jobs.push({ id: doc.id, ...doc.data() }));
-
-      if (jobs.length === 0) {
-        renderJobs(DEMO_JOBS);
-      } else {
-        renderJobs(jobs);
-      }
-    });
-
-  } catch (error) {
-    console.error("Jobs error:", error);
-  }
+  let allJobs = [];
+  let activeType = 'all';
+  const show = () => renderJobs(activeType === 'all' ? allJobs : allJobs.filter(j => j.type === activeType));
 
   jobFilters.forEach(btn => {
     btn.addEventListener('click', () => {
       jobFilters.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      const type = btn.dataset.type;
-
-      getDocs(query(collection(db, "jobs"), where("status", "==", "approved"))).then(snap => {
-        let jobs = [];
-        snap.forEach(doc => jobs.push({ id: doc.id, ...doc.data() }));
-        if (type !== 'all') {
-            jobs = jobs.filter(j => j.type === type);
-        }
-        renderJobs(jobs);
-      });
+      activeType = btn.dataset.type;
+      show();
     });
   });
+
+  try {
+    const q = query(collection(db, "jobs"), where("status", "==", "approved"), orderBy("createdAt", "desc"));
+    onSnapshot(q, (snap) => {
+      allJobs = [];
+      snap.forEach(doc => allJobs.push({ id: doc.id, ...doc.data() }));
+      show();
+    }, (error) => {
+      console.error("Jobs error:", error);
+      show();
+    });
+  } catch (error) {
+    console.error("Jobs error:", error);
+    show();
+  }
 }
 
 export function renderJobs(jobs) {
@@ -54,7 +40,10 @@ export function renderJobs(jobs) {
   if (!jobsGrid) return;
 
   if (!jobs.length) {
-    jobsGrid.innerHTML = '<p class="no-data">Gösterilecek ilan bulunmuyor.</p>';
+    jobsGrid.innerHTML = `<div class="empty-panel">
+      <i class="fas fa-briefcase" aria-hidden="true"></i>
+      <p>Şu an yayında ilan yok. İlk ilanı siz verin — onaylandıktan sonra burada görünür.</p>
+    </div>`;
     return;
   }
 
