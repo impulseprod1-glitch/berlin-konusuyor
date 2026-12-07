@@ -129,7 +129,7 @@
     <div class="nav-links" id="navLinks">
       <!-- Removed redundant logo from mobile-menu-header to fix duplication -->
       <a href="#haberler" data-i18n="nav_news">Haberler</a>
-      <a href="#roportajlar" data-i18n="nav_interviews">Röportajlar</a>
+      <a href="#videolar" id="navVideos" data-i18n="nav_interviews">Röportajlar</a>
       <a href="#rehber" data-i18n="nav_guide">Rehber</a>
       <a href="#topluluk" data-i18n="nav_community">Topluluk</a>
       <a href="#iletisim" data-i18n="nav_contact">İletişim</a>
@@ -307,6 +307,22 @@
     </div>
   </section>
   
+  <!-- ═══════════════ VİDEOLAR (YouTube + Instagram, otomatik) ═══════════════ -->
+  <section class="section" id="videolar" hidden>
+    <div class="section-header videos-header reveal">
+      <div>
+        <span class="section-tag">Videolar</span>
+        <h2 class="section-title">Son Videolar</h2>
+        <p class="news-auto-badge">Sokak röportajları ve günün yorumu — YouTube ve Instagram'dan, yüklendiği gibi.</p>
+      </div>
+      <div class="videos-links">
+        <a class="videos-link" href="https://youtube.com/@berlinkonusuyortv" target="_blank" rel="noopener"><i class="fab fa-youtube" aria-hidden="true"></i> YouTube</a>
+        <a class="videos-link" href="https://www.instagram.com/berlin.konusuyor/" target="_blank" rel="noopener"><i class="fab fa-instagram" aria-hidden="true"></i> Instagram</a>
+      </div>
+    </div>
+    <div class="videos-grid" id="videosGrid"></div>
+  </section>
+
   <!-- ═══════════════ ŞEHİR & KEŞİF BÖLÜMÜ (City Life) ═══════════════ -->
   <div id="sehir-kesif">
     <!-- ISTATISTIKLER -->

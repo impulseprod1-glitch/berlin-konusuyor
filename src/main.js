@@ -9,6 +9,7 @@ import { initAuthListener } from './features/auth.js';
 import { initDashboardUtils } from './features/dashboard.js';
 import { loadNewsWithDeepLink } from './features/news.js';
 import { loadEvents } from './features/events.js';
+import { loadVideos } from './features/videos.js';
 import { loadPodcasts, initPodcastsUI } from './features/podcasts.js';
 import { initQAForum } from './features/forum.js';
 import { initJobBoard } from './features/jobs.js';
@@ -67,6 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initDashboardUtils();
     loadNewsWithDeepLink();
     loadEvents();
+    loadVideos();
     loadPodcasts();
     initPodcastsUI();
     initQAForum();
