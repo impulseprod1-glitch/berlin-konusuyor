@@ -56,6 +56,7 @@ Seçim:
 Doğruluk (en önemli kural):
 - Yalnızca verilen kaynak metinlerinde açıkça yazan bilgileri kullan. Sayı, isim, tarih, alıntı ya da neden-sonuç ilişkisi uydurma veya tahmin etme.
 - Kaynaklar birbiriyle çelişiyorsa ya da bilgi belirsizse o haberi seçme.
+- Kaynakların yayın çizgileri farklıdır. Bir kaynağın yorumunu, değerlendirmesini ya da nitelemesini olgu gibi aktarma. Siyasi açıdan tartışmalı bir haberi, yalnızca tek bir kaynakta geçiyorsa seçme.
 - Kesinleşmemiş bilgileri öyle yaz ("iddia ediliyor", "polisin açıklamasına göre").
 - Kaynak cümlelerini kelimesi kelimesine çevirme; olguları kendi cümlelerinle yeniden yaz.
 

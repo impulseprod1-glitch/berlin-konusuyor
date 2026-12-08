@@ -87,6 +87,10 @@ export const config = {
     { name: 'rbb24', url: 'https://www.rbb24.de/aktuell/index.xml/feed=rss.xml', region: 'BERLIN' },
     { name: 'DW Türkçe', url: 'https://rss.dw.com/rdf/rss-tur-all', region: 'MIXED' },
     { name: 'BBC News', url: 'https://feeds.bbci.co.uk/news/world/rss.xml', region: 'WORLD' },
+    { name: 'TRT Deutsch', url: 'https://www.trtdeutsch.com/feed/rss.xml', region: 'MIXED' },
+    // Pro-government line: the model should confirm its claims with a second outlet.
+    { name: 'Sabah Avrupa', url: 'https://www.sabah.com.tr/rss/avrupa.xml', region: 'MIXED' },
+    { name: 'Al Jazeera', url: 'https://www.aljazeera.com/xml/rss/all.xml', region: 'WORLD' },
   ] satisfies FeedSource[],
 
   /** Story images are deleted from Firebase Storage after this many days. */
