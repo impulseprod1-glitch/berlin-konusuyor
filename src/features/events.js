@@ -9,18 +9,31 @@ export async function fetchFallbackEvents() {
     const res = await fetch('/data/events.json');
     if (!res.ok) throw new Error('Events fallback fetch failed');
     const data = await res.json();
-    if (data.events && data.events.length > 0) {
-      globalEvents = data.events;
-      renderEvents(globalEvents);
-    }
+    globalEvents = data.events || [];
+    renderEvents(globalEvents);
   } catch (err) {
     console.error('[Events] Fallback error:', err);
+    renderEvents([]);
   }
 }
 
 export function renderEvents(events) {
   const container = document.getElementById('eventsTrack');
+  const section = document.getElementById('etkinlikler');
   if (!container) return;
+
+  // Never show events that are already over; hide the section when none are left.
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  events = events.filter((e) => {
+    const d = new Date(e.date);
+    return !isNaN(d.getTime()) && d >= today;
+  });
+  if (section) section.hidden = events.length === 0;
+  if (events.length === 0) {
+    container.innerHTML = '';
+    return;
+  }
 
   try {
     container.innerHTML = events.map((event, index) => {

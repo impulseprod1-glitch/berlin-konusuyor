@@ -61,7 +61,7 @@ jobs:
         if: inputs.target == 'rules'
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
-        run: npx --yes firebase-tools@15 deploy --only firestore:rules,storage --project berlin-konusuyor --non-interactive
+        run: npx --yes firebase-tools@15 deploy --only firestore:rules,firestore:indexes,storage --project berlin-konusuyor --non-interactive
       - name: Check Impressum
         if: inputs.target == 'production'
         run: node scripts/check-legal.mjs
@@ -76,4 +76,4 @@ jobs:
         if: inputs.target == 'production'
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
-        run: npx --yes firebase-tools@15 deploy --only hosting,firestore:rules,storage --project berlin-konusuyor --non-interactive
+        run: npx --yes firebase-tools@15 deploy --only hosting,firestore:rules,firestore:indexes,storage --project berlin-konusuyor --non-interactive

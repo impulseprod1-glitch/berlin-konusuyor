@@ -1,34 +1,13 @@
-import { db, auth, collection, query, orderBy, onSnapshot, setDoc, doc, serverTimestamp, deleteDoc } from '../firebase-config.js';
+import { db, auth, collection, query, orderBy, limit, onSnapshot, setDoc, doc, serverTimestamp, deleteDoc } from '../firebase-config.js';
 import { translations, currentLang } from '../utils/i18n.js';
 import { renderAIDashboard } from './dashboard.js';
 
 export const CATEGORY_IMAGES = {
-  politics: [
-    '/img/stock/photo-1529107386315-e1a2ed48a620.jpg',
-    '/img/stock/photo-1540910419892-4a36d2c3266c.jpg',
-    '/img/stock/photo-1555848962-6e79363ec58f.jpg',
-    '/img/stock/photo-1572949645841-094f3a9c4c94.jpg'
-  ],
-  culture: [
-    '/img/stock/photo-1514525253161-7a46d19cd819.jpg',
-    '/img/stock/photo-1460661419201-fd4cecdf8a8b.jpg'
-  ],
-  economy: [
-    '/img/stock/photo-1526304640581-d334cdbbf45e.jpg',
-    '/img/stock/photo-1611974789855-9c2a0a7236a3.jpg',
-    '/img/stock/photo-1590283603385-17ffb3a7f29f.jpg',
-    '/img/stock/photo-1579532537598-459ecdaf39cc.jpg'
-  ],
-  lifestyle: [
-    '/img/stock/photo-1501504905252-473c47e087f8.jpg',
-    '/img/stock/photo-1511988617509-a57c8a288659.jpg'
-  ],
-  default: [
-    '/img/stock/photo-1560969184-10fe8719e047.jpg',
-    '/img/stock/photo-1477959858617-67f85cf4f1df.jpg',
-    '/img/stock/photo-1502899576159-f224dc2349fa.jpg',
-    '/img/stock/photo-1449844908441-8829872d2607.jpg'
-  ]
+  politics: ['/img/site/cat-politics-1.webp', '/img/site/cat-politics-2.webp'],
+  culture: ['/img/site/cat-culture-1.webp', '/img/site/cat-culture-2.webp'],
+  economy: ['/img/site/cat-economy-1.webp', '/img/site/cat-economy-2.webp'],
+  lifestyle: ['/img/site/cat-lifestyle-1.webp', '/img/site/cat-lifestyle-2.webp'],
+  default: ['/img/site/cat-default-1.webp', '/img/site/cat-default-2.webp']
 };
 
 export const PLACEHOLDER_IMG = CATEGORY_IMAGES.default[0];
@@ -87,60 +66,60 @@ export function getTimeAgo(isoDate) {
 export let currentEngineIndex = 0;
 export let currentEngineArticles = [];
 
-export function renderNews(articles, category = 'all') {
-  const dashboardContainer = document.getElementById('newsEngine') || document.getElementById('newsGrid');
-  const premiumContainer = document.getElementById('premiumNewsEngine');
-  const countSpan = document.getElementById('newsCount');
-  
-  if (!dashboardContainer) return;
+const CATEGORY_LABELS = { politics: 'Siyaset', economy: 'Ekonomi', culture: 'Kültür', lifestyle: 'Yaşam', berlin: 'Berlin', almanya: 'Almanya' };
+const categoryLabel = (c) => CATEGORY_LABELS[c] || 'Gündem';
 
-  let filtered = category === 'all'
+// Feed text is third-party: never let it become markup.
+const escapeHtml = (text) => String(text ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+/** The Turkish headline when the news job translated it, otherwise the original. */
+export const headline = (a) => a.title_tr || a.summary_tr || a.title || '';
+
+const NEWS_PAGE = 8;
+let newsShown = NEWS_PAGE;
+let newsCategory = 'all';
+
+export function renderNews(articles, category = 'all') {
+  const container = document.getElementById('newsEngine');
+  const countSpan = document.getElementById('newsCount');
+  const moreBtn = document.getElementById('newsMore');
+  if (!container) return;
+
+  if (category !== newsCategory) {
+    newsCategory = category;
+    newsShown = NEWS_PAGE;
+  }
+
+  const filtered = category === 'all'
     ? articles
     : articles.filter(a => a.category === category);
-    
-  // 1. Horizontal Dashboard (Metin Odaklı - Infinite Ticker)
-  const dashboardArticles = filtered.slice(0, 10);
-  
-  // Duplicate for seamless loop if enough articles
-  const tickerArticles = dashboardArticles.length > 3 
-    ? [...dashboardArticles, ...dashboardArticles] 
-    : dashboardArticles;
 
-  dashboardContainer.innerHTML = tickerArticles.map((article, idx) => {
-    const rawTitle = article.summary_tr || article.title || '';
-    const globalIdx = globalNews.indexOf(article);
-    
-    return `
-      <article class="text-news-block reveal" data-action="open-news" data-index="${globalIdx}">
+  if (filtered.length === 0) {
+    container.innerHTML = '<p class="news-empty">Bu kategoride şu an haber yok.</p>';
+  } else {
+    container.innerHTML = filtered.slice(0, newsShown).map((article) => {
+      const globalIdx = globalNews.indexOf(article);
+      return `
+      <article class="text-news-block" data-action="open-news" data-index="${globalIdx}" tabindex="0">
         <div class="text-news-top">
-          <span class="text-news-category">${article.category || 'GÜNDEM'}</span>
-          <h3 class="text-news-title">${rawTitle}</h3>
+          <span class="text-news-category">${categoryLabel(article.category)}</span>
+          <h3 class="text-news-title">${escapeHtml(headline(article))}</h3>
         </div>
         <div class="text-news-footer">
-          <span class="text-news-source">${article.source}</span>
-          <a href="#" class="text-news-action">Oku <i class="fas fa-chevron-right"></i></a>
+          <span class="text-news-source">${escapeHtml(article.source)}</span>
+          <span class="text-news-action">Oku <i class="fas fa-chevron-right" aria-hidden="true"></i></span>
         </div>
-      </article>
-    `;
-  }).join('');
-
-  // Auto-scroll logic trigger
-  initTickerEngine(dashboardContainer);
-
-
-  // 2. Premium Discovery (Sonraki 6 haber)
-  if (premiumContainer) {
-    const premiumArticles = filtered.slice(10, 16);
-    renderPremiumNews(premiumArticles, premiumContainer);
+      </article>`;
+    }).join('');
   }
 
-  if (countSpan) {
-    countSpan.textContent = `Berlin Rehberi: ${filtered.length} Aktif Gelişme`;
-  }
-
-  // Re-observe
-  if (window.revealObserver) {
-    dashboardContainer.querySelectorAll('.reveal').forEach(el => window.revealObserver.observe(el));
+  if (countSpan) countSpan.textContent = `${filtered.length} haber`;
+  if (moreBtn) {
+    moreBtn.hidden = filtered.length <= newsShown;
+    moreBtn.onclick = () => {
+      newsShown += NEWS_PAGE;
+      renderNews(articles, category);
+    };
   }
 }
 
@@ -183,46 +162,21 @@ export function renderPremiumNews(articles, container) {
   }
 }
 
-export function initTickerEngine(container) {
-  if (!container) return;
-  
-  let scrollPos = 0;
-  let isPaused = false;
-  let animationId = null;
-
-  function step() {
-    if (!isPaused) {
-      scrollPos += 0.8; // Speed of the ticker
-      
-      // Infinite loop check: if we scrolled half of the container content
-      if (scrollPos >= container.scrollWidth / 2) {
-        scrollPos = 0;
-      }
-      
-      container.style.transform = `translateX(-${scrollPos}px)`;
-    }
-    animationId = requestAnimationFrame(step);
-  }
-
-  // Cleanup previous
-  if (window._tickerId) cancelAnimationFrame(window._tickerId);
-  
-  container.addEventListener('mouseenter', () => isPaused = true);
-  container.addEventListener('mouseleave', () => isPaused = false);
-  
-  // Start engine
-  animationId = requestAnimationFrame(step);
-  window._tickerId = animationId;
-}
-
-
+// Cards are focusable; open them with Enter/Space like a button.
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const card = e.target.closest?.('.text-news-block[data-action="open-news"]');
+  if (!card) return;
+  e.preventDefault();
+  if (window.openNewsModal) window.openNewsModal(parseInt(card.dataset.index, 10));
+});
 
 export function renderTicker(articles) {
   const ticker = document.getElementById('tickerContent');
   if (!ticker || !articles.length) return;
 
   const items = [...articles, ...articles].map((a, i) => `
-    <span class="ticker-item" data-action="open-news" data-index="${i % articles.length}">${a.summary_tr || a.title}</span>
+    <span class="ticker-item" data-action="open-news" data-index="${i % articles.length}">${escapeHtml(headline(a))}</span>
   `).join('');
 
   ticker.innerHTML = items;
@@ -266,7 +220,8 @@ export async function loadNews() {
       fetchFallbackNews();
     }, 5000);
 
-    const q = query(collection(db, "news"), orderBy("date", "desc"));
+    // The page shows a few dozen items; the collection keeps every item ever imported.
+    const q = query(collection(db, "news"), orderBy("date", "desc"), limit(40));
 
     onSnapshot(q, async (snapshot) => {
       if (newsLoadingTimeout) clearTimeout(newsLoadingTimeout);
@@ -278,7 +233,9 @@ export async function loadNews() {
       if (firestoreNews.length === 0) {
         fetchFallbackNews();
       } else {
-        globalNews = firestoreNews;
+        // Prefer items our news job translated; another feed writes German-only ones.
+        const turkish = firestoreNews.filter((a) => a.title_tr);
+        globalNews = turkish.length >= 6 ? turkish : firestoreNews;
         renderNews(globalNews);
         renderTicker(globalNews);
         if (window.initBerlinPulse) window.initBerlinPulse(globalNews);
@@ -331,7 +288,7 @@ export async function toggleBookmark(index, btnEl) {
     if (isBookmarking) {
       await setDoc(bookmarkRef, {
         userId: auth.currentUser.uid,
-        title: article.summary_tr || article.title,
+        title: headline(article),
         source: article.source || 'Haber',
         dateAdded: serverTimestamp()
       });
@@ -346,7 +303,7 @@ export async function toggleBookmark(index, btnEl) {
 // ── Dynamic SEO Update ──
 function updateNewsMeta(article) {
   if (!article) return;
-  const title = article.summary_tr || article.title;
+  const title = headline(article);
   const desc = (article.content || title).substring(0, 160);
   const img = getNewsImage(article);
   const url = `https://berlinkonusuyor.com/#!news/${article.id || ''}`;
@@ -414,10 +371,10 @@ window.openNewsModal = (index) => {
   window.history.pushState(null, null, `#!news/${newsId}`);
 
   // UI Güncelleme
-  document.getElementById('newsModalTitle').innerText = article.summary_tr || article.title;
+  document.getElementById('newsModalTitle').innerText = headline(article);
   document.getElementById('newsModalSource').innerText = article.source || 'Berlin Konuşuyor';
   document.getElementById('newsModalDate').innerText = formatDate(article.date);
-  document.getElementById('newsModalDesc').innerHTML = article.content || article.summary_tr || article.title;
+  document.getElementById('newsModalDesc').innerHTML = article.content || escapeHtml(article.summary_tr || article.description || article.title);
   document.getElementById('newsModalImg').style.backgroundImage = `url('${getNewsImage(article)}')`;
   
   if (linkBtn) linkBtn.href = article.url || '#';

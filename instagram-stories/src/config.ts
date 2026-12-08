@@ -93,6 +93,19 @@ export const config = {
     { name: 'Al Jazeera', url: 'https://www.aljazeera.com/xml/rss/all.xml', region: 'WORLD' },
   ] satisfies FeedSource[],
 
+  /**
+   * Background music (optional): put a track in assets/muzik/ – `sabah.mp3` /
+   * `aksam.mp3` for one per edition, or any single file for both. Each slide
+   * is then published as a short video with the music running on.
+   */
+  music: {
+    coverSeconds: 5,
+    slideSeconds: 7,
+    fadeSeconds: 0.3,
+    /** 1 = the track as mastered; story music sits better a little lower. */
+    volume: 0.8,
+  },
+
   /** Story images are deleted from Firebase Storage after this many days. */
   retentionDays: 14,
 } as const;

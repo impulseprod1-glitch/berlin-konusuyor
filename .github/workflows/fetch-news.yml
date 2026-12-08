@@ -22,7 +22,7 @@ jobs:
       - name: Node.js Kurulumu
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Bagimliliklari Yukle (Install Dependencies)
         run: npm install
@@ -31,9 +31,21 @@ jobs:
         # .env dosyasındaki şifreleri GitHub Secrets'tan alıyoruz:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           NEWSDATA_API_KEY: ${{ secrets.NEWSDATA_API_KEY }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: node scripts/fetch-news.mjs
+
+      # Our latest YouTube + Instagram videos → Firestore `videos` (site's video section).
+      # A failure here must not block the news commit below.
+      - name: Videoları Çek (YouTube + Instagram)
+        continue-on-error: true
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_GRAPH_BASE: ${{ vars.IG_GRAPH_BASE }}
+        run: node scripts/fetch-videos.mjs
 
       - name: Değişiklikleri Kaydet ve Repoya Gönder (Commit & Push)
         run: |

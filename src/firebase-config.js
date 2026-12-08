@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import {
-  getFirestore, collection, query, where, orderBy, onSnapshot, addDoc, setDoc,
+  getFirestore, collection, query, where, orderBy, limit, onSnapshot, addDoc, setDoc,
   serverTimestamp, doc, updateDoc, increment, getDocs, getDoc, deleteDoc
 } from "firebase/firestore";
 import {
@@ -27,7 +27,7 @@ const googleProvider = new GoogleAuthProvider();
 
 export {
   db, auth, messaging, storage, googleProvider,
-  collection, query, where, orderBy, onSnapshot, addDoc, setDoc,
+  collection, query, where, orderBy, limit, onSnapshot, addDoc, setDoc,
   serverTimestamp, doc, updateDoc, increment, getDocs, getDoc, deleteDoc,
   signInWithPopup, signOut, onAuthStateChanged,
   getToken, onMessage, ref, uploadBytes, getDownloadURL

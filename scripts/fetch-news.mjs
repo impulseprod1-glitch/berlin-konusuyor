@@ -12,6 +12,9 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import * as dotenv from 'dotenv';
 import admin from 'firebase-admin';
+import Anthropic from '@anthropic-ai/sdk';
+import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
+import { z } from 'zod';
 
 dotenv.config();
 
@@ -153,6 +156,91 @@ async function fetchNewsAPI() {
   }
 }
 
+// ── Katman 2.5: Claude — Türkçe başlık, özet ve kategori ──
+// The feeds are mostly German. Every new item gets a Turkish headline and
+// summary, a category the site's filters understand and a relevance flag for
+// a Turkish-speaking audience in Berlin. Items translated in an earlier run
+// keep their text (matched by URL), so each run only pays for new items.
+const EditorialSchema = z.object({
+  items: z.array(
+    z.object({
+      id: z.number().int(),
+      title_tr: z.string(),
+      summary_tr: z.string(),
+      category: z.enum(['politics', 'economy', 'culture', 'lifestyle', 'gundem']),
+      importance: z.number().int().min(0).max(10),
+      relevant: z.boolean(),
+    }),
+  ),
+  brief: z.string(),
+});
+
+const EDITOR_SYSTEM = `Sen Berlin Konuşuyor'un haber editörüsün. Okur kitlesi Berlin ve Almanya'da yaşayan Türkçe konuşan insanlar.
+Her haber için:
+- title_tr: Türkçe, kısa ve net bir başlık (en fazla 90 karakter). Tık tuzağı, ünlem ve abartı yok. Yalnız kaynakta yazanı söyle.
+- summary_tr: 2 cümlelik Türkçe özet. Kaynakta olmayan bilgi ekleme.
+- category: politics (siyaset, hükümet, seçim), economy (ekonomi, fiyatlar, iş), culture (kültür, sanat, etkinlik), lifestyle (şehir yaşamı, ulaşım, hava, sağlık), gundem (diğer).
+- importance: 0-10; Berlin'deki gündelik hayatı doğrudan etkileyen haberler (grev, yeni yasa, büyük kaza) 8-10.
+- relevant: Berlin/Almanya'daki okur için anlamlıysa true. Yalnızca Türkiye'nin iç gündemini ilgilendiren yerel olaylar (ör. bir ilçedeki kaza) false.
+brief: Okur için bugünün en önemli gelişmelerini anlatan 1-2 cümlelik Türkçe özet.
+Özel isimleri (kurum, semt, kişi) olduğu gibi bırak.`;
+
+async function editWithClaude(articles, oldArticles, oldInsights) {
+  const cached = new Map(oldArticles.filter((a) => a.title_tr).map((a) => [a.url, a]));
+  for (const a of articles) {
+    const old = cached.get(a.url);
+    if (old) Object.assign(a, pick(old, ['title_tr', 'summary_tr', 'category', 'importance', 'relevant']));
+  }
+
+  const fresh = articles.filter((a) => !a.title_tr);
+  if (!process.env.ANTHROPIC_API_KEY) {
+    console.log('  ⏭️  Claude atlandı (ANTHROPIC_API_KEY yok)');
+    return { articles, brief: oldInsights?.newsBrief };
+  }
+  if (fresh.length === 0) {
+    console.log('  ✅ Yeni haber yok, önceki çeviriler kullanıldı');
+    return { articles: keepRelevant(articles), brief: oldInsights?.newsBrief };
+  }
+
+  try {
+    console.log(`  🤖 Claude: ${fresh.length} yeni haber çevriliyor...`);
+    const client = new Anthropic();
+    const input = fresh.map((a, id) => JSON.stringify({ id, source: a.source, title: a.title, text: (a.description || '').slice(0, 600) }));
+    const response = await client.beta.messages.parse({
+      model: 'claude-opus-5-5',
+      max_tokens: 16000,
+      system: EDITOR_SYSTEM,
+      messages: [{ role: 'user', content: `Haberler (her satır bir JSON nesnesi):\n${input.join('\n')}` }],
+      output_config: { effort: 'low', format: betaZodOutputFormat(EditorialSchema) },
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+    });
+    if (response.stop_reason === 'refusal' || !response.parsed_output) {
+      console.log(`    ⚠️  Claude sonuç vermedi (${response.stop_reason})`);
+      return { articles, brief: oldInsights?.newsBrief };
+    }
+    for (const item of response.parsed_output.items) {
+      const a = fresh[item.id];
+      if (a) Object.assign(a, pick(item, ['title_tr', 'summary_tr', 'category', 'importance', 'relevant']));
+    }
+    console.log(`    ✅ ${response.parsed_output.items.length} haber çevrildi`);
+    return { articles: keepRelevant(articles), brief: response.parsed_output.brief };
+  } catch (err) {
+    console.log(`    ⚠️  Claude hatası: ${err.message}`);
+    return { articles, brief: oldInsights?.newsBrief };
+  }
+}
+
+function pick(obj, keys) {
+  return Object.fromEntries(keys.filter((k) => obj[k] !== undefined).map((k) => [k, obj[k]]));
+}
+
+/** Drops items marked irrelevant, as long as enough news is left to fill the page. */
+function keepRelevant(articles) {
+  const relevant = articles.filter((a) => a.relevant !== false);
+  return relevant.length >= 6 ? relevant : articles;
+}
+
 // ── Katman 3: Gemini AI Özetleme ────────────
 async function summarizeWithAI(articles) {
   if (!CONFIG.GEMINI_API_KEY) {
@@ -165,7 +253,7 @@ async function summarizeWithAI(articles) {
     const genAI = new GoogleGenerativeAI(CONFIG.GEMINI_API_KEY);
     const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
 
-    const toSummarize = articles.filter((a) => a.lang !== 'tr' && a.description.length > 100);
+    const toSummarize = articles.filter((a) => a.lang !== 'tr' && !a.summary_tr && a.description.length > 100);
     let summarized = 0;
 
     for (const article of toSummarize.slice(0, 8)) {
@@ -404,6 +492,39 @@ async function fetchWeather() {
   }
 }
 
+/**
+ * The live site reads Firestore `news`. Another job writes German-only items
+ * there (other source URLs, so they can't be matched). Write our Turkish-edited
+ * articles as their own docs; the site prefers docs that carry `title_tr`.
+ */
+async function syncTurkishToFirestore(articles) {
+  if (!fcmApp) return;
+  const db = admin.firestore();
+  const { createHash } = await import('node:crypto');
+  let written = 0;
+  for (const a of articles) {
+    if (!a.url || !a.title_tr) continue;
+    try {
+      const id = `bk-${createHash('sha1').update(a.url).digest('hex').slice(0, 20)}`;
+      await db.collection('news').doc(id).set({
+        title: a.title || a.title_tr,
+        title_tr: a.title_tr,
+        summary_tr: a.summary_tr || a.title_tr,
+        content: a.description || '',
+        category: a.category || 'gundem',
+        url: a.url,
+        source: a.source || '',
+        date: a.date || new Date().toISOString(),
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      }, { merge: true });
+      written++;
+    } catch (err) {
+      console.warn(`  ⚠️ Firestore yazma (${a.url}): ${err.message}`);
+    }
+  }
+  console.log(`  ✅ ${written} Türkçe haber Firestore'a yazıldı`);
+}
+
 async function main() {
   await fetchWeather();
   console.log('╔═══════════════════════════════════════╗');
@@ -438,6 +559,11 @@ async function main() {
     }
   }
 
+  // Türkçe başlık/özet/kategori (Claude), sonra varsa Gemini
+  console.log('\n🤖 Katman 2.5: Claude editör...');
+  const edited = await editWithClaude(allArticles, oldData.articles || [], oldData.insights);
+  allArticles = edited.articles;
+
   // Özetleme ve Önem Analizi (Katman 3)
   console.log('\n🤖 Katman 3: AI Özetleme & Analiz...');
   allArticles = await summarizeWithAI(allArticles);
@@ -459,6 +585,7 @@ async function main() {
   // Katman 4: AI Insights
   console.log('\n🤖 Katman 4: AI Insights...');
   const aiInsights = await generateAIInsights(allArticles);
+  if (edited.brief && !CONFIG.GEMINI_API_KEY) aiInsights.newsBrief = edited.brief;
 
   // JSON'a kaydet
   const output = {
@@ -470,6 +597,10 @@ async function main() {
 
   writeFileSync(DATA_PATH, JSON.stringify(output, null, 2), 'utf-8');
   console.log(`\n💾 Kaydedildi: ${DATA_PATH}`);
+
+  // The live site reads Firestore `news`; give those docs our Turkish text.
+  console.log('\n🔁 Katman 5.5: Firestore Türkçe başlık eşitleme...');
+  await syncTurkishToFirestore(allArticles);
 
   // Katman 6: SEO Dosyaları
   generateSitemap(allArticles);

@@ -54,6 +54,12 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Filled by scripts/fetch-videos.mjs (service account, bypasses rules).
+    match /videos/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Voting rewrites the options array (src/features/extras.js). Visitors may
     // only touch `options` and must keep the number of options.
     match /polls/{id} {
