@@ -1,7 +1,9 @@
 import { appendFileSync } from 'node:fs';
 import { graph, GraphError, usesInstagramLogin } from './instagram.ts';
+import { loadSponsors, type SponsorBookings } from './sponsor.ts';
 import { bucketReachable } from './storage.ts';
 import { botUsername, sendMessage } from './telegram.ts';
+import { localParts } from './time.ts';
 
 /*
  * Connection check for the story bot (`npm run check`, workflow
@@ -157,11 +159,20 @@ async function checkStorage(rows: Row[]): Promise<void> {
 }
 
 /** Runs every check, prints a table and returns whether everything is ready. */
+/** Sponsor bookings: a broken entry is only a warning, the edition goes out without it. */
+export function sponsorRow({ sponsors, problems }: SponsorBookings, today: string): Row {
+  if (problems.length > 0) return { status: 'warn', item: 'Sponsorlar', detail: `Kullanılmayacak kayıtlar: ${problems.join('; ')}` };
+  if (sponsors.length === 0) return { status: 'ok', item: 'Sponsorlar', detail: 'Tanımlı sponsor yok.' };
+  const now = sponsors.filter((s) => s.baslangic <= today && today <= s.bitis).map((s) => s.marka);
+  return { status: 'ok', item: 'Sponsorlar', detail: `${sponsors.length} kayıt; bugün: ${now.join(', ') || 'yok'}.` };
+}
+
 export async function runConnectionCheck(): Promise<boolean> {
   const rows: Row[] = [];
   await checkInstagram(rows);
   await checkTelegram(rows);
   await checkStorage(rows);
+  rows.push(sponsorRow(loadSponsors(), localParts(new Date()).isoDate));
   rows.push(
     process.env.ANTHROPIC_API_KEY
       ? { status: 'ok', item: 'Claude API', detail: 'Anahtar tanımlı.' }

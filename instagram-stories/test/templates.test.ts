@@ -22,6 +22,24 @@ describe('editionSlides', () => {
     for (const slide of slides) expect(slide.html).toContain('METİN: YAPAY ZEKÂ DESTEKLİ');
   });
 
+  it('adds a labelled ad slide after the news when there is a sponsor', () => {
+    const sponsor = { marka: 'eSIMurg', mesaj: '<b>Mesaj</b>', logo: '../../src/sample.ts', baslangic: '2026-10-01', bitis: '2026-10-31', bulten: 'ikisi' as const, isimGoster: true, dil: 'tr' as const };
+    const slides = editionSlides(SAMPLE_STORIES, '2026-10-05', 'Sabah Bülteni', undefined, 'Günün özeti', sponsor);
+    const last = slides.at(-1)!;
+    expect(last.name).toBe('06-sponsor');
+    expect(last.html).toContain('ANZEIGE · REKLAM');
+    expect(last.html).not.toContain('<b>Mesaj</b>');
+    expect(editionSlides(SAMPLE_STORIES, '2026-10-05').at(-1)!.name).toBe('05-story');
+  });
+
+  it('writes the sponsor slide in German when the booking asks for it', () => {
+    const sponsor = { marka: 'Laden', mesaj: 'Hallo', logo: '../../src/sample.ts', baslangic: '2026-10-01', bitis: '2026-10-31', bulten: 'ikisi' as const, isimGoster: true, dil: 'de' as const };
+    const html = editionSlides(SAMPLE_STORIES, '2026-10-05', 'Sabah Bülteni', undefined, 'Günün özeti', sponsor).at(-1)!.html;
+    expect(html).toContain('SPONSOR DIESER AUSGABE');
+    expect(html).toContain('ANZEIGE');
+    expect(html).not.toContain('BU BÜLTENİN SPONSORU');
+  });
+
   it('titles the evening cover "Akşam özeti"', () => {
     const [cover] = editionSlides(SAMPLE_STORIES, '2026-10-05', 'Akşam Bülteni', undefined, 'Akşam özeti');
     expect(cover!.html).toContain('Akşam<br>özeti');

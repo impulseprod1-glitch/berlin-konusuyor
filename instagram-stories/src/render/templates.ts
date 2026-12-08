@@ -4,6 +4,7 @@ import { turkishDate } from '../time.ts';
 import { readFileSync } from 'node:fs';
 import { POOL_DIR } from '../images.ts';
 import { fontFaceCss } from './fonts.ts';
+import { SPONSOR_DIR, type Sponsor } from '../sponsor.ts';
 
 /*
  * Design: a printed morning paper, not a social graphic. Monochrome paper
@@ -75,12 +76,13 @@ function page(body: string, css: string): string {
 }
 
 const photoCache = new Map<string, string>();
-function photoDataUri(path: string): string {
-  let uri = photoCache.get(path);
+function photoDataUri(path: string, dir = POOL_DIR): string {
+  let uri = photoCache.get(dir + path);
   if (!uri) {
-    const type = path.endsWith('.png') ? 'png' : path.endsWith('.webp') ? 'webp' : 'jpeg';
-    uri = `data:image/${type};base64,${readFileSync(POOL_DIR + path).toString('base64')}`;
-    photoCache.set(path, uri);
+    const lower = path.toLowerCase();
+    const type = lower.endsWith('.png') ? 'png' : lower.endsWith('.webp') ? 'webp' : lower.endsWith('.svg') ? 'svg+xml' : 'jpeg';
+    uri = `data:image/${type};base64,${readFileSync(dir + path).toString('base64')}`;
+    photoCache.set(dir + path, uri);
   }
   return uri;
 }
@@ -220,15 +222,61 @@ export function storyHtml(story: Story, index: number, total: number, isoDate: s
   );
 }
 
+/*
+ * Sponsor slide: last in the edition, on paper so it never passes for a news
+ * slide, labelled as an ad at the top and the bottom (MStV §22: clearly
+ * recognisable and separated from the editorial content).
+ */
+const SPONSOR_CSS = `
+.sponsor{background:var(--paper);color:var(--ink)}
+.sponsor .masthead .right{font-weight:700;letter-spacing:.2em;color:var(--accent)}
+.sponsor .body{position:relative;z-index:1;margin:auto 0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.sponsor .eyebrow{font-weight:700;font-size:28px;letter-spacing:.26em;color:var(--mute)}
+.sponsor .logo{margin:64px 0 56px;max-width:720px;max-height:280px;object-fit:contain}
+.sponsor .brand{font-weight:800;font-size:72px;letter-spacing:-.03em;line-height:1}
+.sponsor .message{margin-top:40px;font-weight:450;font-size:46px;line-height:1.3;color:var(--ink-soft);text-wrap:balance}
+.sponsor .address{margin-top:48px;font-weight:700;font-size:44px;letter-spacing:.01em;color:var(--accent)}
+.sponsor .badge{position:relative;z-index:1;align-self:center;font-weight:800;font-size:34px;letter-spacing:.24em;padding:18px 30px 16px 34px;border:3px solid var(--ink)}
+.sponsor .note{position:relative;z-index:1;margin-top:22px;text-align:center;font-weight:500;font-size:22px;letter-spacing:.04em;color:var(--mute)}
+`;
+
+export const AD_LABEL = 'ANZEIGE · REKLAM';
+
+const SPONSOR_WORDS = {
+  tr: { label: AD_LABEL, eyebrow: 'BU BÜLTENİN SPONSORU', note: 'Reklam içeriğidir. Haberlerimiz sponsordan bağımsızdır.' },
+  de: { label: 'ANZEIGE', eyebrow: 'SPONSOR DIESER AUSGABE', note: 'Anzeige. Unsere Nachrichten sind unabhängig vom Sponsor.' },
+} as const;
+
+export function sponsorHtml(sponsor: Sponsor): string {
+  const words = SPONSOR_WORDS[sponsor.dil];
+  return page(
+    `<main class="frame sponsor" lang="${sponsor.dil}">
+      <header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${words.label}</span></header>
+      <section class="body">
+        <span class="eyebrow">${words.eyebrow}</span>
+        <img class="logo" src="${photoDataUri(sponsor.logo, SPONSOR_DIR)}" alt="${escapeHtml(sponsor.marka)}">
+        ${sponsor.isimGoster ? `<span class="brand">${escapeHtml(sponsor.marka)}</span>` : ''}
+        <p class="message">${escapeHtml(sponsor.mesaj)}</p>
+        ${sponsor.adres ? `<span class="address">${escapeHtml(sponsor.adres)}</span>` : ''}
+      </section>
+      <span class="badge">${words.label}</span>
+      <p class="note">${words.note}</p>
+    </main>`,
+    SPONSOR_CSS,
+  );
+}
+
 export function editionSlides(
   stories: Story[],
   isoDate: string,
   label = 'Sabah Bülteni',
   coverImage?: string,
   title = 'Günün özeti',
+  sponsor?: Sponsor,
 ): SlideSource[] {
   return [
     { name: '00-cover', html: coverHtml(stories, isoDate, label, coverImage, title) },
     ...stories.map((story, i) => ({ name: `${pad(i + 1)}-story`, html: storyHtml(story, i, stories.length, isoDate) })),
+    ...(sponsor ? [{ name: `${pad(stories.length + 1)}-sponsor`, html: sponsorHtml(sponsor) }] : []),
   ];
 }

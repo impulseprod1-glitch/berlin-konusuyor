@@ -8,6 +8,7 @@ import { renderSlides, type RenderedSlide } from './render/render.ts';
 import { editionSlides } from './render/templates.ts';
 import * as storage from './storage.ts';
 import * as telegram from './telegram.ts';
+import { loadSponsors, sponsorFor, type Sponsor } from './sponsor.ts';
 import { editionKey, previousEdition, publishAt, timeLabel, type Edition } from './schedule.ts';
 import { sleep, turkishDate } from './time.ts';
 
@@ -35,6 +36,8 @@ export interface Manifest {
   /** Background photos of the last days, newest last, so they are not repeated soon. */
   recentImages?: string[];
   coverImage?: string;
+  /** Booked sponsor of this edition; its ad slide comes last. */
+  sponsor?: Sponsor;
 }
 
 export interface Production {
@@ -43,6 +46,9 @@ export interface Production {
   failedFeeds: string[];
   recentImages: string[];
   coverImage?: string;
+  sponsor?: Sponsor;
+  /** Problems in sponsorlar.json, shown in the Telegram preview. */
+  sponsorProblems: string[];
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -59,9 +65,9 @@ async function previousManifests(edition: Edition): Promise<Manifest[]> {
   return found.filter((m): m is Manifest => m !== null);
 }
 
-const slides = (stories: Story[], edition: Edition, coverImage?: string) => {
+const slides = (stories: Story[], edition: Edition, coverImage?: string, sponsor?: Sponsor) => {
   const look = config.editions[edition.slot];
-  return editionSlides(stories, edition.isoDate, look.label, coverImage, look.title);
+  return editionSlides(stories, edition.isoDate, look.label, coverImage, look.title, sponsor);
 };
 
 /** News in, rendered slides out. No side effects besides API calls. */
@@ -94,8 +100,13 @@ export async function produce(edition: Edition, now: Date): Promise<Production> 
   const used = [...storyImages, ...(coverImage ? [coverImage] : [])];
   const recentImages = [...recent.filter((x) => !used.includes(x)), ...used].slice(-RECENT_LIMIT);
 
-  const rendered = await renderSlides(slides(stories, edition, coverImage));
-  return { stories, rendered, failedFeeds: failed, recentImages, coverImage };
+  const bookings = loadSponsors();
+  bookings.problems.forEach((p) => console.warn(`Sponsor: ${p}`));
+  const sponsor = sponsorFor(edition, bookings.sponsors);
+  if (sponsor) console.log(`Sponsor: ${sponsor.marka}`);
+
+  const rendered = await renderSlides(slides(stories, edition, coverImage, sponsor));
+  return { stories, rendered, failedFeeds: failed, recentImages, coverImage, sponsor, sponsorProblems: bookings.problems };
 }
 
 async function uploadAll(key: string, rendered: RenderedSlide[]): Promise<string[]> {
@@ -125,7 +136,7 @@ async function uploadEdition(key: string, slot: string, rendered: RenderedSlide[
 
 export async function prepareEdition(edition: Edition, now: Date): Promise<Manifest> {
   const key = editionKey(edition);
-  const { stories, rendered, failedFeeds, recentImages, coverImage } = await produce(edition, now);
+  const { stories, rendered, failedFeeds, recentImages, coverImage, sponsor, sponsorProblems } = await produce(edition, now);
   const { musicIssue, ...uploaded } = await uploadEdition(key, edition.slot, rendered);
   const manifest: Manifest = {
     isoDate: edition.isoDate,
@@ -135,6 +146,7 @@ export async function prepareEdition(edition: Edition, now: Date): Promise<Manif
     failedFeeds,
     recentImages,
     coverImage,
+    ...(sponsor ? { sponsor } : {}),
   };
   await storage.saveJson(key, 'manifest', manifest);
 
@@ -149,8 +161,11 @@ export async function prepareEdition(edition: Edition, now: Date): Promise<Manif
       warnings: [
         ...rendered.filter((r) => r.overflow.length > 0).map((r) => `${r.name}: metin kutuya sığmadı`),
         ...(musicIssue ? [`Müzik eklenemedi, resim olarak yayınlanacak: ${musicIssue}`] : []),
+        ...sponsorProblems.map((p) => `Sponsor: ${p}`),
       ],
-    }) + (manifest.music ? `\n\n🎵 Müzik: ${manifest.music} (story'ler sesli video olarak yayınlanacak)` : ''),
+    }) +
+      (manifest.music ? `\n\n🎵 Müzik: ${manifest.music} (story'ler sesli video olarak yayınlanacak)` : '') +
+      (sponsor ? `\n\n📢 Sponsor: ${sponsor.marka} (reklam karesi en sonda)` : ''),
   );
   console.log(`Prepared ${stories.length} stories for ${key}`);
   return manifest;
@@ -214,7 +229,7 @@ export async function publishEdition(edition: Edition, opts: { immediate: boolea
   if (decision.removed.length > 0) {
     // Removing a story changes the cover list and every "02 / 05" counter.
     const kept = manifest.stories.filter((_, i) => !decision.removed.includes(i + 1));
-    const rendered = await renderSlides(slides(kept, edition, manifest.coverImage));
+    const rendered = await renderSlides(slides(kept, edition, manifest.coverImage, manifest.sponsor));
     ({ imageUrls, videoUrls } = await uploadEdition(key, edition.slot, rendered));
     console.log(`Re-rendered without stories ${decision.removed.join(', ')}`);
   }
@@ -236,7 +251,7 @@ export async function publishEdition(edition: Edition, opts: { immediate: boolea
   }
 
   await storage.saveJson(key, 'state-done', { status: 'published', count: imageUrls.length, at: new Date().toISOString() });
-  await telegram.sendMessage(`✅ ${label} yayında: ${imageUrls.length} story (kapak + ${imageUrls.length - 1} haber).`);
+  await telegram.sendMessage(`✅ ${label} yayında: ${imageUrls.length} story (kapak + ${imageUrls.length - 1 - (manifest.sponsor ? 1 : 0)} haber${manifest.sponsor ? ' + sponsor' : ''}).`);
 
   const deleted = await storage.deleteOlderThan(config.retentionDays, new Date()).catch((err: Error) => {
     console.warn(`Cleanup failed: ${err.message}`);
