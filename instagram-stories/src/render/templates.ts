@@ -27,6 +27,13 @@ export function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
+/*
+ * EU AI Act Art. 50(4): AI-written news text published to inform the public
+ * must say so unless a person reviews it before publication. The Telegram
+ * step is only a veto, so every slide carries the note.
+ */
+const AI_TEXT = 'METİN: YAPAY ZEKÂ DESTEKLİ';
+
 const GRAIN =
   "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
 
@@ -104,6 +111,7 @@ const COVER_CSS = `
 .toc .head{font-weight:650;line-height:1.16;letter-spacing:-.015em;text-wrap:balance}
 .footline{display:flex;justify-content:space-between;margin-top:34px;padding-top:22px;border-top:1.5px solid rgba(255,255,255,.18);font-weight:500;font-size:26px;letter-spacing:.02em;color:rgba(255,255,255,.65)}
 .footline .cta{color:#fff;font-weight:700}
+.cover .ai{margin-top:14px;align-self:flex-end;font-weight:500;font-size:18px;letter-spacing:.14em;color:rgba(255,255,255,.55)}
 `;
 
 export function coverHtml(stories: Story[], isoDate: string, label: string, image?: string, title = 'Günün özeti'): string {
@@ -123,6 +131,7 @@ export function coverHtml(stories: Story[], isoDate: string, label: string, imag
       <h1 class="title">${escapeHtml(firstWord ?? '')}<br>${escapeHtml(rest.join(' '))}<span class="dot">.</span></h1>
       <ol class="toc" data-fit="cover-toc" data-max="40" data-min="30" data-maxh="720">${toc}</ol>
       <footer class="footline"><span>${stories.length} haber · ${escapeHtml(config.brand.handle)}</span><span class="cta">Okumak için dokun →</span></footer>
+      <span class="ai">${AI_TEXT}</span>
     </main>`,
     COVER_CSS,
   );
@@ -143,6 +152,7 @@ const STORY_CSS = `
 .summary{font-weight:400;line-height:1.42;color:var(--ink-soft);text-wrap:pretty;font-variation-settings:'opsz' 28}
 .meta{display:flex;justify-content:space-between;align-items:baseline;gap:24px;margin-top:56px;padding-top:24px;border-top:1.5px solid rgba(20,20,19,.18);font-weight:500;font-size:22px;letter-spacing:.04em;color:var(--mute)}
 .meta b{font-weight:600;color:var(--ink-soft)}
+.story .ai{margin-top:14px;align-self:flex-end;font-weight:500;font-size:18px;letter-spacing:.14em;color:var(--mute)}
 `;
 
 /*
@@ -182,7 +192,7 @@ function photoStoryHtml(story: Story, image: string, index: number, total: numbe
         <div class="bar"></div>
         <p class="summary" data-fit="summary" data-max="44" data-min="36" data-maxh="360">${escapeHtml(story.summary)}</p>
         <footer class="meta"><span>Kaynak: <b>${escapeHtml(story.sources.join(' · '))}</b></span><span>${escapeHtml(date)}</span></footer>
-        <span class="ai">GÖRSEL: YAPAY ZEKÂ</span>
+        <span class="ai">${AI_TEXT} · GÖRSEL: YAPAY ZEKÂ</span>
       </section>
     </main>`,
     PHOTO_CSS,
@@ -203,6 +213,7 @@ export function storyHtml(story: Story, index: number, total: number, isoDate: s
         <div class="bar"></div>
         <p class="summary" data-fit="summary" data-max="40" data-min="30" data-maxh="400">${escapeHtml(story.summary)}</p>
         <footer class="meta"><span>Kaynak: <b>${escapeHtml(story.sources.join(' · '))}</b></span><span>${escapeHtml(date)}</span></footer>
+        <span class="ai">${AI_TEXT}</span>
       </section>
     </main>`,
     STORY_CSS,

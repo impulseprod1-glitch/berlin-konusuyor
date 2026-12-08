@@ -14,6 +14,14 @@ describe('editionSlides', () => {
     expect(slide!.html).not.toContain('<script>x</script>');
     expect(escapeHtml(`"a" & 'b'`)).toBe('&quot;a&quot; &amp; &#39;b&#39;');
   });
+  it('marks the AI-written text on every slide', () => {
+    const slides = editionSlides(
+      [SAMPLE_STORIES[0]!, { ...SAMPLE_STORIES[1]!, image: undefined }],
+      '2026-10-05',
+    );
+    for (const slide of slides) expect(slide.html).toContain('METİN: YAPAY ZEKÂ DESTEKLİ');
+  });
+
   it('titles the evening cover "Akşam özeti"', () => {
     const [cover] = editionSlides(SAMPLE_STORIES, '2026-10-05', 'Akşam Bülteni', undefined, 'Akşam özeti');
     expect(cover!.html).toContain('Akşam<br>özeti');
