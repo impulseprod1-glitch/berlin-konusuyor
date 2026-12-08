@@ -113,9 +113,14 @@ interface Uploaded {
 async function uploadEdition(key: string, slot: string, rendered: RenderedSlide[]): Promise<Uploaded> {
   const imageUrls = await uploadAll(key, rendered);
   const music = await videosIfMusic(rendered, slot);
-  if (!music.videos) return { imageUrls, musicIssue: music.reason ?? undefined };
+  if (!music.videos) {
+    console.log(`Music: none – ${music.reason ?? 'no track in assets/muzik/'}; publishing images`);
+    return { imageUrls, musicIssue: music.reason ?? undefined };
+  }
   const videoUrls = await Promise.all(music.videos.map((v) => storage.uploadVideo(key, v.name, v.mp4)));
-  return { imageUrls, videoUrls, music: music.track.split('/').pop() };
+  const track = music.track.split('/').pop();
+  console.log(`Music: ${track} – ${videoUrls.length} video stories uploaded`);
+  return { imageUrls, videoUrls, music: track };
 }
 
 export async function prepareEdition(edition: Edition, now: Date): Promise<Manifest> {
@@ -155,14 +160,14 @@ export async function prepareEdition(edition: Edition, now: Date): Promise<Manif
  * The music video when there is one; if Instagram rejects it before anything
  * went live, the silent image keeps the edition complete.
  */
-async function publishSlide(imageUrl: string, videoUrl: string | undefined): Promise<string> {
-  if (!videoUrl) return publishStory({ image: imageUrl });
+async function publishSlide(imageUrl: string, videoUrl: string | undefined): Promise<{ mediaId: string; as: string }> {
+  if (!videoUrl) return { mediaId: await publishStory({ image: imageUrl }), as: 'image' };
   try {
-    return await publishStory({ video: videoUrl });
+    return { mediaId: await publishStory({ video: videoUrl }), as: 'video with music' };
   } catch (err) {
     if (!(err instanceof ContainerError) || err.isAuth) throw err;
     console.warn(`Video story rejected (${err.message}) – publishing the image instead`);
-    return publishStory({ image: imageUrl });
+    return { mediaId: await publishStory({ image: imageUrl }), as: 'image (video fallback)' };
   }
 }
 
@@ -214,13 +219,14 @@ export async function publishEdition(edition: Edition, opts: { immediate: boolea
     console.log(`Re-rendered without stories ${decision.removed.join(', ')}`);
   }
 
+  console.log(videoUrls ? `Publishing ${videoUrls.length} video stories with ${manifest.music ?? 'music'}` : 'Publishing image stories (no music)');
   for (const [i, url] of imageUrls.entries()) {
     const marker = `state-published-${pad(i)}`;
     if (await storage.exists(key, marker)) continue;
     try {
-      const mediaId = await publishSlide(url, videoUrls?.[i]);
-      await storage.saveJson(key, marker, { mediaId, at: new Date().toISOString() });
-      console.log(`Published slide ${i + 1}/${imageUrls.length}: ${mediaId}`);
+      const { mediaId, as } = await publishSlide(url, videoUrls?.[i]);
+      await storage.saveJson(key, marker, { mediaId, as, at: new Date().toISOString() });
+      console.log(`Published slide ${i + 1}/${imageUrls.length} as ${as}: ${mediaId}`);
     } catch (err) {
       if (err instanceof GraphError && err.isAuth) {
         throw new Error(`Instagram token geçersiz veya süresi dolmuş (README → Token). Detay: ${err.message}`);
