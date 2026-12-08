@@ -55,7 +55,9 @@ jobs:
       - run: npm ci
       - name: ffmpeg (only when a music track is set up)
         run: |
-          if ls assets/muzik/*.{mp3,m4a,aac,wav,ogg,flac} >/dev/null 2>&1 && ! command -v ffmpeg >/dev/null; then
+          # ls with a brace list fails as soon as one extension has no file, so count with find.
+          tracks=$(find assets/muzik -maxdepth 1 -type f \( -iname '*.mp3' -o -iname '*.m4a' -o -iname '*.aac' -o -iname '*.wav' -o -iname '*.ogg' -o -iname '*.flac' \) | wc -l)
+          if [ "$tracks" -gt 0 ] && ! command -v ffmpeg >/dev/null; then
             sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
           fi
           ls assets/muzik/
