@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
-import type { Edition } from './schedule.ts';
+import { isAnimated, type Edition } from './schedule.ts';
 
 /*
  * Edition sponsors. A sponsor booked for a date range gets one extra slide at
@@ -113,7 +113,9 @@ export function loadSponsors(file = SPONSOR_FILE): SponsorBookings {
   return parseSponsors(json, (logo) => existsSync(SPONSOR_DIR + logo));
 }
 
+/** Bookings cover the news bulletins ("ikisi" = morning and evening); the animated lunch edition carries no ad. */
 export function sponsorFor(edition: Edition, sponsors: Sponsor[]): Sponsor | undefined {
+  if (isAnimated(edition.slot)) return undefined;
   return sponsors.find(
     (s) => s.baslangic <= edition.isoDate && edition.isoDate <= s.bitis && (s.bulten === 'ikisi' || s.bulten === edition.slot),
   );

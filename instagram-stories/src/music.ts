@@ -69,6 +69,32 @@ export function ffmpegArgs(o: { image: string; track: string; offset: number; du
   ];
 }
 
+/**
+ * Animated stories: JPEG frames arrive on stdin (image2pipe), the track is
+ * mixed in from `offset`. Without a track the video is silent.
+ */
+export function animationArgs(o: { fps: number; duration: number; track: string | null; offset: number; out: string }): string[] {
+  const fade = 0.6;
+  const vol = config.music.volume;
+  const audio = o.track
+    ? [
+        '-stream_loop', '-1', '-ss', String(o.offset), '-i', o.track,
+        '-map', '0:v', '-map', '1:a',
+        '-c:a', 'aac', '-b:a', '192k', '-ar', '44100', '-ac', '2',
+        '-af', `volume=${vol},afade=t=in:st=0:d=0.3,afade=t=out:st=${Math.max(0, o.duration - fade)}:d=${fade}`,
+      ]
+    : [];
+  return [
+    '-y', '-loglevel', 'error',
+    '-f', 'image2pipe', '-framerate', String(o.fps), '-c:v', 'mjpeg', '-i', '-',
+    ...audio,
+    '-t', String(o.duration),
+    '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(o.fps),
+    '-movflags', '+faststart',
+    o.out,
+  ];
+}
+
 export async function ffmpegAvailable(): Promise<boolean> {
   try {
     await run('ffmpeg', ['-version']);

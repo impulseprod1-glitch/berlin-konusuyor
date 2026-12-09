@@ -3,17 +3,22 @@ import { writeStories, type Story } from './editor.ts';
 import { fetchFeeds } from './feeds.ts';
 import { loadPool, pickImages, RECENT_LIMIT } from './images.ts';
 import { ContainerError, GraphError, publishStory } from './instagram.ts';
-import { videosIfMusic } from './music.ts';
+import { guideFor, loadGuides, nextGuide } from './amt.ts';
+import { ffmpegAvailable, findTrack, videosIfMusic, type StoryVideo } from './music.ts';
+import { toBubbles, writeBubbles } from './ogle.ts';
+import { amtScenes } from './render/amt-rehberi.ts';
+import { renderAnimated, type MotionScene } from './render/motion.ts';
+import { ogleScene } from './render/ogle-arasi.ts';
 import { renderSlides, type RenderedSlide } from './render/render.ts';
 import { editionSlides } from './render/templates.ts';
 import * as storage from './storage.ts';
 import * as telegram from './telegram.ts';
 import { loadSponsors, sponsorFor, type Sponsor } from './sponsor.ts';
-import { editionKey, previousEdition, publishAt, timeLabel, type Edition } from './schedule.ts';
+import { editionKey, isAnimated, previousEdition, publishAt, timeLabel, type Edition } from './schedule.ts';
 import { sleep, turkishDate } from './time.ts';
 
 /*
- * Two editions per Berlin day (morning and evening, see schedule.ts), each in
+ * Three editions per Berlin day (morning, lunch and evening, see schedule.ts), each in
  * two steps:
  *   prepare (~50 min before) – news → stories → slides → Storage → Telegram preview
  *   publish (publish time)   – read the veto, then post the slides as stories
@@ -38,6 +43,8 @@ export interface Manifest {
   coverImage?: string;
   /** Booked sponsor of this edition; its ad slide comes last. */
   sponsor?: Sponsor;
+  /** Set when the lunch slot carried an Amt Rehberi guide instead of news (guide number). */
+  amt?: number;
 }
 
 export interface Production {
@@ -47,8 +54,12 @@ export interface Production {
   recentImages: string[];
   coverImage?: string;
   sponsor?: Sponsor;
-  /** Problems in sponsorlar.json, shown in the Telegram preview. */
+  /** Problems in sponsorlar.json or the Amt Rehberi files, shown in the Telegram preview. */
   sponsorProblems: string[];
+  /** Animated editions come with their videos already encoded. */
+  videos?: StoryVideo[];
+  track?: string;
+  amt?: { no: number; konu: string };
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -70,11 +81,73 @@ const slides = (stories: Story[], edition: Edition, coverImage?: string, sponsor
   return editionSlides(stories, edition.isoDate, look.label, coverImage, look.title, sponsor);
 };
 
+/** Renders animated scenes with the edition's track; the posters double as image fallback. */
+async function animate(scenes: MotionScene[], slot: string): Promise<{ rendered: RenderedSlide[]; videos: StoryVideo[]; track?: string }> {
+  if (!(await ffmpegAvailable())) throw new Error('ffmpeg bulunamadı – animasyonlu story üretilemiyor');
+  const track = await findTrack(slot);
+  const animated = await renderAnimated(scenes, track);
+  return {
+    rendered: animated.map(({ name, jpeg, overflow }) => ({ name, jpeg, overflow })),
+    videos: animated.map(({ name, mp4 }) => ({ name, mp4 })),
+    track: track?.split('/').pop(),
+  };
+}
+
+const ogleScenes = (stories: Story[], edition: Edition) => [ogleScene(toBubbles(stories), edition.isoDate, timeLabel(edition))];
+
+/**
+ * The lunch slot: this day's Amt Rehberi guide if there is one, otherwise
+ * Öğle arası Berlin from the latest Berlin news.
+ */
+async function produceAnimated(edition: Edition, now: Date, previous: Manifest[]): Promise<Production> {
+  const recentImages = previous.find((m) => m.recentImages)?.recentImages ?? [];
+  const guides = loadGuides();
+  guides.problems.forEach((p) => console.warn(`Amt Rehberi: ${p}`));
+  const guide = guideFor(edition.isoDate, guides.guides);
+  if (guide) {
+    console.log(`Amt Rehberi ${guide.no}: ${guide.konu}`);
+    const out = await animate(amtScenes(guide, nextGuide(edition.isoDate, guides.guides)), edition.slot);
+    return { stories: [], ...out, failedFeeds: [], recentImages, sponsorProblems: guides.problems, amt: { no: guide.no, konu: guide.konu } };
+  }
+
+  const look = config.editions[edition.slot];
+  const { items, failed } = await fetchFeeds(config.feeds, now, look.maxItemAgeHours);
+  // World news cannot be a Berlin note; leaving it out keeps the request small.
+  const local = items.filter((i) => i.region !== 'WORLD');
+  console.log(`${local.length} fresh Berlin/Germany items, ${failed.length} feeds failed`);
+  const stories = await writeBubbles(local, {
+    isoDate: edition.isoDate,
+    previousHeadlines: previous.flatMap((m) => m.stories.map((s) => s.headline)),
+  });
+  if (stories.length < config.animation.minItems) {
+    throw new Error(`Only ${stories.length} usable Berlin notes – not enough for Öğle arası Berlin`);
+  }
+  const out = await animate(ogleScenes(stories, edition), edition.slot);
+  return { stories, ...out, failedFeeds: failed, recentImages, sponsorProblems: guides.problems };
+}
+
+/** Sample notes for `preview --sample`: the day's guide if there is one, else three sample bubbles. */
+export async function previewAnimated(edition: Edition): Promise<{ rendered: RenderedSlide[]; videos: StoryVideo[] }> {
+  const { guides } = loadGuides();
+  const guide = guideFor(edition.isoDate, guides);
+  if (guide) return animate(amtScenes(guide, nextGuide(edition.isoDate, guides)), edition.slot);
+  const sample = (kicker: string, headline: string): Story => ({ category: 'BERLİN', kicker, headline, summary: '', sources: ['örnek'], links: [] });
+  return animate(
+    ogleScenes([
+      sample('Neukölln', 'Sonnenallee’de yeni pazar alanı açılıyor'),
+      sample('Mitte', 'U5 hattında hafta sonu çalışma'),
+      sample('Pankow', 'Kira tavanı davasında yeni karar'),
+    ], edition),
+    edition.slot,
+  );
+}
+
 /** News in, rendered slides out. No side effects besides API calls. */
 export async function produce(edition: Edition, now: Date): Promise<Production> {
   const { isoDate } = edition;
   const look = config.editions[edition.slot];
   const previous = await previousManifests(edition);
+  if (isAnimated(edition.slot)) return produceAnimated(edition, now, previous);
   const { items, failed } = await fetchFeeds(config.feeds, now, look.maxItemAgeHours);
   console.log(`${items.length} fresh items, ${failed.length} feeds failed`);
   if (items.length < config.minStoryCount) {
@@ -120,9 +193,17 @@ interface Uploaded {
   musicIssue?: string;
 }
 
-/** Images always; music videos as well when a track is set up and encoding works. */
-async function uploadEdition(key: string, slot: string, rendered: RenderedSlide[]): Promise<Uploaded> {
+/**
+ * Images always; music videos as well when a track is set up and encoding
+ * works. Animated editions bring their own videos.
+ */
+async function uploadEdition(key: string, slot: string, rendered: RenderedSlide[], own?: { videos: StoryVideo[]; track?: string }): Promise<Uploaded> {
   const imageUrls = await uploadAll(key, rendered);
+  if (own) {
+    const videoUrls = await Promise.all(own.videos.map((v) => storage.uploadVideo(key, v.name, v.mp4)));
+    console.log(`Animated: ${videoUrls.length} video stories uploaded${own.track ? ` with ${own.track}` : ' (no music)'}`);
+    return { imageUrls, videoUrls, music: own.track };
+  }
   const music = await videosIfMusic(rendered, slot);
   if (!music.videos) {
     console.log(`Music: none – ${music.reason ?? 'no track in assets/muzik/'}; publishing images`);
@@ -136,8 +217,8 @@ async function uploadEdition(key: string, slot: string, rendered: RenderedSlide[
 
 export async function prepareEdition(edition: Edition, now: Date): Promise<Manifest> {
   const key = editionKey(edition);
-  const { stories, rendered, failedFeeds, recentImages, coverImage, sponsor, sponsorProblems } = await produce(edition, now);
-  const { musicIssue, ...uploaded } = await uploadEdition(key, edition.slot, rendered);
+  const { stories, rendered, failedFeeds, recentImages, coverImage, sponsor, sponsorProblems, videos, track, amt } = await produce(edition, now);
+  const { musicIssue, ...uploaded } = await uploadEdition(key, edition.slot, rendered, videos ? { videos, track } : undefined);
   const manifest: Manifest = {
     isoDate: edition.isoDate,
     preparedAt: new Date().toISOString(),
@@ -147,6 +228,7 @@ export async function prepareEdition(edition: Edition, now: Date): Promise<Manif
     recentImages,
     coverImage,
     ...(sponsor ? { sponsor } : {}),
+    ...(amt ? { amt: amt.no } : {}),
   };
   await storage.saveJson(key, 'manifest', manifest);
 
@@ -154,16 +236,17 @@ export async function prepareEdition(edition: Edition, now: Date): Promise<Manif
   await telegram.sendAlbum(manifest.imageUrls);
   await telegram.sendMessage(
     telegram.previewText({
-      dateLabel: `${config.editions[edition.slot].label} · ${date} ${weekday}`,
+      dateLabel: `${amt ? `Amt Rehberi ${amt.no}: ${amt.konu}` : config.editions[edition.slot].label} · ${date} ${weekday}`,
       publishTime: timeLabel(edition),
       stories,
       failedFeeds,
       warnings: [
         ...rendered.filter((r) => r.overflow.length > 0).map((r) => `${r.name}: metin kutuya sığmadı`),
         ...(musicIssue ? [`Müzik eklenemedi, resim olarak yayınlanacak: ${musicIssue}`] : []),
-        ...sponsorProblems.map((p) => `Sponsor: ${p}`),
+        ...sponsorProblems.map((p) => (isAnimated(edition.slot) ? `Amt Rehberi: ${p}` : `Sponsor: ${p}`)),
       ],
     }) +
+      (videos ? `\n\n🎬 Animasyonlu video story (${rendered.length} sahne); albümde son kareler var.` : '') +
       (manifest.music ? `\n\n🎵 Müzik: ${manifest.music} (story'ler sesli video olarak yayınlanacak)` : '') +
       (sponsor ? `\n\n📢 Sponsor: ${sponsor.marka} (reklam karesi en sonda)` : ''),
   );
@@ -229,8 +312,13 @@ export async function publishEdition(edition: Edition, opts: { immediate: boolea
   if (decision.removed.length > 0) {
     // Removing a story changes the cover list and every "02 / 05" counter.
     const kept = manifest.stories.filter((_, i) => !decision.removed.includes(i + 1));
-    const rendered = await renderSlides(slides(kept, edition, manifest.coverImage, manifest.sponsor));
-    ({ imageUrls, videoUrls } = await uploadEdition(key, edition.slot, rendered));
+    if (isAnimated(edition.slot)) {
+      const { rendered, ...own } = await animate(ogleScenes(kept, edition), edition.slot);
+      ({ imageUrls, videoUrls } = await uploadEdition(key, edition.slot, rendered, own));
+    } else {
+      const rendered = await renderSlides(slides(kept, edition, manifest.coverImage, manifest.sponsor));
+      ({ imageUrls, videoUrls } = await uploadEdition(key, edition.slot, rendered));
+    }
     console.log(`Re-rendered without stories ${decision.removed.join(', ')}`);
   }
 
@@ -251,7 +339,11 @@ export async function publishEdition(edition: Edition, opts: { immediate: boolea
   }
 
   await storage.saveJson(key, 'state-done', { status: 'published', count: imageUrls.length, at: new Date().toISOString() });
-  await telegram.sendMessage(`✅ ${label} yayında: ${imageUrls.length} story (kapak + ${imageUrls.length - 1 - (manifest.sponsor ? 1 : 0)} haber${manifest.sponsor ? ' + sponsor' : ''}).`);
+  await telegram.sendMessage(
+    isAnimated(edition.slot)
+      ? `✅ ${manifest.amt ? `Amt Rehberi ${manifest.amt}` : label} yayında: ${imageUrls.length} animasyonlu story.`
+      : `✅ ${label} yayında: ${imageUrls.length} story (kapak + ${imageUrls.length - 1 - (manifest.sponsor ? 1 : 0)} haber${manifest.sponsor ? ' + sponsor' : ''}).`,
+  );
 
   const deleted = await storage.deleteOlderThan(config.retentionDays, new Date()).catch((err: Error) => {
     console.warn(`Cleanup failed: ${err.message}`);

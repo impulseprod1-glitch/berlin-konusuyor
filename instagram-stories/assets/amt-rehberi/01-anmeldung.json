@@ -1,0 +1,16 @@
+{
+  "no": 1,
+  "yayin": "2026-12-14",
+  "konu": "Anmeldung",
+  "emoji": "📋",
+  "giris": "Berlin'e taşındın mı? Adres kaydını **14 gün** içinde yapman gerekiyor. 4 adımda anlattık.",
+  "adimlar": [
+    { "baslik": "Randevu al", "aciklama": "service.berlin.de üzerinden Bürgeramt'ta randevu al." },
+    { "baslik": "Ev sahibinden belge", "aciklama": "Wohnungsgeberbestätigung: ev sahibin taşındığını imzalı olarak onaylar." },
+    { "baslik": "Formu doldur", "aciklama": "Anmeldeformular + kimlik kartın veya pasaportun, orijinal." },
+    { "baslik": "Belgeni al", "aciklama": "Meldebestätigung randevuda hemen verilir." }
+  ],
+  "hatirlatma": { "baslik": "Anmeldung", "vurgu": "ücretsiz.", "alt": "Para isteyen ajanslara dikkat." },
+  "ipucu": "Ev sahibin onay belgesini taşınmandan sonraki iki hafta içinde vermek zorunda.",
+  "kaynak": "service.berlin.de"
+}

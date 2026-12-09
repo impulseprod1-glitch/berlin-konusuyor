@@ -19,6 +19,7 @@ describe('scheduler steps', () => {
       '2026-12-05T07:35 prepare sabah stories-prepare.yml',
       '2026-12-05T08:10 publish sabah stories-publish.yml',
       '2026-12-05T09:00 publish retry sabah stories-publish.yml',
+      '2026-12-05T10:35 prepare ogle stories-prepare.yml',
     ]);
     // Monday 07:30 CEST
     expect(brief('2026-07-06T04:00:00Z', '2026-07-06T05:15:00Z')).toEqual([
@@ -29,9 +30,9 @@ describe('scheduler steps', () => {
 
   it('lists every step of a day exactly once across midnight', () => {
     const steps = stepsBetween(at('2026-12-07T12:00:00Z'), at('2026-12-08T12:00:00Z'));
-    expect(steps).toHaveLength(6);
-    expect(new Set(steps.map((s) => s.at.getTime())).size).toBe(6);
-    expect(steps.map((s) => s.edition.isoDate)).toEqual(['2026-12-07', '2026-12-07', '2026-12-07', '2026-12-08', '2026-12-08', '2026-12-08']);
+    expect(steps).toHaveLength(9);
+    expect(new Set(steps.map((s) => s.at.getTime())).size).toBe(9);
+    expect(steps.map((s) => s.edition.slot).join(' ')).toBe('aksam aksam aksam sabah sabah sabah ogle ogle ogle');
   });
 
   it('lets consecutive runs hand over without gaps or repeats', () => {

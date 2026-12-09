@@ -2,11 +2,13 @@
 
 Günde iki kez (sabah ve akşam) Almanya, Berlin ve dünya haberlerinden 5 tanesini
 seçer, Türkçe yazar, story görselleri üretir ve Instagram'da onaysız yayınlar.
+Öğlen 12:30'da da animasyonlu bir video story yayınlanır (aşağıda).
 Yayından önce bülten Telegram'a gelir; istemediğin şeyi tek mesajla durdurursun.
 
 | Bülten | Hafta içi | Hafta sonu |
 | --- | --- | --- |
 | Sabah („Günün özeti") | 07:30 | 09:30 |
+| Öğle arası Berlin (animasyon) | 12:30 | 12:30 |
 | Akşam („Akşam özeti") | 19:30 | 19:30 |
 
 ```
@@ -21,6 +23,22 @@ Yayın saati           Story'ler sırayla yayınlanır → Telegram'a "✅ … y
 Saatler `src/config.ts` → `editions` içinde. Takipçilerin hangi saatlerde
 çevrimiçi olduğunu görmek için *Actions* → „Stories: audience report" çalıştır;
 saatleri ara ara bu veriye göre güncelle.
+
+## Öğlen: animasyonlu story
+
+- **Öğle arası Berlin** (her gün 12:30): Claude Berlin haberlerinden 3 kısa not
+  seçer, her biri semt adıyla konuşma balonunda belirir; altta TV kulesiyle
+  Berlin silueti. 13 saniyelik video, marka müziğiyle.
+- **Amt Rehberi**: `assets/amt-rehberi/` içinde o günün tarihli (`"yayin"`)
+  bir rehber dosyası varsa öğlen story'si yerine rehber yayınlanır (3 sahne:
+  kapak, adımlar, hatırlatma). Rehberler insan tarafından yazılır ve kontrol
+  edilir; Claude bunlara dokunmaz. Bir sonraki tarihli rehber, son sahnede
+  „Gelecek hafta" olarak duyurulur. Haftada bir (ör. pazartesi) için dosya ekle.
+- Animasyon: her öğe kendi zamanlamasını taşır (`data-in`, `data-d`, `data-k`),
+  Chrome kareleri çeker, ffmpeg müzikle birleştirir (`src/render/motion.ts`).
+  Akıcılık için 60 fps (`config.animation.fps`; 30 render süresini yarıya indirir).
+- Telegram önizlemesinde son kareler gelir; /iptal ve /cikar aynı şekilde çalışır.
+- Öğlen story'sinde sponsor karesi yoktur.
 
 ## Zamanlayıcı
 
@@ -135,6 +153,8 @@ sessizce atlanmaz.
 cd instagram-stories
 npm ci
 npm run preview -- --sample    # örnek verilerle tasarım → out/*.jpg
+npm run preview -- --sample --edition ogle                     # Öğle arası Berlin → out/*.mp4
+npm run preview -- --sample --edition ogle --date 2026-12-14   # o günün Amt Rehberi
 npm run preview                # gerçek haberler + Claude (ANTHROPIC_API_KEY gerekli)
 npm run typecheck && npm test
 ```
@@ -156,7 +176,7 @@ olarak kök dizindeki `.github/workflows/stories-prepare.yml` ve
 
 | Kalem | Tahmini |
 | --- | --- |
-| Claude API (günde 1 çağrı) | ~0,05–0,15 $/gün |
+| Claude API (günde 3 çağrı) | ~0,10–0,20 $/gün |
 | GitHub Actions | public repoda ücretsiz |
 | Firebase Storage | ücretsiz kota içinde (günde ~1,5 MB) |
 

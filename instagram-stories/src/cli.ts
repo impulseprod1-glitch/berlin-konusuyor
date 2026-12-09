@@ -1,7 +1,7 @@
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { audienceReport } from './audience.ts';
 import { runConnectionCheck } from './check.ts';
-import { prepareEdition, produce, publishEdition } from './edition.ts';
+import { prepareEdition, previewAnimated, produce, publishEdition } from './edition.ts';
 import { requireEnv } from './env.ts';
 import { loadPool, pickImages } from './images.ts';
 import { renderSlides } from './render/render.ts';
@@ -9,14 +9,14 @@ import { editionSlides } from './render/templates.ts';
 import { SAMPLE_STORIES } from './sample.ts';
 import * as storage from './storage.ts';
 import { sendMessage } from './telegram.ts';
-import { duePrepare, duePublish, editionKey, isSlot, nearestEdition, type Edition } from './schedule.ts';
+import { duePrepare, duePublish, editionKey, isAnimated, isSlot, nearestEdition, type Edition } from './schedule.ts';
 import { runScheduler } from './scheduler.ts';
 import { localParts } from './time.ts';
 
 /*
  * Usage:
- *   tsx src/cli.ts prepare [--now] [--force] [--edition sabah|aksam] [--date YYYY-MM-DD]
- *   tsx src/cli.ts publish [--now] [--edition sabah|aksam] [--date YYYY-MM-DD]
+ *   tsx src/cli.ts prepare [--now] [--force] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]
+ *   tsx src/cli.ts publish [--now] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]
  *   tsx src/cli.ts preview [--sample]        → ./out/*.jpg, nothing uploaded
  *   tsx src/cli.ts check                     → connection check, finds IG_USER_ID
  *   tsx src/cli.ts audience                  → when followers are online, where they live
@@ -40,7 +40,7 @@ const now = new Date();
 const isoDate = option('--date') ?? localParts(now).isoDate;
 const immediate = flag('--now');
 const slotOption = option('--edition');
-if (slotOption !== undefined && !isSlot(slotOption)) throw new Error(`Unknown edition "${slotOption}" (sabah or aksam)`);
+if (slotOption !== undefined && !isSlot(slotOption)) throw new Error(`Unknown edition "${slotOption}" (sabah, ogle or aksam)`);
 /** The edition a manual run means. */
 const manual = (): Edition => ({ isoDate, slot: slotOption ?? nearestEdition(now).slot });
 
@@ -111,6 +111,19 @@ async function main(): Promise<void> {
     }
 
     case 'preview': {
+      const edition = manual();
+      if (isAnimated(edition.slot)) {
+        // --sample: sample Berlin notes (or the day's Amt Rehberi), no API call.
+        const out = flag('--sample') ? await previewAnimated(edition) : await produce(edition, now);
+        mkdirSync('out', { recursive: true });
+        for (const [i, slide] of out.rendered.entries()) {
+          writeFileSync(`out/${slide.name}.jpg`, slide.jpeg);
+          const video = out.videos?.[i];
+          if (video) writeFileSync(`out/${video.name}.mp4`, video.mp4);
+          console.log(`out/${slide.name}.mp4${slide.overflow.length > 0 ? `  ⚠ overlap/overflow: ${slide.overflow.join(', ')}` : ''}`);
+        }
+        return;
+      }
       const pool = loadPool();
       const sample = pickImages(SAMPLE_STORIES, pool, [], isoDate);
       const stories = flag('--sample') ? SAMPLE_STORIES.map((s, i) => (sample[i] ? { ...s, image: sample[i] } : s)) : null;
@@ -126,7 +139,7 @@ async function main(): Promise<void> {
     }
 
     default:
-      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|check|audience|scheduler> [--now] [--force] [--sample] [--edition sabah|aksam] [--date YYYY-MM-DD]');
+      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|check|audience|scheduler> [--now] [--force] [--sample] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]');
       process.exitCode = command === 'help' ? 0 : 1;
   }
 }

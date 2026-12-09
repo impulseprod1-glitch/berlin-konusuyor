@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { duePrepare, duePublish, editionKey, nearestEdition, previousEdition, timeLabel } from '../src/schedule.ts';
+import { duePrepare, duePublish, editionKey, isAnimated, nearestEdition, previousEdition, timeLabel } from '../src/schedule.ts';
 
 const at = (iso: string) => new Date(iso);
 
@@ -29,14 +29,30 @@ describe('edition schedule', () => {
     expect(duePublish(at('2026-12-07T06:05:00Z'))).toEqual({ isoDate: '2026-12-07', slot: 'sabah' });
     expect(duePublish(at('2026-12-07T07:05:00Z'))).toEqual({ isoDate: '2026-12-07', slot: 'sabah' }); // retry
     expect(duePublish(at('2026-12-07T18:05:00Z'))).toEqual({ isoDate: '2026-12-07', slot: 'aksam' });
-    expect(duePublish(at('2026-12-07T13:00:00Z'))).toBeNull();
+    expect(duePublish(at('2026-12-07T16:30:00Z'))).toBeNull();
+  });
+
+  it('adds an animated lunch edition at 12:30 every day', () => {
+    expect(timeLabel({ isoDate: '2026-12-05', slot: 'ogle' })).toBe('12:30');
+    expect(isAnimated('ogle')).toBe(true);
+    expect(isAnimated('sabah')).toBe(false);
+    expect(duePrepare(at('2026-12-07T10:35:00Z'))).toEqual({ isoDate: '2026-12-07', slot: 'ogle' }); // 11:35 CET
+    expect(duePublish(at('2026-12-07T11:10:00Z'))).toEqual({ isoDate: '2026-12-07', slot: 'ogle' });
+    expect(editionKey({ isoDate: '2026-12-07', slot: 'ogle' })).toBe('2026-12-07-ogle');
+  });
+
+  it('gives an overlapping publish window to the newer edition (weekend morning vs lunch)', () => {
+    // Saturday 12:10 CET: the 09:30 morning window is still open until 12:30.
+    expect(duePublish(at('2026-12-05T11:10:00Z'))).toEqual({ isoDate: '2026-12-05', slot: 'ogle' });
+    expect(duePublish(at('2026-12-05T09:00:00Z'))).toEqual({ isoDate: '2026-12-05', slot: 'sabah' });
   });
 
   it('keys the morning by date alone and chains editions across midnight', () => {
     expect(editionKey({ isoDate: '2026-12-07', slot: 'sabah' })).toBe('2026-12-07');
     expect(editionKey({ isoDate: '2026-12-07', slot: 'aksam' })).toBe('2026-12-07-aksam');
     expect(previousEdition({ isoDate: '2026-12-07', slot: 'sabah' })).toEqual({ isoDate: '2026-12-06', slot: 'aksam' });
-    expect(previousEdition({ isoDate: '2026-12-07', slot: 'aksam' })).toEqual({ isoDate: '2026-12-07', slot: 'sabah' });
-    expect(nearestEdition(at('2026-12-07T15:00:00Z')).slot).toBe('aksam');
+    expect(previousEdition({ isoDate: '2026-12-07', slot: 'ogle' })).toEqual({ isoDate: '2026-12-07', slot: 'sabah' });
+    expect(previousEdition({ isoDate: '2026-12-07', slot: 'aksam' })).toEqual({ isoDate: '2026-12-07', slot: 'ogle' });
+    expect(nearestEdition(at('2026-12-07T16:30:00Z')).slot).toBe('aksam');
   });
 });
