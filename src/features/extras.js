@@ -550,6 +550,12 @@ export function initNewsletter() {
       body: JSON.stringify({ email: email, _subject: 'Yeni Bülten Aboneliği' })
     })
     .then(async response => {
+        // FormSubmit answers 200 with success:"false" while the inbox has not
+        // confirmed the form yet – that must not look like a subscription.
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || String(data.success) !== 'true') {
+          throw new Error(data.message || `HTTP ${response.status}`);
+        }
         btn.innerHTML = 'Kayıt Başarılı <i class="fas fa-check"></i>';
         btn.style.background = '#22c55e';
         input.value = '';
@@ -557,7 +563,7 @@ export function initNewsletter() {
     })
     .catch(error => {
       console.error(error);
-      btn.textContent = 'Bağlantı Hatası';
+      btn.textContent = 'Kayıt alınamadı, tekrar deneyin';
       btn.style.background = '#e74c3c';
       setTimeout(() => { btn.textContent = 'Abone Ol'; btn.style.background = ''; }, 2500);
     });
