@@ -14,7 +14,7 @@ tasarımda). O gün için kayıt yoksa bülten eskisi gibi çıkar.
 | `baslangic`, `bitis` | YYYY-MM-DD, iki gün de dahil |
 | `bulten` | `sabah`, `aksam` ya da `ikisi` (varsayılan) |
 | `dil` | `tr` (varsayılan) ya da `de`: karedeki sabit yazıların dili (Almancada etiket "ANZEIGE"); `mesaj` da bu dilde yazılır |
-| `kampanya` | İsteğe bağlı; karede büyük bir teklif kartı: `vurgu` (zorunlu, en fazla 12 karakter, örn. `"5,90 €"` ya da `"%10"`), `ust` (kartın üstündeki kısa satır, örn. `"TÜRKİYE"`), `alt` (altındaki kısa satır), `kod` (indirim kodu, 3–16 büyük harf/rakam/tire), `renk` (kart rengi, `#RRGGBB`; yoksa bültenin vurgu rengi) |
+| `kampanya` | İsteğe bağlı; karede büyük bir teklif kartı: `vurgu` (zorunlu, en fazla 12 karakter, örn. `"5,90 €"` ya da `"%10"`), `ust` (kartın üstündeki kısa satır, örn. `"TÜRKİYE"`), `alt` (altındaki kısa satır), `kod` (indirim kodu, 3–20 büyük harf/rakam/tire), `renk` (kart rengi, `#RRGGBB`; yoksa bültenin vurgu rengi) |
 
 - Kampanyadaki fiyat ve indirim gerçek olmalı: sponsorun sitesindeki güncel
   fiyatla aynı ve tarih aralığı boyunca geçerli. `kod` yalnızca sponsorun

@@ -231,29 +231,36 @@ const SPONSOR_CSS = `
 .sponsor{background:var(--paper);color:var(--ink)}
 .sponsor .masthead .right{font-weight:700;letter-spacing:.2em;color:var(--accent)}
 .sponsor .body{position:relative;z-index:1;margin:auto 0;display:flex;flex-direction:column;align-items:center;text-align:center}
-.sponsor .eyebrow{font-weight:700;font-size:28px;letter-spacing:.26em;color:var(--mute)}
+.sponsor .eyebrow{align-self:stretch;display:flex;align-items:center;justify-content:center;gap:24px;white-space:nowrap;font-weight:800;font-size:38px;letter-spacing:.2em;color:var(--ink)}
+.sponsor .eyebrow::before,.sponsor .eyebrow::after{content:'';flex:0 1 90px;min-width:24px;height:4px;background:var(--accent)}
 .sponsor .logo{margin:64px 0 56px;max-width:720px;max-height:280px;object-fit:contain}
 .sponsor .brand{font-weight:800;font-size:72px;letter-spacing:-.03em;line-height:1}
 .sponsor .message{margin-top:40px;font-weight:450;font-size:46px;line-height:1.3;color:var(--ink-soft);text-wrap:balance}
 .sponsor .address{margin-top:48px;font-weight:700;font-size:44px;letter-spacing:.01em;color:var(--accent)}
 .sponsor .badge{position:relative;z-index:1;align-self:center;font-weight:800;font-size:34px;letter-spacing:.24em;padding:18px 30px 16px 34px;border:3px solid var(--ink)}
-.sponsor.offer .logo{margin:44px 0 40px;max-width:560px;max-height:170px}
+.sponsor.offer .body{margin:56px 0 auto}
+.sponsor.offer .logo{margin:36px 0 32px;max-width:520px;max-height:140px}
+.sponsor.offer .deal{padding:40px 40px 44px}
+.sponsor.offer .deal .big{font-size:170px}
 .sponsor .deal{width:100%;border-radius:36px;padding:52px 40px 56px;color:#fff;display:flex;flex-direction:column;align-items:center}
 .sponsor .deal .top{font-weight:800;font-size:34px;letter-spacing:.22em}
 .sponsor .deal .big{margin-top:6px;font-weight:900;font-size:200px;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
 .sponsor .deal .sub{margin-top:10px;font-weight:600;font-size:38px;opacity:.92}
-.sponsor .code{margin-top:44px;display:flex;align-items:center;gap:22px;border:4px dashed var(--ink);border-radius:20px;padding:18px 34px}
-.sponsor .code span{font-weight:600;font-size:30px;letter-spacing:.12em;color:var(--mute)}
-.sponsor .code b{font-weight:900;font-size:56px;letter-spacing:.06em}
-.sponsor.offer .message{margin-top:40px;font-size:40px}
+.sponsor .code{margin-top:44px;display:flex;flex-direction:column;align-items:center;gap:6px;border:4px dashed var(--ink);border-radius:24px;padding:22px 40px 24px}
+.sponsor .code span{font-weight:800;font-size:28px;letter-spacing:.2em;color:var(--accent)}
+.sponsor .code b{font-weight:900;font-size:60px;letter-spacing:.05em;line-height:1.1}
+.sponsor .code small{font-weight:500;font-size:28px;color:var(--ink-soft)}
+.sponsor.offer .message{margin-top:32px;font-size:36px}
+.sponsor.offer .address{margin-top:24px}
+.sponsor.offer .code{margin-top:32px}
 .sponsor .note{position:relative;z-index:1;margin-top:22px;text-align:center;font-weight:500;font-size:22px;letter-spacing:.04em;color:var(--mute)}
 `;
 
 export const AD_LABEL = 'ANZEIGE · REKLAM';
 
 const SPONSOR_WORDS = {
-  tr: { label: AD_LABEL, eyebrow: 'BU BÜLTENİN SPONSORU', note: 'Reklam içeriğidir. Haberlerimiz sponsordan bağımsızdır.', code: 'KOD' },
-  de: { label: 'ANZEIGE', eyebrow: 'SPONSOR DIESER AUSGABE', note: 'Anzeige. Unsere Nachrichten sind unabhängig vom Sponsor.', code: 'CODE' },
+  tr: { label: AD_LABEL, eyebrow: 'BU BÜLTENİN SPONSORU', note: 'Reklam içeriğidir. Haberlerimiz sponsordan bağımsızdır.', code: 'İNDİRİM KODU', codeHint: 'Ödeme sayfasında bu kodu gir' },
+  de: { label: 'ANZEIGE', eyebrow: 'SPONSOR DIESER AUSGABE', note: 'Anzeige. Unsere Nachrichten sind unabhängig vom Sponsor.', code: 'RABATTCODE', codeHint: 'Beim Bezahlen eingeben' },
 } as const;
 
 export function sponsorHtml(sponsor: Sponsor): string {
@@ -265,7 +272,7 @@ export function sponsorHtml(sponsor: Sponsor): string {
           <span class="big">${escapeHtml(deal.vurgu)}</span>
           ${deal.alt ? `<span class="sub">${escapeHtml(deal.alt)}</span>` : ''}
         </div>
-        ${deal.kod ? `<div class="code"><span>${words.code}</span><b>${escapeHtml(deal.kod)}</b></div>` : ''}`
+        ${deal.kod ? `<div class="code"><span>${words.code}</span><b>${escapeHtml(deal.kod)}</b><small>${words.codeHint}</small></div>` : ''}`
     : '';
   return page(
     `<main class="frame sponsor${deal ? ' offer' : ''}" lang="${sponsor.dil}">

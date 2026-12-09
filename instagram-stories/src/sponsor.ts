@@ -28,7 +28,7 @@ const Campaign = z.object({
   /** Small line below, e.g. "'dan başlayan fiyatlarla". */
   alt: z.string().trim().min(1).max(40).optional(),
   /** Discount code; also how the sponsor can count what the slide brought. */
-  kod: z.string().regex(/^[A-Z0-9-]{3,16}$/, 'kod: 3–16 büyük harf, rakam ya da tire').optional(),
+  kod: z.string().regex(/^[A-Z0-9-]{3,20}$/, 'kod: 3–20 büyük harf, rakam ya da tire').optional(),
   /** Background of the offer card, as #RRGGBB; defaults to the bulletin's accent. */
   renk: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'renk: #RRGGBB biçiminde').optional(),
 });
