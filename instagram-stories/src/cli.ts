@@ -111,7 +111,8 @@ async function main(): Promise<void> {
     }
 
     case 'preview': {
-      const edition = manual();
+      // Photo slides unless an edition is named, so the result does not depend on the clock.
+      const edition: Edition = { isoDate, slot: slotOption && isSlot(slotOption) ? slotOption : 'sabah' };
       if (isAnimated(edition.slot)) {
         // --sample: sample Berlin notes (or the day's Amt Rehberi), no API call.
         const out = flag('--sample') ? await previewAnimated(edition) : await produce(edition, now);
