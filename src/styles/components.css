@@ -1583,13 +1583,11 @@ kbd {
   top: 0;
   left: 0;
   height: 2px;
-  width: 0%;
-  background: linear-gradient(90deg, var(--accent), #f0d060, var(--accent));
-  background-size: 200% 100%;
-  animation: progressGradient 3s linear infinite;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--accent), #f0d060);
   z-index: 10001;
-  transition: width 0.1s linear;
-  will-change: width;
 }
 
 @keyframes progressGradient {

@@ -431,3 +431,49 @@ body.light-theme .news-grid .text-news-block { background: #fff; border-color: r
   .videos-grid::-webkit-scrollbar { display: none; }
   .video-card { scroll-snap-align: start; }
 }
+
+/* ── Performance ───────────────────────────
+   Scrolled navbar without inline styles; phones skip the costly live blur
+   behind fixed bars (repainted on every scrolled frame) and use a solid
+   background instead. */
+.navbar.scrolled { background: rgba(0, 0, 0, 0.95); }
+@media (max-width: 768px), (hover: none) {
+  .navbar, .mobile-dock, .bento-icon {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .navbar { background: rgba(5, 5, 5, 0.94); }
+  .mobile-dock { background: rgba(18, 18, 18, 0.96) !important; }
+  .cursor-glow, .cursor-ring { display: none !important; }
+}
+/* Off-screen sections are not laid out or painted until they come near. */
+#etkinlikler, #is-ilanlari, #anket, #topluluk, #newsletter, footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ── "Hazırlanıyor" badge for sections still being built ── */
+.wip-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(245, 196, 0, 0.14);
+  border: 1px solid rgba(245, 196, 0, 0.45);
+  color: #F5C400;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.wip-badge i { font-size: 0.8rem; }
+.bento-item .wip-badge { position: absolute; top: 18px; right: 18px; z-index: 3; background: rgba(20, 20, 19, 0.78); }
+.section-header .wip-badge { margin-top: 12px; }
+body.light-theme .wip-badge { color: #8a6d00; background: rgba(245, 196, 0, 0.18); }
+.empty-panel.wip { border-color: rgba(245, 196, 0, 0.45); }
+.empty-panel.wip i { color: #F5C400; }

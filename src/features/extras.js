@@ -1,4 +1,5 @@
 import { db, doc, collection, query, orderBy, getDocs, updateDoc } from '../firebase-config.js';
+import { onScrollFrame } from './ui.js';
 
 // ── AI Chatbot Assistant (Knowledge-Base Powered) ──────────
 const BERLIN_KB = [
@@ -410,20 +411,24 @@ export function initCursorPremium() {
   });
   document.addEventListener('mouseleave', () => glow.classList.remove('active'));
 
+  // Runs only while the cursor moves (it used to run every frame forever) and
+  // moves the glow with transform, which needs no layout.
+  let running = false;
   function animate() {
     glowX += (mouseX - glowX) * 0.08;
     glowY += (mouseY - glowY) * 0.08;
-    glow.style.left = glowX + 'px';
-    glow.style.top = glowY + 'px';
-
     ringX += (mouseX - ringX) * 0.15;
     ringY += (mouseY - ringY) * 0.15;
-    ring.style.left = ringX + 'px';
-    ring.style.top = ringY + 'px';
-
-    requestAnimationFrame(animate);
+    glow.style.left = '0px'; glow.style.top = '0px';
+    ring.style.left = '0px'; ring.style.top = '0px';
+    glow.style.translate = `${glowX}px ${glowY}px`;
+    ring.style.translate = `${ringX}px ${ringY}px`;
+    if (Math.abs(mouseX - glowX) + Math.abs(mouseY - glowY) > 0.5) requestAnimationFrame(animate);
+    else running = false;
   }
-  animate();
+  document.addEventListener('mousemove', () => {
+    if (!running) { running = true; requestAnimationFrame(animate); }
+  }, { passive: true });
 
   const targets = 'a, button, .news-card, .yt-mini-card, .event-card';
   document.addEventListener('mouseover', (e) => {
@@ -437,16 +442,14 @@ export function initCursorPremium() {
 export function initParallax() {
   const heroBg = document.querySelector('.hero::before') ? document.querySelector('.hero') : null;
   if (!heroBg) return;
-  window.addEventListener('scroll', () => {
-    const scrolled = window.scrollY;
+  const parallaxEl = heroBg.querySelector('.hero-content');
+  if (!parallaxEl || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  onScrollFrame((scrolled) => {
     if (scrolled < window.innerHeight) {
-      const parallaxEl = heroBg.querySelector('.hero-content');
-      if (parallaxEl) {
-        parallaxEl.style.transform = `translateY(${scrolled * 0.15}px)`;
-        parallaxEl.style.opacity = 1 - (scrolled / window.innerHeight) * 0.6;
-      }
+      parallaxEl.style.transform = `translate3d(0, ${scrolled * 0.15}px, 0)`;
+      parallaxEl.style.opacity = 1 - (scrolled / window.innerHeight) * 0.6;
     }
-  }, { passive: true });
+  });
 }
 
 export function initTiltEffects() {
