@@ -2,7 +2,7 @@ import { config } from './config.ts';
 import { addDays, localParts, zonedTime } from './time.ts';
 
 /*
- * Two editions per Berlin day: "sabah" and "aksam". This file answers which
+ * Three editions per Berlin day: "sabah", "ogle" and "aksam". This file answers which
  * edition a cron run is for, when it goes live and where its files live.
  * The cron fires for both UTC offsets and sometimes runs late; the windows
  * below pick the right edition from the Berlin clock alone.
@@ -14,6 +14,11 @@ export const SLOTS = Object.keys(config.editions) as Slot[];
 export interface Edition {
   isoDate: string;
   slot: Slot;
+}
+
+/** Editions published as animated video instead of photo slides. */
+export function isAnimated(slot: Slot): boolean {
+  return 'format' in config.editions[slot] && config.editions[slot].format === 'animasyon';
 }
 
 export function isSlot(value: string): value is Slot {
@@ -59,7 +64,9 @@ export function duePrepare(now: Date): Edition | null {
  * late or retried runs.
  */
 export function duePublish(now: Date): Edition | null {
-  return todays(now).find((e) => minutesFrom(e, now) >= -40 && minutesFrom(e, now) <= config.maxPublishDelayHours * 60) ?? null;
+  const open = todays(now).filter((e) => minutesFrom(e, now) >= -40 && minutesFrom(e, now) <= config.maxPublishDelayHours * 60);
+  // Windows can overlap (weekend morning 09:30 runs until 12:30, lunch opens 11:50): the newer edition wins.
+  return open[open.length - 1] ?? null;
 }
 
 /** Today's edition closest to now – the default for manual runs. */
@@ -67,7 +74,7 @@ export function nearestEdition(now: Date): Edition {
   return todays(now).reduce((a, b) => (Math.abs(minutesFrom(a, now)) <= Math.abs(minutesFrom(b, now)) ? a : b));
 }
 
-/** The edition before this one: the morning follows last night's evening. */
+/** The edition before this one: lunch follows the morning, the morning last night's evening. */
 export function previousEdition(e: Edition): Edition {
   const i = SLOTS.indexOf(e.slot);
   return i > 0 ? { isoDate: e.isoDate, slot: SLOTS[i - 1]! } : { isoDate: addDays(e.isoDate, -1), slot: SLOTS[SLOTS.length - 1]! };

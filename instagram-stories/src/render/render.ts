@@ -1,4 +1,4 @@
-import { chromium } from 'playwright-core';
+import { chromium, type Browser } from 'playwright-core';
 import type { SlideSource } from './templates.ts';
 
 export interface RenderedSlide {
@@ -12,9 +12,13 @@ export interface RenderedSlide {
  * Uses the system Google Chrome (preinstalled on GitHub's Ubuntu runners), so
  * CI does not download a browser every morning. CHROME_PATH overrides it.
  */
-export async function renderSlides(slides: SlideSource[]): Promise<RenderedSlide[]> {
+export function launchBrowser(): Promise<Browser> {
   const executablePath = process.env.CHROME_PATH;
-  const browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' });
+  return chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' });
+}
+
+export async function renderSlides(slides: SlideSource[]): Promise<RenderedSlide[]> {
+  const browser = await launchBrowser();
   try {
     const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
     const rendered: RenderedSlide[] = [];

@@ -16,8 +16,9 @@ export const config = {
   timeZone: 'Europe/Berlin',
 
   /**
-   * Two editions a day, at the hours Stories are watched most: the commute
-   * before work and the evening after it. Weekends start later. Each edition
+   * Three editions a day: the commute before work, the lunch break and the
+   * evening after work. Weekends start later. Morning and evening are photo
+   * slides; the lunch edition is animated (see `format`). Each edition
    * is published without approval; the Telegram preview can still stop it.
    * Once the account has 100+ followers, Instagram reports when followers
    * are online – check these times against that data.
@@ -31,6 +32,19 @@ export const config = {
       /** Covers the evening before and the night. */
       maxItemAgeHours: 20,
       brief: 'Sabah bülteni: gece ve sabah saatlerindeki gelişmeleri ve günün gündemini ver.',
+    },
+    ogle: {
+      label: 'Öğle arası Berlin',
+      title: 'Öğle arası Berlin',
+      weekday: { hour: 12, minute: 30 },
+      weekend: { hour: 12, minute: 30 },
+      maxItemAgeHours: 18,
+      brief: 'Öğle arası: yalnızca Berlin haberleri, semt semt kısa notlar.',
+      /**
+       * Animated video stories: three short Berlin items as speech bubbles.
+       * On a day with a guide in assets/amt-rehberi/ the Amt Rehberi runs instead.
+       */
+      format: 'animasyon',
     },
     aksam: {
       label: 'Akşam Bülteni',
@@ -104,6 +118,14 @@ export const config = {
     fadeSeconds: 0.3,
     /** 1 = the track as mastered; story music sits better a little lower. */
     volume: 0.8,
+  },
+
+  /** Animated editions (Öğle arası Berlin, Amt Rehberi). */
+  animation: {
+    /** 60 keeps the motion smooth; 30 halves the render time. */
+    fps: 60,
+    /** Öğle arası Berlin needs at least this many Berlin items, at most three. */
+    minItems: 2,
   },
 
   /** Story images are deleted from Firebase Storage after this many days. */

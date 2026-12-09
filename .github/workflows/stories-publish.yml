@@ -1,7 +1,7 @@
 name: 'Stories: publish'
 
-# Starts 25 minutes before each edition (07:05, weekends 09:05, evenings
-# 19:05 Berlin) and waits inside the job until the publish time, because
+# Starts 25 minutes before each edition (07:05, weekends 09:05, lunch 12:05,
+# evenings 19:05 Berlin) and waits inside the job until the publish time, because
 # GitHub often starts scheduled runs 5–20 minutes late. In summer the second
 # slot an hour later doubles as an automatic retry; markers prevent double posts.
 # GitHub starts scheduled runs hours late, so "Stories: scheduler" starts
@@ -12,6 +12,8 @@ on:
     - cron: '5 6 * * 1-5' # morning, weekdays, CET (winter)
     - cron: '5 7 * * 0,6' # morning, weekends, CEST
     - cron: '5 8 * * 0,6' # morning, weekends, CET
+    - cron: '5 10 * * *' # lunch, CEST
+    - cron: '5 11 * * *' # lunch, CET
     - cron: '5 17 * * *' # evening, CEST
     - cron: '5 18 * * *' # evening, CET
   workflow_dispatch:
@@ -19,7 +21,7 @@ on:
       edition:
         description: 'Which edition (otomatik = the one closest to now)'
         type: choice
-        options: [otomatik, sabah, aksam]
+        options: [otomatik, sabah, ogle, aksam]
         default: otomatik
       now:
         description: 'Publish immediately (skip the time window and the veto wait)'
