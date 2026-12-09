@@ -237,25 +237,44 @@ const SPONSOR_CSS = `
 .sponsor .message{margin-top:40px;font-weight:450;font-size:46px;line-height:1.3;color:var(--ink-soft);text-wrap:balance}
 .sponsor .address{margin-top:48px;font-weight:700;font-size:44px;letter-spacing:.01em;color:var(--accent)}
 .sponsor .badge{position:relative;z-index:1;align-self:center;font-weight:800;font-size:34px;letter-spacing:.24em;padding:18px 30px 16px 34px;border:3px solid var(--ink)}
+.sponsor.offer .logo{margin:44px 0 40px;max-width:560px;max-height:170px}
+.sponsor .deal{width:100%;border-radius:36px;padding:52px 40px 56px;color:#fff;display:flex;flex-direction:column;align-items:center}
+.sponsor .deal .top{font-weight:800;font-size:34px;letter-spacing:.22em}
+.sponsor .deal .big{margin-top:6px;font-weight:900;font-size:200px;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.sponsor .deal .sub{margin-top:10px;font-weight:600;font-size:38px;opacity:.92}
+.sponsor .code{margin-top:44px;display:flex;align-items:center;gap:22px;border:4px dashed var(--ink);border-radius:20px;padding:18px 34px}
+.sponsor .code span{font-weight:600;font-size:30px;letter-spacing:.12em;color:var(--mute)}
+.sponsor .code b{font-weight:900;font-size:56px;letter-spacing:.06em}
+.sponsor.offer .message{margin-top:40px;font-size:40px}
 .sponsor .note{position:relative;z-index:1;margin-top:22px;text-align:center;font-weight:500;font-size:22px;letter-spacing:.04em;color:var(--mute)}
 `;
 
 export const AD_LABEL = 'ANZEIGE · REKLAM';
 
 const SPONSOR_WORDS = {
-  tr: { label: AD_LABEL, eyebrow: 'BU BÜLTENİN SPONSORU', note: 'Reklam içeriğidir. Haberlerimiz sponsordan bağımsızdır.' },
-  de: { label: 'ANZEIGE', eyebrow: 'SPONSOR DIESER AUSGABE', note: 'Anzeige. Unsere Nachrichten sind unabhängig vom Sponsor.' },
+  tr: { label: AD_LABEL, eyebrow: 'BU BÜLTENİN SPONSORU', note: 'Reklam içeriğidir. Haberlerimiz sponsordan bağımsızdır.', code: 'KOD' },
+  de: { label: 'ANZEIGE', eyebrow: 'SPONSOR DIESER AUSGABE', note: 'Anzeige. Unsere Nachrichten sind unabhängig vom Sponsor.', code: 'CODE' },
 } as const;
 
 export function sponsorHtml(sponsor: Sponsor): string {
   const words = SPONSOR_WORDS[sponsor.dil];
+  const deal = sponsor.kampanya;
+  const dealHtml = deal
+    ? `<div class="deal" style="background:${deal.renk ?? 'var(--accent)'}">
+          ${deal.ust ? `<span class="top">${escapeHtml(deal.ust)}</span>` : ''}
+          <span class="big">${escapeHtml(deal.vurgu)}</span>
+          ${deal.alt ? `<span class="sub">${escapeHtml(deal.alt)}</span>` : ''}
+        </div>
+        ${deal.kod ? `<div class="code"><span>${words.code}</span><b>${escapeHtml(deal.kod)}</b></div>` : ''}`
+    : '';
   return page(
-    `<main class="frame sponsor" lang="${sponsor.dil}">
+    `<main class="frame sponsor${deal ? ' offer' : ''}" lang="${sponsor.dil}">
       <header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${words.label}</span></header>
       <section class="body">
         <span class="eyebrow">${words.eyebrow}</span>
         <img class="logo" src="${photoDataUri(sponsor.logo, SPONSOR_DIR)}" alt="${escapeHtml(sponsor.marka)}">
         ${sponsor.isimGoster ? `<span class="brand">${escapeHtml(sponsor.marka)}</span>` : ''}
+        ${dealHtml}
         <p class="message">${escapeHtml(sponsor.mesaj)}</p>
         ${sponsor.adres ? `<span class="address">${escapeHtml(sponsor.adres)}</span>` : ''}
       </section>

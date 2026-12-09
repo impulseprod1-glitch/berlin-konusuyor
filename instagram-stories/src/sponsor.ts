@@ -16,6 +16,23 @@ import type { Edition } from './schedule.ts';
 export const SPONSOR_DIR = fileURLToPath(new URL('../assets/sponsor/', import.meta.url));
 export const SPONSOR_FILE = `${SPONSOR_DIR}sponsorlar.json`;
 
+/**
+ * Optional offer shown big on the slide: a price, a discount or a short claim.
+ * Only what is really on offer: a price must match the sponsor's own site.
+ */
+const Campaign = z.object({
+  /** Small line above the highlight, e.g. "TÜRKİYE". */
+  ust: z.string().trim().min(1).max(30).optional(),
+  /** The highlight itself, e.g. "5,90 €" or "%10". */
+  vurgu: z.string().trim().min(1).max(12),
+  /** Small line below, e.g. "'dan başlayan fiyatlarla". */
+  alt: z.string().trim().min(1).max(40).optional(),
+  /** Discount code; also how the sponsor can count what the slide brought. */
+  kod: z.string().regex(/^[A-Z0-9-]{3,16}$/, 'kod: 3–16 büyük harf, rakam ya da tire').optional(),
+  /** Background of the offer card, as #RRGGBB; defaults to the bulletin's accent. */
+  renk: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'renk: #RRGGBB biçiminde').optional(),
+});
+
 const Booking = z.object({
   marka: z.string().trim().min(1).max(40),
   mesaj: z.string().trim().min(1).max(140),
@@ -28,6 +45,7 @@ const Booking = z.object({
   bulten: z.enum(['sabah', 'aksam', 'ikisi']).default('ikisi'),
   /** Language of the slide's fixed wording; the message is written in it too. */
   dil: z.enum(['tr', 'de']).default('tr'),
+  kampanya: Campaign.optional(),
 });
 
 const File = z.object({ sponsorlar: z.array(z.unknown()) });

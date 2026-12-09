@@ -8,7 +8,13 @@
       "isimGoster": false,
       "baslangic": "2026-12-09",
       "bitis": "2027-01-04",
-      "bulten": "ikisi"
+      "bulten": "ikisi",
+      "kampanya": {
+        "ust": "TÜRKİYE",
+        "vurgu": "5,90 €",
+        "alt": "'dan başlayan fiyatlarla",
+        "renk": "#C60C30"
+      }
     }
   ]
 }

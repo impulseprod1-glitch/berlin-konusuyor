@@ -38,6 +38,15 @@ describe('sponsors', () => {
     expect(problems).toHaveLength(3);
   });
 
+  it('accepts a campaign and rejects a malformed code or colour', () => {
+    const ok = parse([booking({ kampanya: { ust: 'TÜRKİYE', vurgu: '5,90 €', kod: 'BERLIN10', renk: '#C60C30' } })]);
+    expect(ok.problems).toEqual([]);
+    expect(ok.sponsors[0]?.kampanya?.vurgu).toBe('5,90 €');
+    const bad = parse([booking({ kampanya: { vurgu: '5,90 €', kod: 'berlin 10', renk: 'red' } })]);
+    expect(bad.sponsors).toEqual([]);
+    expect(bad.problems).toHaveLength(2);
+  });
+
   it('shows neither of two bookings that clash on the same edition', () => {
     const { sponsors, problems } = parse([
       booking(),

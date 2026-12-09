@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { editionSlides, escapeHtml } from '../src/render/templates.ts';
+import { editionSlides, escapeHtml, sponsorHtml } from '../src/render/templates.ts';
 import { SAMPLE_STORIES } from '../src/sample.ts';
 
 describe('editionSlides', () => {
@@ -38,6 +38,16 @@ describe('editionSlides', () => {
     expect(html).toContain('SPONSOR DIESER AUSGABE');
     expect(html).toContain('ANZEIGE');
     expect(html).not.toContain('BU BÜLTENİN SPONSORU');
+  });
+
+  it('shows the campaign offer and code big on the sponsor slide', () => {
+    const base = { marka: 'eSIMurg', mesaj: 'Mesaj', logo: '../../src/sample.ts', baslangic: '2026-10-01', bitis: '2026-10-31', bulten: 'ikisi' as const, isimGoster: false, dil: 'tr' as const };
+    const html = sponsorHtml({ ...base, kampanya: { ust: 'TÜRKİYE', vurgu: '<5,90 €>', kod: 'BERLIN10' } });
+    expect(html).toContain('class="frame sponsor offer"');
+    expect(html).toContain('&lt;5,90 €&gt;');
+    expect(html).toContain('BERLIN10');
+    expect(html).toContain('ANZEIGE · REKLAM');
+    expect(sponsorHtml(base)).not.toContain('class="deal"');
   });
 
   it('titles the evening cover "Akşam özeti"', () => {
