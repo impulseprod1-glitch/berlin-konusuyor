@@ -1,4 +1,3 @@
-import Lenis from 'lenis';
 import { translations, currentLang, setLanguage } from '../utils/i18n.js';
 import { globalNews } from './news.js';
 import { globalEvents } from './events.js';
@@ -6,21 +5,46 @@ import { globalEvents } from './events.js';
 export function initSplash() {
   const splash = document.getElementById('splashScreen');
   if (!splash) return;
-  document.body.style.overflow = 'hidden';
-  setTimeout(() => {
-    splash.classList.add('hidden');
-    document.body.style.overflow = '';
-  }, 2600);
+  // The page is usable as soon as it is parsed; the splash is only a short
+  // brand moment and never holds the visitor for more than ~0.8 s.
+  const hide = () => splash.classList.add('hidden');
+  if (document.readyState === 'complete') setTimeout(hide, 300);
+  else {
+    window.addEventListener('load', () => setTimeout(hide, 200), { once: true });
+    setTimeout(hide, 800);
+  }
+}
+
+/**
+ * One rAF-throttled scroll handler for the whole page: listeners only read
+ * scrollY once per frame instead of forcing layout on every scroll event.
+ */
+const scrollJobs = [];
+let scrollQueued = false;
+export function onScrollFrame(job) {
+  scrollJobs.push(job);
+  if (scrollJobs.length > 1) return;
+  window.addEventListener('scroll', () => {
+    if (scrollQueued) return;
+    scrollQueued = true;
+    requestAnimationFrame(() => {
+      scrollQueued = false;
+      const y = window.scrollY;
+      for (const fn of scrollJobs) fn(y);
+    });
+  }, { passive: true });
 }
 
 export function initScrollProgress() {
   const bar = document.getElementById('scrollProgress');
   if (!bar) return;
-  window.addEventListener('scroll', () => {
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const scrolled = (window.scrollY / docHeight) * 100;
-    bar.style.width = scrolled + '%';
-  }, { passive: true });
+  let docHeight = 1;
+  const measure = () => { docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight); };
+  measure();
+  window.addEventListener('resize', measure, { passive: true });
+  new ResizeObserver(measure).observe(document.body);
+  // transform instead of width: no layout, composited on the GPU.
+  onScrollFrame((y) => { bar.style.transform = `scaleX(${Math.min(1, y / docHeight)})`; });
 }
 
 export function initTextReveal() {
@@ -66,14 +90,7 @@ window.initTextReveal = initTextReveal;
 export function initNavbar() {
   const navbar = document.getElementById('navbar');
   if(!navbar) return;
-  window.addEventListener('scroll', () => {
-    const currentScroll = window.scrollY;
-    if (currentScroll > 100) {
-      navbar.style.background = 'rgba(0, 0, 0, 0.95)';
-    } else {
-        navbar.style.background = 'rgba(0, 0, 0, 0.85)';
-    }
-  });
+  onScrollFrame((y) => navbar.classList.toggle('scrolled', y > 100));
 }
 
 export function initMobileMenu() {
@@ -113,20 +130,10 @@ export function initMobileDock() {
   if (window.innerWidth > 768) return;
   
   let lastScroll = 0;
-  window.addEventListener('scroll', () => {
-    if (window.innerWidth > 768) return;
-
-    const currentScroll = window.pageYOffset;
-    if (currentScroll <= 0) {
-      dock.classList.remove('hidden');
-      return;
-    }
-
-    if (currentScroll > lastScroll && !dock.classList.contains('hidden')) {
-      dock.classList.add('hidden');
-    } else if (currentScroll < lastScroll && dock.classList.contains('hidden')) {
-      dock.classList.remove('hidden');
-    }
+  onScrollFrame((currentScroll) => {
+    if (currentScroll <= 0) dock.classList.remove('hidden');
+    else if (currentScroll > lastScroll + 4) dock.classList.add('hidden');
+    else if (currentScroll < lastScroll - 4) dock.classList.remove('hidden');
     lastScroll = currentScroll;
   });
 
@@ -151,19 +158,8 @@ export function initMobileDock() {
   });
 }
 
-export function initLenis() {
-  const lenis = new Lenis({
-    duration: 1.2,
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    touchMultiplier: 2,
-  });
-
-  function raf(time) {
-    lenis.raf(time);
-    requestAnimationFrame(raf);
-  }
-  requestAnimationFrame(raf);
-}
+/** Native scrolling: the old smooth-scroll library delayed every scroll by ~1 s. */
+export function initLenis() {}
 
 export function initServiceWorker() {
   const hero = document.getElementById('hero');

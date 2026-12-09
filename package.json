@@ -28,7 +28,6 @@
     "firebase": "^12.10.0",
     "firebase-admin": "^12.7.0",
     "leaflet": "^1.9.4",
-    "lenis": "^1.3.26",
     "rss-parser": "^3.13.0",
     "zod": "^4.6.7"
   }

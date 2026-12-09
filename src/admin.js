@@ -23,8 +23,20 @@ onAuthStateChanged(auth, (user) => {
   }
   if (!isAdminUser(user)) {
     document.body.innerHTML = accessScreen('Yetkiniz Yok', 'Bu hesap admin paneline erişemez.');
+    return;
   }
+  // Data is only requested once an admin is signed in; before, every visit
+  // fired listeners that the security rules (rightly) rejected.
+  startAdmin();
 });
+
+let started = false;
+function startAdmin() {
+  if (started) return;
+  started = true;
+  updateStats();
+  loadVerificationList();
+}
 
 // Elements
 const statNews = document.getElementById('statNews');
@@ -489,8 +501,5 @@ document.getElementById('pushForm')?.addEventListener('submit', async (e) => {
   }
 });
 
-// Init
-updateStats();
-loadVerificationList();
 
 

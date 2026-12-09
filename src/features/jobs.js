@@ -40,9 +40,9 @@ export function renderJobs(jobs) {
   if (!jobsGrid) return;
 
   if (!jobs.length) {
-    jobsGrid.innerHTML = `<div class="empty-panel">
-      <i class="fas fa-briefcase" aria-hidden="true"></i>
-      <p>Şu an yayında ilan yok. İlk ilanı siz verin — onaylandıktan sonra burada görünür.</p>
+    jobsGrid.innerHTML = `<div class="empty-panel wip">
+      <i class="fas fa-person-digging" aria-hidden="true"></i>
+      <p><strong>Bu bölüm üzerinde çalışıyoruz.</strong> İş ilanları yakında burada olacak. İlk ilanı siz verebilirsiniz — onaylandıktan sonra burada görünür.</p>
     </div>`;
     return;
   }
