@@ -1,5 +1,43 @@
-import { describe, expect, it } from 'vitest';
-import { applyCommands, parseCommand, previewText } from '../src/telegram.ts';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { applyCommands, parseCommand, previewText, RETRY_DELAYS_MS, sendMessage } from '../src/telegram.ts';
+
+describe('Telegram calls', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    RETRY_DELAYS_MS.splice(0, RETRY_DELAYS_MS.length, 2_000, 8_000);
+  });
+  const setup = (...responses: (Error | { status: number; body: unknown })[]) => {
+    vi.stubEnv('TELEGRAM_BOT_TOKEN', 't');
+    vi.stubEnv('TELEGRAM_CHAT_ID', '1');
+    RETRY_DELAYS_MS.splice(0, RETRY_DELAYS_MS.length, 0, 0);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const fetchSpy = vi.fn();
+    for (const r of responses) {
+      if (r instanceof Error) fetchSpy.mockRejectedValueOnce(r);
+      else fetchSpy.mockResolvedValueOnce(new Response(JSON.stringify(r.body), { status: r.status }));
+    }
+    vi.stubGlobal('fetch', fetchSpy);
+    return fetchSpy;
+  };
+
+  it('retries a reset connection and a busy server', async () => {
+    const fetchSpy = setup(new TypeError('fetch failed'), { status: 502, body: {} }, { status: 200, body: { ok: true, result: 1 } });
+    await expect(sendMessage('hi')).resolves.toBe(1);
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
+  });
+
+  it('gives up after three attempts with the last error', async () => {
+    setup(new TypeError('a'), new TypeError('b'), new TypeError('fetch failed'));
+    await expect(sendMessage('hi')).rejects.toThrow('fetch failed');
+  });
+
+  it('does not retry a rejected request', async () => {
+    const fetchSpy = setup({ status: 400, body: { ok: false, description: 'chat not found' } });
+    await expect(sendMessage('hi')).rejects.toThrow('chat not found');
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe('parseCommand', () => {
   it.each([

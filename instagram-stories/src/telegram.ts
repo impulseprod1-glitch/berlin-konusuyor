@@ -1,4 +1,5 @@
 import { env } from './env.ts';
+import { sleep } from './time.ts';
 import type { Story } from './editor.ts';
 
 /*
@@ -21,15 +22,46 @@ interface Update {
   message?: { date: number; text?: string; chat: { id: number | string } };
 }
 
+/** Waits before the 2nd and 3rd attempt of a Telegram call. */
+export const RETRY_DELAYS_MS = [2_000, 8_000];
+
+/**
+ * A dropped connection or a busy Telegram (429, 5xx) is retried: the edition
+ * is already saved when the preview goes out, and one reset connection must
+ * not mark the whole run as failed. Other errors (bad token, bad chat) are final.
+ */
 async function call<T>(method: string, body: Record<string, unknown>): Promise<T> {
-  const res = await fetch(`https://api.telegram.org/bot${env('TELEGRAM_BOT_TOKEN')}/${method}`, {
+  for (let attempt = 0; ; attempt++) {
+    const delay = RETRY_DELAYS_MS[attempt];
+    try {
+      return await callOnce<T>(method, body);
+    } catch (err) {
+      if (delay === undefined || !(err instanceof Transient)) throw err instanceof Transient ? err.cause : err;
+      console.warn(`Telegram ${method}: ${(err.cause as Error).message} – retrying in ${delay / 1000} s`);
+      await sleep(delay);
+    }
+  }
+}
+
+class Transient extends Error {}
+
+async function callOnce<T>(method: string, body: Record<string, unknown>): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`https://api.telegram.org/bot${env('TELEGRAM_BOT_TOKEN')}/${method}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
-  });
+    });
+  } catch (err) {
+    throw new Transient('network', { cause: err }); // reset, timeout, DNS
+  }
   const json = (await res.json().catch(() => ({}))) as { ok?: boolean; result?: T; description?: string };
   // The URL holds the bot token, so it is never part of an error message.
-  if (!json.ok) throw new Error(`Telegram ${method} failed: ${json.description ?? `HTTP ${res.status}`}`);
+  if (!json.ok) {
+    const error = new Error(`Telegram ${method} failed: ${json.description ?? `HTTP ${res.status}`}`);
+    throw res.status === 429 || res.status >= 500 ? new Transient('http', { cause: error }) : error;
+  }
   return json.result as T;
 }
 
