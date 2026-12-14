@@ -69,6 +69,25 @@ window.render=(t,D)=>{
   else{const q=ex(r);s.opacity=q;s.transform='translateY('+(y*(1-q))+'px)';s.filter='blur('+(8*(1-q))+'px)';}
  }
 };
+/* Always-visible elements (data-m): they are on screen from frame 0 and only move.
+   train: rides between stops (data-stops "y1,y2,…" px, data-at "t1,t2,…" s; 0.8 s per ride).
+   focus: full strength while it is its turn (data-from…data-to) and after data-end, dimmed otherwise. */
+const ms=[...document.querySelectorAll('[data-m]')];
+const baseRender=window.render;
+window.render=(t,D)=>{
+ baseRender(t,D);
+ for(const e of ms){
+  const s=e.style,m=e.dataset.m;
+  if(m==='train'){
+   const ys=e.dataset.stops.split(',').map(Number),ts=e.dataset.at.split(',').map(Number);let y=ys[0];
+   for(let i=1;i<ys.length;i++){const r=cl((t-ts[i])/0.8);if(r>0)y=ys[i-1]+(ys[i]-ys[i-1])*io(r);}
+   s.transform='translateY('+y+'px)';
+  }else if(m==='focus'){
+   const f=+e.dataset.from,to=+e.dataset.to,up=f<=0?1:cl((t-f)/0.4),down=1-cl((t-to)/0.4);
+   s.opacity=0.32+0.68*Math.max(Math.min(up,down),cl((t-(+e.dataset.end))/0.4));
+  }
+ }
+};
 window.__overflow=()=>{
  const boxes=[...document.querySelectorAll('[data-box]')].map(e=>({n:e.dataset.box,r:e.getBoundingClientRect()}));
  const bad=new Set();
