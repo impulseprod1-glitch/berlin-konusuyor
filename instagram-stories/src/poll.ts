@@ -2,13 +2,10 @@ import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { config } from './config.ts';
-import type { Manifest } from './edition.ts';
 import { renderSlides } from './render/render.ts';
 import { pollHtml } from './render/templates.ts';
-import { editionKey, SLOTS } from './schedule.ts';
-import * as storage from './storage.ts';
 import { sendMessage, sendPhotoFile } from './telegram.ts';
-import { addDays } from './time.ts';
+import { weekStories } from './week.ts';
 
 /*
  * Haftanın sorusu: once a week Claude turns the week's headlines into one
@@ -31,13 +28,6 @@ Kurallar:
 - Haberde olmayan bir bilgiyi olgu gibi yazma.
 - question en fazla 80 karakter ve soru işaretiyle bitsin. options tam iki kısa cevap (en fazla 24 karakter). context tek cümle: sorunun hangi haberden çıktığı.
 - Doğru Türkçe karakterler kullan; emoji kullanma.`;
-
-/** Headlines of every edition in the seven days up to `isoDate`. */
-export async function weekHeadlines(isoDate: string): Promise<string[]> {
-  const keys = Array.from({ length: 7 }, (_, i) => addDays(isoDate, -i)).flatMap((d) => SLOTS.map((slot) => editionKey({ isoDate: d, slot })));
-  const manifests = await Promise.all(keys.map((k) => storage.loadJson<Manifest>(k, 'manifest').catch(() => null)));
-  return [...new Set(manifests.flatMap((m) => m?.stories.map((s) => s.headline) ?? []))];
-}
 
 export function checkPoll(poll: Poll): Poll {
   const question = poll.question.trim();
@@ -62,7 +52,7 @@ export async function writePoll(headlines: string[], client = new Anthropic()): 
 }
 
 export async function preparePoll(isoDate: string): Promise<Poll> {
-  const headlines = await weekHeadlines(isoDate);
+  const headlines = (await weekStories(isoDate)).map((s) => s.headline);
   if (headlines.length < 3) throw new Error(`Bu hafta yalnızca ${headlines.length} başlık bulundu – anket hazırlanmadı`);
   const poll = await writePoll(headlines);
   const [slide] = await renderSlides([{ name: 'poll', html: pollHtml(poll.question, poll.context, isoDate) }]);
