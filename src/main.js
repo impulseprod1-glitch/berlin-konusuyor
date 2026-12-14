@@ -26,7 +26,7 @@ import {
   initParallax, initCounters, initNewsletter
 } from './features/extras.js';
 import { initMap } from './features/map.js';
-import { initYouTubeEmbeds } from './features/consent-embed.js';
+import { initYouTubeEmbeds, revokeAllConsents } from './features/consent-embed.js';
 import { initNotifications, requestNotificationPermission } from './features/notifications.js';
 import { auth } from './firebase-config.js';
 import './features/pulse.js';
@@ -134,6 +134,11 @@ document.addEventListener('click', (e) => {
       break;
     case 'mobile-profile':
       if (window.handleMobileProfile) window.handleMobileProfile(e);
+      break;
+    case 'revoke-consent':
+      e.preventDefault();
+      revokeAllConsents();
+      location.reload();
       break;
     case 'close-legal-modal':
       if (window.closeLegal) window.closeLegal();

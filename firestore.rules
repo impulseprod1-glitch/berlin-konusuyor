@@ -61,14 +61,35 @@ service cloud.firestore {
     }
 
     // Voting rewrites the options array (src/features/extras.js). Visitors may
-    // only touch `options` and must keep the number of options.
+    // only add exactly one vote; option texts and the number of options stay.
     match /polls/{id} {
+      function optionKept(i) {
+        return i >= resource.data.options.size()
+          || (incoming().options[i].keys().hasOnly(['text', 'votes'])
+              && incoming().options[i].text == resource.data.options[i].text
+              && incoming().options[i].votes is int);
+      }
+      function voteDelta(i) {
+        return i < resource.data.options.size()
+          ? incoming().options[i].votes - resource.data.options[i].get('votes', 0)
+          : 0;
+      }
+      function votedOnce() {
+        return [voteDelta(0), voteDelta(1), voteDelta(2), voteDelta(3), voteDelta(4), voteDelta(5)]
+            .hasOnly([0, 1])
+          && voteDelta(0) + voteDelta(1) + voteDelta(2) + voteDelta(3) + voteDelta(4) + voteDelta(5) == 1;
+      }
+
       allow read: if true;
       allow create, delete: if isAdmin();
       allow update: if isAdmin()
         || (onlyChanged(['options'])
             && incoming().options is list
-            && incoming().options.size() == resource.data.options.size());
+            && resource.data.options.size() <= 6
+            && incoming().options.size() == resource.data.options.size()
+            && optionKept(0) && optionKept(1) && optionKept(2)
+            && optionKept(3) && optionKept(4) && optionKept(5)
+            && votedOnce());
     }
 
     // ---------------------------------------------------------------- community
@@ -90,6 +111,8 @@ service cloud.firestore {
         && optionalText(incoming().image, 2000)
         && (incoming().text.size() > 0 || incoming().image is string)
         && text(incoming().senderName, 80)
+        // The display name comes from the account, so nobody can post as "Admin".
+        && incoming().senderName == request.auth.token.get('name', 'Maskeli Balo')
         && optionalText(incoming().senderPhoto, 2000);
       allow update, delete: if isChatRoom() && isAdmin();
     }

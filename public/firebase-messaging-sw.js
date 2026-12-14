@@ -1,6 +1,6 @@
-// Scripts for firebase and firebase-messaging
-importScripts('https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js');
-importScripts('https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js');
+// Firebase compat scripts, served from our own host (no CDN; see Datenschutz §3). Copied from node_modules/firebase.
+importScripts('/vendor/firebase-app-compat.js');
+importScripts('/vendor/firebase-messaging-compat.js');
 
 firebase.initializeApp({
   apiKey: "AIzaSyD6gKsqI-JaxsRqMdB3UDayb2bvNKfpU3A",

@@ -44,7 +44,7 @@ const CONFIG = {
     },
     {
       name: 'Berlin.de',
-      url: 'https://www.berlin.de/presse/pressemitteilungen/index.php/rss',
+      url: 'https://www.berlin.de/presse/pressemitteilungen/index/feed',
       lang: 'de',
       category: 'berlin',
     },
@@ -497,6 +497,30 @@ async function fetchWeather() {
  * there (other source URLs, so they can't be matched). Write our Turkish-edited
  * articles as their own docs; the site prefers docs that carry `title_tr`.
  */
+/**
+ * Datenschutz §5 promises chat messages are deleted after 12 months at the latest.
+ * Runs with every news job; failures only log, they never stop the news update.
+ */
+async function purgeOldChat() {
+  if (!fcmApp) return;
+  const db = admin.firestore();
+  const cutoff = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000);
+  let removed = 0;
+  for (const room of ['genel', 'kreuzberg', 'mitte', 'neukolln']) {
+    try {
+      const old = await db.collection(`chat_${room}`).where('timestamp', '<', cutoff).limit(400).get();
+      if (old.empty) continue;
+      const batch = db.batch();
+      old.docs.forEach((d) => batch.delete(d.ref));
+      await batch.commit();
+      removed += old.size;
+    } catch (err) {
+      console.log(`  ⚠️  Chat temizliği (${room}) atlandı: ${err.message}`);
+    }
+  }
+  if (removed) console.log(`  🧹 12 aydan eski ${removed} sohbet mesajı silindi`);
+}
+
 async function syncTurkishToFirestore(articles) {
   if (!fcmApp) return;
   const db = admin.firestore();
@@ -541,6 +565,14 @@ async function main() {
 
   // Birleştir ve tekrarları kaldır
   let allArticles = deduplicateByTitle([...rssArticles, ...apiArticles]);
+
+  // Feeds sometimes carry future timestamps (scheduled posts, wrong time zone);
+  // cap them at "now" so they don't stick to the top of the list.
+  const nowIso = new Date().toISOString();
+  for (const a of allArticles) {
+    const t = new Date(a.date).getTime();
+    if (isNaN(t) || t > Date.now()) a.date = nowIso;
+  }
 
   // Tarihe göre sırala (en yeni ilk)
   allArticles.sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -601,6 +633,7 @@ async function main() {
   // The live site reads Firestore `news`; give those docs our Turkish text.
   console.log('\n🔁 Katman 5.5: Firestore Türkçe başlık eşitleme...');
   await syncTurkishToFirestore(allArticles);
+  await purgeOldChat();
 
   // Katman 6: SEO Dosyaları
   generateSitemap(allArticles);

@@ -2,6 +2,7 @@ export default [
   {
     ignores: [
       "dist/",
+      "public/vendor/",
       "node_modules/",
       "test-models.mjs",
       "fix_css.mjs",
