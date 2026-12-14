@@ -1,5 +1,6 @@
 import '../vendor.js';
 import { auth, db, onAuthStateChanged, collection, query, where, getDocs, signOut } from '../firebase-config.js';
+import { escapeHtml, safeUrl } from '../utils/escape.js';
 
 let currentUser = null;
 
@@ -24,7 +25,7 @@ function initProfileAuth() {
       
       const avatarEl = document.getElementById('profileAvatar');
       if (user.photoURL) {
-        avatarEl.innerHTML = `<img src="${user.photoURL}" style="width:100%; height:100%; border-radius:50%">`;
+        avatarEl.innerHTML = `<img alt="" src="${safeUrl(user.photoURL)}" style="width:100%; height:100%; border-radius:50%">`;
       } else {
         avatarEl.innerText = (user.displayName || 'B K').split(' ').map(n => n[0]).join('');
       }
@@ -112,9 +113,9 @@ async function loadBookmarks(uid) {
     querySnapshot.forEach((docSnap) => {
       const data = docSnap.data();
       html += `
-        <article class="news-card glass-panel" style="padding: 15px; cursor: pointer;" onclick="window.open('${data.url || '#'}', '_blank')">
-          <h3 style="font-size: 1.1rem; margin-bottom: 10px;">${data.title}</h3>
-          <p style="font-size: 0.9rem; color: var(--text-secondary);"><i class="fas fa-newspaper"></i> Kaynak: ${data.source}</p>
+        <article class="news-card glass-panel" style="padding: 15px;">
+          <h3 style="font-size: 1.1rem; margin-bottom: 10px;">${escapeHtml(data.title)}</h3>
+          <p style="font-size: 0.9rem; color: var(--text-secondary);"><i class="fas fa-newspaper"></i> Kaynak: ${escapeHtml(data.source)}</p>
         </article>
       `;
     });
@@ -133,7 +134,7 @@ async function loadMyPosts(uid) {
   
   try {
     // Topluluk Forumu Soruları
-    const qForum = query(collection(db, "qa_forum"), where("userId", "==", uid));
+    const qForum = query(collection(db, "forum"), where("userId", "==", uid));
     const forumSnap = await getDocs(qForum);
     
     const posts = [];
@@ -151,23 +152,24 @@ async function loadMyPosts(uid) {
       return;
     }
 
-    // Sort descending by date (basic parsing since createdAt could be string or timestamp)
-    posts.sort((a, b) => b.createdAt - a.createdAt);
+    // `time` is an ISO string, so it sorts as text.
+    posts.sort((a, b) => String(b.time || '').localeCompare(String(a.time || '')));
 
     let html = '<div class="my-posts-list">';
     posts.forEach(post => {
-      const dateStr = post.createdAt?.toDate ? post.createdAt.toDate().toLocaleDateString('tr-TR') : 'Bilinmeyen Tarih';
+      const dateStr = post.time ? new Date(post.time).toLocaleDateString('tr-TR') : '';
+      const pending = post.status !== 'approved' ? ' · onay bekliyor' : '';
       
       html += `
         <div class="post-item glass-panel" style="padding: 20px; margin-bottom: 15px; border-radius: 12px;">
           <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-            <span style="background:var(--bg-tertiary); color:var(--accent); padding:4px 10px; border-radius:20px; font-size:0.8rem;">${post.category || 'Forum'}</span>
-            <span style="color:var(--text-muted); font-size:0.85rem;">${dateStr}</span>
+            <span style="background:var(--bg-tertiary); color:var(--accent); padding:4px 10px; border-radius:20px; font-size:0.8rem;">${escapeHtml(post.category || 'Forum')}</span>
+            <span style="color:var(--text-muted); font-size:0.85rem;">${dateStr}${pending}</span>
           </div>
-          <p style="font-size:1.1rem; line-height:1.5;">${post.question || post.text || 'Görüntülenemeyen içerik'}</p>
+          <p style="font-size:1.1rem; line-height:1.5;">${escapeHtml(post.text || '')}</p>
           <div style="margin-top: 15px; display:flex; gap:15px; color:var(--text-secondary); font-size:0.9rem;">
              <span><i class="fas fa-comment"></i> ${post.replies?.length || 0} Cevap</span>
-             <span><i class="fas fa-arrow-up"></i> ${post.upvotes || 0} Oy</span>
+             <span><i class="fas fa-arrow-up"></i> ${post.karma || 0} Oy</span>
           </div>
         </div>
       `;

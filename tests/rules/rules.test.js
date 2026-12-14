@@ -108,6 +108,18 @@ describe('forum (src/features/forum.js)', () => {
     await assertSucceeds(getDocs(query(collection(admin(), 'forum'), where('status', '==', 'pending'))));
   });
 
+  it('ties a question to its author only for that author', async () => {
+    await assertSucceeds(addDoc(collection(user('u1'), 'forum'), { ...question, userId: 'u1' }));
+    await assertFails(addDoc(collection(user('u1'), 'forum'), { ...question, userId: 'u2' }));
+    await assertFails(addDoc(collection(anon(), 'forum'), { ...question, userId: 'u1' }));
+  });
+
+  it('lets authors see their own pending questions', async () => {
+    await seed('forum/mine', { ...question, userId: 'u1' });
+    await assertSucceeds(getDocs(query(collection(user('u1'), 'forum'), where('userId', '==', 'u1'))));
+    await assertFails(getDoc(doc(user('u2'), 'forum/mine')));
+  });
+
   it('allows +1 votes and one appended reply, nothing else', async () => {
     const existing = { name: 'Bob', text: 'İlk cevap', time: '2026-10-04T11:00:00Z' };
     await seed('forum/a', { ...question, status: 'approved', replies: [existing] });

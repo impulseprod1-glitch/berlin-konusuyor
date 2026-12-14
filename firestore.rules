@@ -120,9 +120,12 @@ service cloud.firestore {
     // Questions arrive anonymously as 'pending' and go public once approved.
     // Visitors may upvote (+1) or append exactly one reply to approved posts.
     match /forum/{id} {
-      allow read: if resource.data.status == 'approved' || isAdmin();
+      // A signed-in author also sees their own questions while they wait for review.
+      allow read: if resource.data.status == 'approved' || isAdmin()
+        || (signedIn() && resource.data.get('userId', '') == request.auth.uid);
 
-      allow create: if incoming().keys().hasOnly(['name', 'text', 'category', 'time', 'karma', 'replies', 'status'])
+      allow create: if incoming().keys().hasOnly(['name', 'text', 'category', 'time', 'karma', 'replies', 'status', 'userId'])
+        && (!('userId' in incoming()) || (signedIn() && incoming().userId == request.auth.uid))
         && incoming().status == 'pending'
         && incoming().karma == 0
         && incoming().replies == []
