@@ -1,0 +1,173 @@
+/* ═══════════════════════════════════════════
+   Light by default + the U-Bahn menu.
+   The mobile menu is drawn like a Berlin line diagram: stations on a line,
+   a small red train stops at the section you are reading. Printed-poster
+   look (ink outline, hard offset shadow) instead of frosted glass.
+   ═══════════════════════════════════════════ */
+
+html body.light-theme {
+  --bg-primary: #f4f4ef;
+  --bg-secondary: #ebebe4;
+  --bg-card: #ffffff;
+  --bg-card-hover: #ffffff;
+  --text-primary: #1b1d22;
+  --text-secondary: #464a52;
+  --text-muted: #6f737b;
+  --border: rgba(27, 29, 34, 0.08);
+  --border-light: rgba(27, 29, 34, 0.16);
+  --accent: #d32f2f;
+  --accent-soft: rgba(211, 47, 47, 0.1);
+  --ink: #1b1d22;
+  --paper: #fbfbf8;
+}
+
+/* Top bar: paper instead of a black slab. */
+.light-theme .navbar,
+.light-theme .navbar.scrolled {
+  background: rgba(244, 244, 239, 0.94) !important;
+  border-bottom: 1px solid var(--border-light);
+}
+.light-theme .navbar .nav-logo { color: var(--text-primary); }
+.light-theme .navbar .nav-login-btn,
+.light-theme .navbar .theme-toggle-btn,
+.light-theme .navbar .search-toggle-btn,
+.light-theme .navbar .mobile-menu-btn { color: var(--text-primary); border-color: var(--border-light); background: transparent; }
+.light-theme .footer .nav-logo { color: #fff; }
+
+/* Panels that were hard-coded dark. */
+.light-theme .chat-container { background: var(--bg-card); border-color: var(--border-light); }
+.light-theme .chat-header { background: var(--bg-secondary); border-bottom-color: var(--border); }
+.light-theme .chat-messages { background: transparent; }
+.light-theme .chat-input-area { background: var(--bg-secondary); }
+.light-theme .chat-input-area input { background: #fff; color: var(--text-primary); border-color: var(--border-light); }
+.light-theme .chat-auth-barrier { background: var(--bg-secondary); }
+.light-theme .compact-dashboard { background: var(--bg-secondary); }
+
+/* ── The line ───────────────────────────── */
+@media (max-width: 768px) {
+  #mobileDock.mobile-dock {
+    --ink: #1b1d22;
+    --paper: #fbfbf8;
+    --train-x: 10%;
+    height: 78px;
+    padding: 0 6px;
+    border-radius: 16px;
+    background: var(--paper) !important;
+    border: 2px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--ink);
+    align-items: stretch;
+    overflow: hidden;
+  }
+  body:not(.light-theme) #mobileDock {
+    --ink: #f4f4ef;
+    --paper: #17191d;
+    box-shadow: 5px 5px 0 #d32f2f;
+  }
+
+  #mobileDock .dock-line {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 41.5px;
+    height: 3px;
+    background: var(--ink);
+    pointer-events: none;
+  }
+  /* Termini: the short end bars of a line diagram. */
+  #mobileDock .dock-line::before,
+  #mobileDock .dock-line::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    width: 3px;
+    height: 13px;
+    background: var(--ink);
+  }
+  #mobileDock .dock-line::before { left: 0; }
+  #mobileDock .dock-line::after { right: 0; }
+
+  #mobileDock .dock-train {
+    position: absolute;
+    top: -8px;
+    /* --train-x is measured from the dock's outer edge; the line starts 2px border + 14px in. */
+    left: calc(var(--train-x) - 30px);
+    width: 28px;
+    height: 15px;
+    border-radius: 8px 8px 4px 4px;
+    background: #d32f2f;
+    border: 2px solid var(--ink);
+    z-index: 2;
+    transition: left 0.6s cubic-bezier(0.6, 0, 0.2, 1);
+  }
+  /* Two windows. */
+  #mobileDock .dock-train::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 5px;
+    width: 4px;
+    height: 4px;
+    border-radius: 1px;
+    background: #fff;
+    box-shadow: 10px 0 0 #fff;
+  }
+
+  #mobileDock .dock-item {
+    flex: 1;
+    display: grid;
+    grid-template-rows: 26px 22px 1fr;
+    justify-items: center;
+    align-items: end;
+    gap: 0;
+    padding: 6px 0 8px;
+    color: var(--ink);
+    position: relative;
+    z-index: 1;
+  }
+  #mobileDock .dock-item i {
+    grid-row: 1;
+    align-self: center;
+    font-size: 1.05rem;
+    opacity: 0.55;
+    transform: none !important;
+    text-shadow: none !important;
+  }
+  /* The station: a white stop on the line. */
+  #mobileDock .dock-item::before {
+    content: '';
+    grid-row: 2;
+    align-self: center;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    box-sizing: border-box;
+  }
+  #mobileDock .dock-label {
+    grid-row: 3;
+    align-self: start;
+    margin-top: 2px;
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    opacity: 0.6;
+    color: var(--ink);
+  }
+  #mobileDock .dock-item.active,
+  #mobileDock .dock-item.active:hover i { color: var(--ink); }
+  #mobileDock .dock-item.active i { opacity: 1; color: #d32f2f; }
+  #mobileDock .dock-item.active .dock-label {
+    opacity: 1;
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-weight: 600;
+    font-size: 0.74rem;
+  }
+  #mobileDock .dock-item:focus-visible { outline: 2px solid #d32f2f; outline-offset: -4px; border-radius: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #mobileDock .dock-train { transition: none; }
+}
+
