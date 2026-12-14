@@ -1,6 +1,6 @@
 import { config } from './config.ts';
 import { writeStories, type Story } from './editor.ts';
-import { fetchFeeds } from './feeds.ts';
+import { fetchFeeds, type NewsItem } from './feeds.ts';
 import { loadPool, pickImages, RECENT_LIMIT } from './images.ts';
 import { ContainerError, GraphError, publishStory } from './instagram.ts';
 import { guideFor, loadGuides, nextGuide } from './amt.ts';
@@ -16,6 +16,7 @@ import * as telegram from './telegram.ts';
 import { loadSponsors, sponsorFor, type Sponsor } from './sponsor.ts';
 import { editionKey, isAnimated, previousEdition, publishAt, timeLabel, type Edition } from './schedule.ts';
 import { sleep, turkishDate } from './time.ts';
+import { isWeeklyRecap, storiesAsItems, weekStories } from './week.ts';
 
 /*
  * Three editions per Berlin day (morning, lunch and evening, see schedule.ts), each in
@@ -76,10 +77,31 @@ async function previousManifests(edition: Edition): Promise<Manifest[]> {
   return found.filter((m): m is Manifest => m !== null);
 }
 
+const WEEKLY = {
+  label: 'Hafta Sonu',
+  title: 'Haftanın özeti',
+  brief:
+    'Haftanın özeti (pazar akşamı): bu hafta yayınladığımız haberlerden okurun hayatını en çok etkileyen gelişmeleri seç. Aynı konudaki haberleri tek haberde birleştir; özet, konunun hafta boyunca nereye vardığını anlatsın.',
+};
+
 const slides = (stories: Story[], edition: Edition, coverImage?: string, sponsor?: Sponsor) => {
-  const look = config.editions[edition.slot];
+  const look = isWeeklyRecap(edition) ? WEEKLY : config.editions[edition.slot];
   return editionSlides(stories, edition.isoDate, look.label, coverImage, look.title, sponsor);
 };
+
+/** Sunday evening: the week's published stories instead of fresh feeds; feeds if the week cannot be read. */
+async function editionInput(edition: Edition, now: Date, maxAgeHours: number): Promise<{ items: NewsItem[]; failed: string[]; brief: string; weekly: boolean }> {
+  if (isWeeklyRecap(edition)) {
+    const week = await weekStories(edition.isoDate);
+    if (week.length >= config.minStoryCount + 2) {
+      console.log(`Weekly recap from ${week.length} stories of the week`);
+      return { items: storiesAsItems(week), failed: [], brief: WEEKLY.brief, weekly: true };
+    }
+    console.warn(`Only ${week.length} stories this week – regular evening edition instead`);
+  }
+  const { items, failed } = await fetchFeeds(config.feeds, now, maxAgeHours);
+  return { items, failed, brief: config.editions[edition.slot].brief, weekly: false };
+}
 
 /** Renders animated scenes with the edition's track; the posters double as image fallback. */
 async function animate(scenes: MotionScene[], slot: string): Promise<{ rendered: RenderedSlide[]; videos: StoryVideo[]; track?: string }> {
@@ -148,16 +170,17 @@ export async function produce(edition: Edition, now: Date): Promise<Production> 
   const look = config.editions[edition.slot];
   const previous = await previousManifests(edition);
   if (isAnimated(edition.slot)) return produceAnimated(edition, now, previous);
-  const { items, failed } = await fetchFeeds(config.feeds, now, look.maxItemAgeHours);
-  console.log(`${items.length} fresh items, ${failed.length} feeds failed`);
+  const { items, failed, brief, weekly } = await editionInput(edition, now, look.maxItemAgeHours);
+  console.log(`${items.length} ${weekly ? 'stories of the week' : 'fresh items'}, ${failed.length} feeds failed`);
   if (items.length < config.minStoryCount) {
     throw new Error(`Only ${items.length} fresh news items – feeds may be down (${failed.join(', ') || 'none failed'})`);
   }
 
   const written = await writeStories(items, {
     isoDate,
-    brief: `${look.brief} Yayın saati: ${timeLabel(edition)}.`,
-    previousHeadlines: previous.flatMap((m) => m.stories.map((s) => s.headline)),
+    brief: `${brief} Yayın saati: ${timeLabel(edition)}.`,
+    // The recap repeats the week on purpose.
+    previousHeadlines: weekly ? [] : previous.flatMap((m) => m.stories.map((s) => s.headline)),
   });
   if (written.length < config.minStoryCount) {
     throw new Error(`Only ${written.length} usable stories – not enough for an edition`);
@@ -341,7 +364,9 @@ export async function publishEdition(edition: Edition, opts: { immediate: boolea
   await storage.saveJson(key, 'state-done', { status: 'published', count: imageUrls.length, at: new Date().toISOString() });
   await telegram.sendMessage(
     isAnimated(edition.slot)
-      ? `✅ ${manifest.amt ? `Amt Rehberi ${manifest.amt}` : label} yayında: ${imageUrls.length} animasyonlu story.`
+      ? manifest.amt
+        ? `✅ Amt Rehberi ${manifest.amt} yayında: ${imageUrls.length} animasyonlu story.\n📌 Kalıcı rehber: Instagram'da story'leri açıp <b>Öne çıkanlar → Amt Rehberi</b>'ne ekle (API bunu yapamıyor).`
+        : `✅ ${label} yayında: ${imageUrls.length} animasyonlu story.`
       : `✅ ${label} yayında: ${imageUrls.length} story (kapak + ${imageUrls.length - 1 - (manifest.sponsor ? 1 : 0)} haber${manifest.sponsor ? ' + sponsor' : ''}).`,
   );
 
