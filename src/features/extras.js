@@ -258,95 +258,9 @@ window.stopTTS = () => {
   }
 };
 
-// ── History Shake ──────────
-const BERLIN_HISTORY_EVENTS = [
-  { date: "9 KASIM 1989", title: "Berlin Duvarı Yıkılıyor", text: "Soğuk Savaş'ın simgesi olan Berlin Duvarı, halkın baskısı ve yanlış anlaşılan bir basın açıklaması sonucu açıldı.", image: "/img/stock/photo-1599940824399-b87987ceb72a.jpg" }
-];
+// The shake-to-open history card was removed: its threshold fired on ordinary
+// scrolling and walking, so the card kept reopening on phones.
 
-export function initShakeHistory() {
-  const modal = document.getElementById('historyModal');
-  const hint = document.getElementById('shakeHint');
-  let shakeThreshold = 15;
-  let lastX, lastY, lastZ;
-  let lastUpdate = 0;
-  let isShaking = false;
-
-  if (window.innerWidth < 768) {
-    setTimeout(() => {
-      if (!localStorage.getItem('bk-shake-hint-shown')) {
-        hint?.classList.add('visible');
-        setTimeout(() => hint?.classList.remove('visible'), 5000);
-        localStorage.setItem('bk-shake-hint-shown', 'true');
-      }
-    }, 10000);
-  }
-
-  const handleMotion = (event) => {
-    const acceleration = event.accelerationIncludingGravity;
-    if(!acceleration) return;
-    const curTime = Date.now();
-
-    if ((curTime - lastUpdate) > 100) {
-      const diffTime = curTime - lastUpdate;
-      lastUpdate = curTime;
-      const x = acceleration.x;
-      const y = acceleration.y;
-      const z = acceleration.z;
-      const speed = Math.abs(x + y + z - (lastX||0) - (lastY||0) - (lastZ||0)) / diffTime * 10000;
-
-      if (speed > shakeThreshold && !isShaking && modal && !modal.classList.contains('active')) {
-        isShaking = true;
-        window.triggerHistoryPortal();
-        setTimeout(() => { isShaking = false; }, 2000);
-      }
-      lastX = x; lastY = y; lastZ = z;
-    }
-  };
-
-  const requestPermission = () => {
-    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-      DeviceMotionEvent.requestPermission().then(response => {
-        if (response === 'granted') {
-          window.addEventListener('devicemotion', handleMotion);
-        }
-      }).catch(console.error);
-    } else {
-      window.addEventListener('devicemotion', handleMotion);
-    }
-  };
-  document.addEventListener('click', requestPermission, { once: true });
-}
-
-window.triggerHistoryPortal = () => {
-  const modal = document.getElementById('historyModal');
-  const event = BERLIN_HISTORY_EVENTS[Math.floor(Math.random() * BERLIN_HISTORY_EVENTS.length)];
-  const dateEl = document.getElementById('historyDate');
-  const titleEl = document.getElementById('historyTitle');
-  const textEl = document.getElementById('historyText');
-  const imageEl = document.getElementById('historyImage');
-  
-  if(dateEl) dateEl.textContent = event.date;
-  if(titleEl) titleEl.textContent = event.title;
-  if(textEl) textEl.textContent = event.text;
-  if(imageEl) imageEl.style.backgroundImage = `url('${event.image}')`;
-
-  if(modal) {
-    modal.classList.add('active');
-    const container = modal.querySelector('.history-portal-container');
-    if(container) container.classList.add('portal-open');
-  }
-
-  if ('vibrate' in navigator) navigator.vibrate([100, 50, 100]);
-};
-
-window.closeHistoryModal = () => {
-  const modal = document.getElementById('historyModal');
-  if(modal) {
-    modal.classList.remove('active');
-    const container = modal.querySelector('.history-portal-container');
-    if(container) container.classList.remove('portal-open');
-  }
-};
 
 // ── Swipe to dismiss ──────────
 export function initSwipeToDismiss() {
@@ -382,7 +296,6 @@ export function initSwipeToDismiss() {
 
       if (currentY > 150) {
         if (modal.id === 'newsModal' && typeof window.closeNewsModal === 'function') window.closeNewsModal();
-        else if (modal.id === 'historyModal') window.closeHistoryModal();
         else {
           modal.classList.remove('active');
           document.body.style.overflow = '';
