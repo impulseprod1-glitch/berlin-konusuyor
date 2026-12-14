@@ -22,7 +22,7 @@ import {
 } from './features/ui.js';
 import './features/legal.js';
 import { 
-  initChatbot, initPolls, initShakeHistory, initSwipeToDismiss, 
+  initChatbot, initPolls, initSwipeToDismiss, 
   initParallax, initCounters, initNewsletter
 } from './features/extras.js';
 import { initMap } from './features/map.js';
@@ -89,7 +89,6 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Mobile Features
     initSwipeToDismiss();
-    initShakeHistory();
     initNotifications();
     
     // Notification listener for CTA
@@ -169,9 +168,6 @@ document.addEventListener('click', (e) => {
       break;
     case 'toggle-chatbot':
       if (window.toggleChatbot) window.toggleChatbot();
-      break;
-    case 'close-history-modal':
-      if (window.closeHistoryModal) window.closeHistoryModal();
       break;
     case 'toggle-map-filter':
       // This is now handled in map.js but kept here for potential future delegation
