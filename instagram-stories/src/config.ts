@@ -68,10 +68,14 @@ export const config = {
   /** A publish run started later than this after the publish time gives up on that edition. */
   maxPublishDelayHours: 3,
 
-  /** News slides per day, plus one cover. */
-  storyCount: 5,
+  /**
+   * News slides per edition, plus one cover. Kept short on purpose: Instagram
+   * story views drop off after about five frames a day, and sabah + öğle +
+   * akşam already make three sets.
+   */
+  storyCount: 3,
   /** Fewer usable stories than this and the edition is not produced at all. */
-  minStoryCount: 3,
+  minStoryCount: 2,
   /** Default news window when no edition is given (tests, previews). */
   maxItemAgeHours: 20,
   maxItemsPerFeed: 25,

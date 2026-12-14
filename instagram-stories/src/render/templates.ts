@@ -113,7 +113,7 @@ const COVER_CSS = `
 .toc .head{font-weight:650;line-height:1.16;letter-spacing:-.015em;text-wrap:balance}
 .footline{display:flex;justify-content:space-between;margin-top:34px;padding-top:22px;border-top:1.5px solid rgba(255,255,255,.18);font-weight:500;font-size:26px;letter-spacing:.02em;color:rgba(255,255,255,.65)}
 .footline .cta{color:#fff;font-weight:700}
-.cover .ai{margin-top:14px;align-self:flex-end;font-weight:500;font-size:18px;letter-spacing:.14em;color:rgba(255,255,255,.55)}
+.cover .ai{margin-top:14px;align-self:flex-end;font-weight:500;font-size:24px;letter-spacing:.08em;color:rgba(255,255,255,.55)}
 `;
 
 export function coverHtml(stories: Story[], isoDate: string, label: string, image?: string, title = 'Günün özeti'): string {
@@ -144,7 +144,7 @@ const STORY_CSS = `
 .bignum{position:absolute;z-index:0;right:-40px;top:250px;font-family:var(--serif);font-weight:300;font-size:880px;line-height:1;letter-spacing:-.06em;color:var(--paper-deep);font-variation-settings:'opsz' 144,'SOFT' 50;font-variant-numeric:lining-nums}
 .content{position:relative;z-index:1;margin-top:auto;display:flex;flex-direction:column}
 .tags{display:flex;align-items:center;gap:22px;margin-bottom:38px}
-.tag{font-weight:700;font-size:22px;letter-spacing:.24em;padding:12px 18px 11px 20px;border:2px solid var(--ink)}
+.tag{font-weight:700;font-size:26px;letter-spacing:.24em;padding:12px 18px 11px 20px;border:2px solid var(--ink)}
 .tag--BERLİN{background:var(--accent);border-color:var(--accent);color:var(--paper)}
 .tag--ALMANYA{background:var(--ink);color:var(--paper)}
 .tag--DÜNYA{background:transparent;color:var(--ink)}
@@ -152,9 +152,9 @@ const STORY_CSS = `
 .headline{font-family:var(--serif);font-weight:540;line-height:1.04;letter-spacing:-.016em;font-variation-settings:'opsz' 60,'SOFT' 0;text-wrap:balance}
 .bar{width:104px;height:7px;background:var(--accent);margin:48px 0 40px}
 .summary{font-weight:400;line-height:1.42;color:var(--ink-soft);text-wrap:pretty;font-variation-settings:'opsz' 28}
-.meta{display:flex;justify-content:space-between;align-items:baseline;gap:24px;margin-top:56px;padding-top:24px;border-top:1.5px solid rgba(20,20,19,.18);font-weight:500;font-size:22px;letter-spacing:.04em;color:var(--mute)}
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:24px;margin-top:56px;padding-top:24px;border-top:1.5px solid rgba(20,20,19,.18);font-weight:500;font-size:28px;letter-spacing:.04em;color:var(--mute)}
 .meta b{font-weight:600;color:var(--ink-soft)}
-.story .ai{margin-top:14px;align-self:flex-end;font-weight:500;font-size:18px;letter-spacing:.14em;color:var(--mute)}
+.story .ai{margin-top:14px;align-self:flex-end;font-weight:500;font-size:24px;letter-spacing:.08em;color:var(--mute)}
 `;
 
 /*
@@ -179,7 +179,7 @@ const PHOTO_CSS = `
 .photo-slide .summary{font-weight:450;line-height:1.34;letter-spacing:-.005em;color:rgba(255,255,255,.9);text-wrap:pretty}
 .photo-slide .meta{display:flex;justify-content:space-between;gap:24px;margin-top:46px;padding-top:22px;border-top:1.5px solid rgba(255,255,255,.3);font-weight:500;font-size:26px;letter-spacing:.02em;color:rgba(255,255,255,.72)}
 .photo-slide .meta b{font-weight:600;color:#fff}
-.photo-slide .ai{margin-top:14px;align-self:flex-end;font-weight:500;font-size:18px;letter-spacing:.14em;color:rgba(255,255,255,.55)}
+.photo-slide .ai{margin-top:14px;align-self:flex-end;font-weight:500;font-size:24px;letter-spacing:.08em;color:rgba(255,255,255,.7)}
 `;
 
 function photoStoryHtml(story: Story, image: string, index: number, total: number, date: string): string {
@@ -253,7 +253,7 @@ const SPONSOR_CSS = `
 .sponsor.offer .message{margin-top:32px;font-size:36px}
 .sponsor.offer .address{margin-top:24px}
 .sponsor.offer .code{margin-top:32px}
-.sponsor .note{position:relative;z-index:1;margin-top:22px;text-align:center;font-weight:500;font-size:22px;letter-spacing:.04em;color:var(--mute)}
+.sponsor .note{position:relative;z-index:1;margin-top:22px;text-align:center;font-weight:500;font-size:26px;letter-spacing:.04em;color:var(--mute)}
 `;
 
 export const AD_LABEL = 'ANZEIGE · REKLAM';

@@ -38,7 +38,7 @@ export const MOTION_CSS = `
 html,body{width:1080px;height:1920px;overflow:hidden}
 body{transform-origin:50% 40%;font-family:Inter,sans-serif;color:var(--ink);
  background:linear-gradient(180deg,var(--paper) 0%,var(--paper) 58%,#E7E0D2 100%);
- padding:110px 90px 130px;display:flex;flex-direction:column;position:relative}
+ padding:250px 90px 340px;display:flex;flex-direction:column;position:relative}
 .top{display:flex;justify-content:space-between;align-items:center;font-size:30px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .top .seri{color:var(--accent)}
 .top .brand{font-family:Fraunces;letter-spacing:0;text-transform:none;font-size:36px}
@@ -70,6 +70,7 @@ window.render=(t,D)=>{
  }
 };
 /* Always-visible elements (data-m): they are on screen from frame 0 and only move.
+   float: bobs gently.
    train: rides between stops (data-stops "y1,y2,…" px, data-at "t1,t2,…" s; 0.8 s per ride).
    focus: full strength while it is its turn (data-from…data-to) and after data-end, dimmed otherwise. */
 const ms=[...document.querySelectorAll('[data-m]')];
@@ -82,6 +83,8 @@ window.render=(t,D)=>{
    const ys=e.dataset.stops.split(',').map(Number),ts=e.dataset.at.split(',').map(Number);let y=ys[0];
    for(let i=1;i<ys.length;i++){const r=cl((t-ts[i])/0.8);if(r>0)y=ys[i-1]+(ys[i]-ys[i-1])*io(r);}
    s.transform='translateY('+y+'px)';
+  }else if(m==='float'){
+   s.transform='translateY('+(Math.sin(t*1.6)*10)+'px)';
   }else if(m==='focus'){
    const f=+e.dataset.from,to=+e.dataset.to,up=f<=0?1:cl((t-f)/0.4),down=1-cl((t-to)/0.4);
    s.opacity=0.32+0.68*Math.max(Math.min(up,down),cl((t-(+e.dataset.end))/0.4));
