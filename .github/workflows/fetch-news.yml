@@ -2,8 +2,8 @@ name: Otomatik Haber Guncelleme
 
 on:
   schedule:
-    # Her 2 Saatte Bir Çalışır
-    - cron: '0 */2 * * *'
+    # Her 2 saatte bir; :00 yerine :17 — GitHub tam saatteki zamanlanmış işleri sık sık atlıyor
+    - cron: '17 */2 * * *'
   
   # İhtiyaç duyduğunuzda GitHub arayüzünden manuel bir butona basarak da çalıştırabilmenizi sağlar
   workflow_dispatch:

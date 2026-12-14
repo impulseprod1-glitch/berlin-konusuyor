@@ -44,7 +44,7 @@ const CONFIG = {
     },
     {
       name: 'Berlin.de',
-      url: 'https://www.berlin.de/presse/pressemitteilungen/index.php/rss',
+      url: 'https://www.berlin.de/presse/pressemitteilungen/index/feed',
       lang: 'de',
       category: 'berlin',
     },
@@ -541,6 +541,14 @@ async function main() {
 
   // Birleştir ve tekrarları kaldır
   let allArticles = deduplicateByTitle([...rssArticles, ...apiArticles]);
+
+  // Feeds sometimes carry future timestamps (scheduled posts, wrong time zone);
+  // cap them at "now" so they don't stick to the top of the list.
+  const nowIso = new Date().toISOString();
+  for (const a of allArticles) {
+    const t = new Date(a.date).getTime();
+    if (isNaN(t) || t > Date.now()) a.date = nowIso;
+  }
 
   // Tarihe göre sırala (en yeni ilk)
   allArticles.sort((a, b) => new Date(b.date) - new Date(a.date));
