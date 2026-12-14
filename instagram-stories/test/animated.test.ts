@@ -37,11 +37,13 @@ describe('Öğle arası Berlin notes', () => {
     expect(shorten('kısa', 40)).toBe('kısa');
   });
 
-  it('builds a 13 s scene with one box per note and escaped text', () => {
+  it('builds a scene with one box per note, escaped text and nothing hidden on the first frame', () => {
     const scene = ogleScene([{ district: 'Neukölln', text: 'A <b> & B' }, { district: 'Mitte', text: 'x' }], '2026-12-10');
     expect(scene.seconds).toBe(OGLE_SECONDS);
     expect(scene.html.match(/data-box=/g)).toHaveLength(2);
-    expect(scene.html).toContain('NEUKÖLLN');
+    expect(scene.html).toContain('Neukölln');
+    // The notes must be readable from frame 0: no entrance animation on them.
+    expect(scene.html).not.toMatch(/class="note"[^>]*data-in=/);
     expect(scene.html).toContain('&lt;b&gt;');
     expect(scene.html).toContain('window.render');
   });
