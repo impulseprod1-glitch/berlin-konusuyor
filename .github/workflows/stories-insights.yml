@@ -1,0 +1,39 @@
+name: 'Stories: daily insights'
+
+# Story metrics disappear with the story after 24 hours, so this reads
+# yesterday's stories every morning before the first of them expires
+# (sabah goes out at 07:30) and sends reach and exits to Telegram.
+on:
+  schedule:
+    - cron: '3 5 * * *' # 06:03 CET / 07:03 CEST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stories-insights
+  cancel-in-progress: false
+
+jobs:
+  insights:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: instagram-stories
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: instagram-stories/package-lock.json
+      - run: npm ci
+      - run: npx tsx src/cli.ts insights
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_BASE: ${{ vars.IG_GRAPH_BASE }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

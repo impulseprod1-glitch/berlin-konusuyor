@@ -1,5 +1,6 @@
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { audienceReport } from './audience.ts';
+import { formatReport, storyInsights } from './insights.ts';
 import { runConnectionCheck } from './check.ts';
 import { prepareEdition, previewAnimated, produce, publishEdition } from './edition.ts';
 import { requireEnv } from './env.ts';
@@ -20,6 +21,7 @@ import { localParts } from './time.ts';
  *   tsx src/cli.ts preview [--sample]        → ./out/*.jpg, nothing uploaded
  *   tsx src/cli.ts check                     → connection check, finds IG_USER_ID
  *   tsx src/cli.ts audience                  → when followers are online, where they live
+ *   tsx src/cli.ts insights                  → reach and exits of live stories, sent to Telegram
  *   tsx src/cli.ts scheduler [--after ISO] [--hours 5] [--progress FILE]
  *                                            → starts prepare/publish on time (Actions only)
  *
@@ -110,6 +112,14 @@ async function main(): Promise<void> {
       return;
     }
 
+    case 'insights': {
+      requireEnv('IG_USER_ID', 'IG_ACCESS_TOKEN', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID');
+      const report = formatReport(await storyInsights());
+      console.log(report);
+      await sendMessage(report);
+      return;
+    }
+
     case 'preview': {
       // Photo slides unless an edition is named, so the result does not depend on the clock.
       const edition: Edition = { isoDate, slot: slotOption && isSlot(slotOption) ? slotOption : 'sabah' };
@@ -140,7 +150,7 @@ async function main(): Promise<void> {
     }
 
     default:
-      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|check|audience|scheduler> [--now] [--force] [--sample] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]');
+      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|check|audience|insights|scheduler> [--now] [--force] [--sample] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]');
       process.exitCode = command === 'help' ? 0 : 1;
   }
 }
