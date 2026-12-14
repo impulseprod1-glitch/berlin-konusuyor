@@ -53,6 +53,9 @@ body{font-family:var(--sans);-webkit-font-smoothing:antialiased;font-kerning:nor
 .wordmark{font-weight:700;font-size:25px;letter-spacing:.3em}
 .masthead .right{font-weight:500;font-size:25px;letter-spacing:.08em;font-variant-numeric:tabular-nums}
 .serif{font-family:var(--serif)}
+.figure{display:flex;flex-direction:column;margin-bottom:40px}
+.figure .value{font-family:var(--sans);font-weight:800;font-size:210px;line-height:.86;letter-spacing:-.05em;color:var(--accent);font-variant-numeric:lining-nums;white-space:nowrap}
+.figure .label{margin-top:18px;font-weight:600;font-size:38px;line-height:1.2;letter-spacing:-.005em;color:var(--ink-soft)}
 `;
 
 const FIT_SCRIPT = `
@@ -179,10 +182,20 @@ const PHOTO_CSS = `
 .photo-slide .summary{font-weight:450;line-height:1.34;letter-spacing:-.005em;color:rgba(255,255,255,.9);text-wrap:pretty}
 .photo-slide .meta{display:flex;justify-content:space-between;gap:24px;margin-top:46px;padding-top:22px;border-top:1.5px solid rgba(255,255,255,.3);font-weight:500;font-size:26px;letter-spacing:.02em;color:rgba(255,255,255,.72)}
 .photo-slide .meta b{font-weight:600;color:#fff}
+.photo-slide .figure .value{color:#fff;text-shadow:0 4px 40px rgba(0,0,0,.45)}
+.photo-slide .figure{margin-bottom:34px}
+.photo-slide .figure .label{color:rgba(255,255,255,.88)}
 .photo-slide .ai{margin-top:14px;align-self:flex-end;font-weight:500;font-size:24px;letter-spacing:.08em;color:rgba(255,255,255,.7)}
 `;
 
+/** The key number, when the story has one: it takes room from the headline. */
+function figureHtml(story: Story): string {
+  if (!story.figure) return '';
+  return `<div class="figure"><span class="value" data-fit="figure" data-max="210" data-min="130" data-maxh="200">${escapeHtml(story.figure.value)}</span><span class="label">${escapeHtml(story.figure.label)}</span></div>`;
+}
+
 function photoStoryHtml(story: Story, image: string, index: number, total: number, date: string): string {
+  const headlineMax = story.figure ? 300 : 540;
   return page(
     `<main class="frame photo-slide">
       <div class="photo" style="background-image:url('${photoDataUri(image)}')"></div>
@@ -190,7 +203,8 @@ function photoStoryHtml(story: Story, image: string, index: number, total: numbe
       <header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${pad(index + 1)} / ${pad(total)}</span></header>
       <section class="content">
         <div class="tags"><span class="tag">${escapeHtml(story.category)}</span><span class="kicker">${escapeHtml(story.kicker)}</span></div>
-        <h2 class="headline" data-fit="headline" data-max="104" data-min="76" data-maxh="540">${escapeHtml(story.headline)}</h2>
+        ${figureHtml(story)}
+        <h2 class="headline" data-fit="headline" data-max="${story.figure ? 84 : 104}" data-min="${story.figure ? 64 : 76}" data-maxh="${headlineMax}">${escapeHtml(story.headline)}</h2>
         <div class="bar"></div>
         <p class="summary" data-fit="summary" data-max="44" data-min="36" data-maxh="360">${escapeHtml(story.summary)}</p>
         <footer class="meta"><span>Kaynak: <b>${escapeHtml(story.sources.join(' · '))}</b></span><span>${escapeHtml(date)}</span></footer>
@@ -205,13 +219,15 @@ export function storyHtml(story: Story, index: number, total: number, isoDate: s
   const { date } = turkishDate(isoDate);
   if (story.image) return photoStoryHtml(story, story.image, index, total, date);
   const category: Category = story.category;
+  const headlineMax = story.figure ? 320 : 560;
   return page(
     `<main class="frame story">
       <div class="bignum" aria-hidden="true">${pad(index + 1)}</div>
       <header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${pad(index + 1)} / ${pad(total)}</span></header>
       <section class="content">
         <div class="tags"><span class="tag tag--${category}">${escapeHtml(category)}</span><span class="kicker">${escapeHtml(story.kicker)}</span></div>
-        <h2 class="headline" data-fit="headline" data-max="100" data-min="58" data-maxh="560">${escapeHtml(story.headline)}</h2>
+        ${figureHtml(story)}
+        <h2 class="headline" data-fit="headline" data-max="${story.figure ? 80 : 100}" data-min="58" data-maxh="${headlineMax}">${escapeHtml(story.headline)}</h2>
         <div class="bar"></div>
         <p class="summary" data-fit="summary" data-max="40" data-min="30" data-maxh="400">${escapeHtml(story.summary)}</p>
         <footer class="meta"><span>Kaynak: <b>${escapeHtml(story.sources.join(' · '))}</b></span><span>${escapeHtml(date)}</span></footer>
@@ -305,4 +321,34 @@ export function editionSlides(
     ...stories.map((story, i) => ({ name: `${pad(i + 1)}-story`, html: storyHtml(story, i, stories.length, isoDate) })),
     ...(sponsor ? [{ name: `${pad(stories.length + 1)}-sponsor`, html: sponsorHtml(sponsor) }] : []),
   ];
+}
+
+/*
+ * Weekly question: the poll sticker cannot be added through the API, so this
+ * slide leaves a clear band in the middle where the editor places it by hand.
+ */
+const POLL_CSS = `
+.poll{background:var(--paper);color:var(--ink)}
+.poll .eyebrow{margin-top:70px;font-weight:700;font-size:30px;letter-spacing:.06em;color:var(--accent)}
+.poll .question{margin-top:26px;font-family:var(--serif);font-weight:560;line-height:1.04;letter-spacing:-.02em;font-variation-settings:'opsz' 72;text-wrap:balance}
+.poll .sticker-zone{flex:1;min-height:420px}
+.poll .context{font-weight:450;font-size:32px;line-height:1.4;color:var(--ink-soft);text-wrap:pretty}
+.poll .meta{display:flex;justify-content:space-between;margin-top:36px;padding-top:22px;border-top:1.5px solid rgba(20,20,19,.18);font-weight:500;font-size:28px;color:var(--mute)}
+.poll .ai{margin-top:14px;align-self:flex-end;font-weight:500;font-size:24px;letter-spacing:.08em;color:var(--mute)}
+`;
+
+export function pollHtml(question: string, context: string, isoDate: string): string {
+  const { date } = turkishDate(isoDate);
+  return page(
+    `<main class="frame poll">
+      <header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${escapeHtml(date)}</span></header>
+      <div class="eyebrow">Haftanın sorusu</div>
+      <h1 class="question" data-fit="question" data-max="96" data-min="64" data-maxh="420">${escapeHtml(question)}</h1>
+      <div class="sticker-zone"></div>
+      <p class="context" data-fit="context" data-max="32" data-min="26" data-maxh="140">${escapeHtml(context)}</p>
+      <footer class="meta"><span>Oyla, sonucu hemen gör</span><span>${escapeHtml(config.brand.handle)}</span></footer>
+      <span class="ai">${AI_TEXT}</span>
+    </main>`,
+    POLL_CSS,
+  );
 }

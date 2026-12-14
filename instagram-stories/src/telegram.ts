@@ -80,6 +80,17 @@ export function sendMessage(html: string): Promise<unknown> {
   });
 }
 
+/** Uploads a rendered slide (no public URL needed), for slides posted by hand. */
+export async function sendPhotoFile(jpeg: Buffer, filename: string): Promise<void> {
+  const form = new FormData();
+  form.append('chat_id', String(env('TELEGRAM_CHAT_ID')));
+  form.append('photo', new Blob([new Uint8Array(jpeg)], { type: 'image/jpeg' }), filename);
+  const res = await fetch(`https://api.telegram.org/bot${env('TELEGRAM_BOT_TOKEN')}/sendPhoto`, { method: 'POST', body: form });
+  const json = (await res.json().catch(() => ({}))) as { ok?: boolean; description?: string };
+  // The URL holds the bot token, so it is never part of an error message.
+  if (!json.ok) throw new Error(`Telegram sendPhoto failed: ${json.description ?? `HTTP ${res.status}`}`);
+}
+
 export async function sendAlbum(imageUrls: string[]): Promise<void> {
   // Telegram groups at most ten media per album.
   for (let i = 0; i < imageUrls.length; i += 10) {
