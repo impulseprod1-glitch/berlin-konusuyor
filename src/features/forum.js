@@ -1,4 +1,5 @@
 import { db, auth, collection, query, where, orderBy, onSnapshot, doc, updateDoc, increment, addDoc, serverTimestamp, getDoc } from '../firebase-config.js';
+import { escapeHtml } from '../utils/escape.js';
 
 function getTimeAgo(dateStr) {
   try {
@@ -64,32 +65,32 @@ export function initQAForum() {
     }
 
     qaFeed.innerHTML = filtered.map(qItem => `
-      <div class="qa-card glass-panel reveal-small" data-id="${qItem.id}">
+      <div class="qa-card glass-panel reveal-small" data-id="${escapeHtml(qItem.id)}">
         <div class="qa-header">
           <div class="qa-author-box">
-            <div class="qa-avatar">${(qItem.name || 'A').charAt(0).toUpperCase()}</div>
+            <div class="qa-avatar">${escapeHtml((qItem.name || 'A').charAt(0).toUpperCase())}</div>
             <div>
-              <div class="qa-author">${qItem.name}</div>
+              <div class="qa-author">${escapeHtml(qItem.name)}</div>
               <div class="qa-time">${getTimeAgo(qItem.time)}</div>
             </div>
           </div>
-          <span class="qa-badge-category">${qItem.category || 'Genel'}</span>
+          <span class="qa-badge-category">${escapeHtml(qItem.category || 'Genel')}</span>
         </div>
-        <div class="qa-body">${qItem.text}</div>
+        <div class="qa-body">${escapeHtml(qItem.text)}</div>
 
         ${qItem.replies && qItem.replies.length > 0 ? `
           <div class="qa-replies-section">
             ${qItem.replies.map(r => `
               <div class="qa-reply-item">
-                <div class="qa-reply-author"><strong>${r.name}</strong> • ${getTimeAgo(r.time)}</div>
-                <div class="qa-reply-text">${r.text}</div>
+                <div class="qa-reply-author"><strong>${escapeHtml(r.name)}</strong> • ${getTimeAgo(r.time)}</div>
+                <div class="qa-reply-text">${escapeHtml(r.text)}</div>
               </div>
             `).join('')}
           </div>
         ` : ''}
 
         <div class="qa-actions">
-          <button class="qa-action-btn upvote" data-action="upvote-qa" data-id="${qItem.id}"><i class="fas fa-arrow-up"></i> ${qItem.karma}</button>
+          <button class="qa-action-btn upvote" data-action="upvote-qa" data-id="${qItem.id}"><i class="fas fa-arrow-up"></i> ${Number(qItem.karma) || 0}</button>
           <button class="qa-action-btn reply-toggle" data-action="toggle-reply-form" data-id="${qItem.id}"><i class="far fa-comment-alt"></i> ${qItem.replies?.length || 0} Yanıt</button>
         </div>
 

@@ -70,7 +70,7 @@ const CATEGORY_LABELS = { politics: 'Siyaset', economy: 'Ekonomi', culture: 'Kü
 const categoryLabel = (c) => CATEGORY_LABELS[c] || 'Gündem';
 
 // Feed text is third-party: never let it become markup.
-const escapeHtml = (text) => String(text ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+import { escapeHtml } from '../utils/escape.js';
 
 /** The Turkish headline when the news job translated it, otherwise the original. */
 export const headline = (a) => a.title_tr || a.summary_tr || a.title || '';
@@ -374,7 +374,8 @@ window.openNewsModal = (index) => {
   document.getElementById('newsModalTitle').innerText = headline(article);
   document.getElementById('newsModalSource').innerText = article.source || 'Berlin Konuşuyor';
   document.getElementById('newsModalDate').innerText = formatDate(article.date);
-  document.getElementById('newsModalDesc').innerHTML = article.content || escapeHtml(article.summary_tr || article.description || article.title);
+  // Our own Turkish summary only; the publisher's original teaser stays at the source (link).
+  document.getElementById('newsModalDesc').textContent = article.summary_tr || headline(article);
   document.getElementById('newsModalImg').style.backgroundImage = `url('${getNewsImage(article)}')`;
   
   if (linkBtn) linkBtn.href = article.url || '#';

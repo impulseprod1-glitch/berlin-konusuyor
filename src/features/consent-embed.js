@@ -15,6 +15,13 @@ const TEXT = {
 
 const storageKey = (service) => `bk-consent-${service}`;
 
+/** Forget every remembered map/video choice (Art. 7(3) GDPR: withdrawing is as easy as consenting). */
+export function revokeAllConsents() {
+  try {
+    Object.keys(localStorage).filter((k) => k.startsWith('bk-consent-')).forEach((k) => localStorage.removeItem(k));
+  } catch { /* storage blocked: nothing was remembered */ }
+}
+
 export function hasConsent(service) {
   try {
     return localStorage.getItem(storageKey(service)) === 'granted';
@@ -42,7 +49,7 @@ export function consentGate(container, { service, title, provider, onLoad }) {
       <p class="consent-gate__title">${title}</p>
       <p class="consent-gate__text">${t.notice(provider)} <a href="#" data-action="open-legal" data-legal="privacy">${t.privacy}</a></p>
       <button type="button" class="consent-gate__btn">${t.load}</button>
-      <label class="consent-gate__remember"><input type="checkbox" checked> ${t.remember}</label>
+      <label class="consent-gate__remember"><input type="checkbox"> ${t.remember}</label>
     </div>`;
   container.querySelector('.consent-gate__btn').addEventListener('click', () => {
     if (container.querySelector('.consent-gate__remember input').checked) rememberConsent(service);

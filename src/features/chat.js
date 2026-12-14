@@ -1,6 +1,7 @@
 import { db, auth, collection, query, orderBy, onSnapshot, addDoc, serverTimestamp, signInWithPopup, googleProvider, getDoc, doc } from '../firebase-config.js';
 import { uploadMedia } from '../utils/media-upload.js';
 import { isAdminUser } from '../utils/admins.js';
+import { escapeHtml, safeUrl } from '../utils/escape.js';
 
 let currentRoom = 'genel';
 let unsubscribe = null;
@@ -139,12 +140,12 @@ function switchRoom(roomId, roomName) {
       html += `
         <div class="chat-bubble ${typeClass}">
           ${!isMine ? `<div class="chat-sender">
-                         ${data.senderPhoto ? `<img src="${data.senderPhoto}" class="chat-sender-avatar">` : `<div class="chat-sender-avatar"></div>`}
-                         ${data.senderName}
+                         ${safeUrl(data.senderPhoto) ? `<img src="${safeUrl(data.senderPhoto)}" class="chat-sender-avatar" alt="">` : `<div class="chat-sender-avatar"></div>`}
+                         ${escapeHtml(data.senderName)}
                        </div>` : ''}
           <div class="chat-text">
-            ${data.image ? `<img src="${data.image}" class="chat-attached-image" onclick="window.open('${data.image}', '_blank')">` : ''}
-            ${data.text || ''}
+            ${safeUrl(data.image) ? `<a href="${safeUrl(data.image)}" target="_blank" rel="noopener"><img src="${safeUrl(data.image)}" class="chat-attached-image" alt="Gönderilen görsel"></a>` : ''}
+            ${escapeHtml(data.text || '')}
           </div>
           ${timeString ? `<div class="chat-time">${timeString}</div>` : ''}
         </div>

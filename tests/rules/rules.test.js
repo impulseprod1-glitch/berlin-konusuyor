@@ -16,7 +16,7 @@ let env;
 const ADMIN = { email: 'oarslanerbln@gmail.com', email_verified: true };
 
 const anon = () => env.unauthenticatedContext().firestore();
-const user = (uid = 'alice', claims = { email: `${uid}@example.com`, email_verified: true }) =>
+const user = (uid = 'alice', claims = { email: `${uid}@example.com`, email_verified: true, name: uid[0].toUpperCase() + uid.slice(1) }) =>
   env.authenticatedContext(uid, claims).firestore();
 const admin = () => env.authenticatedContext('owner', ADMIN).firestore();
 
@@ -65,6 +65,9 @@ describe('chat (src/features/chat.js)', () => {
   const message = (uid) => ({
     text: 'Merhaba', image: null, senderId: uid, senderName: 'Alice', senderPhoto: '', timestamp: serverTimestamp(),
   });
+
+  it('rejects posting under someone else\'s display name', () =>
+    assertFails(addDoc(collection(user('alice'), 'chat_genel'), { ...message('alice'), senderName: 'Admin' })));
 
   it('lets a signed-in user post as themselves', () =>
     assertSucceeds(addDoc(collection(user('alice'), 'chat_genel'), message('alice'))));
@@ -133,6 +136,13 @@ describe('polls (src/features/extras.js)', () => {
   it('rejects rewriting the question or dropping options', async () => {
     await assertFails(updateDoc(doc(anon(), 'polls/p1'), { question: 'Hacked' }));
     await assertFails(updateDoc(doc(anon(), 'polls/p1'), { options: [{ text: 'A', votes: 1 }] }));
+  });
+
+  it('rejects changing option texts or stuffing votes', async () => {
+    await assertFails(updateDoc(doc(anon(), 'polls/p1'), { options: [{ text: '<img src=x onerror=alert(1)>', votes: 1 }, { text: 'B', votes: 0 }] }));
+    await assertFails(updateDoc(doc(anon(), 'polls/p1'), { options: [{ text: 'A', votes: 5 }, { text: 'B', votes: 0 }] }));
+    await assertFails(updateDoc(doc(anon(), 'polls/p1'), { options: [{ text: 'A', votes: 1 }, { text: 'B', votes: 1 }] }));
+    await assertFails(updateDoc(doc(anon(), 'polls/p1'), { options: [{ text: 'A', votes: 0 }, { text: 'B', votes: 0 }] }));
   });
 });
 

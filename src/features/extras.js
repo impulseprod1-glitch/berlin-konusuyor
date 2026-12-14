@@ -1,5 +1,6 @@
 import { db, doc, collection, query, orderBy, getDocs, updateDoc } from '../firebase-config.js';
 import { onScrollFrame } from './ui.js';
+import { escapeHtml } from '../utils/escape.js';
 
 // ── AI Chatbot Assistant (Knowledge-Base Powered) ──────────
 const BERLIN_KB = [
@@ -181,10 +182,10 @@ function renderPollOptions(pollId, pollData, votedId) {
 
       return `
         <button class="poll-option-btn ${isVoted ? 'voted' : ''} ${isSelected ? 'selected' : ''}"
-                onclick="votePoll('${pollId}', ${index})"
+                onclick="votePoll('${escapeHtml(pollId)}', ${Number(index)})"
                 ${isVoted ? 'disabled' : ''}>
           <div class="poll-progress-bg" style="width: ${isVoted ? percent : 0}%"></div>
-          <span class="poll-option-text">${option.text}</span>
+          <span class="poll-option-text">${escapeHtml(option.text)}</span>
           <span class="poll-option-percent">${percent}%</span>
         </button>
       `;

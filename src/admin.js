@@ -5,6 +5,7 @@ import {
 import './vendor.js';
 import { uploadMedia } from './utils/media-upload.js';
 import { isAdminUser } from './utils/admins.js';
+import { escapeHtml } from './utils/escape.js';
 
 // --- ADMIN AUTH BARRIER ---
 // UI gate only; firestore.rules is what actually protects the data.
@@ -159,8 +160,8 @@ async function loadNewsList() {
       return `
         <div class="data-item">
           <div class="item-info">
-            <div class="item-title">${data.title}</div>
-            <div class="item-meta">${data.category} | ${data.date ? new Date(data.date).toLocaleDateString('tr-TR') : 'Tarih yok'}</div>
+            <div class="item-title">${escapeHtml(data.title)}</div>
+            <div class="item-meta">${escapeHtml(data.category)} | ${data.date ? new Date(data.date).toLocaleDateString('tr-TR') : 'Tarih yok'}</div>
           </div>
           <div class="item-actions">
             <button class="action-btn" onclick="editNews('${d.id}')">Düzenle</button>
@@ -210,8 +211,8 @@ async function loadEventsList() {
       return `
         <div class="data-item">
           <div class="item-info">
-            <div class="item-title">${data.title}</div>
-            <div class="item-meta">${data.date || ''} | ${data.venue || ''}</div>
+            <div class="item-title">${escapeHtml(data.title)}</div>
+            <div class="item-meta">${escapeHtml(data.date || '')} | ${escapeHtml(data.venue || '')}</div>
           </div>
           <div class="item-actions">
             <button class="action-btn" onclick="editEvent('${d.id}')">Düzenle</button>
@@ -322,7 +323,7 @@ async function loadPollsList() {
       return `
         <div class="data-item">
           <div class="item-info">
-            <div class="item-title">${data.question}</div>
+            <div class="item-title">${escapeHtml(data.question)}</div>
             <div class="item-meta">Toplam Oy: ${total} | Başlangıç: ${data.createdAt?.toDate().toLocaleDateString('tr-TR') || ''}</div>
           </div>
           <div class="item-actions">
@@ -347,7 +348,7 @@ async function loadSubscribersList() {
     list.innerHTML = snap.docs.map(d => `
       <div class="data-item">
         <div class="item-info">
-          <div class="item-title">${d.data().email}</div>
+          <div class="item-title">${escapeHtml(d.data().email)}</div>
           <div class="item-meta">Katılım: ${d.data().timestamp?.toDate().toLocaleDateString('tr-TR') || 'Bilinmiyor'}</div>
         </div>
         <div class="item-actions">
@@ -376,10 +377,10 @@ async function loadVerificationList() {
     jobsSnap.forEach(d => items.push({ id: d.id, col: 'jobs', ...d.data() }));
 
     const html = items.map(item => {
-      let title = item.title || item.name || 'Başlıksız';
-      let body = item.text || '';
+      let title = escapeHtml(item.title || item.name || 'Başlıksız');
+      let body = escapeHtml(item.text || '');
       if (item.col === 'jobs') {
-        body = `${item.company || ''} | ${item.location || ''}<br>${item.contact || ''}`;
+        body = `${escapeHtml(item.company || '')} | ${escapeHtml(item.location || '')}<br>${escapeHtml(item.contact || '')}`;
       }
 
       return `
