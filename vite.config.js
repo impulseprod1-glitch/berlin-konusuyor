@@ -29,6 +29,9 @@ export default defineConfig({
       injectRegister: 'auto',
       includeAssets: ['favicon.svg', 'favicon.ico', 'robots.txt', 'icon-192.png', 'icon-512.png'],
       workbox: {
+        // Firebase reserves /__/ (auth handler, init.json): the app shell must
+        // never answer those navigations, or Google sign-in breaks.
+        navigateFallbackDenylist: [/^\/__\//],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,json,webp}'],
         // Fonts (every subset of every family) and stock photos would add
         // megabytes to the install; they are cached on first use instead.

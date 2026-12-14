@@ -200,6 +200,7 @@ export async function fetchFallbackNews() {
         renderAIDashboard(data.insights);
       }
       if (window.initBerlinPulse) window.initBerlinPulse(globalNews);
+      openDeepLinkOnce();
     }
   } catch (err) {
     console.error('[News] Fallback error:', err);
@@ -239,6 +240,7 @@ export async function loadNews() {
         renderNews(globalNews);
         renderTicker(globalNews);
         if (window.initBerlinPulse) window.initBerlinPulse(globalNews);
+        openDeepLinkOnce();
       }
     }, (error) => {
       console.error('[News] onSnapshot error:', error);
@@ -361,70 +363,94 @@ function updateNewsMeta(article) {
 window.renderNews = renderNews;
 
 // ── Haber Modalı Mantığı & Deep Linking ──
-window.openNewsModal = (index) => {
+// The modal owns one history entry (#!news/<id>), so the phone's back button
+// closes it. Closing by button goes back through that entry instead of
+// pushing a new one; otherwise every back press reopened the article.
+let modalPushedHistory = false;
+
+function showNewsModal(index) {
   const modal = document.getElementById('newsModal');
   const article = globalNews[index];
-  if (!modal || !article) return;
+  if (!modal || !article) return false;
 
-  // Deep Linking: Update URL Hash
-  const newsId = article.id || `news-${index}`;
-  window.history.pushState(null, null, `#!news/${newsId}`);
-
-  // UI Güncelleme
   document.getElementById('newsModalTitle').innerText = headline(article);
   document.getElementById('newsModalSource').innerText = article.source || 'Berlin Konuşuyor';
   document.getElementById('newsModalDate').innerText = formatDate(article.date);
   // Our own Turkish summary only; the publisher's original teaser stays at the source (link).
   document.getElementById('newsModalDesc').textContent = article.summary_tr || headline(article);
   document.getElementById('newsModalImg').style.backgroundImage = `url('${getNewsImage(article)}')`;
-  
+  const linkBtn = document.getElementById('newsModalLink');
   if (linkBtn) linkBtn.href = article.url || '#';
 
   updateNewsMeta(article);
 
   modal.classList.add('active');
   document.body.style.overflow = 'hidden';
+  return true;
+}
+
+function hideNewsModal() {
+  const modal = document.getElementById('newsModal');
+  if (!modal || !modal.classList.contains('active')) return;
+  modal.classList.remove('active');
+  document.body.style.overflow = '';
+  if (window.updateMeta && window.currentLang) window.updateMeta(window.currentLang);
+  const newsSchema = document.getElementById('newsEntrySchema');
+  if (newsSchema) newsSchema.remove();
+}
+
+const newsIdOf = (index) => globalNews[index]?.id || `news-${index}`;
+
+window.openNewsModal = (index) => {
+  if (!showNewsModal(index)) return;
+  const hash = `#!news/${newsIdOf(index)}`;
+  if (window.location.hash !== hash) {
+    window.history.pushState({ newsModal: true }, '', hash);
+    modalPushedHistory = true;
+  }
 };
 
 window.closeNewsModal = () => {
   const modal = document.getElementById('newsModal');
-  if (modal) {
-    modal.classList.remove('active');
-    document.body.style.overflow = '';
-    
-    // Deep Linking: Clear Hash
-    if (window.location.hash.includes('!news/')) {
-        window.history.pushState("", document.title, window.location.pathname + window.location.search);
-        // Reset Meta if needed (or let i18n handle it)
-        if (window.updateMeta && window.currentLang) {
-          window.updateMeta(window.currentLang);
-        }
-        // Remove article schema
-        const newsSchema = document.getElementById('newsEntrySchema');
-        if (newsSchema) newsSchema.remove();
-    }
+  if (!modal || !modal.classList.contains('active')) return;
+  if (modalPushedHistory) {
+    modalPushedHistory = false;
+    window.history.back(); // popstate hides the modal
+    return;
+  }
+  hideNewsModal();
+  // Opened from a shared link: drop the hash without adding a history entry.
+  if (window.location.hash.startsWith('#!news/')) {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
   }
 };
 
-// Sayfa yüklendiğinde veya hash değiştiğinde modalı kontrol et
-function handleHashNavigation() {
-    const hash = window.location.hash;
-    if (hash.startsWith('#!news/')) {
-        const id = hash.replace('#!news/', '');
-        const index = globalNews.findIndex(n => n.id === id || `news-${globalNews.indexOf(n)}` === id);
-        if (index !== -1) {
-            setTimeout(() => window.openNewsModal(index), 500); // Küçük bir gecikme ile verilerin yüklenmesini bekle
-        }
-    }
+// The URL decides: #!news/<id> shows that article, anything else hides it.
+function syncModalWithUrl() {
+  const hash = window.location.hash;
+  if (!hash.startsWith('#!news/')) {
+    modalPushedHistory = false;
+    hideNewsModal();
+    return;
+  }
+  const id = decodeURIComponent(hash.slice('#!news/'.length));
+  const index = globalNews.findIndex((n, i) => (n.id || `news-${i}`) === id);
+  if (index !== -1) showNewsModal(index);
 }
 
-window.addEventListener('hashchange', handleHashNavigation);
+window.addEventListener('popstate', syncModalWithUrl);
 
-// loadNews fonksiyonuna kanca atalım (veriler yüklendiğinde kontrol için)
-const originalLoadNews = loadNews;
-export async function loadNewsWithDeepLink() {
-    await originalLoadNews();
-    handleHashNavigation();
+// A shared link (#!news/<id>) opens its article once the first news arrive;
+// later Firestore updates must not reopen a modal the reader has closed.
+let deepLinkChecked = false;
+function openDeepLinkOnce() {
+  if (deepLinkChecked) return;
+  deepLinkChecked = true;
+  syncModalWithUrl();
+}
+
+export function loadNewsWithDeepLink() {
+  return loadNews();
 }
 
 
