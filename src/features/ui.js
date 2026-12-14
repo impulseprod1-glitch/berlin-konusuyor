@@ -123,12 +123,8 @@ export function initMobileMenu() {
 
 export function initMobileDock() {
   const dock = document.getElementById('mobileDock');
-  const searchBtn = document.getElementById('dockSearchBtn');
-  const aiBtn = document.getElementById('dockAiBtn');
-  if (!dock) return;
+  if (!dock || window.innerWidth > 768) return;
 
-  if (window.innerWidth > 768) return;
-  
   let lastScroll = 0;
   onScrollFrame((currentScroll) => {
     if (currentScroll <= 0) dock.classList.remove('hidden');
@@ -137,25 +133,34 @@ export function initMobileDock() {
     lastScroll = currentScroll;
   });
 
-  searchBtn?.addEventListener('click', () => {
-    const searchToggle = document.getElementById('searchToggle');
-    searchToggle?.click();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-
-  aiBtn?.addEventListener('click', (e) => {
-    e.preventDefault();
-    const chatbotWindow = document.getElementById('chatbotWindow');
-    if (chatbotWindow) chatbotWindow.classList.add('active');
-  });
-
-  const dockItems = dock.querySelectorAll('.dock-item');
-  dockItems.forEach(item => {
-    item.addEventListener('click', () => {
-      dockItems.forEach(i => i.classList.remove('active'));
-      item.classList.add('active');
+  // The menu is a U-Bahn line: the train rides to the station of the section you are reading.
+  const items = [...dock.querySelectorAll('.dock-item')];
+  const moveTrain = (item) => {
+    items.forEach((i) => {
+      i.classList.toggle('active', i === item);
+      if (i === item) i.setAttribute('aria-current', 'location');
+      else i.removeAttribute('aria-current');
     });
-  });
+    const box = item.getBoundingClientRect();
+    dock.style.setProperty('--train-x', `${box.left - dock.getBoundingClientRect().left + box.width / 2}px`);
+  };
+
+  const sections = items
+    .filter((i) => i.dataset.station)
+    .map((item) => [item, document.getElementById(item.dataset.station)])
+    .filter(([, el]) => el);
+  const visible = new Map();
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e) => visible.set(e.target, e.isIntersecting));
+    // The furthest section that reaches the upper half of the screen wins.
+    const current = [...sections].reverse().find(([, el]) => visible.get(el));
+    if (current) moveTrain(current[0]);
+  }, { rootMargin: '0px 0px -55% 0px' });
+  sections.forEach(([, el]) => observer.observe(el));
+
+  const reposition = () => moveTrain(dock.querySelector('.dock-item.active') || items[0]);
+  requestAnimationFrame(reposition);
+  window.addEventListener('resize', reposition, { passive: true });
 }
 
 /** Native scrolling: the old smooth-scroll library delayed every scroll by ~1 s. */
@@ -182,10 +187,10 @@ export function initTheme() {
   const icon = toggle?.querySelector('i');
 
   const savedTheme = localStorage.getItem('bk-theme');
-  if (savedTheme === 'light') {
-    body.classList.add('light-theme');
-    if (icon) icon.className = 'fas fa-sun';
-  }
+  // Light is the default; dark only for people who chose it.
+  const isLight = savedTheme !== 'dark';
+  body.classList.toggle('light-theme', isLight);
+  if (icon) icon.className = isLight ? 'fas fa-sun' : 'fas fa-moon';
 
   toggle?.addEventListener('click', () => {
     body.classList.toggle('light-theme');

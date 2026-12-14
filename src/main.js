@@ -4,6 +4,7 @@ import './news-engine.css';
 import './chat.css';
 import './bento-grid.css';
 import './styles/polish.css';
+import './styles/dock-line.css';
 import { initLangSwitcher } from './features/ui.js';
 import { initAuthListener } from './features/auth.js';
 import { initDashboardUtils } from './features/dashboard.js';
@@ -130,6 +131,9 @@ document.addEventListener('click', (e) => {
     case 'open-legal':
       e.preventDefault();
       if (window.openLegal) window.openLegal(actionEl.dataset.legal);
+      break;
+    case 'mobile-profile':
+      if (window.handleMobileProfile) window.handleMobileProfile(e);
       break;
     case 'revoke-consent':
       e.preventDefault();

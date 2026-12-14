@@ -98,7 +98,7 @@
 
   <!-- Fonts, icons and libraries are bundled by Vite (src/vendor.js) – no third-party requests. -->
 </head>
-<body>
+<body class="light-theme">
 
   <!-- ═══════════════ SPLASH SCREEN ═══════════════ -->
   <div id="splashScreen" class="splash">
@@ -168,7 +168,7 @@
         </div>
       </div>
       <button id="themeToggle" class="theme-toggle-btn" aria-label="Tema Değiştir">
-        <i class="fas fa-moon"></i>
+        <i class="fas fa-sun"></i>
       </button>
       <label class="lang-select-wrap" id="langSwitcher">
         <i class="fas fa-globe" aria-hidden="true"></i>
@@ -801,46 +801,28 @@
   </div>
 
   <!-- ── Mobile Floating Dock ──────────────── -->
-  <div class="mobile-dock" id="mobileDock">
-    <a href="#" class="dock-item active" aria-label="Home">
-      <i class="fas fa-home"></i>
-      <span class="dock-label">Home</span>
+  <!-- Mobile menu drawn as a U-Bahn line: each section is a station, the train marks where you are. -->
+  <nav class="mobile-dock" id="mobileDock" aria-label="Sayfa menüsü">
+    <span class="dock-line" aria-hidden="true"><span class="dock-train"></span></span>
+    <a href="#hero" class="dock-item active" data-station="hero">
+      <i class="fas fa-house" aria-hidden="true"></i>
+      <span class="dock-label">Başlangıç</span>
     </a>
-    <a href="#haberler" class="dock-item" aria-label="News">
-      <i class="fas fa-newspaper"></i>
+    <a href="#haberler" class="dock-item" data-station="haberler">
+      <i class="fas fa-newspaper" aria-hidden="true"></i>
       <span class="dock-label">Haberler</span>
     </a>
-    <a href="#ai-insights" class="dock-item" id="dockAiBtn" aria-label="AI Insight">
-      <i class="fas fa-robot"></i>
-      <span class="dock-label">AI</span>
+    <a href="#rehber" class="dock-item" data-station="rehber">
+      <i class="fas fa-map-location-dot" aria-hidden="true"></i>
+      <span class="dock-label">Rehber</span>
     </a>
-    <a href="#berlinMap" class="dock-item" aria-label="Map">
-      <i class="fas fa-map-marked-alt"></i>
-      <span class="dock-label">Harita</span>
+    <a href="#topluluk" class="dock-item" data-station="topluluk">
+      <i class="fas fa-comments" aria-hidden="true"></i>
+      <span class="dock-label">Topluluk</span>
     </a>
-    <button class="dock-item" id="dockSearchBtn" aria-label="Search">
-      <i class="fas fa-search"></i>
-      <span class="dock-label">Ara</span>
-    </button>
-  </div>
-
-  <!-- ═══════════════ MOBILE BOTTOM NAV ═══════════════ -->
-  <nav class="mobile-bottom-nav">
-    <a href="#" class="bottom-nav-item active" data-action="scroll-to-top">
-      <i class="fas fa-home"></i>
-      <span>Keşfet</span>
-    </a>
-    <a href="#topluluk" class="bottom-nav-item">
-      <i class="fas fa-comments"></i>
-      <span>Topluluk</span>
-    </a>
-    <a href="#is-ilanlari" class="bottom-nav-item">
-      <i class="fas fa-briefcase"></i>
-      <span>Kariyer</span>
-    </a>
-    <a href="#" class="bottom-nav-item" id="mobileNavProfile" onclick="window.handleMobileProfile(event)">
-      <i class="fas fa-user"></i>
-      <span>Profil</span>
+    <a href="#" class="dock-item" id="mobileNavProfile" data-action="mobile-profile">
+      <i class="fas fa-user" aria-hidden="true"></i>
+      <span class="dock-label">Profil</span>
     </a>
   </nav>
 
