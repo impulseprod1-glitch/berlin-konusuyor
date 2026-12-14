@@ -32,6 +32,7 @@ export const SAMPLE_STORIES: Story[] = [
     topic: 'goc-oturum',
     headline: 'Vatandaşlık başvurularında bekleme süreleri uzuyor',
     summary: 'Örnek metin: Pek çok eyalette başvuruların sonuçlanması bir yılı aşıyor.',
+    figure: { value: '14 ay', label: 'ortalama bekleme süresi (örnek)' },
     sources: ['tagesschau'],
     links: [],
   },

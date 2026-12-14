@@ -22,6 +22,11 @@ export interface Story {
   topic?: Topic;
   /** Background photo, relative to assets/arkaplan/. None → typographic slide. */
   image?: string;
+  /**
+   * The one number the story turns on ("49 €", "48 saat"), set large on the
+   * slide. Kept only when its digits appear in a cited source text.
+   */
+  figure?: { value: string; label: string };
 }
 
 const DraftSchema = z.object({
@@ -33,6 +38,10 @@ const DraftSchema = z.object({
       kicker: z.string().describe('Topic label in Turkish, one or two words'),
       headline: z.string(),
       summary: z.string(),
+      figure: z
+        .object({ value: z.string(), label: z.string() })
+        .nullable()
+        .describe('The key number of the story, only if it appears in the source text; otherwise null'),
     }),
   ),
 });
@@ -69,6 +78,7 @@ Biçim:
 - kicker: konuyu anlatan 1–2 kelime ("Ulaşım", "Kira", "Ukrayna").
 - headline: en fazla 70 karakter, tek cümle, sonunda nokta yok.
 - summary: en fazla 230 karakter, 1–2 cümle. Ne oldu ve okuru neden ilgilendiriyor.
+- figure: haberin özü tek bir sayıysa (fiyat, oran, süre, kişi sayısı, tarih) value'ya o sayıyı birimiyle kısa yaz ("49 €", "%3,2", "48 saat", "1.200 kişi"), label'a 2–5 kelimelik açıklama yaz ("yeni aylık bilet fiyatı"). Sayı kaynak metinde aynen geçmeli; hesaplama, yuvarlama ya da tahmin yapma. Böyle bir sayı yoksa ya da haber sayıyla anlatılmıyorsa null ver. Her habere sayı koymaya çalışma.
 - category: Berlin ve Brandenburg için BERLİN, Almanya'nın geri kalanı ve federal siyaset için ALMANYA, Almanya dışı için DÜNYA.
 - topic: arka plan fotoğrafının konusu. Haberin asıl konusuna en uygun olanı seç: ulasim (BVG, S-Bahn, Deutsche Bahn, grev, trafik, havalimanı), konut-kira, ekonomi-fiyatlar (enflasyon, vergi, enerji, emeklilik), is-calisma (iş piyasası, maaş, Bürgergeld), goc-oturum (göç, oturum, vatandaşlık), saglik, egitim, siyaset-almanya (federal hükümet, Bundestag, seçimler), siyaset-berlin (Senato, belediyeler), polis-guvenlik (polis, yangın, mahkeme), hava-cevre (hava durumu, iklim), kultur-yasam, spor, dunya (Almanya dışı gelişmeler), turkiye (Türkiye siyaseti, ekonomisi ve Türkiye–Almanya ilişkileri), berlin-genel ve almanya-genel (hiçbiri uymuyorsa).`;
 
@@ -147,10 +157,24 @@ export function resolveDraft(draft: Draft, items: NewsItem[], count: number): St
       summary: tidy(s.summary),
       sources: [...new Set(cited.map((c) => c.source))],
       links: [...new Set(cited.map((c) => c.link))],
+      ...(s.figure && figureInSources(s.figure.value, cited) ? { figure: { value: tidy(s.figure.value), label: tidy(s.figure.label) } } : {}),
     });
   }
 
   return stories.slice(0, count);
+}
+
+/**
+ * A figure is set in 200px type, so a wrong one would be the most visible
+ * mistake on the slide: its number must appear in what the outlets wrote.
+ * "1.200" and "1200", "3,2" and "3.2" count as the same number.
+ */
+export function figureInSources(value: string, cited: NewsItem[]): boolean {
+  const numbers = (text: string) => (text.match(/\d[\d.,]*/g) ?? []).map((n) => n.replace(/[.,]/g, ''));
+  const wanted = numbers(value);
+  if (wanted.length === 0 || value.length > 14) return false;
+  const found = new Set(cited.flatMap((c) => numbers(`${c.title} ${c.summary}`)));
+  return wanted.every((n) => found.has(n));
 }
 
 function tidy(text: string): string {
