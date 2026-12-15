@@ -266,7 +266,7 @@ window.stopTTS = () => {
 export function initSwipeToDismiss() {
   const modals = document.querySelectorAll('.modal, .news-modal');
   modals.forEach(modal => {
-    const content = modal.querySelector('.modal-container, .modal-content, .news-modal-content, .history-portal-container');
+    const content = modal.querySelector('.modal-container, .modal-content, .news-modal-content');
     if (!content) return;
     let startY = 0;
     let currentY = 0;
@@ -482,63 +482,4 @@ export function initNewsletter() {
       setTimeout(() => { btn.textContent = 'Abone Ol'; btn.style.background = ''; }, 2500);
     });
   });
-}
-
-// ── PWA Pull-to-Refresh Logic ──
-export function initPullToRefresh() {
-  const pwaStatus = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-  // If we only want it in PWA: if (!pwaStatus) return;
-
-  let startY = 0;
-  let currentY = 0;
-  const threshold = 120;
-  
-  const ptrSpinner = document.createElement('div');
-  ptrSpinner.innerHTML = `<i class="fas fa-sync-alt" style="color:var(--accent); font-size:24px;"></i>`;
-  ptrSpinner.style.position = 'fixed';
-  ptrSpinner.style.top = '-60px';
-  ptrSpinner.style.left = '50%';
-  ptrSpinner.style.transform = 'translateX(-50%)';
-  ptrSpinner.style.zIndex = '99999';
-  ptrSpinner.style.transition = 'top 0.2s';
-  ptrSpinner.style.background = 'rgba(255,255,255,0.1)';
-  ptrSpinner.style.backdropFilter = 'blur(10px)';
-  ptrSpinner.style.borderRadius = '50%';
-  ptrSpinner.style.border = '1px solid rgba(255,255,255,0.2)';
-  ptrSpinner.style.padding = '12px';
-  ptrSpinner.style.boxShadow = '0 10px 30px rgba(0,0,0,0.5)';
-  
-  document.body.appendChild(ptrSpinner);
-
-  document.addEventListener('touchstart', e => {
-    if (window.scrollY === 0) startY = e.touches[0].clientY;
-  }, { passive: true });
-
-  document.addEventListener('touchmove', e => {
-    if (window.scrollY === 0 && startY > 0) {
-      currentY = e.touches[0].clientY;
-      const diff = currentY - startY;
-      
-      if (diff > 0 && diff < threshold + 40) {
-        ptrSpinner.style.top = Math.min((diff / 2) - 60, 30) + 'px';
-        ptrSpinner.style.transform = `translateX(-50%) rotate(${diff * 2}deg)`;
-      }
-    }
-  }, { passive: true });
-
-  document.addEventListener('touchend', e => {
-    if (startY > 0 && currentY > 0) {
-      const diff = currentY - startY;
-      if (diff > threshold) {
-        ptrSpinner.style.top = '30px';
-        ptrSpinner.querySelector('i').classList.add('fa-spin');
-        if ('vibrate' in navigator) navigator.vibrate(50);
-        setTimeout(() => location.reload(), 600);
-      } else {
-        ptrSpinner.style.top = '-60px';
-      }
-    }
-    startY = 0;
-    currentY = 0;
-  }, { passive: true });
 }
