@@ -123,45 +123,6 @@ export function renderNews(articles, category = 'all') {
   }
 }
 
-export function renderPremiumNews(articles, container) {
-  if (articles.length === 0) {
-    container.innerHTML = `<div class="empty-state"><p>Bu bölümde henüz analiz bulunmuyor.</p></div>`;
-    return;
-  }
-
-  container.innerHTML = articles.map((article) => {
-    const rawTitle = article.summary_tr || article.title || '';
-    const safeTitle = rawTitle.replace(/"/g, '&quot;');
-    const globalIdx = globalNews.indexOf(article);
-    const imgUrl = getNewsImage(article);
-    const readTime = calculateReadTime(article.content || rawTitle);
-
-    return `
-      <article class="premium-news-card reveal" data-action="open-news" data-index="${globalIdx}">
-        <div class="card-bg" style="background-image: url('${imgUrl}')"></div>
-        <div class="card-overlay"></div>
-        <div class="card-content">
-          <span class="card-category">${article.category || 'ANALİZ'}</span>
-          <h3 class="card-title">${rawTitle}</h3>
-          <p class="card-desc">${article.content || rawTitle}</p>
-          <div class="card-footer">
-            <div class="source-badge">
-              <div class="source-icon"><i class="fas fa-feather-alt"></i></div>
-              <span>${article.source}</span>
-            </div>
-            <span class="read-time"><i class="far fa-clock"></i> ${readTime} dk okuma</span>
-          </div>
-        </div>
-      </article>
-    `;
-  }).join('');
-
-  // Re-observe elements if observer exists
-  if (window.revealObserver) {
-    container.querySelectorAll('.reveal').forEach(el => window.revealObserver.observe(el));
-  }
-}
-
 // Cards are focusable; open them with Enter/Space like a button.
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' && e.key !== ' ') return;

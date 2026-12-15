@@ -311,10 +311,9 @@ export function initLangSwitcher() {
   const select = document.getElementById('langSelect');
   select?.addEventListener('change', () => setLanguage(select.value));
 
+  // ?lang= (used by the hreflang links) wins over the stored choice.
+  const fromUrl = new URLSearchParams(location.search).get('lang');
   const saved = localStorage.getItem('bk-lang');
-  if (saved && translations[saved]) {
-    setLanguage(saved);
-  } else {
-    setLanguage('tr');
-  }
+  const lang = [fromUrl, saved].find((l) => l && translations[l]) || 'tr';
+  setLanguage(lang);
 }

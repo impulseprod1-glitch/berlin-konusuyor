@@ -404,7 +404,7 @@ function deduplicateByTitle(articles) {
 }
 
 // ── Katman 6: Sitemap & RSS Üretimi ──────────
-function generateSitemap(articles) {
+function generateSitemap() {
   console.log('\n🗺️  Sitemap üretiliyor...');
   const baseUrl = 'https://berlinkonusuyor.com';
   const today = new Date().toISOString().split('T')[0];
@@ -422,18 +422,8 @@ function generateSitemap(articles) {
     <xhtml:link rel="alternate" hreflang="en" href="${baseUrl}/?lang=en"/>
   </url>`;
 
-  articles.forEach((article, index) => {
-    const id = article.id || `news-${index}`;
-    const priority = article.importance >= 8 ? '0.8' : '0.5';
-    xml += `
-  <url>
-    <loc>${baseUrl}/#!news/${id}</loc>
-    <lastmod>${new Date(article.date).toISOString().split('T')[0]}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>${priority}</priority>
-  </url>`;
-  });
-
+  // News items live at #!news/<id>; crawlers drop the fragment, so listing them
+  // would only repeat the home page. They stay discoverable via rss.xml.
   xml += '\n</urlset>';
   writeFileSync(SITEMAP_PATH, xml, 'utf-8');
   console.log(`    ✅ Sitemap güncellendi: ${SITEMAP_PATH}`);
@@ -636,7 +626,7 @@ async function main() {
   await purgeOldChat();
 
   // Katman 6: SEO Dosyaları
-  generateSitemap(allArticles);
+  generateSitemap();
   generateRSS(allArticles);
 
   console.log('✅ Tamamlandı!\n');
