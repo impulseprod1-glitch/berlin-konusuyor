@@ -15,7 +15,7 @@ import { BADGES, EVENT_CATEGORIES, type Badge, type EventPick, type RawEvent } f
 const DraftSchema = z.object({
   picks: z.array(
     z.object({
-      id: z.string().describe('ID of the input event, e.g. "tm4"'),
+      id: z.string().describe('ID of the input event, e.g. "ws4"'),
       category: z.enum(EVENT_CATEGORIES),
       title: z.string().describe('Turkish title, at most 60 characters'),
       why: z.string().describe('One Turkish sentence, at most 110 characters: why go'),

@@ -20,6 +20,8 @@ import { SPONSOR_DIR, type Sponsor } from '../sponsor.ts';
 export interface SlideSource {
   name: string;
   html: string;
+  /** Viewport height; stories are 1920 (9:16), feed carousel slides 1350 (4:5). */
+  height?: number;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');

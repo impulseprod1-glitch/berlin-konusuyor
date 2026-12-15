@@ -38,7 +38,7 @@ export function sampleEventPicks(from: string): EventPick[] {
       category: 'MÜZİK',
       badges: ['Türkçe'],
       priceLabel: "€45'ten",
-      event: ev({ title: 'Konzert', date: day(3), time: '20:00', venue: 'Huxleys Neue Welt', district: 'Neukölln', price: 45, source: 'Ticketmaster' }),
+      event: ev({ title: 'Konzert', date: day(3), time: '20:00', venue: 'Huxleys Neue Welt', district: 'Neukölln', price: 45, source: 'web' }),
     },
     {
       title: 'Babylon’da Türk filmleri akşamı',

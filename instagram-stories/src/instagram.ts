@@ -76,29 +76,32 @@ async function waitUntilReady(containerId: string, attempts: number, everyMs: nu
     const { status_code } = await graph<{ status_code?: string }>('GET', `/${containerId}`, { fields: 'status_code' });
     if (status_code === 'FINISHED') return;
     if (status_code === 'ERROR' || status_code === 'EXPIRED') {
-      throw new ContainerError(`Story container ${containerId} ended in status ${status_code}`);
+      throw new ContainerError(`Container ${containerId} ended in status ${status_code}`);
     }
     await sleep(everyMs);
   }
-  throw new ContainerError(`Story container ${containerId} was not ready after ${(attempts * everyMs) / 1000} s`);
+  throw new ContainerError(`Container ${containerId} was not ready after ${(attempts * everyMs) / 1000} s`);
 }
 
 export type StoryMedia = { image: string } | { video: string };
 
-async function createContainer(igUser: string, m: StoryMedia): Promise<string> {
-  const source: Record<string, string> = 'video' in m ? { video_url: m.video } : { image_url: m.image };
+/** Creates a media container and waits until Instagram has it; any failure is a ContainerError. */
+async function container(igUser: string, what: string, params: Record<string, string>, slow: boolean): Promise<string> {
   try {
-    const container = await retrying('Create story container', () =>
-      graph<{ id: string }>('POST', `/${igUser}/media`, { ...source, media_type: 'STORIES' }),
-    );
+    const created = await retrying(`Create ${what}`, () => graph<{ id: string }>('POST', `/${igUser}/media`, params));
     // Instagram transcodes videos first; that takes far longer than fetching an image.
-    if ('video' in m) await waitUntilReady(container.id, 60, 5_000);
-    else await waitUntilReady(container.id, 30, 3_000);
-    return container.id;
+    if (slow) await waitUntilReady(created.id, 60, 5_000);
+    else await waitUntilReady(created.id, 30, 3_000);
+    return created.id;
   } catch (err) {
     if (err instanceof ContainerError || !(err instanceof GraphError) || err.isAuth) throw err;
     throw new ContainerError(err.message, err.code, err.status);
   }
+}
+
+function createContainer(igUser: string, m: StoryMedia): Promise<string> {
+  const source: Record<string, string> = 'video' in m ? { video_url: m.video } : { image_url: m.image };
+  return container(igUser, 'story container', { ...source, media_type: 'STORIES' }, 'video' in m);
 }
 
 /** Publishes one story (image, or video with sound) and returns the Instagram media id. */
@@ -110,6 +113,24 @@ export async function publishStory(media: StoryMedia | string): Promise<string> 
   // publish would otherwise post the same story twice.
   const published = await retrying('Publish story', () =>
     graph<{ id: string }>('POST', `/${igUser}/media_publish`, { creation_id: creationId }),
+  );
+  return published.id;
+}
+
+/**
+ * Publishes a feed carousel (2–10 images, same aspect ratio) with a caption:
+ * one container per image with is_carousel_item, then the CAROUSEL container
+ * with the children in order, then media_publish. Everything before the last
+ * step throws ContainerError, i.e. nothing went out.
+ */
+export async function publishCarousel(imageUrls: string[], caption: string): Promise<string> {
+  if (imageUrls.length < 2 || imageUrls.length > 10) throw new ContainerError(`A carousel needs 2–10 images, got ${imageUrls.length}`);
+  const igUser = env('IG_USER_ID');
+  const children: string[] = [];
+  for (const url of imageUrls) children.push(await container(igUser, 'carousel item', { image_url: url, is_carousel_item: 'true' }, false));
+  const parent = await container(igUser, 'carousel container', { media_type: 'CAROUSEL', children: children.join(','), caption }, false);
+  const published = await retrying('Publish carousel', () =>
+    graph<{ id: string }>('POST', `/${igUser}/media_publish`, { creation_id: parent }),
   );
   return published.id;
 }

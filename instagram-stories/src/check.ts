@@ -20,6 +20,7 @@ interface Row {
   detail: string;
 }
 
+/** instagram_content_publish covers stories and feed carousels alike; nothing extra for the events carousel. */
 export const REQUIRED_PERMISSIONS = ['instagram_basic', 'instagram_content_publish', 'pages_show_list', 'pages_read_engagement'];
 
 export interface PageAccount {
@@ -158,23 +159,6 @@ async function checkStorage(rows: Row[]): Promise<void> {
   }
 }
 
-/** Ticketmaster is optional: without it the events series runs on its other sources. */
-export async function ticketmasterRow(): Promise<Row> {
-  const key = process.env.TICKETMASTER_API_KEY;
-  if (!key) return { status: 'warn', item: 'Ticketmaster', detail: '`TICKETMASTER_API_KEY` secret eksik (developer.ticketmaster.com, ücretsiz). Etkinlik serisi diğer kaynaklarla çalışır.' };
-  try {
-    const url = new URL('https://app.ticketmaster.com/discovery/v2/events.json');
-    Object.entries({ apikey: key, city: 'Berlin', countryCode: 'DE', size: '1' }).forEach(([k, v]) => url.searchParams.set(k, v));
-    const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
-    // The URL carries the key; only the status is reported.
-    if (!res.ok) return { status: 'fail', item: 'Ticketmaster', detail: `Anahtar reddedildi (HTTP ${res.status}).` };
-    const json = (await res.json()) as { page?: { totalElements?: number } };
-    return { status: 'ok', item: 'Ticketmaster', detail: `Geçerli; Berlin'de ${json.page?.totalElements ?? '?'} etkinlik görünüyor.` };
-  } catch (err) {
-    return { status: 'warn', item: 'Ticketmaster', detail: `Bağlanılamadı: ${(err as Error).message}` };
-  }
-}
-
 /** Runs every check, prints a table and returns whether everything is ready. */
 /** Sponsor bookings: a broken entry is only a warning, the edition goes out without it. */
 export function sponsorRow({ sponsors, problems }: SponsorBookings, today: string): Row {
@@ -190,7 +174,6 @@ export async function runConnectionCheck(): Promise<boolean> {
   await checkTelegram(rows);
   await checkStorage(rows);
   rows.push(sponsorRow(loadSponsors(), localParts(new Date()).isoDate));
-  rows.push(await ticketmasterRow());
   rows.push(
     process.env.ANTHROPIC_API_KEY
       ? { status: 'ok', item: 'Claude API', detail: 'Anahtar tanımlı.' }

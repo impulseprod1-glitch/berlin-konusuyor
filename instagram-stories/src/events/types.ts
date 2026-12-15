@@ -5,7 +5,7 @@
  * source record, never from the model.
  */
 
-export type EventSourceName = 'açık veri' | 'Ticketmaster' | 'elle' | 'web';
+export type EventSourceName = 'açık veri' | 'elle' | 'web';
 
 export interface RawEvent {
   /** Stable within one run ("tm3", "od12"); what the model cites. */
@@ -23,8 +23,6 @@ export interface RawEvent {
   /** Lowest ticket price in euros; 0 = free. Unknown when absent. */
   price?: number;
   source: EventSourceName;
-  /** Remote picture from the source (used only where its licence allows). */
-  image?: string;
   /** Short description from the source: what the model reads and the badges are checked against. */
   text?: string;
   /** Licence note shown on the slide, e.g. open data under CC BY. */

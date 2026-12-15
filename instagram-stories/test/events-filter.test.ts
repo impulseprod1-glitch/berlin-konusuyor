@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { blacklistReason, eventKey, filterEvents, inWindow, loadBlacklist } from '../src/events/filter.ts';
 import type { RawEvent } from '../src/events/types.ts';
 
-const ev = (o: Partial<RawEvent> & { title: string }): RawEvent => ({ id: 'x', date: '2026-12-18', venue: 'Berlin', url: 'https://example.org', source: 'Ticketmaster', ...o });
+const ev = (o: Partial<RawEvent> & { title: string }): RawEvent => ({ id: 'x', date: '2026-12-18', venue: 'Berlin', url: 'https://example.org', source: 'web', ...o });
 const blacklist = loadBlacklist();
 
 describe('nightlife blacklist', () => {
@@ -45,7 +45,7 @@ describe('date window and repeats', () => {
   it('merges the same event from two sources, preferring the hand-entered one', () => {
     const { events } = filterEvents(
       [
-        ev({ id: 'tm1', title: 'Sezen Aksu – Konser', date: '2026-12-19', price: 59, image: 'https://img/1.jpg' }),
+        ev({ id: 'tm1', title: 'Sezen Aksu – Konser', date: '2026-12-19', price: 59, text: 'Kaynak metni' }),
         ev({ id: 'el1', title: 'Sezen Aksu Konser', date: '2026-12-19', source: 'elle', venue: 'Uber Arena' }),
         ev({ id: 'tm2', title: 'Sezen Aksu Konser', date: '2026-12-20' }),
       ],
@@ -54,7 +54,7 @@ describe('date window and repeats', () => {
     expect(events).toHaveLength(2);
     expect(events[0]!.id).toBe('el1');
     expect(events[0]!.venue).toBe('Uber Arena');
-    expect(events[0]!.image).toBe('https://img/1.jpg');
+    expect(events[0]!.text).toBe('Kaynak metni');
   });
 
   it('drops events published in the last weeks and reports why', () => {

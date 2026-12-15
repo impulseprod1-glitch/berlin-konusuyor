@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import type { BetaContentBlock, BetaMessageParam } from '@anthropic-ai/sdk/resources/beta/messages/messages';
@@ -12,8 +14,39 @@ import type { RawEvent } from '../types.ts';
  * Turkish theatre and film. Links the editors sent with /ekle are read with
  * web_fetch. Every suggestion must come back with a URL Claude actually saw
  * and a quote from that page that contains the date; anything else is dropped.
- * Sites whose terms forbid scraping are blocked for both tools.
+ * Sites whose terms forbid scraping are blocked for both tools; ticket and
+ * venue sites (Eventim, Tempodrom, ...) may appear as search results and
+ * source links but are never fetched.
+ *
+ * Concerts of the Turkish artists in assets/etkinlik/sanatcilar.json are
+ * searched in groups ("A" OR "B" OR ... Berlin), a handful of names per query,
+ * so the whole list costs about five searches.
  */
+
+export const ARTISTS_FILE = fileURLToPath(new URL('../../../assets/etkinlik/sanatcilar.json', import.meta.url));
+
+export function loadArtists(file = ARTISTS_FILE): string[] {
+  try {
+    const data = JSON.parse(readFileSync(file, 'utf8')) as { sanatcilar?: unknown };
+    return Array.isArray(data.sanatcilar) ? data.sanatcilar.filter((s): s is string => typeof s === 'string' && s.trim() !== '') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Artist names grouped into search queries: `"A" OR "B" Berlin Konzert 2026`. */
+export function artistQueries(artists: string[], perQuery: number, year: string): string[] {
+  const names = [...new Set(artists.map((a) => a.trim()).filter(Boolean))];
+  const queries: string[] = [];
+  for (let i = 0; i < names.length; i += perQuery) {
+    const group = names.slice(i, i + perQuery).map((n) => `"${n.replace(/"/g, '')}"`);
+    queries.push(`${group.join(' OR ')} Berlin Konzert ${year}`);
+  }
+  return queries;
+}
+
+/** Domains web_fetch may not open: the blocked sites and the search-only ticket and venue sites. */
+export const noFetchDomains = (): string[] => [...config.events.blockedDomains, ...config.events.searchOnlyDomains];
 
 const Suggestion = z.object({
   title: z.string(),
@@ -118,25 +151,31 @@ export function verifySuggestions(found: Suggestion[], seen: string[], from: str
 
 const SYSTEM = `Berlin'deki Türkçe konuşan topluluk için haftalık etkinlik listesi hazırlayan bir araştırmacısın. Web'de arama yaparak Berlin'de verilen tarih aralığında gerçekleşecek etkinlikleri bul.
 
-Aranacaklar: Türk sanatçıların konserleri, DİTİB ve IGMG camilerinin etkinlikleri (kermes, iftar, konferans, kurs, kültür günü), Türkçe tiyatro, Türk filmleri ve film günleri, Türk toplum kuruluşlarının aile etkinlikleri.
+Aranacaklar: Türk sanatçıların konserleri (sana verilen sanatçı sorgularıyla), DİTİB ve IGMG camilerinin etkinlikleri (kermes, iftar, konferans, kurs, kültür günü), Türkçe tiyatro, Türk filmleri ve film günleri, Türk toplum kuruluşlarının aile etkinlikleri.
 Asla önerme: gece hayatı (parti, kulüp, disko, DJ, rave, techno, afterwork, bar etkinlikleri), siyasi miting ve kampanya etkinlikleri, seçim propagandası.
 
 Doğruluk:
 - Yalnızca bir web sayfasında açıkça yazan etkinlikleri öner. Tarih, saat, mekân ve fiyat sayfada yazdığı gibi olsun; tahmin etme. Saat ya da fiyat sayfada yoksa null ver.
 - url alanına etkinliğin anlatıldığı sayfanın adresini yaz; yalnızca arama sonuçlarında gördüğün ya da açtığın sayfalar olabilir.
 - dateQuote alanına o sayfadan tarihi içeren kısa bir alıntıyı kelimesi kelimesine kopyala.
+- Bilet ve mekân siteleri (Eventim, Tempodrom, Huxleys, Columbiahalle, Uber Eats Music Hall) yalnızca arama sonucu olarak kullanılabilir; açılamazlar. Tarih alıntısını arama sonucundaki metinden al; url alanına o sonucun adresini yaz.
 - Emin olmadığın etkinliği listeye koyma. Az ama doğru sonuç, çok ama şüpheli sonuçtan iyidir.`;
 
 export async function searchEvents(
-  opts: { isoDate: string; until: string; links: { url: string; note?: string }[]; client?: Anthropic },
+  opts: { isoDate: string; until: string; links: { url: string; note?: string }[]; artists?: string[]; client?: Anthropic },
 ): Promise<{ events: RawEvent[]; dropped: string[]; searches: number }> {
   const client = opts.client ?? new Anthropic();
   const { date } = turkishDate(opts.isoDate);
   const { date: untilDate } = turkishDate(opts.until);
   const month = new Intl.DateTimeFormat('tr-TR', { month: 'long', timeZone: 'UTC' }).format(new Date(`${opts.isoDate}T12:00:00Z`));
+  const concerts = artistQueries(opts.artists ?? loadArtists(), config.events.artistsPerQuery, opts.isoDate.slice(0, 4));
   const user = [
     `Tarih aralığı: ${date} – ${untilDate} (${opts.isoDate} – ${opts.until}).`,
-    `En fazla ${config.events.maxWebSearches} arama yap. Örnek sorgular: "Berlin Türk konseri ${month}", "DİTİB Şehitlik Camii etkinlik", "IGMG Berlin kermes", "Berlin Türkçe tiyatro", "Berlin Türk filmi".`,
+    `En fazla ${config.events.maxWebSearches} arama yap.`,
+    ...(concerts.length > 0
+      ? [`Önce bu sanatçı sorgularını aynen çalıştır (her biri bir arama); sonuçlarda bu aralıkta Berlin'de bir konser varsa listeye ekle:`, ...concerts.map((q) => `- ${q}`)]
+      : []),
+    `Kalan aramalar için örnek sorgular: "Berlin Türk konseri ${month}", "DİTİB Şehitlik Camii etkinlik", "IGMG Berlin kermes", "Berlin Türkçe tiyatro", "Berlin Türk filmi".`,
     ...(opts.links.length > 0
       ? ['', 'Editörün gönderdiği bağlantılar (her birini aç; içinde bu aralıkta bir etkinlik varsa listeye ekle):', ...opts.links.map((l) => `- ${l.url}${l.note ? ` (not: ${l.note})` : ''}`)]
       : []),
@@ -154,7 +193,7 @@ export async function searchEvents(
       messages,
       tools: [
         { type: 'web_search_20260209', name: 'web_search', max_uses: config.events.maxWebSearches, blocked_domains: [...config.events.blockedDomains], allowed_callers: ['direct'], user_location: { type: 'approximate', city: 'Berlin', country: 'DE', timezone: 'Europe/Berlin' } },
-        { type: 'web_fetch_20260209', name: 'web_fetch', max_uses: Math.max(opts.links.length, 1) + 4, blocked_domains: [...config.events.blockedDomains], allowed_callers: ['direct'] },
+        { type: 'web_fetch_20260209', name: 'web_fetch', max_uses: Math.max(opts.links.length, 1) + 4, blocked_domains: noFetchDomains(), allowed_callers: ['direct'] },
       ],
       output_config: { effort: config.effort, format: betaZodOutputFormat(Result) },
     });

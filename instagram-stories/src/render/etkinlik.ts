@@ -129,23 +129,18 @@ export function eventsCoverHtml(picks: EventPick[], from: string): string {
 }
 
 function photoStyle(p: EventPick): string {
-  if (config.events.useSourceImages && p.event.image) return `background-image:url('${escapeHtml(p.event.image)}')`;
   if (p.image) return `background-image:url('${photoDataUri(p.image)}')`;
   return '';
 }
 
-const SOURCE_LABEL: Record<EventPick['event']['source'], string> = { 'açık veri': 'AÇIK VERİ', Ticketmaster: 'TICKETMASTER', elle: 'EDİTÖR', web: 'WEB' };
+const SOURCE_LABEL: Record<EventPick['event']['source'], string> = { 'açık veri': 'AÇIK VERİ', elle: 'EDİTÖR', web: 'WEB' };
 
 export function eventHtml(p: EventPick, index: number, total: number, from: string): string {
   const e = p.event;
   const chip = dateChip(shownDate(p, from));
   const month = e.endDate ? fmt(e.endDate, { month: 'long' }) : '';
   const until = e.endDate ? `${Number(e.endDate.slice(8, 10))} ${month}'${/eylül|ekim/i.test(month) ? 'e' : 'a'} kadar` : '';
-  const facts = [
-    `<li>${ICON.pin}<span>${escapeHtml(e.venue)}${e.district ? ` <small>· ${escapeHtml(e.district)}</small>` : ''}</span></li>`,
-    e.time ? `<li>${ICON.clock}<span>${escapeHtml(e.time)}${e.endDate ? ' <small>· her gün</small>' : ''}</span></li>` : e.endDate ? `<li>${ICON.clock}<span>${escapeHtml(until)}</span></li>` : '',
-    p.priceLabel ? `<li>${ICON.ticket}<span>${escapeHtml(p.priceLabel)}</span></li>` : '',
-  ].join('');
+  const facts = eventFacts(p);
   const badges = p.badges.map((b) => `<span class="badge${b === 'Ücretsiz' ? ' free' : ''}">${escapeHtml(b)}</span>`).join('');
   return page(
     `<main class="frame ev ev-item">
@@ -159,7 +154,7 @@ export function eventHtml(p: EventPick, index: number, total: number, from: stri
         <p class="why" data-fit="why" data-max="34" data-min="28" data-maxh="128">${escapeHtml(p.why)}</p>
         <ul class="facts">${facts}</ul>
         ${badges ? `<div class="badges">${badges}</div>` : ''}
-        <span class="ai">${AI_TEXT}${p.image && !(config.events.useSourceImages && e.image) ? ' · GÖRSEL: YAPAY ZEKÂ, TEMSİLİ' : ''}</span>
+        <span class="ai">${AI_TEXT}${p.image ? ' · GÖRSEL: YAPAY ZEKÂ, TEMSİLİ' : ''}</span>
       </section>
     </main>`,
     EVENTS_CSS,
@@ -210,5 +205,122 @@ export function eventsSlides(picks: EventPick[], from: string): SlideSource[] {
     { name: '00-etkinlik-kapak', html: eventsCoverHtml(picks, from) },
     ...picks.map((p, i) => ({ name: `${pad(i + 1)}-etkinlik`, html: eventHtml(p, i, picks.length, from) })),
     { name: `${pad(picks.length + 1)}-etkinlik-kapanis`, html: eventsClosingHtml() },
+  ];
+}
+
+/*
+ * Feed carousel (1080×1350, 4:5): the same events as a permanent post on the
+ * profile. Same paper, type and accent; no Instagram UI covers a feed post,
+ * so the layout uses the full frame with an even margin.
+ */
+export const FEED_HEIGHT = 1350;
+
+const FEED_CSS = `
+html,body{height:${FEED_HEIGHT}px}
+.frame.fd{height:${FEED_HEIGHT}px;padding:72px 72px 64px}
+.fd .ai{font-size:20px}
+.fd-cover .eyebrow{margin-top:44px;font-weight:700;font-size:26px;letter-spacing:.22em;color:var(--accent)}
+.fd-cover .title{margin-top:14px;font-family:var(--serif);font-weight:560;font-size:150px;line-height:.9;letter-spacing:-.035em;font-variation-settings:'opsz' 144,'SOFT' 0}
+.fd-cover .title em{font-style:italic;font-weight:400}
+.fd-cover .title .dot{color:var(--accent)}
+.fd-cover .range{margin-top:22px;font-weight:650;font-size:38px;letter-spacing:-.01em;color:var(--ink-soft)}
+.fd-cover .toc{list-style:none;margin-top:auto}
+.fd-cover .toc li{display:grid;grid-template-columns:132px minmax(0,1fr);column-gap:24px;align-items:center;padding:.42em 0;border-top:1.5px solid rgba(20,20,19,.16)}
+.fd-cover .toc .chip{justify-self:start;font-weight:800;font-size:.6em;letter-spacing:.12em;padding:.42em .6em .36em;background:var(--ink);color:var(--paper);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fd-cover .toc li:first-child .chip{background:var(--accent)}
+.fd-cover .toc .head{font-family:var(--serif);font-weight:520;line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
+.fd-cover .footline{display:flex;justify-content:space-between;margin-top:24px;padding-top:18px;border-top:2px solid var(--ink);font-weight:500;font-size:24px;color:var(--ink-soft)}
+.fd-cover .footline b{font-weight:700;color:var(--ink)}
+
+.fd-item{padding-top:0}
+.fd-item .top{position:absolute;left:0;top:0;width:1080px;height:560px;overflow:hidden;background:#1b1a18}
+.fd-item .top .img{position:absolute;inset:0;background-size:cover;background-position:center}
+.fd-item .top::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,12,.6) 0%,rgba(10,10,12,.05) 36%,rgba(10,10,12,0) 70%,rgba(10,10,12,.25) 100%)}
+.fd-item .masthead{margin-top:64px;color:#fff;border-bottom:0;padding-bottom:0;text-shadow:0 1px 12px rgba(0,0,0,.4)}
+.fd-item .masthead .right{color:#fff}
+.fd-item .chip{position:absolute;z-index:1;left:72px;top:400px;width:170px;display:flex;flex-direction:column;align-items:center;background:var(--accent);color:#fff;padding:18px 0 20px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.fd-item .chip .wd,.fd-item .chip .m{font-weight:800;font-size:28px;letter-spacing:.22em;padding-left:.22em}
+.fd-item .chip .d{font-family:var(--serif);font-weight:600;font-size:104px;line-height:.92;letter-spacing:-.04em;font-variant-numeric:lining-nums}
+.fd-item .until{position:absolute;z-index:1;left:262px;top:500px;font-weight:700;font-size:24px;letter-spacing:.04em;color:#fff;background:rgba(20,20,19,.78);padding:7px 12px}
+.fd-item .content{position:absolute;z-index:1;left:72px;right:72px;top:668px;bottom:64px;display:flex;flex-direction:column;overflow:hidden}
+.fd-item .kicker{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:24px;letter-spacing:.22em;color:var(--accent)}
+.fd-item .kicker .src{font-weight:600;font-size:21px;letter-spacing:.06em;color:var(--mute)}
+.fd-item .headline{margin-top:14px;font-family:var(--serif);font-weight:560;line-height:1.02;letter-spacing:-.018em;font-variation-settings:'opsz' 72,'SOFT' 0;text-wrap:balance}
+.fd-item .why{margin-top:14px;font-weight:450;line-height:1.3;color:var(--ink-soft);text-wrap:pretty}
+.fd-item .facts{list-style:none;margin-top:auto;border-top:1.5px solid rgba(20,20,19,.16)}
+.fd-item .facts li{display:flex;align-items:center;gap:18px;padding:10px 0;border-bottom:1.5px solid rgba(20,20,19,.16);font-weight:600;font-size:30px;letter-spacing:-.005em}
+.fd-item .facts li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fd-item .facts li small{font-weight:500;color:var(--mute)}
+.fd-item .facts svg{flex:none;width:34px;height:34px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fd-item .foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;margin-top:14px}
+.fd-item .badges{display:flex;gap:12px}
+.fd-item .badge{font-weight:700;font-size:21px;letter-spacing:.06em;padding:6px 13px 5px;border:2px solid var(--ink);border-radius:40px}
+.fd-item .badge.free{background:var(--ink);color:var(--paper)}
+.fd-item .ai{margin-top:0;margin-left:auto;white-space:nowrap}
+`;
+
+function eventFacts(p: EventPick): string {
+  const e = p.event;
+  const month = e.endDate ? fmt(e.endDate, { month: 'long' }) : '';
+  const until = e.endDate ? `${Number(e.endDate.slice(8, 10))} ${month}'${/eylül|ekim/i.test(month) ? 'e' : 'a'} kadar` : '';
+  return [
+    `<li>${ICON.pin}<span>${escapeHtml(e.venue)}${e.district ? ` <small>· ${escapeHtml(e.district)}</small>` : ''}</span></li>`,
+    e.time ? `<li>${ICON.clock}<span>${escapeHtml(e.time)}${e.endDate ? ' <small>· her gün</small>' : ''}</span></li>` : e.endDate ? `<li>${ICON.clock}<span>${escapeHtml(until)}</span></li>` : '',
+    p.priceLabel ? `<li>${ICON.ticket}<span>${escapeHtml(p.priceLabel)}</span></li>` : '',
+  ].join('');
+}
+
+export function feedCoverHtml(picks: EventPick[], from: string): string {
+  const until = picks.reduce((max, p) => (shownDate(p, from) > max ? shownDate(p, from) : max), from);
+  const toc = picks
+    .map((p) => {
+      const c = dateChip(shownDate(p, from));
+      return `<li><span class="chip">${c.weekday} ${c.day}</span><span class="head">${escapeHtml(p.title)}</span></li>`;
+    })
+    .join('');
+  return page(
+    `<main class="frame fd ev fd-cover" data-box="cover">
+      ${masthead('ETKİNLİK')}
+      <div class="eyebrow">HAFTALIK SEÇKİ</div>
+      <h1 class="title">Bu hafta<br><em>Berlin'de</em><span class="dot">.</span></h1>
+      <div class="range">${escapeHtml(dateRange(from, until))}</div>
+      <ol class="toc" data-fit="toc" data-max="42" data-min="30" data-maxh="560">${toc}</ol>
+      <footer class="footline"><span>${picks.length} etkinlik · <b>${escapeHtml(config.brand.handle)}</b></span><span>Kaydır →</span></footer>
+      <span class="ai">${AI_TEXT}</span>
+    </main>`,
+    EVENTS_CSS + FEED_CSS,
+  );
+}
+
+export function feedEventHtml(p: EventPick, index: number, total: number, from: string): string {
+  const e = p.event;
+  const chip = dateChip(shownDate(p, from));
+  const month = e.endDate ? fmt(e.endDate, { month: 'long' }) : '';
+  const until = e.endDate ? `${Number(e.endDate.slice(8, 10))} ${month}'${/eylül|ekim/i.test(month) ? 'e' : 'a'} kadar` : '';
+  const badges = p.badges.map((b) => `<span class="badge${b === 'Ücretsiz' ? ' free' : ''}">${escapeHtml(b)}</span>`).join('');
+  return page(
+    `<main class="frame fd ev fd-item">
+      <div class="top"><div class="img" style="${photoStyle(p)}"></div></div>
+      ${masthead(`${pad(index + 1)} / ${pad(total)}`)}
+      <div class="chip"><span class="wd">${chip.weekday}</span><span class="d">${chip.day}</span><span class="m">${chip.month}</span></div>
+      ${e.endDate ? `<span class="until">${escapeHtml(until)}</span>` : ''}
+      <section class="content" data-box="content">
+        <div class="kicker"><span>${escapeHtml(p.category)}</span><span class="src">${escapeHtml(e.credit ?? `KAYNAK: ${SOURCE_LABEL[e.source]}`)}</span></div>
+        <h2 class="headline" data-fit="headline" data-max="70" data-min="46" data-maxh="160">${escapeHtml(p.title)}</h2>
+        <p class="why" data-fit="why" data-max="29" data-min="24" data-maxh="80">${escapeHtml(p.why)}</p>
+        <ul class="facts">${eventFacts(p)}</ul>
+        <div class="foot"><div class="badges">${badges}</div><span class="ai">${AI_TEXT}${p.image ? ' · GÖRSEL TEMSİLİ' : ''}</span></div>
+      </section>
+    </main>`,
+    EVENTS_CSS + FEED_CSS,
+  );
+}
+
+/** Cover plus one slide per event; Instagram allows at most 10 carousel items. */
+export function carouselSlides(picks: EventPick[], from: string): SlideSource[] {
+  const shown = picks.slice(0, 9);
+  return [
+    { name: 'k00-karusel-kapak', html: feedCoverHtml(shown, from), height: FEED_HEIGHT },
+    ...shown.map((p, i) => ({ name: `k${pad(i + 1)}-karusel`, html: feedEventHtml(p, i, shown.length, from), height: FEED_HEIGHT })),
   ];
 }

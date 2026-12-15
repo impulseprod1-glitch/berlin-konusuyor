@@ -17,7 +17,8 @@ import { localParts } from './time.ts';
 import { prepareEvents, produceMonday, produceSeries, publishEvents, withImages } from './events/edition.ts';
 import { sampleEventPicks } from './events/sample.ts';
 import { dueEventsPrepare, dueEventsPublish, eventsKey, latestEventsEdition, type EventsEdition, type EventsKind } from './events/schedule.ts';
-import { eventsSlides, weekListHtml } from './render/etkinlik.ts';
+import { buildCaption, fallbackDraft } from './events/caption.ts';
+import { carouselSlides, eventsSlides, weekListHtml } from './render/etkinlik.ts';
 
 /*
  * Usage:
@@ -128,16 +129,21 @@ async function main(): Promise<void> {
       const kind: EventsKind = (kindOption as EventsKind | undefined) ?? 'seri';
       const edition: EventsEdition = { isoDate, kind };
       let rendered;
+      let caption: string | undefined;
       if (flag('--sample')) {
         const picks = withImages(sampleEventPicks(isoDate), [], `sample-${isoDate}`);
-        rendered = await renderSlides(kind === 'seri' ? eventsSlides(picks, isoDate) : [{ name: '00-bu-hafta', html: weekListHtml(picks, isoDate) }]);
+        rendered = await renderSlides(
+          kind === 'seri' ? [...eventsSlides(picks, isoDate), ...carouselSlides(picks, isoDate)] : [{ name: '00-bu-hafta', html: weekListHtml(picks, isoDate) }],
+        );
+        if (kind === 'seri') caption = buildCaption(fallbackDraft(), picks, isoDate);
       } else if (kind === 'seri') {
         requireEnv('ANTHROPIC_API_KEY');
         const out = await produceSeries(edition, now);
         out.warnings.forEach((w) => console.warn(`⚠ ${w}`));
         out.failedSources.forEach((f) => console.warn(`⚠ okunamadı: ${f}`));
         for (const [i, p] of out.picks.entries()) console.log(`${i + 1}. [${p.category}] ${p.title} – ${p.event.date} ${p.event.time ?? ''} ${p.event.venue} (${p.event.source}) ${p.event.url}`);
-        rendered = out.rendered;
+        rendered = [...out.rendered, ...(out.carousel ?? [])];
+        if (out.captionDraft) caption = buildCaption(out.captionDraft, out.picks, out.from);
       } else {
         requireEnv('FIREBASE_SERVICE_ACCOUNT');
         rendered = (await produceMonday(edition)).rendered;
@@ -146,6 +152,10 @@ async function main(): Promise<void> {
       for (const slide of rendered) {
         writeFileSync(`out/etkinlik-${slide.name}.jpg`, slide.jpeg);
         console.log(`out/etkinlik-${slide.name}.jpg${slide.overflow.length > 0 ? `  ⚠ overflow: ${slide.overflow.join(', ')}` : ''}`);
+      }
+      if (caption) {
+        writeFileSync('out/etkinlik-karusel-aciklama.txt', caption);
+        console.log(`out/etkinlik-karusel-aciklama.txt (${[...caption].length} karakter)`);
       }
       return;
     }

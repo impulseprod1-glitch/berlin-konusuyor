@@ -3,8 +3,7 @@ import { ablative, priceLabel, resolveEventDraft, supportedBadges } from '../src
 import { dueEventsPrepare, dueEventsPublish, eventsKey, kindOn, latestEventsEdition } from '../src/events/schedule.ts';
 import { parseManual } from '../src/events/sources/manual.ts';
 import { isoFromGerman, parseOpenData } from '../src/events/sources/opendata.ts';
-import { fromTicketmaster } from '../src/events/sources/ticketmaster.ts';
-import { dateInQuote, sameUrl, verifySuggestions, type Suggestion } from '../src/events/sources/websearch.ts';
+import { artistQueries, dateInQuote, loadArtists, noFetchDomains, sameUrl, verifySuggestions, type Suggestion } from '../src/events/sources/websearch.ts';
 import { mergeLog } from '../src/commands.ts';
 import type { RawEvent } from '../src/events/types.ts';
 
@@ -32,27 +31,6 @@ describe('open data', () => {
   });
 });
 
-describe('Ticketmaster', () => {
-  const base = {
-    id: 'a',
-    name: 'Mabel Matiz',
-    url: 'https://tm/a',
-    dates: { start: { localDate: '2026-12-19', localTime: '20:00:00' } },
-    priceRanges: [{ min: 39.9, currency: 'EUR' }, { min: 45, currency: 'EUR' }],
-    classifications: [{ segment: { name: 'Music' }, genre: { name: 'World' } }],
-    _embedded: { venues: [{ name: 'Huxleys', city: { name: 'Berlin' } }] },
-  };
-
-  it('maps an event with its lowest euro price and start time', () => {
-    expect(fromTicketmaster(base, 3)).toMatchObject({ id: 'tm3', title: 'Mabel Matiz', date: '2026-12-19', time: '20:00', venue: 'Huxleys', price: 39.9, source: 'Ticketmaster' });
-  });
-
-  it('drops club and electronic events and other cities', () => {
-    expect(fromTicketmaster({ ...base, classifications: [{ segment: { name: 'Music' }, genre: { name: 'Dance/Electronic' } }] }, 0)).toBeNull();
-    expect(fromTicketmaster({ ...base, _embedded: { venues: [{ name: 'X', city: { name: 'Potsdam' } }] } }, 0)).toBeNull();
-  });
-});
-
 describe('manual list', () => {
   it('reads valid entries and reports broken ones', () => {
     const { events, problems } = parseManual({
@@ -63,6 +41,25 @@ describe('manual list', () => {
     });
     expect(events).toEqual([expect.objectContaining({ id: 'el0', title: 'Kermes', time: '11:00', price: 0, source: 'elle' })]);
     expect(problems).toEqual([expect.stringContaining('#2')]);
+  });
+});
+
+describe('artist concert queries', () => {
+  it('groups the artists so the whole list costs a few searches', () => {
+    const artists = loadArtists();
+    expect(artists.length).toBeGreaterThan(30);
+    const queries = artistQueries(artists, 9, '2026');
+    expect(queries.length).toBe(Math.ceil(new Set(artists).size / 9));
+    expect(queries.length).toBeLessThanOrEqual(6);
+    expect(queries[0]).toMatch(/^"Tarkan" OR "Sezen Aksu" OR .* Berlin Konzert 2026$/);
+  });
+
+  it('dedupes names and strips quotes', () => {
+    expect(artistQueries(['A "B"', 'A "B"', ' C '], 5, '2026')).toEqual(['"A B" OR "C" Berlin Konzert 2026']);
+  });
+
+  it('never opens ticket and venue sites, only finds them', () => {
+    expect(noFetchDomains()).toEqual(expect.arrayContaining(['berlin.de', 'eventim.de', 'tempodrom.de']));
   });
 });
 
@@ -111,13 +108,20 @@ describe('web search verification', () => {
     expect(dropped).toHaveLength(5);
     expect(sameUrl('https://a.example/x?utm=1', 'http://www.a.example/x/')).toBe(true);
   });
+
+  it('accepts a concert found on a ticket site as long as the search showed it and the snippet has the date', () => {
+    const url = 'https://www.eventim.de/event/mabel-matiz-tempodrom-123/';
+    const concert = s({ title: 'Mabel Matiz', date: '2026-12-19', url, dateQuote: 'Sa, 19.12.2026 · Tempodrom' });
+    expect(verifySuggestions([concert], [url], '2026-12-17', '2026-12-27').events).toHaveLength(1);
+    expect(verifySuggestions([concert], [], '2026-12-17', '2026-12-27').dropped).toEqual(['Mabel Matiz (URL aramada görülmedi)']);
+  });
 });
 
 describe('selection rules', () => {
   const events: RawEvent[] = [
-    { id: 'tm1', title: 'Konzert A', date: '2026-12-18', venue: 'A', url: 'https://a', source: 'Ticketmaster', price: 25 },
-    { id: 'tm2', title: 'Konzert B', date: '2026-12-19', venue: 'B', url: 'https://b', source: 'Ticketmaster', price: 30 },
-    { id: 'tm3', title: 'Konzert C', date: '2026-12-20', venue: 'C', url: 'https://c', source: 'Ticketmaster' },
+    { id: 'tm1', title: 'Konzert A', date: '2026-12-18', venue: 'A', url: 'https://a', source: 'web', price: 25 },
+    { id: 'tm2', title: 'Konzert B', date: '2026-12-19', venue: 'B', url: 'https://b', source: 'web', price: 30 },
+    { id: 'tm3', title: 'Konzert C', date: '2026-12-20', venue: 'C', url: 'https://c', source: 'web' },
     { id: 'el1', title: 'Kermes', date: '2026-12-20', venue: 'Şehitlik Camii', url: 'https://k', source: 'elle', price: 0, text: 'Für Familien und Kinder' },
   ];
   const pick = (id: string, category: 'MÜZİK' | 'TOPLULUK', badges: ('Ücretsiz' | 'Çocuklarla' | 'Türkçe')[] = []) => ({ id, category, title: `${id} başlık.`, why: 'Neden', badges });

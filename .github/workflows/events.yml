@@ -68,6 +68,5 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-          TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
           IG_GRAPH_BASE: ${{ vars.IG_GRAPH_BASE }}
           BRAND_HANDLE: ${{ vars.BRAND_HANDLE }}

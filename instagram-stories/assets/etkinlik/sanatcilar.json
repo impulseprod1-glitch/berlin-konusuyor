@@ -1,5 +1,5 @@
 {
-  "_aciklama": "Ticketmaster'da tek tek aranan Türk sanatçılar (her isim bir arama). Başlangıç listesi; ekle, çıkar, düzelt. Çok genel isimler (tek kelimelik takma adlar) yanlış eşleşme getirebilir.",
+  "_aciklama": "Web aramasında Berlin konser tarihleri aranan Türk sanatçılar (isimler gruplanarak, birkaç isim bir sorguda). Başlangıç listesi; ekle, çıkar, düzelt. Çok genel isimler (tek kelimelik takma adlar) yanlış eşleşme getirebilir.",
   "sanatcilar": [
     "Tarkan",
     "Sezen Aksu",

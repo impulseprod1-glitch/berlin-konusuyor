@@ -149,14 +149,31 @@ export const config = {
     windowDays: 10,
     /** Variety rules for the selection. */
     maxConcerts: 2,
-    /** At most this many web searches per week (Claude web_search). */
-    maxWebSearches: 8,
+    /**
+     * At most this many web searches per week (Claude web_search, $10 per
+     * 1000). 12 = about 5 grouped artist queries for Turkish concerts (they
+     * replaced Ticketmaster) plus 7 general ones.
+     */
+    maxWebSearches: 12,
+    /** Artists of assets/etkinlik/sanatcilar.json per search query. */
+    artistsPerQuery: 9,
     /** Published events are not picked again for this many days. */
     repeatDays: 14,
-    /** Ticketmaster images may only be shown where the licence allows; off = our own photos. */
-    useSourceImages: false,
     site: 'berlinkonusuyor.com/#etkinlikler',
     /** Sites whose terms forbid scraping; never fetched, only an inspiration. */
     blockedDomains: ['berlin.de', 'visitberlin.de', 'berlindeyiz.de'],
+    /**
+     * Ticket and venue sites: allowed as search results and source links,
+     * never opened with web_fetch (their pages are not scraped).
+     */
+    searchOnlyDomains: [
+      'eventim.de',
+      'tempodrom.de',
+      'huxleysneuewelt.com',
+      'columbiahalle.berlin',
+      'columbia-halle.berlin',
+      'uber-eats-music-hall.de',
+      'uber-eats-music-hall.com',
+    ],
   },
 } as const;

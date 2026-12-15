@@ -1,9 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { sampleEventPicks } from '../src/events/sample.ts';
-import { dateChip, dateRange, eventHtml, eventsSlides, weekListHtml } from '../src/render/etkinlik.ts';
+import { carouselSlides, dateChip, dateRange, eventHtml, eventsSlides, FEED_HEIGHT, weekListHtml } from '../src/render/etkinlik.ts';
 import { launchBrowser, renderSlides } from '../src/render/render.ts';
 
 const from = '2026-12-17';
+
+describe('feed carousel slides', () => {
+  it('builds a 4:5 cover and one slide per event, at most ten items', () => {
+    const picks = sampleEventPicks(from);
+    const slides = carouselSlides(picks, from);
+    expect(slides.map((s) => s.name)).toEqual(['k00-karusel-kapak', 'k01-karusel', 'k02-karusel', 'k03-karusel', 'k04-karusel', 'k05-karusel']);
+    expect(slides.every((s) => s.height === FEED_HEIGHT && s.html.includes(`height:${FEED_HEIGHT}px`))).toBe(true);
+    expect(carouselSlides([...picks, ...picks, ...picks], from)).toHaveLength(10);
+  });
+});
 
 describe('events slides', () => {
   it('builds cover, one slide per event and the closing slide', () => {
@@ -49,6 +59,14 @@ describe.skipIf(!chrome)('events slides in Chrome', () => {
       ...eventsSlides([...picks.slice(0, 2), long, ...picks.slice(3)], from),
       { name: 'week', html: weekListHtml(picks, from) },
     ]);
+    expect(rendered.map((r) => [r.name, r.overflow])).toEqual(rendered.map((r) => [r.name, []]));
+  });
+
+  it('fits the 4:5 carousel, long title included, without overflow', { timeout: 60_000 }, async () => {
+    const picks = sampleEventPicks(from);
+    const long = { ...picks[2]!, title: 'Ballhaus Naunynstraße’de Türkçe–Almanca yeni oyun: göç, aile ve üç kuşağın uzun hikâyesi sahnede' };
+    const rendered = await renderSlides(carouselSlides([...picks.slice(0, 2), long, ...picks.slice(3)], from));
+    expect(rendered).toHaveLength(6);
     expect(rendered.map((r) => [r.name, r.overflow])).toEqual(rendered.map((r) => [r.name, []]));
   });
 });

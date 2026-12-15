@@ -83,8 +83,8 @@ de haftanın kalanı tek karede. Kod: `src/events/`, kareler: `src/render/etkinl
 
 | Ne zaman (Berlin) | Ne olur |
 | --- | --- |
-| Perşembe 17:00 | Kaynaklar toplanır, süzülür; Claude 5 etkinlik seçer; kareler Telegram'a önizleme olarak gelir. |
-| Perşembe 20:00 | Kapak + 5 etkinlik + kapanış karesi yayınlanır; sitedeki etkinlik bölümü (Firestore `events`) güncellenir. |
+| Perşembe 17:00 | Kaynaklar toplanır, süzülür; Claude 5 etkinlik seçer; story kareleri, karusel kareleri ve karusel açıklaması Telegram'a önizleme olarak gelir. |
+| Perşembe 20:00 | Kapak + 5 etkinlik + kapanış story'si ve profilde kalıcı bir karusel gönderi (kapak + etkinlik başına bir 4:5 kare) yayınlanır; sitedeki etkinlik bölümü (Firestore `events`) güncellenir. |
 | Pazartesi 17:30 / 18:00 | Perşembe seçkisinden bitmemiş olanlar tek „Bu hafta" karesinde; önizleme, sonra yayın. |
 
 Saatler, adet ve pencere `src/config.ts` → `events` içinde. Zamanlayıcı bu adımları
@@ -95,13 +95,16 @@ Saatler, adet ve pencere `src/config.ts` → `events` içinde. Zamanlayıcı bu 
 
 - **Açık veri:** daten.berlin.de Noel pazarları ve sokak/halk festivalleri (CC BY; karede „Kaynak: Senatsverwaltung WEB").
   berlin.de zaman zaman bot korumasıyla JSON yerine doğrulama sayfası döndürüyor; o hafta bu kaynak „okunamadı" olarak geçer.
-- **Ticketmaster:** Berlin'in müzik ve sahne etkinlikleri, ayrıca `assets/etkinlik/sanatcilar.json`
-  listesindeki her sanatçı için ayrı arama. Club/Dance/Electronic hariç. Secret: `TICKETMASTER_API_KEY`
-  (developer.ticketmaster.com, ücretsiz). Yoksa seri diğer kaynaklarla çalışır.
 - **Elle liste:** `assets/etkinlik/elle.json` (alanlar dosyanın başında anlatılıyor).
-- **Claude web taraması:** haftada en fazla 8 arama; Türk konserleri, DİTİB/IGMG cami etkinlikleri,
-  Türkçe tiyatro ve film. Her öneri gördüğü bir URL ve sayfadan tarihi içeren bir alıntıyla gelmeli; yoksa atılır.
-  Önizlemede 🔎 ile işaretlenir. berlin.de, visitberlin.de ve berlindeyiz.de hiç açılmaz (kullanım şartları).
+- **Claude web taraması:** haftada en fazla 12 arama. Önce `assets/etkinlik/sanatcilar.json` listesindeki
+  Türk sanatçıların Berlin tarihleri, 9 isim bir sorguda (`"A" OR "B" … Berlin Konzert 2026`, 45 isim ≈ 5 arama);
+  kalanlar DİTİB/IGMG cami etkinlikleri, Türkçe tiyatro ve film. Her öneri aramada gerçekten görülmüş bir URL ve
+  tarihi içeren bir alıntıyla gelmeli; yoksa atılır. Önizlemede 🔎 ile işaretlenir.
+  berlin.de, visitberlin.de ve berlindeyiz.de hiç açılmaz (kullanım şartları). Eventim, Tempodrom, Huxleys,
+  Columbiahalle ve Uber Eats Music Hall yalnız arama sonucu ve kaynak linki olur, sayfaları açılmaz
+  (`config.events.searchOnlyDomains`); tarih alıntısı arama sonucunun metninden gelir.
+  **Neden 12:** Ticketmaster çıkınca konserler de web aramasıyla bulunuyor; sanatçı grupları ~5 arama tutuyor,
+  eski 8'lik bütçe diğer konulara 3 arama bırakırdı. 12 arama haftada 0,12 $ ($10 / 1000 arama).
 
 **Süzgeç:** party, club, rave, techno, afterwork, DJ, disco, bar gibi kelimeler ve
 `assets/etkinlik/kara-liste.json` içindeki mekânlar kodla, modelden önce elenir. Geçmiş ya da 10 günden
@@ -111,12 +114,21 @@ seçer; tarih, saat, mekân, fiyat ve link her zaman kaynaktan gelir, model yaln
 **Link:** Graph API story'ye link sticker ekleyemiyor. Bilet linkleri sitede
 (`berlinkonusuyor.com/#etkinlikler`), karelerde kısa adres yazıyor.
 
+**Karusel:** perşembe story'lerine ek olarak aynı etkinlikler profilde kalıcı bir karusel olur
+(1080×1350, kapak + etkinlik başına bir kare, en fazla 10). Graph API akışı: her kare için
+`is_carousel_item=true` ile bir container, sonra `media_type=CAROUSEL` + `children`, sonra
+`media_publish`; ek izin gerekmez (`instagram_content_publish` yeter). Açıklamanın giriş cümlelerini ve
+en fazla 5 hashtag'i Claude yazar; etkinlik satırları (tarih · başlık · mekân), „Tüm linkler profildeki
+bağlantıda / sitede" notu ve açık veri kullanıldıysa CC BY atfı koddan gelir (en fazla 2200 karakter, 30 hashtag).
+Story'ler ve karusel ayrı yayınlanır: biri başarısız olursa diğeri yine çıkar ve Telegram'a ❌ gider; yeniden
+deneme yalnız eksik olanı yayınlar. Karusel manifest'te (`state-carousel`) işaretlenir, iki kez çıkmaz.
+
 **Telegram:** haber bültenleriyle karışmasın diye etkinlik komutlarının başında `etkinlik` var:
 
 | Komut | Etkisi |
 | --- | --- |
-| `/etkinlik iptal` | O hafta (ya da pazartesi karesi) yayınlanmaz. |
-| `/etkinlik cikar 2` | 2 numaralı etkinlik çıkarılır; kapak ve numaralar yeniden üretilir. |
+| `/etkinlik iptal` | O hafta (story'ler ve karusel; ya da pazartesi karesi) yayınlanmaz. |
+| `/etkinlik cikar 2` | 2 numaralı etkinlik story'lerden, karuselden ve açıklamadan çıkarılır; kapaklar ve numaralar yeniden üretilir. |
 | `/etkinlik devam` | Etkinlik için verilen komutları geri alır. |
 | `/ekle <link> [not]` | Bağlantı bir sonraki perşembe seçiminde okunur ve değerlendirilir. |
 
@@ -124,9 +136,9 @@ Telegram her mesajı bir kez verdiği için okunan komutlar Storage'da
 (`stories/telegram/commands.json`, 10 gün) tutulur; haber ve etkinlik vetoları oradan okur.
 
 **Yerelde:** `npm run events-preview -- --sample` (örnek kareler, API yok) ya da
-`npm run events-preview` (gerçek kaynaklar + Claude; `ANTHROPIC_API_KEY`, isteğe bağlı
-`TICKETMASTER_API_KEY`). Çıktı `out/etkinlik-*.jpg`. Maliyet: haftada bir seçim ve en fazla
-8 web araması, tahminen hafta başına 0,3–0,6 $.
+`npm run events-preview` (gerçek kaynaklar + Claude; `ANTHROPIC_API_KEY`). Çıktı: story kareleri
+`out/etkinlik-NN-*.jpg`, karusel kareleri `out/etkinlik-kNN-*.jpg`, açıklama `out/etkinlik-karusel-aciklama.txt`.
+Maliyet: haftada bir seçim, bir kısa açıklama çağrısı ve en fazla 12 web araması, tahminen hafta başına 0,3–0,7 $.
 
 ## Kurulum (bir kerelik)
 
@@ -182,8 +194,7 @@ eski story dosyaları otomatik silinir.
 Repo → *Settings → Secrets and variables → Actions → New repository secret*:
 
 `ANTHROPIC_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `IG_USER_ID`,
-`IG_ACCESS_TOKEN` (`FIREBASE_SERVICE_ACCOUNT` zaten var); etkinlik serisi için
-isteğe bağlı `TICKETMASTER_API_KEY`
+`IG_ACCESS_TOKEN` (`FIREBASE_SERVICE_ACCOUNT` zaten var)
 
 İsteğe bağlı olarak *Variables* sekmesine: `BRAND_HANDLE` (görsellerde yazan
 kullanıcı adı, varsayılanı `@berlin.konusuyor`) ve `IG_GRAPH_BASE`.

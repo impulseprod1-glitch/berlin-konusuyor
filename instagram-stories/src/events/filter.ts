@@ -54,7 +54,7 @@ export function eventKey(e: Pick<RawEvent, 'title' | 'date'>): string {
 }
 
 /** Source preference when two records are the same event: hand-entered facts are the most reliable. */
-const RANK: Record<RawEvent['source'], number> = { elle: 0, 'açık veri': 1, Ticketmaster: 2, web: 3 };
+const RANK: Record<RawEvent['source'], number> = { elle: 0, 'açık veri': 1, web: 2 };
 
 export interface FilterResult {
   events: RawEvent[];
@@ -83,7 +83,7 @@ export function filterEvents(all: RawEvent[], opts: { from: string; until: strin
       continue;
     }
     const twin = byKey.get(key);
-    if (!twin || RANK[e.source] < RANK[twin.source]) byKey.set(key, twin ? { ...twin, ...e, text: e.text ?? twin.text, image: e.image ?? twin.image } : e);
+    if (!twin || RANK[e.source] < RANK[twin.source]) byKey.set(key, twin ? { ...twin, ...e, text: e.text ?? twin.text } : e);
   }
   const events = [...byKey.values()].sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? ''));
   return { events, dropped };
