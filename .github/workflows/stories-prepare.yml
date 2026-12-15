@@ -56,7 +56,7 @@ jobs:
           cache: npm
           cache-dependency-path: instagram-stories/package-lock.json
       - run: npm ci
-      - name: ffmpeg (only when a music track is set up)
+      - name: ffmpeg (music videos and the narrated edition)
         run: |
           # ls with a brace list fails as soon as one extension has no file, so count with find.
           tracks=$(find assets/muzik -maxdepth 1 -type f \( -iname '*.mp3' -o -iname '*.m4a' -o -iname '*.aac' -o -iname '*.wav' -o -iname '*.ogg' -o -iname '*.flac' \) | wc -l)
@@ -73,6 +73,7 @@ jobs:
           ${{ inputs.edition && inputs.edition != 'otomatik' && format('--edition {0}', inputs.edition) || '' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }} # narrated edition; without it the card stories go out
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

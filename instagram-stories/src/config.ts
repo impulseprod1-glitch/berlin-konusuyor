@@ -132,6 +132,28 @@ export const config = {
     minItems: 2,
   },
 
+  /**
+   * "60 saniyede gündem": the morning and evening editions as one narrated
+   * video (Gemini TTS over the slides, music ducked under the voice). Needs
+   * GEMINI_API_KEY; without it, or if anything fails, the card stories go out.
+   */
+  narration: {
+    slots: ['sabah', 'aksam'] as readonly string[],
+    model: 'gemini-3.8-flash-tts',
+    /** Try others with `tsx src/cli.ts voices` (samples go to Telegram). */
+    voice: 'Charon',
+    style: 'Deneyimli bir Türk haber spikeri: sıcak, güven veren, net diksiyon; canlı ama abartısız bir tempo.',
+    /** Instagram cuts story videos at 60 s. */
+    maxSeconds: 58,
+    /** Silence after each slide's voice before the cut. */
+    tailSeconds: 0.6,
+    /** Cross-fade between slides. */
+    crossfadeSeconds: 0.5,
+    fps: 30,
+    /** Music level under the voice (before ducking). A calmer `anlatim.mp3` in assets/muzik/ wins. */
+    musicVolume: 0.22,
+  },
+
   /** Story images are deleted from Firebase Storage after this many days. */
   retentionDays: 14,
 } as const;

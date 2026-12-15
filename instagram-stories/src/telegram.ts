@@ -91,6 +91,27 @@ export async function sendPhotoFile(jpeg: Buffer, filename: string): Promise<voi
   if (!json.ok) throw new Error(`Telegram sendPhoto failed: ${json.description ?? `HTTP ${res.status}`}`);
 }
 
+/** Uploads a video (the narrated edition) so the editor can watch and listen before it goes out. */
+export async function sendVideoFile(mp4: Buffer, filename: string, caption?: string): Promise<void> {
+  await upload('sendVideo', 'video', new Blob([new Uint8Array(mp4)], { type: 'video/mp4' }), filename, { supports_streaming: 'true', ...(caption ? { caption } : {}) });
+}
+
+/** Uploads a voice sample as an audio file. */
+export async function sendAudioFile(audio: Buffer, filename: string, caption?: string): Promise<void> {
+  await upload('sendAudio', 'audio', new Blob([new Uint8Array(audio)], { type: 'audio/wav' }), filename, caption ? { caption } : {});
+}
+
+async function upload(method: string, field: string, file: Blob, filename: string, extra: Record<string, string>): Promise<void> {
+  const form = new FormData();
+  form.append('chat_id', String(env('TELEGRAM_CHAT_ID')));
+  for (const [k, v] of Object.entries(extra)) form.append(k, v);
+  form.append(field, file, filename);
+  const res = await fetch(`https://api.telegram.org/bot${env('TELEGRAM_BOT_TOKEN')}/${method}`, { method: 'POST', body: form });
+  const json = (await res.json().catch(() => ({}))) as { ok?: boolean; description?: string };
+  // The URL holds the bot token, so it is never part of an error message.
+  if (!json.ok) throw new Error(`Telegram ${method} failed: ${json.description ?? `HTTP ${res.status}`}`);
+}
+
 export async function sendAlbum(imageUrls: string[]): Promise<void> {
   // Telegram groups at most ten media per album.
   for (let i = 0; i < imageUrls.length; i += 10) {

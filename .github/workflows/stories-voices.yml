@@ -1,0 +1,41 @@
+name: 'Stories: voice samples'
+
+# Manual: sends Gemini voice samples and one full sample of the narrated
+# edition ("60 saniyede gündem") to Telegram, to pick the voice.
+on:
+  workflow_dispatch:
+    inputs:
+      voices:
+        description: Voices to sample (comma-separated)
+        default: Charon,Orus,Alnilam,Kore,Aoede,Sulafat
+      voice:
+        description: Voice for the full sample video (empty = config)
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: instagram-stories
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: instagram-stories/package-lock.json
+      - run: npm ci
+      - run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
+      - run: npx tsx src/cli.ts voices --voices "$VOICES" ${VOICE:+--voice "$VOICE"}
+        env:
+          VOICES: ${{ inputs.voices }}
+          VOICE: ${{ inputs.voice }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BRAND_HANDLE: ${{ vars.BRAND_HANDLE }}
