@@ -9,7 +9,11 @@ import type { Story } from './editor.ts';
  * TELEGRAM_CHAT_ID count.
  */
 
-export type Command = { type: 'cancel' } | { type: 'remove'; stories: number[] } | { type: 'reset' };
+/** Veto commands; `scope: 'events'` when sent as "/etkinlik iptal", "/etkinlik cikar 2". */
+export type Veto = ({ type: 'cancel' } | { type: 'remove'; stories: number[] } | { type: 'reset' }) & { scope?: 'events' };
+/** "/ekle <url> [not]": a link for next week's events selection. */
+export type AddLink = { type: 'add'; url: string; note?: string };
+export type Command = Veto | AddLink;
 
 export interface Decision {
   cancelled: boolean;
@@ -132,27 +136,36 @@ export function previewText(opts: {
 }
 
 export function parseCommand(text: string): Command | null {
+  const add = text.trim().match(/^\/?ekle(?:@\w+)?\s+(https?:\/\/\S+)(?:\s+([\s\S]+))?$/i);
+  if (add) {
+    const note = add[2]?.replace(/\s+/g, ' ').trim();
+    return { type: 'add', url: add[1]!.replace(/[)>.,]+$/, ''), ...(note ? { note } : {}) };
+  }
   const normalized = text
     .toLocaleLowerCase('tr-TR')
     .replace(/[çğışöü]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ş: 's', ö: 'o', ü: 'u' })[c]!)
     .replace(/^\//, '')
     .replace(/@\w+/, '')
     .trim();
-  const [word, ...rest] = normalized.split(/[\s,]+/);
-  if (word === 'iptal' || word === 'dur') return { type: 'cancel' };
-  if (word === 'devam' || word === 'sifirla') return { type: 'reset' };
+  const [first, ...words] = normalized.split(/[\s,]+/);
+  const events = first === 'etkinlik';
+  const [word, ...rest] = events ? words : [first, ...words];
+  const scoped = <T extends Veto>(c: T): T => (events ? { ...c, scope: 'events' } : c);
+  if (word === 'iptal' || word === 'dur') return scoped({ type: 'cancel' });
+  if (word === 'devam' || word === 'sifirla') return scoped({ type: 'reset' });
   if (word === 'cikar') {
     const stories = rest.map(Number).filter((n) => Number.isInteger(n) && n > 0);
-    return stories.length > 0 ? { type: 'remove', stories } : null;
+    return stories.length > 0 ? scoped({ type: 'remove', stories }) : null;
   }
   return null;
 }
 
 /** Commands apply in the order they were sent; /devam wipes everything before it. */
-export function applyCommands(commands: Command[], storyCount: number): Decision {
+export function applyCommands(commands: Command[], storyCount: number, scope?: 'events'): Decision {
   let cancelled = false;
   const removed = new Set<number>();
   for (const cmd of commands) {
+    if (cmd.type === 'add' || cmd.scope !== scope) continue;
     if (cmd.type === 'cancel') cancelled = true;
     else if (cmd.type === 'reset') {
       cancelled = false;
@@ -163,21 +176,31 @@ export function applyCommands(commands: Command[], storyCount: number): Decision
   return { cancelled, removed: [...removed].sort((a, b) => a - b) };
 }
 
-/** Commands sent from the editor's chat between `from` and `until`. */
-export async function readCommands(from: Date, until: Date): Promise<Command[]> {
+export interface TimedCommand {
+  /** Unix milliseconds the message was sent. */
+  at: number;
+  command: Command;
+}
+
+/** Every command waiting in the editor's chat; acknowledged, so Telegram hands each out only once. */
+export async function fetchCommands(): Promise<TimedCommand[]> {
   const chatId = String(env('TELEGRAM_CHAT_ID'));
   const updates = await call<Update[]>('getUpdates', { timeout: 0, allowed_updates: ['message'] });
   const commands = updates
     .filter((u) => u.message && String(u.message.chat.id) === chatId)
-    .filter((u) => u.message!.date * 1000 >= from.getTime() && u.message!.date * 1000 <= until.getTime())
     .sort((a, b) => a.update_id - b.update_id)
-    .map((u) => parseCommand(u.message!.text ?? ''))
-    .filter((c): c is Command => c !== null);
+    .map((u) => ({ at: u.message!.date * 1000, command: parseCommand(u.message!.text ?? '') }))
+    .filter((c): c is TimedCommand => c.command !== null);
 
   // Acknowledge what was read so tomorrow starts with an empty queue.
   const last = updates.at(-1);
   if (last) await call('getUpdates', { offset: last.update_id + 1, timeout: 0 });
   return commands;
+}
+
+/** Commands sent from the editor's chat between `from` and `until`. */
+export async function readCommands(from: Date, until: Date): Promise<Command[]> {
+  return (await fetchCommands()).filter((c) => c.at >= from.getTime() && c.at <= until.getTime()).map((c) => c.command);
 }
 
 function escape(text: string): string {

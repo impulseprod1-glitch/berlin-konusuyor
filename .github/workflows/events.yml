@@ -1,0 +1,73 @@
+name: 'Stories: events'
+
+# Weekly "Bu hafta Berlin'de" (instagram-stories/src/events/): Thursday 17:00
+# prepare and Telegram preview, 20:00 publish; Monday 17:30 prepare and 18:00
+# publish of the one-slide list. Started on time by "Stories: scheduler" (no
+# cron: GitHub starts scheduled runs hours late). Manual runs from the Actions
+# tab: step "prepare" (always for today's or the latest slot), then "publish"
+# with "now" to skip the wait.
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: 'prepare = sources, selection, slides, Telegram preview; publish = veto check and Instagram'
+        type: choice
+        options: [prepare, publish]
+        default: prepare
+      kind:
+        description: 'otomatik = by weekday (Thursday series, Monday list)'
+        type: choice
+        options: [otomatik, seri, pazartesi]
+        default: otomatik
+      now:
+        description: 'publish: post immediately (skip the time window and the veto wait)'
+        type: boolean
+        default: false
+      force:
+        description: 'prepare: redo even if already prepared'
+        type: boolean
+        default: false
+      scheduled:
+        description: 'Sent by the scheduler: run only if the slot is due now'
+        type: boolean
+        default: false
+
+# Shared with the news editions: never two runs reading Telegram or posting at once.
+concurrency:
+  group: stories-edition
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  events:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: instagram-stories
+    timeout-minutes: 45 # publish waits for the veto window inside the job
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: instagram-stories/package-lock.json
+      - run: npm ci
+      - name: Run the events step
+        run: >-
+          npm run events-${{ inputs.step }} --
+          ${{ !inputs.scheduled && (inputs.step == 'prepare' || inputs.now) && '--now' || '' }}
+          ${{ inputs.force && '--force' || '' }}
+          ${{ inputs.kind && inputs.kind != 'otomatik' && format('--kind {0}', inputs.kind) || '' }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
+          IG_GRAPH_BASE: ${{ vars.IG_GRAPH_BASE }}
+          BRAND_HANDLE: ${{ vars.BRAND_HANDLE }}

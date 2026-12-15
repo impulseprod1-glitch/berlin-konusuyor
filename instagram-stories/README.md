@@ -53,6 +53,7 @@ repoda Actions dakikaları ücretsizdir.
 | Hazırla + Telegram önizlemesi | 55 dk önce (06:35 / hafta sonu 08:35 / 18:35) | `stories-prepare.yml` |
 | Yayınla (yayın saatini kendisi bekler) | 20 dk önce | `stories-publish.yml` |
 | Yedek yayın denemesi | 30 dk sonra | `stories-publish.yml` |
+| Etkinlik: hazırla / yayınla / yedek | perşembe 17:00 / 19:40 / 20:30, pazartesi 17:30 / 17:40 / 18:30 | `events.yml` |
 
 Çift çalışma zararsız: hazır bülten tekrar hazırlanmaz, yayınlanan story tekrar
 yayınlanmaz. Prepare başarısız olursa publish bülteni kendisi hazırlar.
@@ -74,6 +75,58 @@ yayınlanmaz. Prepare başarısız olursa publish bülteni kendisi hazırlar.
 Komutlar o bültenin yayın saatine kadar okunur. Bir şey ters giderse (kaynak okunamadı, token
 süresi doldu, Instagram hata verdi) Telegram'a ❌ mesajı gelir; GitHub da
 başarısız run için e-posta gönderir.
+
+## Haftalık etkinlikler: „Bu hafta Berlin'de"
+
+Her perşembe Berlin'deki Türk topluluğuna ve ailelere uygun 5 etkinlik; pazartesi
+de haftanın kalanı tek karede. Kod: `src/events/`, kareler: `src/render/etkinlik.ts`.
+
+| Ne zaman (Berlin) | Ne olur |
+| --- | --- |
+| Perşembe 17:00 | Kaynaklar toplanır, süzülür; Claude 5 etkinlik seçer; kareler Telegram'a önizleme olarak gelir. |
+| Perşembe 20:00 | Kapak + 5 etkinlik + kapanış karesi yayınlanır; sitedeki etkinlik bölümü (Firestore `events`) güncellenir. |
+| Pazartesi 17:30 / 18:00 | Perşembe seçkisinden bitmemiş olanlar tek „Bu hafta" karesinde; önizleme, sonra yayın. |
+
+Saatler, adet ve pencere `src/config.ts` → `events` içinde. Zamanlayıcı bu adımları
+`events.yml` ile başlatır; elle: *Actions → Stories: events → Run workflow*
+(`prepare`, sonra `publish` + `now`).
+
+**Kaynaklar**
+
+- **Açık veri:** daten.berlin.de Noel pazarları ve sokak/halk festivalleri (CC BY; karede „Kaynak: Senatsverwaltung WEB").
+  berlin.de zaman zaman bot korumasıyla JSON yerine doğrulama sayfası döndürüyor; o hafta bu kaynak „okunamadı" olarak geçer.
+- **Ticketmaster:** Berlin'in müzik ve sahne etkinlikleri, ayrıca `assets/etkinlik/sanatcilar.json`
+  listesindeki her sanatçı için ayrı arama. Club/Dance/Electronic hariç. Secret: `TICKETMASTER_API_KEY`
+  (developer.ticketmaster.com, ücretsiz). Yoksa seri diğer kaynaklarla çalışır.
+- **Elle liste:** `assets/etkinlik/elle.json` (alanlar dosyanın başında anlatılıyor).
+- **Claude web taraması:** haftada en fazla 8 arama; Türk konserleri, DİTİB/IGMG cami etkinlikleri,
+  Türkçe tiyatro ve film. Her öneri gördüğü bir URL ve sayfadan tarihi içeren bir alıntıyla gelmeli; yoksa atılır.
+  Önizlemede 🔎 ile işaretlenir. berlin.de, visitberlin.de ve berlindeyiz.de hiç açılmaz (kullanım şartları).
+
+**Süzgeç:** party, club, rave, techno, afterwork, DJ, disco, bar gibi kelimeler ve
+`assets/etkinlik/kara-liste.json` içindeki mekânlar kodla, modelden önce elenir. Geçmiş ya da 10 günden
+uzak tarihler, aynı etkinliğin kopyaları ve son 2 haftada paylaşılanlar da çıkar. Claude en fazla 2 konser
+seçer; tarih, saat, mekân, fiyat ve link her zaman kaynaktan gelir, model yalnız Türkçe başlık ve tek cümle yazar.
+
+**Link:** Graph API story'ye link sticker ekleyemiyor. Bilet linkleri sitede
+(`berlinkonusuyor.com/#etkinlikler`), karelerde kısa adres yazıyor.
+
+**Telegram:** haber bültenleriyle karışmasın diye etkinlik komutlarının başında `etkinlik` var:
+
+| Komut | Etkisi |
+| --- | --- |
+| `/etkinlik iptal` | O hafta (ya da pazartesi karesi) yayınlanmaz. |
+| `/etkinlik cikar 2` | 2 numaralı etkinlik çıkarılır; kapak ve numaralar yeniden üretilir. |
+| `/etkinlik devam` | Etkinlik için verilen komutları geri alır. |
+| `/ekle <link> [not]` | Bağlantı bir sonraki perşembe seçiminde okunur ve değerlendirilir. |
+
+Telegram her mesajı bir kez verdiği için okunan komutlar Storage'da
+(`stories/telegram/commands.json`, 10 gün) tutulur; haber ve etkinlik vetoları oradan okur.
+
+**Yerelde:** `npm run events-preview -- --sample` (örnek kareler, API yok) ya da
+`npm run events-preview` (gerçek kaynaklar + Claude; `ANTHROPIC_API_KEY`, isteğe bağlı
+`TICKETMASTER_API_KEY`). Çıktı `out/etkinlik-*.jpg`. Maliyet: haftada bir seçim ve en fazla
+8 web araması, tahminen hafta başına 0,3–0,6 $.
 
 ## Kurulum (bir kerelik)
 
@@ -129,7 +182,8 @@ eski story dosyaları otomatik silinir.
 Repo → *Settings → Secrets and variables → Actions → New repository secret*:
 
 `ANTHROPIC_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `IG_USER_ID`,
-`IG_ACCESS_TOKEN` (`FIREBASE_SERVICE_ACCOUNT` zaten var)
+`IG_ACCESS_TOKEN` (`FIREBASE_SERVICE_ACCOUNT` zaten var); etkinlik serisi için
+isteğe bağlı `TICKETMASTER_API_KEY`
 
 İsteğe bağlı olarak *Variables* sekmesine: `BRAND_HANDLE` (görsellerde yazan
 kullanıcı adı, varsayılanı `@berlin.konusuyor`) ve `IG_GRAPH_BASE`.

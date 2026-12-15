@@ -33,7 +33,7 @@ export function escapeHtml(text: string): string {
  * must say so unless a person reviews it before publication. The Telegram
  * step is only a veto, so every slide carries the note.
  */
-const AI_TEXT = 'METİN: YAPAY ZEKÂ DESTEKLİ';
+export const AI_TEXT = 'METİN: YAPAY ZEKÂ DESTEKLİ';
 
 const GRAIN =
   "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
@@ -74,12 +74,27 @@ window.__ready = async () => {
 };
 </script>`;
 
-function page(body: string, css: string): string {
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${BASE_CSS}${css}</style></head><body>${body}${FIT_SCRIPT}</body></html>`;
+/*
+ * Fixed boxes (data-box) are checked after the text has been fitted: content
+ * that still spills out of its box counts as overflow, like a data-fit block.
+ */
+const BOX_SCRIPT = `
+<script>
+{ const fit = window.__ready;
+  window.__ready = async () => {
+    const overflow = await fit();
+    for (const el of document.querySelectorAll('[data-box]')) if (el.scrollHeight > el.clientHeight + 1) overflow.push(el.dataset.box);
+    return overflow;
+  };
+}
+</script>`;
+
+export function page(body: string, css: string): string {
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${BASE_CSS}${css}</style></head><body>${body}${FIT_SCRIPT}${body.includes('data-box') ? BOX_SCRIPT : ''}</body></html>`;
 }
 
 const photoCache = new Map<string, string>();
-function photoDataUri(path: string, dir = POOL_DIR): string {
+export function photoDataUri(path: string, dir = POOL_DIR): string {
   let uri = photoCache.get(dir + path);
   if (!uri) {
     const lower = path.toLowerCase();

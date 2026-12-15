@@ -14,6 +14,10 @@ import { sendMessage } from './telegram.ts';
 import { duePrepare, duePublish, editionKey, isAnimated, isSlot, nearestEdition, type Edition } from './schedule.ts';
 import { runScheduler } from './scheduler.ts';
 import { localParts } from './time.ts';
+import { prepareEvents, produceMonday, produceSeries, publishEvents, withImages } from './events/edition.ts';
+import { sampleEventPicks } from './events/sample.ts';
+import { dueEventsPrepare, dueEventsPublish, eventsKey, latestEventsEdition, type EventsEdition, type EventsKind } from './events/schedule.ts';
+import { eventsSlides, weekListHtml } from './render/etkinlik.ts';
 
 /*
  * Usage:
@@ -24,6 +28,9 @@ import { localParts } from './time.ts';
  *   tsx src/cli.ts audience                  → when followers are online, where they live
  *   tsx src/cli.ts poll                      → the week's poll slide and sticker text, sent to Telegram
  *   tsx src/cli.ts insights                  → reach and exits of live stories, sent to Telegram
+ *   tsx src/cli.ts events-prepare [--now] [--force] [--kind seri|pazartesi] [--date YYYY-MM-DD]
+ *   tsx src/cli.ts events-publish [--now] [--kind seri|pazartesi] [--date YYYY-MM-DD]
+ *   tsx src/cli.ts events-preview [--sample] [--kind seri|pazartesi]  → ./out/etkinlik-*.jpg
  *   tsx src/cli.ts scheduler [--after ISO] [--hours 5] [--progress FILE]
  *                                            → starts prepare/publish on time (Actions only)
  *
@@ -47,6 +54,11 @@ const slotOption = option('--edition');
 if (slotOption !== undefined && !isSlot(slotOption)) throw new Error(`Unknown edition "${slotOption}" (sabah, ogle or aksam)`);
 /** The edition a manual run means. */
 const manual = (): Edition => ({ isoDate, slot: slotOption ?? nearestEdition(now).slot });
+
+const kindOption = option('--kind');
+if (kindOption !== undefined && kindOption !== 'seri' && kindOption !== 'pazartesi') throw new Error(`Unknown events kind "${kindOption}" (seri or pazartesi)`);
+/** The events slot a manual run means: --kind on --date, else today's or the latest one. */
+const manualEvents = (): EventsEdition => (kindOption ? { isoDate, kind: kindOption as EventsKind } : latestEventsEdition(isoDate));
 
 const ALL_SECRETS = [
   'ANTHROPIC_API_KEY',
@@ -82,6 +94,59 @@ async function main(): Promise<void> {
         return;
       }
       await publishEdition(edition, { immediate });
+      return;
+    }
+
+    case 'events-prepare': {
+      requireEnv(...ALL_SECRETS);
+      const edition = immediate ? manualEvents() : dueEventsPrepare(now);
+      if (!edition) {
+        console.log('No events slot due for prepare now – skipping');
+        return;
+      }
+      if (!flag('--force') && (await storage.exists(eventsKey(edition), 'manifest'))) {
+        console.log(`Events ${eventsKey(edition)} already prepared – skipping (use --force to redo)`);
+        return;
+      }
+      await prepareEvents(edition, now);
+      return;
+    }
+
+    case 'events-publish': {
+      requireEnv(...ALL_SECRETS);
+      const edition = immediate ? manualEvents() : dueEventsPublish(now);
+      if (!edition) {
+        console.log('No events slot inside its publish window – skipping');
+        return;
+      }
+      await publishEvents(edition, { immediate });
+      return;
+    }
+
+    case 'events-preview': {
+      // --sample: layout fixtures, no API call. Without it: real sources and Claude, nothing uploaded or sent.
+      const kind: EventsKind = (kindOption as EventsKind | undefined) ?? 'seri';
+      const edition: EventsEdition = { isoDate, kind };
+      let rendered;
+      if (flag('--sample')) {
+        const picks = withImages(sampleEventPicks(isoDate), [], `sample-${isoDate}`);
+        rendered = await renderSlides(kind === 'seri' ? eventsSlides(picks, isoDate) : [{ name: '00-bu-hafta', html: weekListHtml(picks, isoDate) }]);
+      } else if (kind === 'seri') {
+        requireEnv('ANTHROPIC_API_KEY');
+        const out = await produceSeries(edition, now);
+        out.warnings.forEach((w) => console.warn(`⚠ ${w}`));
+        out.failedSources.forEach((f) => console.warn(`⚠ okunamadı: ${f}`));
+        for (const [i, p] of out.picks.entries()) console.log(`${i + 1}. [${p.category}] ${p.title} – ${p.event.date} ${p.event.time ?? ''} ${p.event.venue} (${p.event.source}) ${p.event.url}`);
+        rendered = out.rendered;
+      } else {
+        requireEnv('FIREBASE_SERVICE_ACCOUNT');
+        rendered = (await produceMonday(edition)).rendered;
+      }
+      mkdirSync('out', { recursive: true });
+      for (const slide of rendered) {
+        writeFileSync(`out/etkinlik-${slide.name}.jpg`, slide.jpeg);
+        console.log(`out/etkinlik-${slide.name}.jpg${slide.overflow.length > 0 ? `  ⚠ overflow: ${slide.overflow.join(', ')}` : ''}`);
+      }
       return;
     }
 
@@ -159,7 +224,7 @@ async function main(): Promise<void> {
     }
 
     default:
-      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|check|audience|insights|poll|scheduler> [--now] [--force] [--sample] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]');
+      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|events-prepare|events-publish|events-preview|check|audience|insights|poll|scheduler> [--now] [--force] [--sample] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]');
       process.exitCode = command === 'help' ? 0 : 1;
   }
 }
@@ -168,7 +233,7 @@ main().catch(async (err: Error) => {
   console.error(err);
   process.exitCode = 1;
   // The editor should hear about a failed morning from Telegram, not from silence.
-  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID && command !== 'preview' && command !== 'check' && command !== 'audience') {
+  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID && command !== 'preview' && command !== 'events-preview' && command !== 'check' && command !== 'audience') {
     await sendMessage(`❌ <b>${command}</b> başarısız (${isoDate}):\n${escapeText(err.message)}`).catch(() => {});
   }
 });
