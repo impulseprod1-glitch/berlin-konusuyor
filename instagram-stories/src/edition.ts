@@ -12,11 +12,13 @@ import { renderAnimated, type MotionScene } from './render/motion.ts';
 import { ogleScene } from './render/ogle-arasi.ts';
 import { renderSlides, type RenderedSlide } from './render/render.ts';
 import { editionSlides } from './render/templates.ts';
+import { weatherHtml } from './render/hava.ts';
+import { fetchWeather, weatherSpeech, type Weather } from './weather.ts';
 import * as storage from './storage.ts';
 import * as telegram from './telegram.ts';
 import { loadSponsors, sponsorFor, type Sponsor } from './sponsor.ts';
 import { editionKey, isAnimated, previousEdition, publishAt, timeLabel, type Edition } from './schedule.ts';
-import { sleep, turkishDate } from './time.ts';
+import { addDays, localParts, sleep, turkishDate } from './time.ts';
 import { isWeeklyRecap, storiesAsItems, weekStories } from './week.ts';
 
 /*
@@ -52,6 +54,8 @@ export interface Manifest {
    * cards. The cards above stay as fallback if Instagram rejects the video.
    */
   narration?: NarrationInfo;
+  /** DWD forecast behind the weather slide, kept so a re-render shows the same numbers. */
+  weather?: Weather;
 }
 
 export interface NarrationInfo {
@@ -73,11 +77,11 @@ export function wantsNarration(edition: Edition, env = process.env): boolean {
 const lookOf = (edition: Edition): Look => (isWeeklyRecap(edition) ? 'hafta' : edition.slot === 'aksam' ? 'aksam' : 'sabah');
 
 /** Narrated video, uploaded. Never throws: a failure leaves the card edition and says why. */
-async function narrated(key: string, edition: Edition, rendered: RenderedSlide[], stories: Story[], sponsor?: Sponsor): Promise<{ info?: NarrationInfo; mp4?: Buffer; issue?: string }> {
+async function narrated(key: string, edition: Edition, rendered: RenderedSlide[], stories: Story[], sponsor?: Sponsor, weather?: Weather): Promise<{ info?: NarrationInfo; mp4?: Buffer; issue?: string }> {
   if (!wantsNarration(edition)) return {};
   try {
     if (!(await ffmpegAvailable())) throw new Error('ffmpeg bulunamadı');
-    const out = await narrate({ rendered, stories, look: lookOf(edition), isoDate: edition.isoDate, slot: edition.slot, sponsor });
+    const out = await narrate({ rendered, stories, look: lookOf(edition), isoDate: edition.isoDate, slot: edition.slot, sponsor, ...(weather ? { weather: weatherSpeech(weather) } : {}) });
     const videoUrl = await storage.uploadVideo(key, 'gundem', out.mp4);
     console.log(`Narrated: ${out.seconds.toFixed(1)} s, voice ${out.voice}${out.dropped ? `, ${out.dropped} stories left out` : ''}`);
     return { info: { videoUrl, seconds: Math.round(out.seconds * 10) / 10, voice: out.voice, script: out.script, dropped: out.dropped }, mp4: out.mp4 };
@@ -100,6 +104,7 @@ export interface Production {
   videos?: StoryVideo[];
   track?: string;
   amt?: { no: number; konu: string };
+  weather?: Weather;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -123,10 +128,31 @@ const WEEKLY = {
     'Haftanın özeti (pazar akşamı): bu hafta yayınladığımız haberlerden okurun hayatını en çok etkileyen gelişmeleri seç. Aynı konudaki haberleri tek haberde birleştir; özet, konunun hafta boyunca nereye vardığını anlatsın.',
 };
 
-const slides = (stories: Story[], edition: Edition, coverImage?: string, sponsor?: Sponsor) => {
+const slides = (stories: Story[], edition: Edition, coverImage?: string, sponsor?: Sponsor, weather?: Weather) => {
   const look = isWeeklyRecap(edition) ? WEEKLY : config.editions[edition.slot];
-  return editionSlides(stories, edition.isoDate, look.label, coverImage, look.title, sponsor);
+  const hava = weather ? weatherHtml(weather, timeLabel(edition)) : undefined;
+  return editionSlides(stories, edition.isoDate, look.label, coverImage, look.title, sponsor, hava);
 };
+
+/** Today's weather in the morning, tomorrow's in the evening. Never throws: no data, no slide. */
+async function editionWeather(edition: Edition): Promise<Weather | undefined> {
+  const when = config.weather.slots[edition.slot];
+  if (!when) return undefined;
+  const at = publishAt(edition);
+  try {
+    const weather = await fetchWeather({
+      isoDate: when === 'bugün' ? edition.isoDate : addDays(edition.isoDate, 1),
+      when,
+      from: at,
+      ...(when === 'bugün' ? { leadHour: localParts(at).hour } : {}),
+    });
+    console.log(`Weather: ${weather.condition}, ${weather.low}…${weather.high} °C, ${weather.alerts.length} warnings`);
+    return weather;
+  } catch (err) {
+    console.warn(`Weather slide skipped: ${(err as Error).message}`);
+    return undefined;
+  }
+}
 
 /** Sunday evening: the week's published stories instead of fresh feeds; feeds if the week cannot be read. */
 async function editionInput(edition: Edition, now: Date, maxAgeHours: number): Promise<{ items: NewsItem[]; failed: string[]; brief: string; weekly: boolean }> {
@@ -240,8 +266,9 @@ export async function produce(edition: Edition, now: Date): Promise<Production> 
   const sponsor = sponsorFor(edition, bookings.sponsors);
   if (sponsor) console.log(`Sponsor: ${sponsor.marka}`);
 
-  const rendered = await renderSlides(slides(stories, edition, coverImage, sponsor));
-  return { stories, rendered, failedFeeds: failed, recentImages, coverImage, sponsor, sponsorProblems: bookings.problems };
+  const weather = await editionWeather(edition);
+  const rendered = await renderSlides(slides(stories, edition, coverImage, sponsor, weather));
+  return { stories, rendered, failedFeeds: failed, recentImages, coverImage, sponsor, sponsorProblems: bookings.problems, ...(weather ? { weather } : {}) };
 }
 
 async function uploadAll(key: string, rendered: RenderedSlide[]): Promise<string[]> {
@@ -279,9 +306,9 @@ async function uploadEdition(key: string, slot: string, rendered: RenderedSlide[
 
 export async function prepareEdition(edition: Edition, now: Date): Promise<Manifest> {
   const key = editionKey(edition);
-  const { stories, rendered, failedFeeds, recentImages, coverImage, sponsor, sponsorProblems, videos, track, amt } = await produce(edition, now);
+  const { stories, rendered, failedFeeds, recentImages, coverImage, sponsor, sponsorProblems, videos, track, amt, weather } = await produce(edition, now);
   const { musicIssue, ...uploaded } = await uploadEdition(key, edition.slot, rendered, videos ? { videos, track } : undefined);
-  const voice = videos ? {} : await narrated(key, edition, rendered, stories, sponsor);
+  const voice = videos ? {} : await narrated(key, edition, rendered, stories, sponsor, weather);
   const manifest: Manifest = {
     isoDate: edition.isoDate,
     preparedAt: new Date().toISOString(),
@@ -293,6 +320,7 @@ export async function prepareEdition(edition: Edition, now: Date): Promise<Manif
     ...(sponsor ? { sponsor } : {}),
     ...(amt ? { amt: amt.no } : {}),
     ...(voice.info ? { narration: voice.info } : {}),
+    ...(weather ? { weather } : {}),
   };
   await storage.saveJson(key, 'manifest', manifest);
   if (voice.mp4 && voice.info) {
@@ -324,6 +352,7 @@ export async function prepareEdition(edition: Edition, now: Date): Promise<Manif
         : manifest.music
           ? `\n\n🎵 Müzik: ${manifest.music} (story'ler sesli video olarak yayınlanacak)`
           : '') +
+      (weather ? `\n\n🌤️ Hava karesi kapaktan sonra: ${escapeHtml(weather.condition)}, ${weather.low}…${weather.high} °C${weather.alerts[0] ? ` · ⚠️ ${escapeHtml(weather.alerts[0].title)}` : ''} (DWD)` : '') +
       (sponsor ? `\n\n📢 Sponsor: ${sponsor.marka} (reklam karesi en sonda)` : ''),
   );
   console.log(`Prepared ${stories.length} stories for ${key}`);
@@ -393,10 +422,10 @@ export async function publishEdition(edition: Edition, opts: { immediate: boolea
       const { rendered, ...own } = await animate(ogleScenes(kept, edition), edition.slot);
       ({ imageUrls, videoUrls } = await uploadEdition(key, edition.slot, rendered, own));
     } else {
-      const rendered = await renderSlides(slides(kept, edition, manifest.coverImage, manifest.sponsor));
+      const rendered = await renderSlides(slides(kept, edition, manifest.coverImage, manifest.sponsor, manifest.weather));
       ({ imageUrls, videoUrls } = await uploadEdition(key, edition.slot, rendered));
       // The narration names the removed story too: read it again without it.
-      if (narration) narration = (await narrated(key, edition, rendered, kept, manifest.sponsor)).info;
+      if (narration) narration = (await narrated(key, edition, rendered, kept, manifest.sponsor, manifest.weather)).info;
     }
     console.log(`Re-rendered without stories ${decision.removed.join(', ')}`);
   }
@@ -430,7 +459,7 @@ export async function publishEdition(edition: Edition, opts: { immediate: boolea
       ? manifest.amt
         ? `✅ Amt Rehberi ${manifest.amt} yayında: ${imageUrls.length} animasyonlu story.\n📌 Kalıcı rehber: Instagram'da story'leri açıp <b>Öne çıkanlar → Amt Rehberi</b>'ne ekle (API bunu yapamıyor).`
         : `✅ ${label} yayında: ${imageUrls.length} animasyonlu story.`
-      : `✅ ${label} yayında: ${imageUrls.length} story (kapak + ${imageUrls.length - 1 - (manifest.sponsor ? 1 : 0)} haber${manifest.sponsor ? ' + sponsor' : ''}).`,
+      : `✅ ${label} yayında: ${imageUrls.length} story (kapak${manifest.weather ? ' + hava' : ''} + ${imageUrls.length - 1 - (manifest.sponsor ? 1 : 0) - (manifest.weather ? 1 : 0)} haber${manifest.sponsor ? ' + sponsor' : ''}).`,
   );
 
   await cleanup();

@@ -178,6 +178,8 @@ export async function narrationTrack(slot: string): Promise<string | null> {
 
 export interface Parts {
   cover: NarratedSlide;
+  /** Weather slide, read right after the intro; never dropped for time. */
+  weather?: NarratedSlide;
   stories: NarratedSlide[];
   /** Sponsor slide; the outro is read over it. Without one, over the last story. */
   sponsor?: Buffer;
@@ -186,7 +188,7 @@ export interface Parts {
 
 /** Cover, the first `count` stories, then sponsor slide or outro on the last story. */
 export function assemble(p: Parts, count: number): NarratedSlide[] {
-  const slides = [p.cover, ...p.stories.slice(0, count)].map((s) => ({ ...s, clips: [...s.clips] }));
+  const slides = [p.cover, ...(p.weather ? [p.weather] : []), ...p.stories.slice(0, count)].map((s) => ({ ...s, clips: [...s.clips] }));
   if (p.sponsor) slides.push({ jpeg: p.sponsor, clips: [p.outro] });
   else slides[slides.length - 1]!.clips.push(p.outro);
   return slides;
@@ -202,7 +204,8 @@ export function fit(p: Parts, minStories: number, maxSeconds: number): { slides:
 }
 
 /**
- * Rendered slides in edition order (cover, stories, optional sponsor) →
+ * Rendered slides in edition order (cover, optional weather, stories,
+ * optional sponsor) →
  * narrated MP4. Throws on any failure; the caller keeps the card edition.
  */
 export async function narrate(o: {
@@ -212,6 +215,8 @@ export async function narrate(o: {
   isoDate: string;
   slot: string;
   sponsor?: Sponsor;
+  /** What to say over the weather slide; its presence means rendered[1] is that slide. */
+  weather?: string;
   speakImpl?: typeof speak;
 }): Promise<Narrated> {
   const n = config.narration;
@@ -220,18 +225,22 @@ export async function narrate(o: {
     const wav = await say(text);
     return { text, wav, seconds: wavSeconds(wav) };
   };
-  const [cover, ...rest] = o.rendered;
+  const [cover, ...afterCover] = o.rendered;
   if (!cover) throw new Error('No slides to narrate');
+  const weatherJpeg = o.weather ? afterCover[0] : undefined;
+  const rest = o.weather ? afterCover.slice(1) : afterCover;
   const storyJpegs = rest.slice(0, o.stories.length);
   const sponsorJpeg = o.sponsor ? rest[o.stories.length] : undefined;
 
-  const [intro, outro, ...storyClips] = await Promise.all([
+  const [intro, outro, weatherClip, ...storyClips] = await Promise.all([
     clip(introText(o.look, o.isoDate)),
     clip(outroText(o.sponsor)),
+    o.weather && weatherJpeg ? clip(o.weather) : Promise.resolve(null),
     ...o.stories.map((s) => clip(spokenStory(s))),
   ]);
   const parts: Parts = {
     cover: { jpeg: cover.jpeg, clips: [intro!] },
+    ...(weatherJpeg && weatherClip ? { weather: { jpeg: weatherJpeg.jpeg, clips: [weatherClip] } } : {}),
     stories: storyJpegs.map((sl, i) => ({ jpeg: sl.jpeg, clips: [storyClips[i]!] })),
     ...(sponsorJpeg ? { sponsor: sponsorJpeg.jpeg } : {}),
     outro: outro!,

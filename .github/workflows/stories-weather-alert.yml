@@ -1,0 +1,46 @@
+name: 'Stories: weather warning'
+
+# Every two hours in the daytime (Berlin): a DWD warning of level 3+
+# (severe, extreme) becomes its own story after a 15-minute Telegram veto
+# (/uyari_iptal). Once per kind of warning per day; see src/alerts.ts.
+on:
+  schedule:
+    - cron: '41 4-20/2 * * *' # 05:41–21:41 CET / 06:41–22:41 CEST; the run skips outside 06–22 Berlin
+  workflow_dispatch:
+    inputs:
+      now:
+        description: 'Veto beklemeden hemen yayınla'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stories-weather-alert
+  cancel-in-progress: false
+
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: instagram-stories
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: instagram-stories/package-lock.json
+      - run: npm ci
+      - run: npx tsx src/cli.ts weather-alert ${NOW_FLAG}
+        env:
+          NOW_FLAG: ${{ inputs.now && '--now' || '' }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          BRAND_HANDLE: ${{ vars.BRAND_HANDLE }}
