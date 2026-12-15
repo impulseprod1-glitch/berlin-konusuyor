@@ -1,4 +1,4 @@
-import { db, auth, collection, query, orderBy, onSnapshot, addDoc, serverTimestamp, signInWithPopup, googleProvider, getDoc, doc } from '../firebase-config.js';
+import { db, auth, collection, query, orderBy, limitToLast, onSnapshot, addDoc, serverTimestamp, signInWithPopup, googleProvider, getDoc, doc } from '../firebase-config.js';
 import { uploadMedia } from '../utils/media-upload.js';
 import { isAdminUser } from '../utils/admins.js';
 import { escapeHtml, safeUrl } from '../utils/escape.js';
@@ -20,6 +20,23 @@ export function initChat() {
       switchRoom(room, e.target.innerText);
     }
   });
+
+  // Subscribe only once the chat is on screen, so visitors who never scroll
+  // there do not cost up to 100 Firestore reads each.
+  const openActiveRoom = () => {
+    if (unsubscribe) return;
+    const activeTab = chatTabs.querySelector('.chat-tab-btn.active');
+    switchRoom(activeTab?.dataset.room || currentRoom, activeTab?.innerText || 'Genel');
+  };
+  const target = document.getElementById('chatMessages') || chatTabs;
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some(e => e.isIntersecting)) { io.disconnect(); openActiveRoom(); }
+    }, { rootMargin: '200px' });
+    io.observe(target);
+  } else {
+    openActiveRoom();
+  }
 
   chatForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -111,7 +128,7 @@ function switchRoom(roomId, roomName) {
     unsubscribe();
   }
 
-  const q = query(collection(db, `chat_${roomId}`), orderBy("timestamp", "asc"));
+  const q = query(collection(db, `chat_${roomId}`), orderBy("timestamp", "asc"), limitToLast(100));
   unsubscribe = onSnapshot(q, (snapshot) => {
     if (snapshot.empty) {
       messagesContainer.innerHTML = `

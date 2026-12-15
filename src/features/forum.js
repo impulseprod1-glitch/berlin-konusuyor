@@ -181,7 +181,9 @@ export function initQAForum() {
       time: new Date().toISOString(),
       karma: 0,
       replies: [],
-      status: 'pending'
+      status: 'pending',
+      // Lets the author find the question under "Paylaşımlarım" on the profile.
+      ...(auth.currentUser ? { userId: auth.currentUser.uid } : {})
     };
 
     try {
