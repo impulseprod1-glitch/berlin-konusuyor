@@ -27,6 +27,8 @@ export interface Story {
    * slide. Kept only when its digits appear in a cited source text.
    */
   figure?: { value: string; label: string };
+  /** Spoken version for the narrated edition; numbers checked against the sources. */
+  narration?: string;
 }
 
 const DraftSchema = z.object({
@@ -42,6 +44,7 @@ const DraftSchema = z.object({
         .object({ value: z.string(), label: z.string() })
         .nullable()
         .describe('The key number of the story, only if it appears in the source text; otherwise null'),
+      narration: z.string().describe('Spoken version of headline and summary for the narrated video, Turkish, max 32 words'),
     }),
   ),
 });
@@ -79,6 +82,7 @@ Biçim:
 - headline: en fazla 70 karakter, tek cümle, sonunda nokta yok.
 - summary: en fazla 230 karakter, 1–2 cümle. Ne oldu ve okuru neden ilgilendiriyor.
 - figure: haberin özü tek bir sayıysa (fiyat, oran, süre, kişi sayısı, tarih) value'ya o sayıyı birimiyle kısa yaz ("49 €", "%3,2", "48 saat", "1.200 kişi"), label'a 2–5 kelimelik açıklama yaz ("yeni aylık bilet fiyatı"). Sayı kaynak metinde aynen geçmeli; hesaplama, yuvarlama ya da tahmin yapma. Böyle bir sayı yoksa ya da haber sayıyla anlatılmıyorsa null ver. Her habere sayı koymaya çalışma.
+- narration: haberin sesli bültende okunacak hali. headline ve summary'deki bilgileri kulağa doğal gelen 1–2 cümlede anlat; yeni bilgi ekleme. En fazla 32 kelime. Yazıldığı gibi okunacak: kısaltma ve sembol kullanma ("€" yerine "euro", "%" yerine "yüzde", "BVG" gibi kısaltmaları bir kez açıkla ya da kullanma). Sayıları rakamla yaz. "Bugün", "dün" gibi göreli zaman ifadelerini yalnızca kaynakta açıkça geçiyorsa kullan.
 - category: Berlin ve Brandenburg için BERLİN, Almanya'nın geri kalanı ve federal siyaset için ALMANYA, Almanya dışı için DÜNYA.
 - topic: arka plan fotoğrafının konusu. Haberin asıl konusuna en uygun olanı seç: ulasim (BVG, S-Bahn, Deutsche Bahn, grev, trafik, havalimanı), konut-kira, ekonomi-fiyatlar (enflasyon, vergi, enerji, emeklilik), is-calisma (iş piyasası, maaş, Bürgergeld), goc-oturum (göç, oturum, vatandaşlık), saglik, egitim, siyaset-almanya (federal hükümet, Bundestag, seçimler), siyaset-berlin (Senato, belediyeler), polis-guvenlik (polis, yangın, mahkeme), hava-cevre (hava durumu, iklim), kultur-yasam, spor, dunya (Almanya dışı gelişmeler), turkiye (Türkiye siyaseti, ekonomisi ve Türkiye–Almanya ilişkileri), berlin-genel ve almanya-genel (hiçbiri uymuyorsa).`;
 
@@ -158,6 +162,7 @@ export function resolveDraft(draft: Draft, items: NewsItem[], count: number): St
       sources: [...new Set(cited.map((c) => c.source))],
       links: [...new Set(cited.map((c) => c.link))],
       ...(s.figure && figureInSources(s.figure.value, cited) ? { figure: { value: tidy(s.figure.value), label: tidy(s.figure.label) } } : {}),
+      ...(s.narration && narrationChecks(s.narration, cited) ? { narration: tidy(s.narration) } : {}),
     });
   }
 
@@ -175,6 +180,19 @@ export function figureInSources(value: string, cited: NewsItem[]): boolean {
   if (wanted.length === 0 || value.length > 14) return false;
   const found = new Set(cited.flatMap((c) => numbers(`${c.title} ${c.summary}`)));
   return wanted.every((n) => found.has(n));
+}
+
+/**
+ * The narration is spoken, not read on a slide, so nobody would spot a wrong
+ * number in it: every number must appear in what the outlets wrote, and the
+ * text must stay short enough for a 60-second edition.
+ */
+export function narrationChecks(text: string, cited: NewsItem[]): boolean {
+  const words = text.trim().split(/\s+/).length;
+  if (words < 6 || words > 40) return false;
+  const numbers = (t: string) => (t.match(/\d[\d.,]*\d|\d/g) ?? []).map((n) => n.replace(/[.,]/g, ''));
+  const found = new Set(cited.flatMap((c) => numbers(`${c.title} ${c.summary}`)));
+  return numbers(text).every((n) => found.has(n));
 }
 
 function tidy(text: string): string {

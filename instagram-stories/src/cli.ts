@@ -10,7 +10,10 @@ import { renderSlides } from './render/render.ts';
 import { editionSlides } from './render/templates.ts';
 import { SAMPLE_STORIES } from './sample.ts';
 import * as storage from './storage.ts';
-import { sendMessage } from './telegram.ts';
+import { sendAudioFile, sendMessage, sendVideoFile } from './telegram.ts';
+import { speak } from './tts.ts';
+import { narrate } from './narration.ts';
+import { config } from './config.ts';
 import { duePrepare, duePublish, editionKey, isAnimated, isSlot, nearestEdition, type Edition } from './schedule.ts';
 import { runScheduler } from './scheduler.ts';
 import { localParts } from './time.ts';
@@ -129,6 +132,29 @@ async function main(): Promise<void> {
       return;
     }
 
+    case 'voices': {
+      // Voice samples to Telegram, then a full sample edition read by --voice (default: config).
+      requireEnv('GEMINI_API_KEY', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID');
+      const line = 'Günaydın Berlin. Bir dakikada gündem: BVG grevi yarın sabah başlıyor, kiracılar için yeni kurallar yolda.';
+      const voices = (option('--voices') ?? 'Charon,Orus,Alnilam,Kore,Aoede,Sulafat').split(',').map((v) => v.trim()).filter(Boolean);
+      for (const voice of voices) {
+        try {
+          await sendAudioFile(await speak(line, { voice }), `${voice}.wav`, `Ses: ${voice}`);
+        } catch (err) {
+          await sendMessage(`Ses ${voice}: ${(err as Error).message.slice(0, 200)}`);
+        }
+      }
+      const voice = option('--voice') ?? config.narration.voice;
+      const pool = loadPool();
+      const picked = pickImages(SAMPLE_STORIES, pool, [], isoDate);
+      const stories = SAMPLE_STORIES.map((st, i) => (picked[i] ? { ...st, image: picked[i] } : st)).slice(0, config.storyCount);
+      const rendered = await renderSlides(editionSlides(stories, isoDate, 'Sabah Bülteni'));
+      const out = await narrate({ rendered, stories, look: 'sabah', isoDate, slot: 'sabah', speakImpl: (text) => speak(text, { voice }) });
+      await sendVideoFile(out.mp4, 'ornek-gundem.mp4', `Örnek sesli bülten · ${out.seconds.toFixed(1)} sn · ses: ${voice}`);
+      await sendMessage(`Ses seçimi: beğendiğin sesin adını yaz, config'te <code>narration.voice</code> olarak ayarlayayım. Şu an: <b>${config.narration.voice}</b>`);
+      return;
+    }
+
     case 'preview': {
       // Photo slides unless an edition is named, so the result does not depend on the clock.
       const edition: Edition = { isoDate, slot: slotOption && isSlot(slotOption) ? slotOption : 'sabah' };
@@ -159,7 +185,7 @@ async function main(): Promise<void> {
     }
 
     default:
-      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|check|audience|insights|poll|scheduler> [--now] [--force] [--sample] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]');
+      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|check|audience|insights|poll|voices|scheduler> [--now] [--force] [--sample] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]');
       process.exitCode = command === 'help' ? 0 : 1;
   }
 }
@@ -168,7 +194,7 @@ main().catch(async (err: Error) => {
   console.error(err);
   process.exitCode = 1;
   // The editor should hear about a failed morning from Telegram, not from silence.
-  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID && command !== 'preview' && command !== 'check' && command !== 'audience') {
+  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID && command !== 'preview' && command !== 'voices' && command !== 'check' && command !== 'audience') {
     await sendMessage(`❌ <b>${command}</b> başarısız (${isoDate}):\n${escapeText(err.message)}`).catch(() => {});
   }
 });

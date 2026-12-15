@@ -11,6 +11,7 @@ export const SAMPLE_STORIES: Story[] = [
     kicker: 'Ulaşım',
     topic: 'ulasim',
     headline: 'Ring hattında hafta sonu bakım: S-Bahn seferleri kısmen duruyor',
+    narration: 'Ring hattında hafta sonu bakım var. Cumartesi ve pazar trenler kısmen çalışmayacak; yerine otobüs seferleri planlanıyor.',
     summary:
       'Örnek metin: Cumartesi ve pazar günleri Ring hattının bir bölümünde trenler çalışmayacak. Yolcular için yedek otobüs seferleri planlanıyor; sefer bilgisi için BVG uygulamasını kontrol edin.',
     sources: ['rbb24'],
@@ -21,6 +22,7 @@ export const SAMPLE_STORIES: Story[] = [
     kicker: 'Kira',
     topic: 'konut-kira',
     headline: 'Kira artışlarına yeni sınır tartışılıyor',
+    narration: 'Kira freninin süresi uzayabilir. Federal hükümet düzenlemeyi görüşüyor; Berlin’de milyonlarca kiracıyı doğrudan ilgilendiriyor.',
     summary:
       'Örnek metin: Federal hükümet, büyük şehirlerde kira freninin (Mietpreisbremse) süresini uzatmayı görüşüyor. Düzenleme Berlin’de kiracı olarak yaşayan milyonlarca kişiyi doğrudan ilgilendiriyor.',
     sources: ['tagesschau', 'DW Türkçe'],
@@ -31,6 +33,7 @@ export const SAMPLE_STORIES: Story[] = [
     kicker: 'Vatandaşlık',
     topic: 'goc-oturum',
     headline: 'Vatandaşlık başvurularında bekleme süreleri uzuyor',
+    narration: 'Vatandaşlık başvurularında bekleme uzuyor. Pek çok eyalette sonuç almak bir yılı aşıyor.',
     summary: 'Örnek metin: Pek çok eyalette başvuruların sonuçlanması bir yılı aşıyor.',
     figure: { value: '14 ay', label: 'ortalama bekleme süresi (örnek)' },
     sources: ['tagesschau'],
