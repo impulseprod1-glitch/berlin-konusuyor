@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { config } from '../config.ts';
 import { commandsBetween, linksSince } from '../commands.ts';
-import { loadPool, pickImages, POOL_DIR, RECENT_LIMIT, type Pickable, type PoolImage } from '../images.ts';
+import { POOL_DIR, RECENT_LIMIT } from '../images.ts';
 import { GraphError, publishCarousel, publishStory } from '../instagram.ts';
 import { carouselSlides, eventsSlides, weekListHtml } from '../render/etkinlik.ts';
 import { renderSlides, type RenderedSlide } from '../render/render.ts';
@@ -10,13 +10,14 @@ import * as telegram from '../telegram.ts';
 import { addDays, localParts, sleep, turkishDate } from '../time.ts';
 import { buildCaption, captionProblems, writeCaptionDraft, type CaptionDraft } from './caption.ts';
 import { selectEvents } from './editor.ts';
+import { chooseImages } from './images.ts';
 import { eventKey, filterEvents, loadBlacklist } from './filter.ts';
 import { eventsKey, eventsPublishAt, eventsTimeLabel, type EventsEdition } from './schedule.ts';
 import { syncSiteEvents } from './site.ts';
 import { loadManual } from './sources/manual.ts';
 import { fetchOpenData } from './sources/opendata.ts';
 import { searchEvents } from './sources/websearch.ts';
-import type { EventCategory, EventPick, RawEvent } from './types.ts';
+import type { EventPick, RawEvent } from './types.ts';
 
 /*
  * The weekly events series, in the same two steps as the news editions
@@ -50,33 +51,6 @@ export interface EventsManifest {
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
-
-/** Photos whose file name fits the category (assets/arkaplan/ names say what they show). */
-const PHOTO: Record<EventCategory, RegExp> = {
-  MÜZİK: /concert|konzert|music|musician|philharmon|vinyl|opera|konser/i,
-  SAHNE: /theat|volksbühne|opera|stage|sahne/i,
-  FİLM: /cinema|sinema|kino/i,
-  TOPLULUK: /tea-house|cay|aile|kiez|people-chatting|festival/i,
-  ÇOCUK: /aile|park|festival/i,
-  'PAZAR/FESTİVAL': /pazar|market|markt|festival|bazaar/i,
-};
-
-/**
- * Background photos from our own pool, by category; photos naming a venue
- * (@tags) only for that venue. Never the same photo twice in one series.
- */
-export function withImages(picks: EventPick[], recent: string[], seed: string, pool: PoolImage[] = loadPool()): EventPick[] {
-  const taken: string[] = [];
-  return picks.map((p, i) => {
-    const story: Pickable = { category: 'BERLİN', topic: 'kultur-yasam', kicker: p.category, headline: `${p.title} ${p.event.title} ${p.event.venue}`, summary: p.why };
-    const fitting = pool.filter((img) => PHOTO[p.category].test(img.path) && !taken.includes(img.path)).map((img) => ({ ...img, topic: 'kultur-yasam' as const }));
-    const rest = pool.filter((img) => img.topic === 'kultur-yasam' && !taken.includes(img.path));
-    const [image] = pickImages([story], fitting.length > 0 ? fitting : rest, recent, `${seed}:${i}`);
-    const [fallback] = image ? [image] : pickImages([story], rest, recent, `${seed}:${i}`);
-    if (fallback) taken.push(fallback);
-    return fallback ? { ...p, image: fallback } : p;
-  });
-}
 
 /** Keys of events published in the last weeks' series. */
 async function publishedKeys(isoDate: string): Promise<{ keys: string[]; recentImages: string[] }> {
@@ -150,7 +124,8 @@ export async function produceSeries(edition: EventsEdition, now: Date): Promise<
 
   const selection = await selectEvents(events, { isoDate: from, until });
   if (selection.picks.length < 3) throw new Error(`Only ${selection.picks.length} events selected – not enough for a series`);
-  const picks = withImages(selection.picks, previous.recentImages, eventsKey(edition));
+  const images = await chooseImages(selection.picks, { recent: previous.recentImages });
+  const picks = images.picks;
   const used = picks.map((p) => p.image).filter((x): x is string => !!x);
   const recentImages = [...previous.recentImages.filter((x) => !used.includes(x)), ...used].slice(-RECENT_LIMIT);
   const rendered = await renderSlides(eventsSlides(picks, from));
@@ -168,6 +143,7 @@ export async function produceSeries(edition: EventsEdition, now: Date): Promise<
     warnings: [
       ...gathered.warnings,
       ...selection.warnings,
+      ...images.warnings,
       ...(caption.warning ? [caption.warning] : []),
       ...(nightlife > 0 ? [`${nightlife} gece hayatı etkinliği kara listeden elendi`] : []),
       ...(gathered.links > 0 ? [`/ekle ile gelen ${gathered.links} bağlantı değerlendirildi`] : []),
@@ -193,15 +169,16 @@ const DAY = (iso: string) => new Intl.DateTimeFormat('tr-TR', { weekday: 'short'
 export function eventsPreviewText(opts: { edition: EventsEdition; picks: EventPick[]; from: string; failed: string[]; warnings: string[] }): string {
   const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
   const { date, weekday } = turkishDate(opts.edition.isoDate);
+  const monday = opts.edition.kind === 'pazartesi';
   const list = opts.picks
     .map((p, i) => {
       const e = p.event;
       const when = `${DAY(e.date < opts.from ? opts.from : e.date)}${e.time ? ` ${e.time}` : ''}${e.endDate ? ` (→ ${DAY(e.endDate)})` : ''}`;
       const facts = [when, e.venue, p.priceLabel, p.badges.join(', ')].filter(Boolean).join(' · ');
-      return `<b>${i + 1}.</b> [${esc(p.category)}] ${esc(p.title)}${e.source === 'web' ? ' 🔎' : ''}\n    ${esc(facts)} · ${esc(e.source)} <a href="${esc(e.url)}">link</a>`;
+      const photo = p.image ? `🖼 ${esc(p.image.split('/').pop()!)}${p.imageNote ? ` – ${esc(p.imageNote)}` : ''}` : `⚠️ uygun görsel yok → tipografik kare`;
+      return `<b>${i + 1}.</b> [${esc(p.category)}] ${esc(p.title)}${e.source === 'web' ? ' 🔎' : ''}\n    ${esc(facts)} · ${esc(e.source)} <a href="${esc(e.url)}">link</a>${monday ? '' : `\n    ${photo}`}`;
     })
     .join('\n');
-  const monday = opts.edition.kind === 'pazartesi';
   const notes = [...opts.failed.map((f) => `⚠️ Okunamayan kaynak: ${esc(f)}`), ...opts.warnings.map((w) => `⚠️ ${esc(w)}`)];
   return [
     `<b>Berlin Konuşuyor · ${monday ? 'Bu hafta (pazartesi listesi)' : "Bu hafta Berlin'de"} · ${esc(date)} ${esc(weekday)}</b>`,

@@ -46,6 +46,8 @@ export interface EventPick {
   priceLabel?: string;
   /** The source record the pick is based on; its facts are the slide's facts. */
   event: RawEvent;
-  /** Background photo from assets/arkaplan/ when the source has no usable picture. */
+  /** Background photo from assets/arkaplan/; none = the typographic slide. */
   image?: string;
+  /** How the photo was chosen, for the preview: venue tag, the model's reason, or why there is none. */
+  imageNote?: string;
 }

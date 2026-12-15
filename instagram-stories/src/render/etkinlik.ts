@@ -1,5 +1,5 @@
 import { config } from '../config.ts';
-import type { EventPick } from '../events/types.ts';
+import type { EventCategory, EventPick } from '../events/types.ts';
 import { AI_TEXT, escapeHtml, page, photoDataUri, type SlideSource } from './templates.ts';
 
 /*
@@ -36,6 +36,16 @@ const ICON = {
   pin: '<svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',
   clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>',
   ticket: '<svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2.4"/></svg>',
+};
+
+/** Category icons for the typographic slide (no fitting photo). Stroke drawings, 24×24. */
+const CATEGORY_ICON: Record<EventCategory, string> = {
+  MÜZİK: '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+  SAHNE: '<svg viewBox="0 0 24 24"><path d="M2 3h20M2 21h20"/><path d="M4 3v16c2.5 0 4.5-3 4.5-7.5S7.5 5 7 3"/><path d="M20 3v16c-2.5 0-4.5-3-4.5-7.5S16.5 5 17 3"/><path d="M10 17h4"/></svg>',
+  FİLM: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M7 4v16M17 4v16M3 8h4M3 12h4M3 16h4M17 8h4M17 12h4M17 16h4"/></svg>',
+  TOPLULUK: '<svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 20c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6"/><path d="M14 14.4c.8-.3 1.6-.4 2.5-.4 2.8 0 5 2.4 5 5.5"/></svg>',
+  ÇOCUK: '<svg viewBox="0 0 24 24"><path d="M12 15c-3.3 0-6-3-6-6.5S8.7 2 12 2s6 3 6 6.5-2.7 6.5-6 6.5z"/><path d="M11 15l-.5 1.5h3L13 15"/><path d="M12 16.5c0 2-2 2.5-2 4.5"/></svg>',
+  'PAZAR/FESTİVAL': '<svg viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5"/><path d="M3 9c0 1.4 1 2.5 2.25 2.5S7.5 10.4 7.5 9c0 1.4 1 2.5 2.25 2.5S12 10.4 12 9c0 1.4 1 2.5 2.25 2.5S16.5 10.4 16.5 9c0 1.4 1 2.5 2.25 2.5S21 10.4 21 9"/><path d="M5 11.5V20h14v-8.5"/><path d="M10 20v-5h4v5"/></svg>',
 };
 
 const EVENTS_CSS = `
@@ -82,6 +92,20 @@ const EVENTS_CSS = `
 .ev-item .badges{display:flex;gap:14px;margin-top:20px}
 .ev-item .badge{font-weight:700;font-size:24px;letter-spacing:.06em;padding:7px 15px 6px;border:2px solid var(--ink);border-radius:40px}
 .ev-item .badge.free{background:var(--ink);color:var(--paper)}
+
+/* Typographic slide: no fitting photo, so plain paper, a big date and the category icon */
+.noimg .top{background:#e8e1d2}
+.noimg .top::after{display:none}
+.noimg .masthead,.noimg .masthead .right{color:var(--ink);text-shadow:none}
+.noimg .masthead{border-bottom:2px solid var(--ink);padding-bottom:20px}
+.noimg .masthead .right{color:var(--accent)}
+.typo{position:absolute;left:84px;right:84px;bottom:56px;display:flex;justify-content:space-between;align-items:flex-end;color:var(--ink)}
+.typo .date{display:flex;flex-direction:column}
+.typo .wd{font-weight:800;font-size:44px;letter-spacing:.22em;color:var(--accent)}
+.typo .d{font-family:var(--serif);font-weight:600;font-size:340px;line-height:.8;letter-spacing:-.05em;font-variant-numeric:lining-nums}
+.typo .m{margin-top:18px;font-weight:700;font-size:44px;letter-spacing:.06em}
+.typo .m small{font-weight:600;font-size:.7em;letter-spacing:.02em;color:var(--mute)}
+.typo svg{width:220px;height:220px;fill:none;stroke:var(--accent);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 
 /* Closing and Monday list */
 .ev-end .body{margin:auto 0;display:flex;flex-direction:column}
@@ -135,6 +159,13 @@ function photoStyle(p: EventPick): string {
 
 const SOURCE_LABEL: Record<EventPick['event']['source'], string> = { 'açık veri': 'AÇIK VERİ', elle: 'EDİTÖR', web: 'WEB' };
 
+/** The top of a slide without a fitting photo: weekday, big day, month (and end date), category icon. */
+function typoBlock(p: EventPick, from: string, until: string): string {
+  const c = dateChip(shownDate(p, from));
+  const month = fmt(shownDate(p, from), { month: 'long' });
+  return `<div class="typo"><div class="date"><span class="wd">${c.weekday}</span><span class="d">${c.day}</span><span class="m">${escapeHtml(month.toLocaleUpperCase('tr-TR'))}${until ? ` <small>· ${escapeHtml(until)}</small>` : ''}</span></div>${CATEGORY_ICON[p.category]}</div>`;
+}
+
 export function eventHtml(p: EventPick, index: number, total: number, from: string): string {
   const e = p.event;
   const chip = dateChip(shownDate(p, from));
@@ -143,11 +174,11 @@ export function eventHtml(p: EventPick, index: number, total: number, from: stri
   const facts = eventFacts(p);
   const badges = p.badges.map((b) => `<span class="badge${b === 'Ücretsiz' ? ' free' : ''}">${escapeHtml(b)}</span>`).join('');
   return page(
-    `<main class="frame ev ev-item">
-      <div class="top"><div class="img" style="${photoStyle(p)}"></div></div>
+    `<main class="frame ev ev-item${p.image ? '' : ' noimg'}">
+      <div class="top">${p.image ? `<div class="img" style="${photoStyle(p)}"></div>` : typoBlock(p, from, until)}</div>
       ${masthead(`${pad(index + 1)} / ${pad(total)}`)}
-      <div class="chip"><span class="wd">${chip.weekday}</span><span class="d">${chip.day}</span><span class="m">${chip.month}</span></div>
-      ${e.endDate ? `<span class="until">${escapeHtml(until)}</span>` : ''}
+      ${p.image ? `<div class="chip"><span class="wd">${chip.weekday}</span><span class="d">${chip.day}</span><span class="m">${chip.month}</span></div>` : ''}
+      ${e.endDate && p.image ? `<span class="until">${escapeHtml(until)}</span>` : ''}
       <section class="content" data-box="content">
         <div class="kicker"><span>${escapeHtml(p.category)}</span><span class="src">${escapeHtml(e.credit ?? `KAYNAK: ${SOURCE_LABEL[e.source]}`)}</span></div>
         <h2 class="headline" data-fit="headline" data-max="86" data-min="56" data-maxh="240">${escapeHtml(p.title)}</h2>
@@ -257,6 +288,15 @@ html,body{height:${FEED_HEIGHT}px}
 .fd-item .badge{font-weight:700;font-size:21px;letter-spacing:.06em;padding:6px 13px 5px;border:2px solid var(--ink);border-radius:40px}
 .fd-item .badge.free{background:var(--ink);color:var(--paper)}
 .fd-item .ai{margin-top:0;margin-left:auto;white-space:nowrap}
+.fd-item.noimg .top{background:#e8e1d2}
+.fd-item.noimg .top::after{display:none}
+.fd-item.noimg .masthead,.fd-item.noimg .masthead .right{color:var(--ink);text-shadow:none}
+.fd-item.noimg .masthead{border-bottom:2px solid var(--ink);padding-bottom:16px}
+.fd-item.noimg .masthead .right{color:var(--accent)}
+.fd-item .typo{left:72px;right:72px;bottom:40px}
+.fd-item .typo .wd,.fd-item .typo .m{font-size:34px}
+.fd-item .typo .d{font-size:230px}
+.fd-item .typo svg{width:160px;height:160px}
 `;
 
 function eventFacts(p: EventPick): string {
@@ -299,11 +339,11 @@ export function feedEventHtml(p: EventPick, index: number, total: number, from: 
   const until = e.endDate ? `${Number(e.endDate.slice(8, 10))} ${month}'${/eylül|ekim/i.test(month) ? 'e' : 'a'} kadar` : '';
   const badges = p.badges.map((b) => `<span class="badge${b === 'Ücretsiz' ? ' free' : ''}">${escapeHtml(b)}</span>`).join('');
   return page(
-    `<main class="frame fd ev fd-item">
-      <div class="top"><div class="img" style="${photoStyle(p)}"></div></div>
+    `<main class="frame fd ev fd-item${p.image ? '' : ' noimg'}">
+      <div class="top">${p.image ? `<div class="img" style="${photoStyle(p)}"></div>` : typoBlock(p, from, until)}</div>
       ${masthead(`${pad(index + 1)} / ${pad(total)}`)}
-      <div class="chip"><span class="wd">${chip.weekday}</span><span class="d">${chip.day}</span><span class="m">${chip.month}</span></div>
-      ${e.endDate ? `<span class="until">${escapeHtml(until)}</span>` : ''}
+      ${p.image ? `<div class="chip"><span class="wd">${chip.weekday}</span><span class="d">${chip.day}</span><span class="m">${chip.month}</span></div>` : ''}
+      ${e.endDate && p.image ? `<span class="until">${escapeHtml(until)}</span>` : ''}
       <section class="content" data-box="content">
         <div class="kicker"><span>${escapeHtml(p.category)}</span><span class="src">${escapeHtml(e.credit ?? `KAYNAK: ${SOURCE_LABEL[e.source]}`)}</span></div>
         <h2 class="headline" data-fit="headline" data-max="70" data-min="46" data-maxh="160">${escapeHtml(p.title)}</h2>

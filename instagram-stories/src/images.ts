@@ -113,7 +113,7 @@ export function pickImages(stories: Pickable[], pool: PoolImage[], recent: strin
 export const RECENT_LIMIT = 80;
 
 /** Lower case without accents: "Charité" → "charite", "İstanbul" → "istanbul". */
-function fold(text: string): string {
+export function fold(text: string): string {
   return text.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '');
 }
 

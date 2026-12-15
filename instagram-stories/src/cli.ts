@@ -14,7 +14,8 @@ import { sendMessage } from './telegram.ts';
 import { duePrepare, duePublish, editionKey, isAnimated, isSlot, nearestEdition, type Edition } from './schedule.ts';
 import { runScheduler } from './scheduler.ts';
 import { localParts } from './time.ts';
-import { prepareEvents, produceMonday, produceSeries, publishEvents, withImages } from './events/edition.ts';
+import { prepareEvents, produceMonday, produceSeries, publishEvents } from './events/edition.ts';
+import { chooseImages } from './events/images.ts';
 import { sampleEventPicks } from './events/sample.ts';
 import { dueEventsPrepare, dueEventsPublish, eventsKey, latestEventsEdition, type EventsEdition, type EventsKind } from './events/schedule.ts';
 import { buildCaption, fallbackDraft } from './events/caption.ts';
@@ -131,7 +132,9 @@ async function main(): Promise<void> {
       let rendered;
       let caption: string | undefined;
       if (flag('--sample')) {
-        const picks = withImages(sampleEventPicks(isoDate), [], `sample-${isoDate}`);
+        // Offline: venue tags and file-name keywords only, no Claude call.
+        const { picks, warnings } = await chooseImages(sampleEventPicks(isoDate), { model: false });
+        warnings.forEach((w) => console.warn(`⚠ ${w}`));
         rendered = await renderSlides(
           kind === 'seri' ? [...eventsSlides(picks, isoDate), ...carouselSlides(picks, isoDate)] : [{ name: '00-bu-hafta', html: weekListHtml(picks, isoDate) }],
         );

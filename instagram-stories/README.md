@@ -114,6 +114,21 @@ seçer; tarih, saat, mekân, fiyat ve link her zaman kaynaktan gelir, model yaln
 **Link:** Graph API story'ye link sticker ekleyemiyor. Bilet linkleri sitede
 (`berlinkonusuyor.com/#etkinlikler`), karelerde kısa adres yazıyor.
 
+**Görseller:** her karenin fotoğrafı o etkinliğin metnine uymalı (story ve karusel). Sıra (`src/events/images.ts`):
+
+1. **Mekân:** dosya adındaki `@etiket` (`@philharmonie`, `@volksbühne`, `@kino-international` …) etkinliğin
+   mekân adıyla kodda eşleşirse o fotoğraf.
+2. **Konu:** yoksa Claude, kategorinin klasörlerinden (müzik, sahne, film → `kultur-yasam`; topluluk ve pazar →
+   ayrıca `ekonomi-fiyatlar`, `berlin-genel`; çocuk → `kultur-yasam`, `egitim`) aday dosyalardan birini seçip kısa
+   gerekçe yazar. Şema yalnız var olan dosya adlarını kabul eder; spor, sağlık vb. klasörler hiç aday olmaz.
+   Noel pazarı ve cami etkinliği yalnız adında `noel`/`weihnacht` ya da `cami` geçen dosyayı alabilir.
+3. **Yok:** uygun görsel yoksa fotoğraf kullanılmaz; kâğıt zemin, büyük tarih ve kategori ikonuyla tipografik
+   kare çıkar ve Telegram önizlemesi „uygun görsel yok" der. Aynı hafta bir fotoğraf iki karede kullanılmaz.
+
+Havuzda **eksik konular**: cami / topluluk buluşması, Noel pazarı, konser sahnesi (genel salon), çocuk / aile
+etkinliği, genel sinema salonu, genel tiyatro sahnesi. Bu konular için 9:16 ve 4:5 Flow promptları
+`assets/FLOW_PROMPTS.md` içinde.
+
 **Karusel:** perşembe story'lerine ek olarak aynı etkinlikler profilde kalıcı bir karusel olur
 (1080×1350, kapak + etkinlik başına bir kare, en fazla 10). Graph API akışı: her kare için
 `is_carousel_item=true` ile bir container, sonra `media_type=CAROUSEL` + `children`, sonra
