@@ -26,7 +26,7 @@ const STEP_GAP = 3.0;
 const bold = (text: string) => escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 
 function top(guide: Guide): string {
-  return `<div class="top"><span class="seri">Amt Rehberi · ${String(guide.no).padStart(2, '0')}</span><span class="brand">Berlin Konuşuyor</span></div>`;
+  return `<div class="top"><span class="seri">Amt Rehberi · <span class="n">${String(guide.no).padStart(2, '0')}</span></span><span class="brand">Berlin Konuşuyor</span></div>`;
 }
 
 export function amtScenes(guide: Guide, next?: Guide): MotionScene[] {
@@ -42,7 +42,7 @@ export function amtScenes(guide: Guide, next?: Guide): MotionScene[] {
 
   const stepsSeconds = STEP_START + STEP_GAP * n + 1.5;
   const steps = `${top(guide)}
-<h1 style="font-size:84px;margin-top:60px">${n} adımda <em>${escapeHtml(guide.konu)}</em></h1>
+<h1 style="font-size:84px;margin-top:60px"><span class="n">${n}</span> adımda <em>${escapeHtml(guide.konu)}</em></h1>
 <div style="margin:auto 0;position:relative;padding-left:120px">
  <div style="position:absolute;left:38px;top:30px;bottom:110px;width:16px;background:#ddd5c6;border-radius:8px"></div>
  <div data-in="${STEP_START}" data-k="line" data-d="${STEP_GAP * (n - 1)}" style="position:absolute;left:38px;top:30px;bottom:110px;width:16px;background:var(--accent);border-radius:8px;transform-origin:top"></div>
@@ -54,7 +54,7 @@ export function amtScenes(guide: Guide, next?: Guide): MotionScene[] {
      return `<div style="position:relative;margin-bottom:52px" data-box="adim-${i + 1}">
   <div style="position:absolute;left:-112px;top:0;width:76px;height:76px;border-radius:50%;background:var(--paper);border:14px solid var(--accent)"></div>
   <div data-m="focus" data-from="${from.toFixed(2)}" data-to="${to.toFixed(2)}" data-end="${(STEP_START + STEP_GAP * n).toFixed(2)}">
-  <div style="font-size:32px;font-weight:700;color:var(--accent)">Adım ${i + 1}</div>
+  <div style="font-size:32px;font-weight:700;color:var(--accent)">Adım <span class="n">${i + 1}</span></div>
   <div style="font-family:Fraunces;font-size:60px;font-weight:600;line-height:1.1;margin:6px 0 10px">${escapeHtml(a.baslik)}</div>
   <p style="font-size:38px">${escapeHtml(a.aciklama)}</p></div></div>`;
    })

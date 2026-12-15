@@ -24,6 +24,8 @@ const FACES: Face[] = [
   { family: 'Fraunces', pkg: '@fontsource-variable/fraunces', style: 'normal', file: 'fraunces-{subset}-full-normal.woff2' },
   { family: 'Fraunces', pkg: '@fontsource-variable/fraunces', style: 'italic', file: 'fraunces-{subset}-full-italic.woff2' },
   { family: 'Inter', pkg: '@fontsource-variable/inter', style: 'normal', file: 'inter-{subset}-opsz-normal.woff2' },
+  // Condensed display face for numbers only: dates, times, prices, counters, figures.
+  { family: 'Big Shoulders Display', pkg: '@fontsource-variable/big-shoulders-display', style: 'normal', file: 'big-shoulders-display-{subset}-wght-normal.woff2' },
 ];
 
 let cached: string | undefined;

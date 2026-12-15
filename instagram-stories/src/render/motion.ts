@@ -33,7 +33,8 @@ export interface AnimatedSlide {
 }
 
 export const MOTION_CSS = `
-:root{--ink:#141413;--ink-soft:#33312C;--paper:#F3EFE6;--paper-deep:#E8E2D5;--mute:#8A8377;--accent:#D63F27}
+:root{--ink:#141413;--ink-soft:#33312C;--paper:#F3EFE6;--paper-deep:#E8E2D5;--mute:#8A8377;--accent:#D63F27;--num:'Big Shoulders Display','Inter',sans-serif}
+.n{font-family:var(--num);font-weight:800;letter-spacing:.01em;font-variant-numeric:lining-nums tabular-nums;font-size:1.18em;line-height:1}
 *{margin:0;box-sizing:border-box}
 html,body{width:1080px;height:1920px;overflow:hidden}
 body{transform-origin:50% 40%;font-family:Inter,sans-serif;color:var(--ink);

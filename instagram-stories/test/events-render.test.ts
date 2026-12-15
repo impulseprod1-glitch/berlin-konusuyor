@@ -3,6 +3,9 @@ import { sampleEventPicks } from '../src/events/sample.ts';
 import { carouselSlides, dateChip, dateRange, eventHtml, eventsSlides, FEED_HEIGHT, weekListHtml } from '../src/render/etkinlik.ts';
 import { launchBrowser, renderSlides } from '../src/render/render.ts';
 
+/** Slide HTML without the numeral spans, for text assertions. */
+const plain = (html: string) => html.replace(/<span class="n">(.*?)<\/span>/g, '$1');
+
 const from = '2026-12-17';
 
 describe('feed carousel slides', () => {
@@ -19,7 +22,7 @@ describe('events slides', () => {
   it('builds cover, one slide per event and the closing slide', () => {
     const slides = eventsSlides(sampleEventPicks(from), from);
     expect(slides.map((s) => s.name)).toEqual(['00-etkinlik-kapak', '01-etkinlik', '02-etkinlik', '03-etkinlik', '04-etkinlik', '05-etkinlik', '06-etkinlik-kapanis']);
-    expect(slides[2]!.html).toContain('02 / 05');
+    expect(plain(slides[2]!.html)).toContain('02 / 05');
     expect(slides.at(-1)!.html).toContain('berlinkonusuyor.com/#etkinlikler');
     for (const s of slides) expect(s.html).toContain('METİN: YAPAY ZEKÂ DESTEKLİ');
   });
@@ -34,7 +37,7 @@ describe('events slides', () => {
     const [market] = sampleEventPicks(from);
     const html = eventHtml(market!, 0, 5, from);
     expect(html).toContain('<span class="d">17</span>');
-    expect(html).toContain('1 Ocak&#39;a kadar');
+    expect(plain(html)).toContain('1 Ocak&#39;a kadar');
     expect(html).toContain('Senatsverwaltung WEB');
   });
 

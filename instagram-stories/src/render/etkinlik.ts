@@ -1,6 +1,6 @@
 import { config } from '../config.ts';
 import type { EventCategory, EventPick } from '../events/types.ts';
-import { AI_TEXT, escapeHtml, page, photoDataUri, type SlideSource } from './templates.ts';
+import { AI_TEXT, escapeHtml, escNum, page, photoDataUri, type SlideSource } from './templates.ts';
 
 /*
  * "Bu hafta Berlin'de": the paper's events page. Same identity as the news
@@ -76,7 +76,7 @@ const EVENTS_CSS = `
 .ev-item .masthead .right{color:#fff}
 .ev-item .chip{position:relative;z-index:1;align-self:flex-start;margin-top:40px;width:200px;display:flex;flex-direction:column;align-items:center;background:var(--accent);color:#fff;padding:22px 0 24px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
 .ev-item .chip .wd{font-weight:800;font-size:34px;letter-spacing:.22em;padding-left:.22em}
-.ev-item .chip .d{font-family:var(--serif);font-weight:600;font-size:124px;line-height:.92;letter-spacing:-.04em;font-variant-numeric:lining-nums}
+.ev-item .chip .d{font-family:var(--num);font-weight:900;font-size:150px;line-height:.86;letter-spacing:-.01em;font-variant-numeric:lining-nums}
 .ev-item .chip .m{font-weight:800;font-size:34px;letter-spacing:.22em;padding-left:.22em}
 .ev-item .until{position:relative;z-index:1;align-self:flex-start;margin-top:12px;font-weight:700;font-size:26px;letter-spacing:.04em;color:#fff;background:rgba(20,20,19,.78);padding:8px 14px}
 .ev-item .content{position:absolute;z-index:1;left:84px;right:84px;top:862px;bottom:280px;display:flex;flex-direction:column;overflow:hidden}
@@ -102,7 +102,7 @@ const EVENTS_CSS = `
 .typo{position:absolute;left:84px;right:84px;bottom:56px;display:flex;justify-content:space-between;align-items:flex-end;color:var(--ink)}
 .typo .date{display:flex;flex-direction:column}
 .typo .wd{font-weight:800;font-size:44px;letter-spacing:.22em;color:var(--accent)}
-.typo .d{font-family:var(--serif);font-weight:600;font-size:340px;line-height:.8;letter-spacing:-.05em;font-variant-numeric:lining-nums}
+.typo .d{font-family:var(--num);font-weight:900;font-size:420px;line-height:.78;letter-spacing:-.01em;font-variant-numeric:lining-nums}
 .typo .m{margin-top:18px;font-weight:700;font-size:44px;letter-spacing:.06em}
 .typo .m small{font-weight:600;font-size:.7em;letter-spacing:.02em;color:var(--mute)}
 .typo svg{width:220px;height:220px;fill:none;stroke:var(--accent);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
@@ -128,14 +128,14 @@ const EVENTS_CSS = `
 `;
 
 const masthead = (right: string) =>
-  `<header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${escapeHtml(right)}</span></header>`;
+  `<header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${escNum(right)}</span></header>`;
 
 export function eventsCoverHtml(picks: EventPick[], from: string): string {
   const until = picks.reduce((max, p) => (shownDate(p, from) > max ? shownDate(p, from) : max), from);
   const toc = picks
     .map((p) => {
       const c = dateChip(shownDate(p, from));
-      return `<li><span class="chip">${c.weekday} ${c.day}</span><span class="head">${escapeHtml(p.title)}</span></li>`;
+      return `<li><span class="chip">${c.weekday} <span class="n">${c.day}</span></span><span class="head">${escapeHtml(p.title)}</span></li>`;
     })
     .join('');
   return page(
@@ -143,7 +143,7 @@ export function eventsCoverHtml(picks: EventPick[], from: string): string {
       ${masthead('ETKİNLİK')}
       <div class="eyebrow">HAFTALIK SEÇKİ</div>
       <h1 class="title">Bu hafta<br><em>Berlin'de</em><span class="dot">.</span></h1>
-      <div class="range">${escapeHtml(dateRange(from, until))}</div>
+      <div class="range">${escNum(dateRange(from, until))}</div>
       <ol class="toc" data-fit="toc" data-max="48" data-min="34" data-maxh="640">${toc}</ol>
       <footer class="footline"><span>${picks.length} etkinlik · <b>${escapeHtml(config.brand.handle)}</b></span><span>Görmek için dokun →</span></footer>
       <span class="ai">${AI_TEXT}</span>
@@ -163,7 +163,7 @@ const SOURCE_LABEL: Record<EventPick['event']['source'], string> = { 'açık ver
 function typoBlock(p: EventPick, from: string, until: string): string {
   const c = dateChip(shownDate(p, from));
   const month = fmt(shownDate(p, from), { month: 'long' });
-  return `<div class="typo"><div class="date"><span class="wd">${c.weekday}</span><span class="d">${c.day}</span><span class="m">${escapeHtml(month.toLocaleUpperCase('tr-TR'))}${until ? ` <small>· ${escapeHtml(until)}</small>` : ''}</span></div>${CATEGORY_ICON[p.category]}</div>`;
+  return `<div class="typo"><div class="date"><span class="wd">${c.weekday}</span><span class="d">${c.day}</span><span class="m">${escapeHtml(month.toLocaleUpperCase('tr-TR'))}${until ? ` <small>· ${escNum(until)}</small>` : ''}</span></div>${CATEGORY_ICON[p.category]}</div>`;
 }
 
 export function eventHtml(p: EventPick, index: number, total: number, from: string): string {
@@ -178,7 +178,7 @@ export function eventHtml(p: EventPick, index: number, total: number, from: stri
       <div class="top">${p.image ? `<div class="img" style="${photoStyle(p)}"></div>` : typoBlock(p, from, until)}</div>
       ${masthead(`${pad(index + 1)} / ${pad(total)}`)}
       ${p.image ? `<div class="chip"><span class="wd">${chip.weekday}</span><span class="d">${chip.day}</span><span class="m">${chip.month}</span></div>` : ''}
-      ${e.endDate && p.image ? `<span class="until">${escapeHtml(until)}</span>` : ''}
+      ${e.endDate && p.image ? `<span class="until">${escNum(until)}</span>` : ''}
       <section class="content" data-box="content">
         <div class="kicker"><span>${escapeHtml(p.category)}</span><span class="src">${escapeHtml(e.credit ?? `KAYNAK: ${SOURCE_LABEL[e.source]}`)}</span></div>
         <h2 class="headline" data-fit="headline" data-max="86" data-min="56" data-maxh="240">${escapeHtml(p.title)}</h2>
@@ -215,7 +215,7 @@ export function weekListHtml(picks: EventPick[], from: string): string {
     .map((p) => {
       const wd = fmt(shownDate(p, from), { weekday: 'short' }).replace(/\.$/, '');
       const where = [p.event.time, p.event.venue].filter(Boolean).join(' · ');
-      return `<li><span class="wd">${escapeHtml(wd)}</span><span><span class="head">${escapeHtml(p.title)}</span><span class="where">${escapeHtml(where)}</span></span></li>`;
+      return `<li><span class="wd">${escapeHtml(wd)}</span><span><span class="head">${escapeHtml(p.title)}</span><span class="where">${escNum(where)}</span></span></li>`;
     })
     .join('');
   return page(
@@ -271,7 +271,7 @@ html,body{height:${FEED_HEIGHT}px}
 .fd-item .masthead .right{color:#fff}
 .fd-item .chip{position:absolute;z-index:1;left:72px;top:400px;width:170px;display:flex;flex-direction:column;align-items:center;background:var(--accent);color:#fff;padding:18px 0 20px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
 .fd-item .chip .wd,.fd-item .chip .m{font-weight:800;font-size:28px;letter-spacing:.22em;padding-left:.22em}
-.fd-item .chip .d{font-family:var(--serif);font-weight:600;font-size:104px;line-height:.92;letter-spacing:-.04em;font-variant-numeric:lining-nums}
+.fd-item .chip .d{font-family:var(--num);font-weight:900;font-size:124px;line-height:.86;letter-spacing:-.01em;font-variant-numeric:lining-nums}
 .fd-item .until{position:absolute;z-index:1;left:262px;top:500px;font-weight:700;font-size:24px;letter-spacing:.04em;color:#fff;background:rgba(20,20,19,.78);padding:7px 12px}
 .fd-item .content{position:absolute;z-index:1;left:72px;right:72px;top:668px;bottom:64px;display:flex;flex-direction:column;overflow:hidden}
 .fd-item .kicker{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:24px;letter-spacing:.22em;color:var(--accent)}
@@ -295,7 +295,7 @@ html,body{height:${FEED_HEIGHT}px}
 .fd-item.noimg .masthead .right{color:var(--accent)}
 .fd-item .typo{left:72px;right:72px;bottom:40px}
 .fd-item .typo .wd,.fd-item .typo .m{font-size:34px}
-.fd-item .typo .d{font-size:230px}
+.fd-item .typo .d{font-size:290px}
 .fd-item .typo svg{width:160px;height:160px}
 `;
 
@@ -305,8 +305,8 @@ function eventFacts(p: EventPick): string {
   const until = e.endDate ? `${Number(e.endDate.slice(8, 10))} ${month}'${/eylül|ekim/i.test(month) ? 'e' : 'a'} kadar` : '';
   return [
     `<li>${ICON.pin}<span>${escapeHtml(e.venue)}${e.district ? ` <small>· ${escapeHtml(e.district)}</small>` : ''}</span></li>`,
-    e.time ? `<li>${ICON.clock}<span>${escapeHtml(e.time)}${e.endDate ? ' <small>· her gün</small>' : ''}</span></li>` : e.endDate ? `<li>${ICON.clock}<span>${escapeHtml(until)}</span></li>` : '',
-    p.priceLabel ? `<li>${ICON.ticket}<span>${escapeHtml(p.priceLabel)}</span></li>` : '',
+    e.time ? `<li>${ICON.clock}<span>${escNum(e.time)}${e.endDate ? ' <small>· her gün</small>' : ''}</span></li>` : e.endDate ? `<li>${ICON.clock}<span>${escNum(until)}</span></li>` : '',
+    p.priceLabel ? `<li>${ICON.ticket}<span>${escNum(p.priceLabel)}</span></li>` : '',
   ].join('');
 }
 
@@ -315,7 +315,7 @@ export function feedCoverHtml(picks: EventPick[], from: string): string {
   const toc = picks
     .map((p) => {
       const c = dateChip(shownDate(p, from));
-      return `<li><span class="chip">${c.weekday} ${c.day}</span><span class="head">${escapeHtml(p.title)}</span></li>`;
+      return `<li><span class="chip">${c.weekday} <span class="n">${c.day}</span></span><span class="head">${escapeHtml(p.title)}</span></li>`;
     })
     .join('');
   return page(
@@ -323,7 +323,7 @@ export function feedCoverHtml(picks: EventPick[], from: string): string {
       ${masthead('ETKİNLİK')}
       <div class="eyebrow">HAFTALIK SEÇKİ</div>
       <h1 class="title">Bu hafta<br><em>Berlin'de</em><span class="dot">.</span></h1>
-      <div class="range">${escapeHtml(dateRange(from, until))}</div>
+      <div class="range">${escNum(dateRange(from, until))}</div>
       <ol class="toc" data-fit="toc" data-max="42" data-min="30" data-maxh="560">${toc}</ol>
       <footer class="footline"><span>${picks.length} etkinlik · <b>${escapeHtml(config.brand.handle)}</b></span><span>Kaydır →</span></footer>
       <span class="ai">${AI_TEXT}</span>
@@ -343,7 +343,7 @@ export function feedEventHtml(p: EventPick, index: number, total: number, from: 
       <div class="top">${p.image ? `<div class="img" style="${photoStyle(p)}"></div>` : typoBlock(p, from, until)}</div>
       ${masthead(`${pad(index + 1)} / ${pad(total)}`)}
       ${p.image ? `<div class="chip"><span class="wd">${chip.weekday}</span><span class="d">${chip.day}</span><span class="m">${chip.month}</span></div>` : ''}
-      ${e.endDate && p.image ? `<span class="until">${escapeHtml(until)}</span>` : ''}
+      ${e.endDate && p.image ? `<span class="until">${escNum(until)}</span>` : ''}
       <section class="content" data-box="content">
         <div class="kicker"><span>${escapeHtml(p.category)}</span><span class="src">${escapeHtml(e.credit ?? `KAYNAK: ${SOURCE_LABEL[e.source]}`)}</span></div>
         <h2 class="headline" data-fit="headline" data-max="70" data-min="46" data-maxh="160">${escapeHtml(p.title)}</h2>
