@@ -9,7 +9,7 @@ import type { Story } from './editor.ts';
  * TELEGRAM_CHAT_ID count.
  */
 
-export type Command = { type: 'cancel' } | { type: 'remove'; stories: number[] } | { type: 'reset' };
+export type Command = { type: 'cancel' } | { type: 'remove'; stories: number[] } | { type: 'reset' } | { type: 'alert-cancel' };
 
 export interface Decision {
   cancelled: boolean;
@@ -160,6 +160,8 @@ export function parseCommand(text: string): Command | null {
     .replace(/@\w+/, '')
     .trim();
   const [word, ...rest] = normalized.split(/[\s,]+/);
+  // Weather warning stories have their own stop word, so it never stops an edition.
+  if (word === 'uyari_iptal' || word === 'uyariiptal' || (word === 'uyari' && rest[0] === 'iptal')) return { type: 'alert-cancel' };
   if (word === 'iptal' || word === 'dur') return { type: 'cancel' };
   if (word === 'devam' || word === 'sifirla') return { type: 'reset' };
   if (word === 'cikar') {
@@ -178,14 +180,14 @@ export function applyCommands(commands: Command[], storyCount: number): Decision
     else if (cmd.type === 'reset') {
       cancelled = false;
       removed.clear();
-    } else cmd.stories.filter((n) => n <= storyCount).forEach((n) => removed.add(n));
+    } else if (cmd.type === 'remove') cmd.stories.filter((n) => n <= storyCount).forEach((n) => removed.add(n));
   }
   if (removed.size >= storyCount) cancelled = true;
   return { cancelled, removed: [...removed].sort((a, b) => a - b) };
 }
 
 /** Commands sent from the editor's chat between `from` and `until`. */
-export async function readCommands(from: Date, until: Date): Promise<Command[]> {
+export async function readCommands(from: Date, until: Date, opts: { ack?: boolean } = {}): Promise<Command[]> {
   const chatId = String(env('TELEGRAM_CHAT_ID'));
   const updates = await call<Update[]>('getUpdates', { timeout: 0, allowed_updates: ['message'] });
   const commands = updates
@@ -197,7 +199,8 @@ export async function readCommands(from: Date, until: Date): Promise<Command[]> 
 
   // Acknowledge what was read so tomorrow starts with an empty queue.
   const last = updates.at(-1);
-  if (last) await call('getUpdates', { offset: last.update_id + 1, timeout: 0 });
+  // A warning story reads without acknowledging, so an edition's veto is still there for its own run.
+  if (last && opts.ack !== false) await call('getUpdates', { offset: last.update_id + 1, timeout: 0 });
   return commands;
 }
 

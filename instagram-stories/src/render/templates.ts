@@ -74,12 +74,12 @@ window.__ready = async () => {
 };
 </script>`;
 
-function page(body: string, css: string): string {
+export function page(body: string, css: string): string {
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${BASE_CSS}${css}</style></head><body>${body}${FIT_SCRIPT}</body></html>`;
 }
 
 const photoCache = new Map<string, string>();
-function photoDataUri(path: string, dir = POOL_DIR): string {
+export function photoDataUri(path: string, dir = POOL_DIR): string {
   let uri = photoCache.get(dir + path);
   if (!uri) {
     const lower = path.toLowerCase();
@@ -315,9 +315,12 @@ export function editionSlides(
   coverImage?: string,
   title = 'Günün özeti',
   sponsor?: Sponsor,
+  /** Weather slide (see hava.ts): right after the cover, outside the story count. */
+  weather?: string,
 ): SlideSource[] {
   return [
     { name: '00-cover', html: coverHtml(stories, isoDate, label, coverImage, title) },
+    ...(weather ? [{ name: '00-hava', html: weather }] : []),
     ...stories.map((story, i) => ({ name: `${pad(i + 1)}-story`, html: storyHtml(story, i, stories.length, isoDate) })),
     ...(sponsor ? [{ name: `${pad(stories.length + 1)}-sponsor`, html: sponsorHtml(sponsor) }] : []),
   ];

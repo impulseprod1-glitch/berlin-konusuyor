@@ -44,6 +44,16 @@ geçer, bir Gemini sesi haberleri okur, arkada müzik sesin altına çekilir.
 - Arka plan için daha sakin bir parça istenirse `assets/muzik/anlatim.mp3`
   koyulur; yoksa bültenin kendi müziği kullanılır.
 
+## Hava durumu ve DWD uyarıları
+
+Veri: Deutscher Wetterdienst, [Bright Sky](https://brightsky.dev) üzerinden (ücretsiz, anahtar gerekmez). Hava metinleri model yazmaz; sayılardan kurallarla üretilir.
+
+- **Hava karesi**: sabah bülteninde bugünün, akşam bülteninde yarının havası kapaktan hemen sonra gelir. Büyük sıcaklık, saatlik şerit (09–21), en yüksek/en düşük/rüzgâr/yağış ihtimali ve önümüzdeki günlerin sıcaklık aralığı. Bir DWD uyarısı varsa saatlik şeridin yerine uyarı kartı çıkar (renk DWD seviyesine göre: sarı, turuncu, kırmızı, mor). Sesli bültende hava tek cümleyle okunur ("en düşük eksi 4 derece"). Veri alınamazsa kare atlanır, bülten aynen çıkar. Haber numaraları (`/cikar 2`) değişmez.
+- **Uyarı story'si**: DWD seviye 3 ve üstü (şiddetli, aşırı) bir uyarı, gündüz (06–22) iki saatte bir kontrol edilir ve ayrı bir story olur. Önce Telegram'a gelir, 15 dakika içinde `/uyari_iptal` yazılmazsa yayınlanır. Aynı türde uyarı günde bir kez. İş akışı: **Stories: weather warning** (elle "hemen yayınla" seçeneğiyle de çalışır).
+- Önizleme: `npx tsx src/cli.ts weather` → `out/hava.jpg` (+ varsa `out/uyari.jpg`), hiçbir şey gönderilmez.
+- Fotoğraflar `assets/arkaplan/hava-cevre/` klasöründen havaya göre seçilir (kar, yağmur, sis…). Sıcak günler için kışsız fotoğraf yoksa koyu degrade zemin kullanılır; yaz fotoğrafı eklemek yeterli.
+- Ayarlar: `config.weather` (konum, hangi bülten, uyarı eşiği, veto süresi).
+
 ## Öğlen: animasyonlu story
 
 - **Öğle arası Berlin** (her gün 12:30): Claude Berlin haberlerinden 3 kısa not
@@ -90,6 +100,7 @@ yayınlanmaz. Prepare başarısız olursa publish bülteni kendisi hazırlar.
 | `/iptal` | O bülten yayınlanmaz. |
 | `/cikar 2` | 2 numaralı haber çıkarılır. Kapak ve numaralar yeniden üretilir. Birden fazlası için: `/cikar 2 4` |
 | `/devam` | O bülten için verilen bütün komutları geri alır. |
+| `/uyari_iptal` | Bekleyen DWD uyarı story'si yayınlanmaz (bültenleri etkilemez). |
 
 Komutlar o bültenin yayın saatine kadar okunur. Bir şey ters giderse (kaynak okunamadı, token
 süresi doldu, Instagram hata verdi) Telegram'a ❌ mesajı gelir; GitHub da

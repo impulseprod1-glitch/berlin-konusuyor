@@ -17,6 +17,9 @@ import { config } from './config.ts';
 import { duePrepare, duePublish, editionKey, isAnimated, isSlot, nearestEdition, type Edition } from './schedule.ts';
 import { runScheduler } from './scheduler.ts';
 import { localParts } from './time.ts';
+import { runWeatherAlerts } from './alerts.ts';
+import { alertStoryHtml, weatherHtml } from './render/hava.ts';
+import { fetchAlerts, fetchWeather, relevantAlerts } from './weather.ts';
 
 /*
  * Usage:
@@ -27,6 +30,8 @@ import { localParts } from './time.ts';
  *   tsx src/cli.ts audience                  → when followers are online, where they live
  *   tsx src/cli.ts poll                      → the week's poll slide and sticker text, sent to Telegram
  *   tsx src/cli.ts insights                  → reach and exits of live stories, sent to Telegram
+ *   tsx src/cli.ts weather                   → today's weather slide (+ any warning story) → ./out, nothing sent
+ *   tsx src/cli.ts weather-alert [--now]     → DWD level 3+ warning → Telegram veto → story
  *   tsx src/cli.ts scheduler [--after ISO] [--hours 5] [--progress FILE]
  *                                            → starts prepare/publish on time (Actions only)
  *
@@ -132,6 +137,26 @@ async function main(): Promise<void> {
       return;
     }
 
+    case 'weather': {
+      const weather = await fetchWeather({ isoDate, when: 'bugün', from: now, leadHour: localParts(now).hour });
+      const all = relevantAlerts(await fetchAlerts(), isoDate, now);
+      const time = `${String(localParts(now).hour).padStart(2, '0')}:${String(localParts(now).minute).padStart(2, '0')}`;
+      const rendered = await renderSlides([
+        { name: 'hava', html: weatherHtml(weather, time) },
+        ...all.slice(0, 1).map((a) => ({ name: 'uyari', html: alertStoryHtml(a, isoDate, time) })),
+      ]);
+      mkdirSync('out', { recursive: true });
+      for (const slide of rendered) writeFileSync(`out/${slide.name}.jpg`, slide.jpeg);
+      console.log(`${weather.condition}, ${weather.low}…${weather.high} °C; warnings: ${all.map((a) => `${a.title} (${a.level})`).join(', ') || 'none'}`);
+      return;
+    }
+
+    case 'weather-alert': {
+      requireEnv('FIREBASE_SERVICE_ACCOUNT', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'IG_USER_ID', 'IG_ACCESS_TOKEN');
+      await runWeatherAlerts(now, { immediate });
+      return;
+    }
+
     case 'voices': {
       // Voice samples to Telegram, then a full sample edition read by --voice (default: config).
       requireEnv('GEMINI_API_KEY', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID');
@@ -185,7 +210,7 @@ async function main(): Promise<void> {
     }
 
     default:
-      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|check|audience|insights|poll|voices|scheduler> [--now] [--force] [--sample] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]');
+      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|check|audience|insights|poll|voices|weather|weather-alert|scheduler> [--now] [--force] [--sample] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]');
       process.exitCode = command === 'help' ? 0 : 1;
   }
 }

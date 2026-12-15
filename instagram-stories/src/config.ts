@@ -137,6 +137,18 @@ export const config = {
    * video (Gemini TTS over the slides, music ducked under the voice). Needs
    * GEMINI_API_KEY; without it, or if anything fails, the card stories go out.
    */
+  /**
+   * Weather slide after the cover (DWD data via Bright Sky, no key): today in
+   * the morning, tomorrow in the evening. `alerts`: separate warning stories
+   * for DWD level 3+ (severe, extreme), checked every two hours.
+   */
+  weather: {
+    lat: 52.52,
+    lon: 13.405,
+    slots: { sabah: 'bugün', aksam: 'yarın' } as Record<string, 'bugün' | 'yarın'>,
+    alerts: { minLevel: 3, vetoMinutes: 15 },
+  },
+
   narration: {
     slots: ['sabah', 'aksam'] as readonly string[],
     model: 'gemini-3.8-flash-tts',
