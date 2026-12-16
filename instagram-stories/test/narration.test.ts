@@ -91,6 +91,11 @@ describe('composeArgs', () => {
 });
 
 describe('wantsNarration', () => {
+  it('narrates with an ElevenLabs key and voice, and not with a key alone', () => {
+    expect(wantsNarration({ isoDate: '2026-12-15', slot: 'sabah' }, { ELEVENLABS_API_KEY: 'k', ELEVENLABS_VOICE_ID: 'v' })).toBe(true);
+    expect(wantsNarration({ isoDate: '2026-12-15', slot: 'sabah' }, { ELEVENLABS_API_KEY: 'k' })).toBe(false);
+  });
+
   it('narrates morning and evening when a Gemini key is set', () => {
     expect(wantsNarration({ isoDate: '2026-12-15', slot: 'sabah' }, { GEMINI_API_KEY: 'k' })).toBe(true);
     expect(wantsNarration({ isoDate: '2026-12-15', slot: 'aksam' }, { GEMINI_API_KEY: 'k' })).toBe(true);

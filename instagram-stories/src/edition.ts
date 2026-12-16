@@ -69,9 +69,10 @@ export interface NarrationInfo {
 
 const escapeHtml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** Morning and evening editions, when a Gemini key is there. */
+/** Morning and evening editions, when a voice is there (ElevenLabs with a voice id, or Gemini). */
 export function wantsNarration(edition: Edition, env = process.env): boolean {
-  return config.narration.slots.includes(edition.slot) && !isAnimated(edition.slot) && Boolean(env.GEMINI_API_KEY);
+  const eleven = Boolean(env.ELEVENLABS_API_KEY) && Boolean(env.ELEVENLABS_VOICE_ID?.trim() || config.narration.elevenlabs.voice);
+  return config.narration.slots.includes(edition.slot) && !isAnimated(edition.slot) && (eleven || Boolean(env.GEMINI_API_KEY));
 }
 
 const lookOf = (edition: Edition): Look => (isWeeklyRecap(edition) ? 'hafta' : edition.slot === 'aksam' ? 'aksam' : 'sabah');

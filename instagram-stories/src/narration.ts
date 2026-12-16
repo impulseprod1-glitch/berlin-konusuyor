@@ -221,8 +221,11 @@ export async function narrate(o: {
 }): Promise<Narrated> {
   const n = config.narration;
   const say = o.speakImpl ?? speak;
+  // Reading order, so each clip knows its neighbours and the voice flows as one take.
+  const order = [introText(o.look, o.isoDate), ...(o.weather ? [o.weather] : []), ...o.stories.map(spokenStory), outroText(o.sponsor)];
   const clip = async (text: string): Promise<Clip> => {
-    const wav = await say(text);
+    const at = order.indexOf(text);
+    const wav = await say(text, at < 0 ? {} : { previousText: order[at - 1], nextText: order[at + 1] });
     return { text, wav, seconds: wavSeconds(wav) };
   };
   const [cover, ...afterCover] = o.rendered;
