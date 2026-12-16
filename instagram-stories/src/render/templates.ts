@@ -169,18 +169,18 @@ const PHOTO_CSS = `
 .photo-slide{background:#0d0d0f;color:#fff}
 .photo-slide::after{display:none}
 .photo{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center}
-.shade{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(10,10,12,.6) 0%,rgba(10,10,12,.05) 16%,rgba(10,10,12,0) 30%,rgba(10,10,12,.3) 42%,rgba(10,10,12,.78) 60%,rgba(10,10,12,.94) 74%,rgba(10,10,12,.97) 100%)}
+.shade{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(10,10,12,.6) 0%,rgba(10,10,12,.05) 16%,rgba(10,10,12,0) 26%,rgba(10,10,12,.42) 40%,rgba(10,10,12,.85) 56%,rgba(10,10,12,.95) 70%,rgba(10,10,12,.97) 100%)}
 .photo-slide .masthead{border-bottom:0;padding-bottom:0}
 .photo-slide .wordmark{font-weight:800;font-size:28px;text-shadow:0 1px 12px rgba(0,0,0,.35)}
 .photo-slide .masthead .right{font-size:26px;text-shadow:0 1px 12px rgba(0,0,0,.35)}
 .photo-slide .content{position:relative;z-index:1;margin-top:auto;display:flex;flex-direction:column}
 .photo-slide .label{align-self:flex-start;display:inline-flex;align-items:center;gap:14px;margin-bottom:20px;padding:11px 20px 12px 16px;background:#111;font-weight:800;font-size:29px;letter-spacing:.01em;color:#fff}
 .photo-slide .label i{width:14px;height:14px;background:var(--band)}
-/* Manşet: Anton, every line on its own band in the category's colour. */
-.photo-slide .headline{font-family:'Anton',var(--sans);font-weight:400;line-height:1.26;letter-spacing:-.003em;margin-left:-4px}
-.photo-slide .headline span{background:var(--band);color:var(--band-ink);padding:0 .15em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.photo-slide .summary{margin-top:38px}
-.photo-slide .summary{font-weight:450;line-height:1.34;letter-spacing:-.005em;color:rgba(255,255,255,.9);text-wrap:pretty}
+/* Manşet: white Anton on the photo; colour only in the label, so the eye rests on the words. */
+.photo-slide .headline{font-family:'Anton',var(--sans);font-weight:400;line-height:1.13;letter-spacing:.004em;color:#fff;text-shadow:0 2px 28px rgba(0,0,0,.55);text-wrap:balance}
+.photo-slide .headline .nb{white-space:nowrap}
+.photo-slide .rule{width:88px;height:6px;margin:34px 0 30px;background:var(--band)}
+.photo-slide .summary{max-width:880px;font-weight:420;line-height:1.42;letter-spacing:0;color:rgba(255,255,255,.88);text-wrap:pretty}
 .photo-slide .meta{display:flex;justify-content:space-between;gap:24px;margin-top:46px;padding-top:22px;border-top:1.5px solid rgba(255,255,255,.3);font-weight:500;font-size:26px;letter-spacing:.02em;color:rgba(255,255,255,.72)}
 .photo-slide .meta b{font-weight:600;color:#fff}
 .photo-slide .figure .value{font-family:'Anton',var(--sans);font-weight:400;letter-spacing:-.01em;line-height:1;color:#fff;text-shadow:0 4px 40px rgba(0,0,0,.45)}
@@ -195,17 +195,20 @@ function figureHtml(story: Story): string {
   return `<div class="figure"><span class="value" data-fit="figure" data-max="210" data-min="130" data-maxh="200">${escapeHtml(story.figure.value)}</span><span class="label">${escapeHtml(story.figure.label)}</span></div>`;
 }
 
-/** Headline bands by category: Berlin red, Germany blue, world yellow. */
+/** Category accent (label square and the rule under the headline): Berlin red, Germany blue, world yellow. */
 export const BAND: Record<Category, { bg: string; ink: string }> = {
-  BERLİN: { bg: '#D63F27', ink: '#fff' },
-  ALMANYA: { bg: '#1D4EF5', ink: '#fff' },
-  DÜNYA: { bg: '#FFD23F', ink: '#141413' },
+  BERLİN: { bg: '#E0452C', ink: '#fff' },
+  ALMANYA: { bg: '#4C7DFF', ink: '#fff' },
+  DÜNYA: { bg: '#F2C230', ink: '#141413' },
 };
 
 const CATEGORY_NAME: Record<Category, string> = { BERLİN: 'Berlin', ALMANYA: 'Almanya', DÜNYA: 'Dünya' };
 
 /** "Berlin · Ulaşım": the category, then the kicker. */
 const labelOf = (story: Story) => (story.kicker ? `${CATEGORY_NAME[story.category]} · ${story.kicker}` : CATEGORY_NAME[story.category]);
+
+/** "S-Bahn", "Mietpreis-Bremse": never broken at the hyphen. */
+const keepHyphenated = (html: string) => html.replace(/[^\s<>]+-[^\s<>]+/g, (w) => `<span class="nb">${w}</span>`);
 
 function photoStoryHtml(story: Story, image: string, index: number, total: number, date: string): string {
   const headlineMax = story.figure ? 300 : 540;
@@ -217,7 +220,8 @@ function photoStoryHtml(story: Story, image: string, index: number, total: numbe
       <section class="content">
         <span class="label"><i></i>${escapeHtml(labelOf(story))}</span>
         ${figureHtml(story)}
-        <h2 class="headline" data-fit="headline" data-max="${story.figure ? 76 : 94}" data-min="${story.figure ? 58 : 68}" data-maxh="${headlineMax}"><span>${escapeHtml(story.headline)}</span></h2>
+        <h2 class="headline" data-fit="headline" data-max="${story.figure ? 74 : 88}" data-min="${story.figure ? 58 : 66}" data-maxh="${headlineMax}">${keepHyphenated(escapeHtml(story.headline))}</h2>
+        <div class="rule"></div>
         <p class="summary" data-fit="summary" data-max="44" data-min="36" data-maxh="360">${escapeHtml(story.summary)}</p>
         <footer class="meta"><span>Kaynak: <b>${escapeHtml(story.sources.join(' · '))}</b></span><span>${escapeHtml(date)}</span></footer>
         <span class="ai">${AI_TEXT} · GÖRSEL: YAPAY ZEKÂ</span>
