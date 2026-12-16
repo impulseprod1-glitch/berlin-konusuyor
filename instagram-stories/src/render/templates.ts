@@ -286,6 +286,32 @@ const SPONSOR_CSS = `
 .sponsor.offer .address{margin-top:24px}
 .sponsor.offer .code{margin-top:32px}
 .sponsor .note{position:relative;z-index:1;margin-top:22px;text-align:center;font-weight:500;font-size:26px;letter-spacing:.04em;color:var(--mute)}
+/* Photo card: the week's destination fills the frame, the offer sits on a white card. */
+.sponsor.trip{background:#111;color:#fff}
+.sponsor.trip .photo{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center}
+.sponsor.trip .masthead{border-bottom:0;padding-bottom:0}
+.sponsor.trip .masthead .wordmark,.sponsor.trip .masthead .right{text-shadow:0 1px 14px rgba(0,0,0,.4)}
+.sponsor.trip .masthead .right{color:#fff}
+.sponsor.trip .shade{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 40%,rgba(0,0,0,.35) 58%,rgba(0,0,0,.82) 100%)}
+.sponsor.trip .place{position:relative;z-index:1;margin-top:34px;align-self:flex-start;display:flex;align-items:center;gap:14px;font-weight:700;font-size:34px;letter-spacing:.01em;text-shadow:0 1px 14px rgba(0,0,0,.5)}
+.sponsor.trip .place::before{content:'';width:14px;height:14px;border-radius:50%;background:var(--deal);box-shadow:0 0 0 5px rgba(255,255,255,.85)}
+.sponsor.trip .card{position:relative;z-index:1;margin-top:auto;background:#fff;color:var(--ink);border-radius:40px;padding:44px 52px 46px;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.sponsor.trip .card .head{display:flex;justify-content:space-between;align-items:center;gap:24px}
+.sponsor.trip .card .logo{margin:0;max-width:340px;max-height:84px;object-fit:contain;object-position:left center}
+.sponsor.trip .card .eyebrow{display:block;align-self:auto;font-size:22px;letter-spacing:.18em;color:var(--mute)}
+.sponsor.trip .card .eyebrow::before,.sponsor.trip .card .eyebrow::after{display:none}
+.sponsor.trip .card .top{margin-top:34px;font-weight:800;font-size:32px;letter-spacing:.16em;color:var(--deal)}
+.sponsor.trip .card .price{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.sponsor.trip .card .big{font-family:'Anton',var(--sans);font-weight:400;font-size:150px;line-height:1.05;letter-spacing:.005em;color:var(--deal);font-variant-numeric:tabular-nums}
+.sponsor.trip .card .sub{font-weight:600;font-size:34px;color:var(--ink-soft)}
+.sponsor.trip .card .message{margin-top:14px;font-size:36px;line-height:1.32;color:var(--ink-soft);text-wrap:pretty}
+.sponsor.trip .card .foot{margin-top:30px;padding-top:26px;border-top:2px solid var(--paper-deep);display:flex;justify-content:space-between;align-items:center;gap:24px}
+.sponsor.trip .card .code{margin:0;align-items:flex-start;border:3px dashed var(--deal);border-radius:20px;padding:12px 24px 14px}
+.sponsor.trip .card .code span{font-size:20px;color:var(--deal)}
+.sponsor.trip .card .code b{font-size:40px}
+.sponsor.trip .card .code small{display:none}
+.sponsor.trip .card .address{margin:0;font-size:38px;color:var(--ink)}
+.sponsor.trip .note{color:rgba(255,255,255,.78);margin-top:24px;text-shadow:0 1px 10px rgba(0,0,0,.5)}
 `;
 
 export const AD_LABEL = 'ANZEIGE · REKLAM';
@@ -298,6 +324,7 @@ const SPONSOR_WORDS = {
 export function sponsorHtml(sponsor: Sponsor): string {
   const words = SPONSOR_WORDS[sponsor.dil];
   const deal = sponsor.kampanya;
+  if (deal?.gorsel) return tripSponsorHtml(sponsor, deal, words);
   const dealHtml = deal
     ? `<div class="deal" style="background:${deal.renk ?? 'var(--accent)'}">
           ${deal.ust ? `<span class="top">${escapeHtml(deal.ust)}</span>` : ''}
@@ -318,6 +345,37 @@ export function sponsorHtml(sponsor: Sponsor): string {
         ${sponsor.adres ? `<span class="address">${escapeHtml(sponsor.adres)}</span>` : ''}
       </section>
       <span class="badge">${words.label}</span>
+      <p class="note">${words.note}</p>
+    </main>`,
+    SPONSOR_CSS,
+  );
+}
+
+/** Photo card for a campaign with a destination photo; the ad label stays in the masthead and the note. */
+function tripSponsorHtml(
+  sponsor: Sponsor,
+  deal: NonNullable<Sponsor['kampanya']>,
+  words: (typeof SPONSOR_WORDS)[keyof typeof SPONSOR_WORDS],
+): string {
+  return page(
+    `<main class="frame sponsor trip" lang="${sponsor.dil}" style="--deal:${deal.renk ?? 'var(--accent)'}">
+      <div class="photo" style="background-image:url('${photoDataUri(deal.gorsel!, SPONSOR_DIR)}')"></div>
+      <div class="shade"></div>
+      <header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${words.label}</span></header>
+      ${deal.yer ? `<span class="place">${escapeHtml(deal.yer)}</span>` : ''}
+      <section class="card">
+        <div class="head">
+          <img class="logo" src="${photoDataUri(sponsor.logo, SPONSOR_DIR)}" alt="${escapeHtml(sponsor.marka)}">
+          <span class="eyebrow">${words.eyebrow}</span>
+        </div>
+        ${deal.ust ? `<span class="top">${escapeHtml(deal.ust)}</span>` : ''}
+        <div class="price"><span class="big">${escapeHtml(deal.vurgu)}</span>${deal.alt ? `<span class="sub">${escapeHtml(deal.alt)}</span>` : ''}</div>
+        <p class="message">${escapeHtml(sponsor.mesaj)}</p>
+        <div class="foot">
+          ${deal.kod ? `<div class="code"><span>${words.code}</span><b>${escapeHtml(deal.kod)}</b></div>` : ''}
+          ${sponsor.adres ? `<span class="address">${escapeHtml(sponsor.adres)}</span>` : ''}
+        </div>
+      </section>
       <p class="note">${words.note}</p>
     </main>`,
     SPONSOR_CSS,

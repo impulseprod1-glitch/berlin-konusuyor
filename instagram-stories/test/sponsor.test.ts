@@ -22,6 +22,13 @@ describe('sponsors', () => {
     expect(sponsorFor({ isoDate: '2026-12-17', slot: 'aksam' }, sponsors)).toBeUndefined();
   });
 
+  it('drops a booking whose campaign photo is missing', () => {
+    const kampanyalar = [{ vurgu: '4,90 €', gorsel: 'diger.png', yer: 'Prag' }, { vurgu: '5,90 €', gorsel: 'yok.jpg' }];
+    const { sponsors, problems } = parse([booking({ kampanyalar })]);
+    expect(sponsors).toEqual([]);
+    expect(problems).toEqual(['Örnek: görsel dosyası yok: assets/sponsor/yok.jpg']);
+  });
+
   it('runs on both editions by default', () => {
     const { sponsors } = parse([booking()]);
     expect(sponsorFor({ isoDate: '2026-12-12', slot: 'sabah' }, sponsors)).toBeDefined();
