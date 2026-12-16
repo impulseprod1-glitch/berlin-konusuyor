@@ -16,6 +16,7 @@ tasarımda). O gün için kayıt yoksa bülten eskisi gibi çıkar.
 | `dil` | `tr` (varsayılan) ya da `de`: karedeki sabit yazıların dili (Almancada etiket "ANZEIGE"); `mesaj` da bu dilde yazılır |
 | `kampanya` | İsteğe bağlı; karede büyük bir teklif kartı: `vurgu` (zorunlu, en fazla 12 karakter, örn. `"5,90 €"` ya da `"%10"`), `ust` (kartın üstündeki kısa satır, örn. `"TÜRKİYE"`), `alt` (altındaki kısa satır), `kod` (indirim kodu, 3–20 büyük harf/rakam/tire), `renk` (kart rengi, `#RRGGBB`; yoksa bültenin vurgu rengi) |
 | `kampanyalar` | İsteğe bağlı; `kampanya` yerine **haftalık dönen** liste. Rezervasyonun 1. haftası (`baslangic`'tan itibaren 7 gün) ilk kampanyayı, 2. haftası ikincisini gösterir; liste bitince başa döner. Her kayıt `kampanya` ile aynı alanları alır, ayrıca o haftaya özel `mesaj` (yoksa genel `mesaj`). Fiyatlar sponsorun sitesindekiyle aynı olmalı. |
+| `gorsel`, `yer` | Kampanya alanları, isteğe bağlı. `gorsel`: bu klasördeki 1080×1920 bir fotoğraf (.jpg/.png/.webp); verilirse slayt fotoğraflı karta dönüşür (fotoğraf tam ekran, teklif beyaz kartta). `yer`: fotoğrafın çekildiği yer, fotoğrafın üstünde küçük yazılır (en çok 32 karakter). Dosya yoksa rezervasyon kullanılmaz ve kontrol bunu bildirir. Görseli değiştirmek için aynı adla yeni dosya koymak yeterli. |
 
 - Kampanyadaki fiyat ve indirim gerçek olmalı: sponsorun sitesindeki güncel
   fiyatla aynı ve tarih aralığı boyunca geçerli. `kod` yalnızca sponsorun
