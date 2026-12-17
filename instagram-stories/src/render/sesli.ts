@@ -1,0 +1,273 @@
+import { spawn } from 'node:child_process';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { config } from '../config.ts';
+import { turkishDate } from '../time.ts';
+import type { Icon } from '../weather.ts';
+import { fontFaceCss } from './fonts.ts';
+import { degrees, iconSvg } from './hava.ts';
+import { launchBrowser } from './render.ts';
+import { photoDataUri } from './templates.ts';
+
+/*
+ * Sesli sabah bülteni, drawn as one timed page: a full-screen photo per
+ * story with a slow Ken Burns move, a large headline, and the sentence being
+ * read as the only running text (karaoke: the word being read lights up).
+ * The page exposes window.render(t); Chrome takes every frame (as in
+ * motion.ts) and ffmpeg lays the voice and the ducked music under it.
+ *
+ * Variants (to be chosen by eye):
+ *   a  full-bleed photo, dark gradient at the bottom, headline low
+ *   b  photo on top, headline on paper below
+ *   c  photo, headline large in the middle, subtitle at the very bottom
+ */
+
+export type Variant = 'a' | 'b' | 'c';
+export const VARIANTS: Variant[] = ['a', 'b', 'c'];
+
+export interface SceneOpen {
+  kind: 'open';
+  start: number;
+  end: number;
+  /** Pool path of a morning photo; none → dark background. */
+  image?: string;
+  isoDate: string;
+  weather?: { lead: number; icon: Icon; condition: string };
+}
+export interface SceneStory {
+  kind: 'story';
+  start: number;
+  end: number;
+  image?: string;
+  title: string;
+  /** "Berlin · Ulaşım" */
+  label: string;
+  index: number;
+  total: number;
+  sources: string[];
+}
+export interface SceneClose {
+  kind: 'close';
+  start: number;
+  end: number;
+  /** A rendered sponsor slide (JPEG) shown instead of the brand card. */
+  jpeg?: Buffer;
+}
+export type Scene = SceneOpen | SceneStory | SceneClose;
+
+export interface Line {
+  start: number;
+  end: number;
+  words: { text: string; start: number; end: number }[];
+}
+
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const CSS = `
+:root{--accent:#D63F27;--paper:#F3EFE6;--ink:#141413;--ink-soft:#33312C}
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0c0c0e;font-family:Inter,sans-serif;color:#fff}
+.scene{position:absolute;inset:0;opacity:0;overflow:hidden}
+.photo{position:absolute;inset:-2%;background-size:cover;background-position:center;will-change:transform}
+.plain{position:absolute;inset:0;background:radial-gradient(120% 80% at 30% 20%,#2a2622 0%,#121110 60%,#0c0c0e 100%)}
+.grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,10,.55) 0%,rgba(8,8,10,0) 14%,rgba(8,8,10,0) 42%,rgba(8,8,10,.55) 60%,rgba(8,8,10,.92) 76%,rgba(8,8,10,.97) 100%)}
+.top{position:absolute;left:90px;right:90px;top:200px;display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:27px;letter-spacing:.16em;text-transform:uppercase;text-shadow:0 1px 14px rgba(0,0,0,.45)}
+.top .n{letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.credit{margin-top:26px;font-weight:500;font-size:24px;letter-spacing:.01em;color:rgba(255,255,255,.66)}
+.open .grad{background:linear-gradient(180deg,rgba(8,8,10,.55) 0%,rgba(8,8,10,.2) 18%,rgba(8,8,10,.35) 38%,rgba(8,8,10,.85) 58%,rgba(8,8,10,.96) 75%,rgba(8,8,10,.98) 100%)}
+.open .block{bottom:540px}
+.block{position:absolute;left:90px;right:90px}
+.label{display:inline-flex;align-items:center;gap:14px;margin-bottom:26px;font-weight:700;font-size:28px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.92)}
+.label i{width:44px;height:5px;background:var(--accent)}
+.title{font-family:Fraunces,serif;font-weight:650;font-size:96px;line-height:1.02;letter-spacing:-.025em;text-wrap:balance;font-variation-settings:'opsz' 96}
+.title .dot{color:var(--accent)}
+.cap{position:absolute;left:70px;right:70px;top:1440px;height:180px;display:flex;align-items:center;justify-content:center;text-align:center}
+.cap .line{position:absolute;max-width:940px;font-weight:650;font-size:50px;line-height:1.25;letter-spacing:-.005em;opacity:0;text-shadow:0 2px 16px rgba(0,0,0,.55)}
+.cap .w{color:rgba(255,255,255,.55);transition:none}
+.cap .w.on{color:#fff}
+.cap .w.now{color:#fff;background:var(--accent);border-radius:8px;box-shadow:0 0 0 6px var(--accent)}
+.cap.plainlines .w{color:#fff}
+/* opening card */
+.open .hello{font-family:Fraunces,serif;font-weight:650;font-size:150px;line-height:.94;letter-spacing:-.035em}
+.open .hello .dot{color:var(--accent)}
+.open .date{margin-top:40px;font-weight:600;font-size:36px;letter-spacing:.02em;color:rgba(255,255,255,.86)}
+.open .date b{color:var(--accent);font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-right:16px}
+.open .wx{display:flex;align-items:center;gap:30px;margin-top:70px}
+.open .temp{font-weight:800;font-size:200px;line-height:.85;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.open .temp .deg{font-weight:500;font-size:.5em;vertical-align:.75em;letter-spacing:0}
+.open .temp .minus{display:inline-block;width:.34em;height:.07em;margin:0 .06em .3em 0;vertical-align:middle;background:currentColor}
+.open .cond{font-weight:650;font-size:44px;color:rgba(255,255,255,.9)}
+/* closing card */
+.close{background:var(--paper);color:var(--ink)}
+.close .mark{position:absolute;left:90px;right:90px;top:640px}
+.close .bar{width:110px;height:10px;background:var(--accent);margin-bottom:56px}
+.close .name{font-family:Fraunces,serif;font-weight:650;font-size:132px;line-height:.96;letter-spacing:-.035em}
+.close .handle{margin-top:44px;font-weight:700;font-size:52px;letter-spacing:-.01em;color:var(--accent)}
+.close .next{margin-top:26px;font-weight:500;font-size:36px;color:var(--ink-soft)}
+.close .sponsor{position:absolute;inset:0;background-size:cover;background-position:center}
+.close .cap .line,.v-b .cap .line{text-shadow:none}
+.close .cap .w,.v-b .story .cap .w{color:rgba(20,20,19,.45)}
+.close .cap .w.on,.v-b .story .cap .w.on,.close .cap.plainlines .w,.v-b .story .cap.plainlines .w{color:var(--ink)}
+.close .cap .w.now,.v-b .story .cap .w.now{color:#fff}
+/* a: full photo, headline low */
+.v-a .story .block{bottom:540px}
+/* b: photo on top, paper below */
+.v-b .story .photo-wrap{position:absolute;left:0;right:0;top:0;height:1060px;overflow:hidden}
+.v-b .story .photo-wrap .grad{background:linear-gradient(180deg,rgba(8,8,10,.5) 0%,rgba(8,8,10,0) 22%,rgba(8,8,10,0) 80%,rgba(8,8,10,.18) 100%)}
+.v-b .story .paper{position:absolute;left:0;right:0;top:1060px;bottom:0;background:var(--paper)}
+.v-b .story .block{top:1130px;color:var(--ink)}
+.v-b .story .label,.v-b .story .credit{color:var(--ink-soft)}
+.v-b .story .title{font-size:84px}
+.v-b .story .cap{top:1470px}
+/* c: headline in the middle */
+.v-c .story .grad{background:linear-gradient(180deg,rgba(8,8,10,.6) 0%,rgba(8,8,10,.35) 30%,rgba(8,8,10,.55) 55%,rgba(8,8,10,.9) 78%,rgba(8,8,10,.97) 100%)}
+.v-c .story .block{top:700px;text-align:center}
+.v-c .story .label{justify-content:center}
+.v-c .story .title{font-size:112px}
+.v-c .story .cap{top:1470px}
+`;
+
+/* Ken Burns and cross-fades; words light up as they are read. Kept small: it runs once per frame. */
+const SCRIPT = `
+const cl=v=>Math.max(0,Math.min(1,v)),io=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,ex=p=>p>=1?1:1-Math.pow(2,-9*p);
+const X=+document.body.dataset.x;
+const scenes=[...document.querySelectorAll('.scene')];
+const lines=[...document.querySelectorAll('.cap .line')];
+window.render=(t)=>{
+ scenes.forEach((s,i)=>{
+  const a=+s.dataset.a,b=+s.dataset.b;
+  const vis=t<a?0:(i===0?1:io(cl((t-a)/X)));
+  s.style.opacity=t>b+X?0:vis;
+  s.style.zIndex=i;
+  const p=cl((t-a)/(b-a+X));
+  const ph=s.querySelector('.photo');
+  if(ph){const dir=i%2?1:-1;ph.style.transform='scale('+(1.04+0.07*p)+') translate('+(dir*1.6*p)+'%,'+(-1.2*p)+'%)';}
+  const bl=s.querySelector('.block');
+  if(bl){const q=ex(cl((t-a-0.15)/0.7));bl.style.opacity=q;bl.style.transform='translateY('+(28*(1-q))+'px)';}
+ });
+ for(const l of lines){
+  const a=+l.dataset.a,b=+l.dataset.b;
+  l.style.opacity=t<a-0.08||t>b+0.08?0:Math.min(cl((t-a+0.08)/0.12),cl((b+0.08-t)/0.12));
+  for(const w of l.children){const ws=+w.dataset.a,we=+w.dataset.b;w.className='w'+(t>=we?' on':t>=ws?' now':'');}
+ }
+};
+`;
+
+const tempHtml = (n: number) => `${n < 0 ? '<span class="minus"></span>' : ''}${Math.abs(Math.round(n))}<span class="deg">°</span>`;
+
+const photo = (image?: string) => (image ? `<div class="photo" style="background-image:url('${photoDataUri(image)}')"></div>` : '<div class="plain"></div>');
+
+function linesHtml(lines: Line[], karaoke: boolean): string {
+  return `<div class="cap${karaoke ? '' : ' plainlines'}">${lines
+    .map(
+      (l) =>
+        `<div class="line" data-a="${l.start.toFixed(3)}" data-b="${l.end.toFixed(3)}">${l.words
+          .map((w) => `<span class="w" data-a="${(karaoke ? w.start : -1).toFixed(3)}" data-b="${(karaoke ? w.end : -1).toFixed(3)}">${esc(w.text)}</span>`)
+          .join(' ')}</div>`,
+    )
+    .join('')}</div>`;
+}
+
+function sceneHtml(s: Scene, variant: Variant, lines: Line[], karaoke: boolean): string {
+  const own = lines.filter((l) => l.start >= s.start - 0.01 && l.start < s.end);
+  const caps = linesHtml(own, karaoke);
+  const times = `data-a="${s.start.toFixed(3)}" data-b="${s.end.toFixed(3)}"`;
+  if (s.kind === 'open') {
+    const { date, weekday } = turkishDate(s.isoDate);
+    const wx = s.weather
+      ? `<div class="wx"><span class="temp">${tempHtml(s.weather.lead)}</span>${iconSvg(s.weather.icon, 190)}</div><p class="cond">${esc(s.weather.condition)} · Berlin</p>`
+      : '';
+    return `<section class="scene open" ${times}>${photo(s.image)}<div class="grad"></div>
+      <header class="top"><span>${esc(config.brand.wordmark)}</span><span>Sabah</span></header>
+      <div class="block"><h1 class="hello">Günaydın<br>Berlin<span class="dot">.</span></h1>
+      <p class="date"><b>${esc(weekday)}</b>${esc(date)}</p>${wx}</div>${caps}</section>`;
+  }
+  if (s.kind === 'close') {
+    const body = s.jpeg
+      ? `<div class="sponsor" style="background-image:url('data:image/jpeg;base64,${s.jpeg.toString('base64')}')"></div>`
+      : `<div class="mark"><div class="bar"></div><p class="name">Berlin<br>Konuşuyor<span style="color:var(--accent)">.</span></p><p class="handle">${esc(config.brand.handle)}</p><p class="next">Akşam bülteni 19:30'da</p></div>`;
+    return `<section class="scene close" ${times}>${body}${caps}</section>`;
+  }
+  const head = `<header class="top"><span>${esc(config.brand.wordmark)}</span><span class="n">${String(s.index + 1).padStart(2, '0')} / ${String(s.total).padStart(2, '0')}</span></header>
+`;
+  const credit = `<p class="credit">Kaynak: ${esc(s.sources.join(' · '))} · Yapay zekâ destekli</p>`;
+  const block = `<div class="block"><p class="label"><i></i>${esc(s.label)}</p><h2 class="title">${esc(s.title)}</h2>${credit}</div>`;
+  if (variant === 'b') {
+    return `<section class="scene story" ${times}><div class="photo-wrap">${photo(s.image)}<div class="grad"></div>${head}</div><div class="paper"></div>${block}${caps}</section>`;
+  }
+  return `<section class="scene story" ${times}>${photo(s.image)}<div class="grad"></div>${head}${block}${caps}</section>`;
+}
+
+export function videoPage(o: { variant: Variant; scenes: Scene[]; lines: Line[]; karaoke: boolean; crossfade?: number }): string {
+  const x = o.crossfade ?? config.narration.crossfadeSeconds;
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${CSS}</style></head><body class="v-${o.variant}" data-x="${x}">${o.scenes
+    .map((s) => sceneHtml(s, o.variant, o.lines, o.karaoke))
+    .join('')}<script>${SCRIPT}</script></body></html>`;
+}
+
+/** Every frame of the page → silent H.264. */
+export async function renderPage(html: string, seconds: number, out: string, fps = config.narration.fps): Promise<void> {
+  const browser = await launchBrowser();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+    await page.setContent(html, { waitUntil: 'load' });
+    await page.evaluate('document.fonts.ready');
+    const ff = spawn(
+      'ffmpeg',
+      ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', String(fps), out],
+      { stdio: ['pipe', 'ignore', 'pipe'] },
+    );
+    let err = '';
+    ff.stderr.on('data', (d: Buffer) => (err += d.toString()));
+    const done = new Promise<void>((resolve, reject) => {
+      ff.on('error', reject);
+      ff.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`ffmpeg exited ${code}: ${err.slice(-300)}`))));
+    });
+    const frames = Math.round(fps * seconds);
+    for (let f = 0; f < frames; f++) {
+      await page.evaluate(`window.render(${f / fps})`);
+      const jpeg = await page.screenshot({ type: 'jpeg', quality: 90 });
+      if (!ff.stdin.write(jpeg)) await new Promise((r) => ff.stdin.once('drain', r));
+    }
+    ff.stdin.end();
+    await done;
+  } finally {
+    await browser.close();
+  }
+}
+
+/** Voice from `lead` seconds, music ducked under it, the mix at −16 LUFS. */
+export function mixArgs(o: { video: string; voice: string; lead: number; track: string | null; total: number; out: string; musicVolume?: number }): string[] {
+  const ms = Math.round(o.lead * 1000);
+  const f = [`[1:a]aresample=44100,aformat=channel_layouts=stereo,adelay=${ms}|${ms},apad[voice]`];
+  if (o.track) {
+    f.push('[voice]asplit=2[vmix][vkey]');
+    f.push(
+      `[2:a]aresample=44100,aformat=channel_layouts=stereo,volume=${o.musicVolume ?? config.narration.musicVolume},afade=t=in:st=0:d=0.8,afade=t=out:st=${Math.max(0, o.total - 1.5).toFixed(3)}:d=1.5[music]`,
+    );
+    f.push('[music][vkey]sidechaincompress=threshold=0.03:ratio=8:attack=15:release=450[bed]');
+    f.push('[bed][vmix]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-16:TP=-1.5:LRA=11[aout]');
+  } else f.push('[voice]loudnorm=I=-16:TP=-1.5:LRA=11[aout]');
+  return [
+    '-y', '-loglevel', 'error',
+    '-i', o.video, '-i', o.voice,
+    ...(o.track ? ['-stream_loop', '-1', '-i', o.track] : []),
+    '-filter_complex', f.join(';'),
+    '-map', '0:v', '-map', '[aout]',
+    '-t', o.total.toFixed(3),
+    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '44100', '-ac', '2',
+    '-movflags', '+faststart', o.out,
+  ];
+}
+
+export async function tmpDir<T>(fn: (dir: string) => Promise<T>): Promise<T> {
+  const dir = await mkdtemp(join(tmpdir(), 'story-sesli-'));
+  try {
+    return await fn(dir);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+export { readFile };

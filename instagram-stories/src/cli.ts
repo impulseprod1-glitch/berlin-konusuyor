@@ -9,7 +9,9 @@ import { loadPool, pickImages } from './images.ts';
 import { renderSlides } from './render/render.ts';
 import { editionSlides } from './render/templates.ts';
 import { SAMPLE_STORIES, SAMPLE_WEATHER } from './sample.ts';
-import { forVideo, morningScript, narrateMorning, scriptText } from './sabah.ts';
+import { forVideo, morningScript, narrateMorning, scriptText, splitSentences } from './sabah.ts';
+import { motionSections, renderMotion } from './sesli.ts';
+import { VARIANTS, type Variant } from './render/sesli.ts';
 import { fakeVoice, voices as ttsVoices, wordCount } from './tts/index.ts';
 import * as storage from './storage.ts';
 import { sendAudioFile, sendMessage, sendVideoFile } from './telegram.ts';
@@ -307,6 +309,31 @@ async function main(): Promise<void> {
       writeFileSync('out/sabah-sesli.mp4', out.mp4);
       writeFileSync('out/sabah-sesli.txt', `${out.script.join('\n')}\n\n${out.captions.map((c) => `${c.start.toFixed(2)}–${c.end.toFixed(2)}  ${c.text}`).join('\n')}\n`);
       console.log(`out/sabah-sesli.mp4  ${out.seconds.toFixed(1)} s · ${out.words} words · ${out.provider} (${out.voice})${out.dropped ? ` · ${out.dropped} stories left out` : ''}`);
+      return;
+    }
+
+    case 'sesli-varyant': {
+      // Look samples for the motion video: about 15 s each (opening, one story, closing), silent stand-in voice with estimated word times.
+      const which = option('--variant') ?? 'all';
+      const variants = (which === 'all' ? VARIANTS : [which]) as Variant[];
+      const pool = loadPool();
+      const n = Number(option('--stories') ?? 1);
+      const picked = pickImages(SAMPLE_STORIES, pool, [], isoDate);
+      const stories = SAMPLE_STORIES.slice(0, n).map((st, i) => ({
+        ...(picked[i] ? { ...st, image: picked[i] } : st),
+        // Two sentences keep the sample near 15 s.
+        ...(n === 1 && st.narration ? { narration: splitSentences(st.narration).slice(1, 3).join(' ') } : {}),
+      }));
+      const weather = { ...SAMPLE_WEATHER, isoDate };
+      const sections = motionSections({ stories, isoDate, weather });
+      const speech = await fakeVoice({ timed: true }).synthesize(scriptText(sections));
+      mkdirSync('out', { recursive: true });
+      for (const variant of variants) {
+        const started = Date.now();
+        const out = await renderMotion({ variant, sections, speech, stories, isoDate, weather });
+        writeFileSync(`out/varyant-${variant}.mp4`, out.mp4);
+        console.log(`out/varyant-${variant}.mp4  ${out.seconds.toFixed(1)} s  (render ${((Date.now() - started) / 1000).toFixed(0)} s)`);
+      }
       return;
     }
 

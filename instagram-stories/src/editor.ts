@@ -29,6 +29,8 @@ export interface Story {
   figure?: { value: string; label: string };
   /** Spoken version for the narrated edition; numbers checked against the sources. */
   narration?: string;
+  /** Short on-screen headline for the narrated video (at most 8 words). */
+  title?: string;
 }
 
 const wordsIn = (t: string) => t.trim().split(/\s+/).filter(Boolean).length;

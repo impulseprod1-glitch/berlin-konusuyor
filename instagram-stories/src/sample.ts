@@ -12,6 +12,7 @@ export const SAMPLE_STORIES: Story[] = [
     kicker: 'Ulaşım',
     topic: 'ulasim',
     headline: 'Ring hattında hafta sonu bakım: S-Bahn seferleri kısmen duruyor',
+    title: 'Ring hattında hafta sonu S-Bahn yok',
     narration: 'Hafta sonu yola çıkacaklar dikkat: Ring hattında bakım çalışması var. Cumartesi ve pazar trenler hattın bir bölümünde çalışmayacak. Yerine otobüs seferleri planlanıyor, çıkmadan önce BVG uygulamasına bakmakta fayda var.',
     summary:
       'Örnek metin: Cumartesi ve pazar günleri Ring hattının bir bölümünde trenler çalışmayacak. Yolcular için yedek otobüs seferleri planlanıyor; sefer bilgisi için BVG uygulamasını kontrol edin.',
@@ -23,6 +24,7 @@ export const SAMPLE_STORIES: Story[] = [
     kicker: 'Kira',
     topic: 'konut-kira',
     headline: 'Kira artışlarına yeni sınır tartışılıyor',
+    title: 'Kira freni uzayabilir',
     narration: 'Kiracılar için önemli bir gelişme: kira freninin süresi uzayabilir. Federal hükümet düzenlemeyi şu sıralar görüşüyor. Karar Berlin’de milyonlarca kiracıyı doğrudan ilgilendiriyor.',
     summary:
       'Örnek metin: Federal hükümet, büyük şehirlerde kira freninin (Mietpreisbremse) süresini uzatmayı görüşüyor. Düzenleme Berlin’de kiracı olarak yaşayan milyonlarca kişiyi doğrudan ilgilendiriyor.',
@@ -34,6 +36,7 @@ export const SAMPLE_STORIES: Story[] = [
     kicker: 'Vatandaşlık',
     topic: 'goc-oturum',
     headline: 'Vatandaşlık başvurularında bekleme süreleri uzuyor',
+    title: 'Vatandaşlıkta bekleme uzuyor',
     narration: 'Bir de vatandaşlık başvurusu yapanlara haber var: bekleme süreleri uzuyor. Pek çok eyalette başvurunun sonuçlanması bir yılı aşıyor. Belgelerinizi eksiksiz vermek süreci hızlandırabilir.',
     summary: 'Örnek metin: Pek çok eyalette başvuruların sonuçlanması bir yılı aşıyor.',
     figure: { value: '14 ay', label: 'ortalama bekleme süresi (örnek)' },

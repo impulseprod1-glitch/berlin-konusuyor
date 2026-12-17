@@ -165,10 +165,20 @@ export function chunkWords(tokens: string[], maxWords: number): [number, string[
   return out;
 }
 
+export interface CaptionWord {
+  text: string;
+  start: number;
+  end: number;
+}
+
 export interface Caption {
   /** Section it belongs to, which decides where on the slide it sits. */
   section: number;
   text: string;
+  /** Word by word, for the karaoke highlight; estimated when the voice gave no timings. */
+  words: CaptionWord[];
+  /** True when `words` come from the voice, not from an estimate. */
+  timed: boolean;
   start: number;
   end: number;
 }
@@ -184,15 +194,25 @@ export function captions(sentences: Sentence[], maxWords: number = config.sabah.
       const text = chunk.join(' ');
       let start: number;
       let end: number;
+      let words: CaptionWord[];
       if (s.words && s.words.length === tokens.length) {
         start = s.words[from]!.start;
         end = s.words[from + chunk.length - 1]!.end;
+        words = chunk.map((w, k) => ({ text: w, start: s.words![from + k]!.start, end: s.words![from + k]!.end }));
       } else {
         start = s.start + ((s.end - s.start) * charAt) / chars;
+        const lineFrom = charAt;
         charAt += text.length + 1;
         end = s.start + ((s.end - s.start) * Math.min(charAt, chars)) / chars;
+        // Estimated word times inside the line, by length.
+        let at = lineFrom;
+        words = chunk.map((w) => {
+          const ws = s.start + ((s.end - s.start) * at) / chars;
+          at += w.length + 1;
+          return { text: w, start: ws, end: s.start + ((s.end - s.start) * Math.min(at, chars)) / chars };
+        });
       }
-      out.push({ section: s.section, text, start, end });
+      out.push({ section: s.section, text, start, end, words, timed: Boolean(s.words) });
     }
   }
   // No flicker between lines: a line stays until the next one starts if the gap is short.
