@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import { config } from '../src/config.ts';
-import { audioOffsets, ffmpegAvailable, ffmpegArgs, pickTrack, slideDurations, toVideos } from '../src/music.ts';
+import { audioOffsets, ffmpegAvailable, ffmpegArgs, pickNarrationTrack, pickTrack, slideDurations, toVideos } from '../src/music.ts';
 
 const run = promisify(execFile);
 
@@ -76,4 +76,16 @@ describe('toVideos', async () => {
       await rm(dir, { recursive: true, force: true });
     }
   }, 60_000);
+});
+
+describe('narration track', () => {
+  it('uses anlatim.* under the narrated edition, the edition track otherwise', () => {
+    expect(pickNarrationTrack(['anlatim.mp3', 'marka.mp3', 'sabah.mp3'], 'sabah')).toBe('anlatim.mp3');
+    expect(pickNarrationTrack(['marka.mp3', 'sabah.mp3'], 'sabah')).toBe('sabah.mp3');
+  });
+
+  it('never picks anlatim.* as the fallback for card or animated editions', () => {
+    expect(pickTrack(['anlatim.mp3', 'marka.mp3'], 'ogle')).toBe('marka.mp3');
+    expect(pickTrack(['anlatim.mp3'], 'aksam')).toBeNull();
+  });
 });

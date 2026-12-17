@@ -132,6 +132,40 @@ export const config = {
     minItems: 2,
   },
 
+  /**
+   * "60 saniyede gündem": the morning and evening editions as one narrated
+   * video (Gemini TTS over the slides, music ducked under the voice). Needs
+   * GEMINI_API_KEY; without it, or if anything fails, the card stories go out.
+   */
+  /**
+   * Weather slide after the cover (DWD data via Bright Sky, no key): today in
+   * the morning, tomorrow in the evening. `alerts`: separate warning stories
+   * for DWD level 3+ (severe, extreme), checked every two hours.
+   */
+  weather: {
+    lat: 52.52,
+    lon: 13.405,
+    slots: { sabah: 'bugün', aksam: 'yarın' } as Record<string, 'bugün' | 'yarın'>,
+    alerts: { minLevel: 3, vetoMinutes: 15 },
+  },
+
+  narration: {
+    slots: ['sabah', 'aksam'] as readonly string[],
+    model: 'gemini-3.8-flash-tts',
+    /** Try others with `tsx src/cli.ts voices` (samples go to Telegram). */
+    voice: 'Charon',
+    style: 'Deneyimli bir Türk haber spikeri: sıcak, güven veren, net diksiyon; canlı ama abartısız bir tempo.',
+    /** Instagram cuts story videos at 60 s. */
+    maxSeconds: 58,
+    /** Silence after each slide's voice before the cut. */
+    tailSeconds: 0.6,
+    /** Cross-fade between slides. */
+    crossfadeSeconds: 0.5,
+    fps: 30,
+    /** Music level under the voice (before ducking). A calmer `anlatim.mp3` in assets/muzik/ wins. */
+    musicVolume: 0.22,
+  },
+
   /** Story images are deleted from Firebase Storage after this many days. */
   retentionDays: 14,
 

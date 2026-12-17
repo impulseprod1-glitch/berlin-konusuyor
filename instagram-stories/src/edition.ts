@@ -5,18 +5,21 @@ import { loadPool, pickImages, RECENT_LIMIT } from './images.ts';
 import { ContainerError, GraphError, publishStory } from './instagram.ts';
 import { guideFor, loadGuides, nextGuide } from './amt.ts';
 import { ffmpegAvailable, findTrack, videosIfMusic, type StoryVideo } from './music.ts';
+import { narrate, type Look } from './narration.ts';
 import { toBubbles, writeBubbles } from './ogle.ts';
 import { amtScenes } from './render/amt-rehberi.ts';
 import { renderAnimated, type MotionScene } from './render/motion.ts';
 import { ogleScene } from './render/ogle-arasi.ts';
 import { renderSlides, type RenderedSlide } from './render/render.ts';
 import { editionSlides } from './render/templates.ts';
+import { weatherHtml } from './render/hava.ts';
+import { fetchWeather, weatherSpeech, type Weather } from './weather.ts';
 import * as storage from './storage.ts';
 import * as telegram from './telegram.ts';
 import { commandsBetween } from './commands.ts';
 import { loadSponsors, sponsorFor, type Sponsor } from './sponsor.ts';
 import { editionKey, isAnimated, previousEdition, publishAt, timeLabel, type Edition } from './schedule.ts';
-import { sleep, turkishDate } from './time.ts';
+import { addDays, localParts, sleep, turkishDate } from './time.ts';
 import { isWeeklyRecap, storiesAsItems, weekStories } from './week.ts';
 
 /*
@@ -47,6 +50,46 @@ export interface Manifest {
   sponsor?: Sponsor;
   /** Set when the lunch slot carried an Amt Rehberi guide instead of news (guide number). */
   amt?: number;
+  /**
+   * "60 saniyede gündem": one narrated video that goes out instead of the
+   * cards. The cards above stay as fallback if Instagram rejects the video.
+   */
+  narration?: NarrationInfo;
+  /** DWD forecast behind the weather slide, kept so a re-render shows the same numbers. */
+  weather?: Weather;
+}
+
+export interface NarrationInfo {
+  videoUrl: string;
+  seconds: number;
+  voice: string;
+  script: string[];
+  /** Stories left out of the video to stay under 60 s (they are still in `stories`). */
+  dropped: number;
+}
+
+const escapeHtml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Morning and evening editions, when a Gemini key is there. */
+export function wantsNarration(edition: Edition, env = process.env): boolean {
+  return config.narration.slots.includes(edition.slot) && !isAnimated(edition.slot) && Boolean(env.GEMINI_API_KEY);
+}
+
+const lookOf = (edition: Edition): Look => (isWeeklyRecap(edition) ? 'hafta' : edition.slot === 'aksam' ? 'aksam' : 'sabah');
+
+/** Narrated video, uploaded. Never throws: a failure leaves the card edition and says why. */
+async function narrated(key: string, edition: Edition, rendered: RenderedSlide[], stories: Story[], sponsor?: Sponsor, weather?: Weather): Promise<{ info?: NarrationInfo; mp4?: Buffer; issue?: string }> {
+  if (!wantsNarration(edition)) return {};
+  try {
+    if (!(await ffmpegAvailable())) throw new Error('ffmpeg bulunamadı');
+    const out = await narrate({ rendered, stories, look: lookOf(edition), isoDate: edition.isoDate, slot: edition.slot, sponsor, ...(weather ? { weather: weatherSpeech(weather) } : {}) });
+    const videoUrl = await storage.uploadVideo(key, 'gundem', out.mp4);
+    console.log(`Narrated: ${out.seconds.toFixed(1)} s, voice ${out.voice}${out.dropped ? `, ${out.dropped} stories left out` : ''}`);
+    return { info: { videoUrl, seconds: Math.round(out.seconds * 10) / 10, voice: out.voice, script: out.script, dropped: out.dropped }, mp4: out.mp4 };
+  } catch (err) {
+    console.warn(`Narration skipped: ${(err as Error).message}`);
+    return { issue: (err as Error).message.slice(0, 200) };
+  }
 }
 
 export interface Production {
@@ -62,6 +105,7 @@ export interface Production {
   videos?: StoryVideo[];
   track?: string;
   amt?: { no: number; konu: string };
+  weather?: Weather;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -85,10 +129,31 @@ const WEEKLY = {
     'Haftanın özeti (pazar akşamı): bu hafta yayınladığımız haberlerden okurun hayatını en çok etkileyen gelişmeleri seç. Aynı konudaki haberleri tek haberde birleştir; özet, konunun hafta boyunca nereye vardığını anlatsın.',
 };
 
-const slides = (stories: Story[], edition: Edition, coverImage?: string, sponsor?: Sponsor) => {
+const slides = (stories: Story[], edition: Edition, coverImage?: string, sponsor?: Sponsor, weather?: Weather) => {
   const look = isWeeklyRecap(edition) ? WEEKLY : config.editions[edition.slot];
-  return editionSlides(stories, edition.isoDate, look.label, coverImage, look.title, sponsor);
+  const hava = weather ? weatherHtml(weather, timeLabel(edition)) : undefined;
+  return editionSlides(stories, edition.isoDate, look.label, coverImage, look.title, sponsor, hava);
 };
+
+/** Today's weather in the morning, tomorrow's in the evening. Never throws: no data, no slide. */
+async function editionWeather(edition: Edition): Promise<Weather | undefined> {
+  const when = config.weather.slots[edition.slot];
+  if (!when) return undefined;
+  const at = publishAt(edition);
+  try {
+    const weather = await fetchWeather({
+      isoDate: when === 'bugün' ? edition.isoDate : addDays(edition.isoDate, 1),
+      when,
+      from: at,
+      ...(when === 'bugün' ? { leadHour: localParts(at).hour } : {}),
+    });
+    console.log(`Weather: ${weather.condition}, ${weather.low}…${weather.high} °C, ${weather.alerts.length} warnings`);
+    return weather;
+  } catch (err) {
+    console.warn(`Weather slide skipped: ${(err as Error).message}`);
+    return undefined;
+  }
+}
 
 /** Sunday evening: the week's published stories instead of fresh feeds; feeds if the week cannot be read. */
 async function editionInput(edition: Edition, now: Date, maxAgeHours: number): Promise<{ items: NewsItem[]; failed: string[]; brief: string; weekly: boolean }> {
@@ -202,8 +267,9 @@ export async function produce(edition: Edition, now: Date): Promise<Production> 
   const sponsor = sponsorFor(edition, bookings.sponsors);
   if (sponsor) console.log(`Sponsor: ${sponsor.marka}`);
 
-  const rendered = await renderSlides(slides(stories, edition, coverImage, sponsor));
-  return { stories, rendered, failedFeeds: failed, recentImages, coverImage, sponsor, sponsorProblems: bookings.problems };
+  const weather = await editionWeather(edition);
+  const rendered = await renderSlides(slides(stories, edition, coverImage, sponsor, weather));
+  return { stories, rendered, failedFeeds: failed, recentImages, coverImage, sponsor, sponsorProblems: bookings.problems, ...(weather ? { weather } : {}) };
 }
 
 async function uploadAll(key: string, rendered: RenderedSlide[]): Promise<string[]> {
@@ -241,8 +307,9 @@ async function uploadEdition(key: string, slot: string, rendered: RenderedSlide[
 
 export async function prepareEdition(edition: Edition, now: Date): Promise<Manifest> {
   const key = editionKey(edition);
-  const { stories, rendered, failedFeeds, recentImages, coverImage, sponsor, sponsorProblems, videos, track, amt } = await produce(edition, now);
+  const { stories, rendered, failedFeeds, recentImages, coverImage, sponsor, sponsorProblems, videos, track, amt, weather } = await produce(edition, now);
   const { musicIssue, ...uploaded } = await uploadEdition(key, edition.slot, rendered, videos ? { videos, track } : undefined);
+  const voice = videos ? {} : await narrated(key, edition, rendered, stories, sponsor, weather);
   const manifest: Manifest = {
     isoDate: edition.isoDate,
     preparedAt: new Date().toISOString(),
@@ -253,8 +320,15 @@ export async function prepareEdition(edition: Edition, now: Date): Promise<Manif
     coverImage,
     ...(sponsor ? { sponsor } : {}),
     ...(amt ? { amt: amt.no } : {}),
+    ...(voice.info ? { narration: voice.info } : {}),
+    ...(weather ? { weather } : {}),
   };
   await storage.saveJson(key, 'manifest', manifest);
+  if (voice.mp4 && voice.info) {
+    await telegram
+      .sendVideoFile(voice.mp4, 'gundem.mp4', `🎙️ 60 saniyede gündem · ${voice.info.seconds} sn · ses: ${voice.info.voice}`)
+      .catch((err: Error) => console.warn(`Telegram video preview failed: ${err.message}`));
+  }
 
   const { date, weekday } = turkishDate(edition.isoDate);
   await telegram.sendAlbum(manifest.imageUrls);
@@ -267,11 +341,19 @@ export async function prepareEdition(edition: Edition, now: Date): Promise<Manif
       warnings: [
         ...rendered.filter((r) => r.overflow.length > 0).map((r) => `${r.name}: metin kutuya sığmadı`),
         ...(musicIssue ? [`Müzik eklenemedi, resim olarak yayınlanacak: ${musicIssue}`] : []),
+        ...(voice.issue ? [`Sesli bülten üretilemedi, kart story'ler yayınlanacak: ${voice.issue}`] : []),
         ...sponsorProblems.map((p) => (isAnimated(edition.slot) ? `Amt Rehberi: ${p}` : `Sponsor: ${p}`)),
       ],
     }) +
       (videos ? `\n\n🎬 Animasyonlu video story (${rendered.length} sahne); albümde son kareler var.` : '') +
-      (manifest.music ? `\n\n🎵 Müzik: ${manifest.music} (story'ler sesli video olarak yayınlanacak)` : '') +
+      (manifest.narration
+        ? `\n\n🎙️ <b>Sesli bülten</b> (${manifest.narration.seconds} sn): kartların yerine bu tek video yayınlanacak.` +
+          (manifest.narration.dropped ? ` Süre için son ${manifest.narration.dropped} haber videoya girmedi.` : '') +
+          `\nOkunan metin:\n${manifest.narration.script.map((l) => `• ${escapeHtml(l)}`).join('\n')}`
+        : manifest.music
+          ? `\n\n🎵 Müzik: ${manifest.music} (story'ler sesli video olarak yayınlanacak)`
+          : '') +
+      (weather ? `\n\n🌤️ Hava karesi kapaktan sonra: ${escapeHtml(weather.condition)}, ${weather.low}…${weather.high} °C${weather.alerts[0] ? ` · ⚠️ ${escapeHtml(weather.alerts[0].title)}` : ''} (DWD)` : '') +
       (sponsor ? `\n\n📢 Sponsor: ${sponsor.marka} (reklam karesi en sonda)` : ''),
   );
   console.log(`Prepared ${stories.length} stories for ${key}`);
@@ -333,6 +415,7 @@ export async function publishEdition(edition: Edition, opts: { immediate: boolea
   }
 
   let { imageUrls, videoUrls } = manifest;
+  let narration = manifest.narration;
   if (decision.removed.length > 0) {
     // Removing a story changes the cover list and every "02 / 05" counter.
     const kept = manifest.stories.filter((_, i) => !decision.removed.includes(i + 1));
@@ -340,10 +423,19 @@ export async function publishEdition(edition: Edition, opts: { immediate: boolea
       const { rendered, ...own } = await animate(ogleScenes(kept, edition), edition.slot);
       ({ imageUrls, videoUrls } = await uploadEdition(key, edition.slot, rendered, own));
     } else {
-      const rendered = await renderSlides(slides(kept, edition, manifest.coverImage, manifest.sponsor));
+      const rendered = await renderSlides(slides(kept, edition, manifest.coverImage, manifest.sponsor, manifest.weather));
       ({ imageUrls, videoUrls } = await uploadEdition(key, edition.slot, rendered));
+      // The narration names the removed story too: read it again without it.
+      if (narration) narration = (await narrated(key, edition, rendered, kept, manifest.sponsor, manifest.weather)).info;
     }
     console.log(`Re-rendered without stories ${decision.removed.join(', ')}`);
+  }
+
+  if (narration && (await publishNarrated(key, narration))) {
+    await storage.saveJson(key, 'state-done', { status: 'published', count: 1, narrated: true, at: new Date().toISOString() });
+    await telegram.sendMessage(`✅ ${label} yayında: ${narration.seconds} saniyelik sesli bülten.`);
+    await cleanup();
+    return;
   }
 
   console.log(videoUrls ? `Publishing ${videoUrls.length} video stories with ${manifest.music ?? 'music'}` : 'Publishing image stories (no music)');
@@ -368,12 +460,39 @@ export async function publishEdition(edition: Edition, opts: { immediate: boolea
       ? manifest.amt
         ? `✅ Amt Rehberi ${manifest.amt} yayında: ${imageUrls.length} animasyonlu story.\n📌 Kalıcı rehber: Instagram'da story'leri açıp <b>Öne çıkanlar → Amt Rehberi</b>'ne ekle (API bunu yapamıyor).`
         : `✅ ${label} yayında: ${imageUrls.length} animasyonlu story.`
-      : `✅ ${label} yayında: ${imageUrls.length} story (kapak + ${imageUrls.length - 1 - (manifest.sponsor ? 1 : 0)} haber${manifest.sponsor ? ' + sponsor' : ''}).`,
+      : `✅ ${label} yayında: ${imageUrls.length} story (kapak${manifest.weather ? ' + hava' : ''} + ${imageUrls.length - 1 - (manifest.sponsor ? 1 : 0) - (manifest.weather ? 1 : 0)} haber${manifest.sponsor ? ' + sponsor' : ''}).`,
   );
 
+  await cleanup();
+}
+
+async function cleanup(): Promise<void> {
   const deleted = await storage.deleteOlderThan(config.retentionDays, new Date()).catch((err: Error) => {
     console.warn(`Cleanup failed: ${err.message}`);
     return 0;
   });
   if (deleted > 0) console.log(`Deleted ${deleted} old story files`);
+}
+
+/**
+ * The narrated video as the edition's only story. false = Instagram rejected
+ * it before anything went live, so the cards go out instead.
+ */
+async function publishNarrated(key: string, narration: NarrationInfo): Promise<boolean> {
+  const marker = 'state-published-gundem';
+  if (await storage.exists(key, marker)) return true;
+  try {
+    const mediaId = await publishStory({ video: narration.videoUrl });
+    await storage.saveJson(key, marker, { mediaId, as: 'narrated video', at: new Date().toISOString() });
+    console.log(`Published narrated edition: ${mediaId}`);
+    return true;
+  } catch (err) {
+    if (err instanceof GraphError && err.isAuth) {
+      throw new Error(`Instagram token geçersiz veya süresi dolmuş (README → Token). Detay: ${err.message}`);
+    }
+    if (!(err instanceof ContainerError)) throw err;
+    console.warn(`Narrated video rejected (${err.message}) – publishing the cards instead`);
+    await telegram.sendMessage(`⚠️ Sesli bülten Instagram'a yüklenemedi (${escapeHtml(err.message.slice(0, 150))}); kart story'ler yayınlanıyor.`).catch(() => {});
+    return false;
+  }
 }

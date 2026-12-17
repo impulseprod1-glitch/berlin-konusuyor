@@ -26,12 +26,23 @@ const AUDIO = /\.(mp3|m4a|aac|wav|ogg|flac)$/i;
  */
 export function pickTrack(files: string[], slot: string): string | null {
   const audio = files.filter((f) => AUDIO.test(f)).sort();
-  return audio.find((f) => f.toLowerCase().startsWith(`${slot.toLowerCase()}.`)) ?? audio[0] ?? null;
+  const own = audio.find((f) => f.toLowerCase().startsWith(`${slot.toLowerCase()}.`));
+  // anlatim.* is the bed under the narrated edition, never a fallback for the others.
+  return own ?? audio.find((f) => !f.toLowerCase().startsWith(`${NARRATION_TRACK}.`)) ?? null;
 }
 
-export async function findTrack(slot: string, dir = MUSIC_DIR): Promise<string | null> {
+/** File name (without extension) of the optional track under the narrated edition. */
+export const NARRATION_TRACK = 'anlatim';
+
+/** `anlatim.*` if there is one, else the edition's own track. */
+export function pickNarrationTrack(files: string[], slot: string): string | null {
+  const audio = files.filter((f) => AUDIO.test(f)).sort();
+  return audio.find((f) => f.toLowerCase().startsWith(`${NARRATION_TRACK}.`)) ?? pickTrack(files, slot);
+}
+
+export async function findTrack(slot: string, dir = MUSIC_DIR, pick = pickTrack): Promise<string | null> {
   const files = await readdir(dir).catch(() => [] as string[]);
-  const file = pickTrack(files, slot);
+  const file = pick(files, slot);
   return file ? join(dir, file) : null;
 }
 

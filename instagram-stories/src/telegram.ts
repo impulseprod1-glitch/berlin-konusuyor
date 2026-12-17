@@ -13,7 +13,9 @@ import type { Story } from './editor.ts';
 export type Veto = ({ type: 'cancel' } | { type: 'remove'; stories: number[] } | { type: 'reset' }) & { scope?: 'events' };
 /** "/ekle <url> [not]": a link for next week's events selection. */
 export type AddLink = { type: 'add'; url: string; note?: string };
-export type Command = Veto | AddLink;
+/** "/uyari_iptal": stops a weather warning story, never an edition. */
+export type AlertCancel = { type: 'alert-cancel' };
+export type Command = Veto | AddLink | AlertCancel;
 
 export interface Decision {
   cancelled: boolean;
@@ -95,6 +97,27 @@ export async function sendPhotoFile(jpeg: Buffer, filename: string): Promise<voi
   if (!json.ok) throw new Error(`Telegram sendPhoto failed: ${json.description ?? `HTTP ${res.status}`}`);
 }
 
+/** Uploads a video (the narrated edition) so the editor can watch and listen before it goes out. */
+export async function sendVideoFile(mp4: Buffer, filename: string, caption?: string): Promise<void> {
+  await upload('sendVideo', 'video', new Blob([new Uint8Array(mp4)], { type: 'video/mp4' }), filename, { supports_streaming: 'true', ...(caption ? { caption } : {}) });
+}
+
+/** Uploads a voice sample as an audio file. */
+export async function sendAudioFile(audio: Buffer, filename: string, caption?: string): Promise<void> {
+  await upload('sendAudio', 'audio', new Blob([new Uint8Array(audio)], { type: 'audio/wav' }), filename, caption ? { caption } : {});
+}
+
+async function upload(method: string, field: string, file: Blob, filename: string, extra: Record<string, string>): Promise<void> {
+  const form = new FormData();
+  form.append('chat_id', String(env('TELEGRAM_CHAT_ID')));
+  for (const [k, v] of Object.entries(extra)) form.append(k, v);
+  form.append(field, file, filename);
+  const res = await fetch(`https://api.telegram.org/bot${env('TELEGRAM_BOT_TOKEN')}/${method}`, { method: 'POST', body: form });
+  const json = (await res.json().catch(() => ({}))) as { ok?: boolean; description?: string };
+  // The URL holds the bot token, so it is never part of an error message.
+  if (!json.ok) throw new Error(`Telegram ${method} failed: ${json.description ?? `HTTP ${res.status}`}`);
+}
+
 export async function sendAlbum(imageUrls: string[]): Promise<void> {
   // Telegram groups at most ten media per album.
   for (let i = 0; i < imageUrls.length; i += 10) {
@@ -148,6 +171,8 @@ export function parseCommand(text: string): Command | null {
     .replace(/@\w+/, '')
     .trim();
   const [first, ...words] = normalized.split(/[\s,]+/);
+  // Weather warning stories have their own stop word, so it never stops an edition.
+  if (first === 'uyari_iptal' || first === 'uyariiptal' || (first === 'uyari' && words[0] === 'iptal')) return { type: 'alert-cancel' };
   const events = first === 'etkinlik';
   const [word, ...rest] = events ? words : [first, ...words];
   const scoped = <T extends Veto>(c: T): T => (events ? { ...c, scope: 'events' } : c);
@@ -165,12 +190,12 @@ export function applyCommands(commands: Command[], storyCount: number, scope?: '
   let cancelled = false;
   const removed = new Set<number>();
   for (const cmd of commands) {
-    if (cmd.type === 'add' || cmd.scope !== scope) continue;
+    if (cmd.type === 'add' || cmd.type === 'alert-cancel' || cmd.scope !== scope) continue;
     if (cmd.type === 'cancel') cancelled = true;
     else if (cmd.type === 'reset') {
       cancelled = false;
       removed.clear();
-    } else cmd.stories.filter((n) => n <= storyCount).forEach((n) => removed.add(n));
+    } else if (cmd.type === 'remove') cmd.stories.filter((n) => n <= storyCount).forEach((n) => removed.add(n));
   }
   if (removed.size >= storyCount) cancelled = true;
   return { cancelled, removed: [...removed].sort((a, b) => a - b) };
@@ -182,8 +207,8 @@ export interface TimedCommand {
   command: Command;
 }
 
-/** Every command waiting in the editor's chat; acknowledged, so Telegram hands each out only once. */
-export async function fetchCommands(): Promise<TimedCommand[]> {
+/** Every command waiting in the editor's chat; acknowledged unless `ack: false`, so Telegram hands each out only once. */
+export async function fetchCommands(opts: { ack?: boolean } = {}): Promise<TimedCommand[]> {
   const chatId = String(env('TELEGRAM_CHAT_ID'));
   const updates = await call<Update[]>('getUpdates', { timeout: 0, allowed_updates: ['message'] });
   const commands = updates
@@ -194,13 +219,14 @@ export async function fetchCommands(): Promise<TimedCommand[]> {
 
   // Acknowledge what was read so tomorrow starts with an empty queue.
   const last = updates.at(-1);
-  if (last) await call('getUpdates', { offset: last.update_id + 1, timeout: 0 });
+  // A warning story reads without acknowledging, so an edition's veto is still there for its own run.
+  if (last && opts.ack !== false) await call('getUpdates', { offset: last.update_id + 1, timeout: 0 });
   return commands;
 }
 
 /** Commands sent from the editor's chat between `from` and `until`. */
-export async function readCommands(from: Date, until: Date): Promise<Command[]> {
-  return (await fetchCommands()).filter((c) => c.at >= from.getTime() && c.at <= until.getTime()).map((c) => c.command);
+export async function readCommands(from: Date, until: Date, opts: { ack?: boolean } = {}): Promise<Command[]> {
+  return (await fetchCommands(opts)).filter((c) => c.at >= from.getTime() && c.at <= until.getTime()).map((c) => c.command);
 }
 
 function escape(text: string): string {

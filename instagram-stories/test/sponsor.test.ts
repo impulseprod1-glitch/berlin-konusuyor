@@ -22,6 +22,13 @@ describe('sponsors', () => {
     expect(sponsorFor({ isoDate: '2026-12-17', slot: 'aksam' }, sponsors)).toBeUndefined();
   });
 
+  it('drops a booking whose campaign photo is missing', () => {
+    const kampanyalar = [{ vurgu: '4,90 €', gorsel: 'diger.png', yer: 'Prag' }, { vurgu: '5,90 €', gorsel: 'yok.jpg' }];
+    const { sponsors, problems } = parse([booking({ kampanyalar })]);
+    expect(sponsors).toEqual([]);
+    expect(problems).toEqual(['Örnek: görsel dosyası yok: assets/sponsor/yok.jpg']);
+  });
+
   it('runs on both editions by default', () => {
     const { sponsors } = parse([booking()]);
     expect(sponsorFor({ isoDate: '2026-12-12', slot: 'sabah' }, sponsors)).toBeDefined();
@@ -65,5 +72,23 @@ describe('sponsors', () => {
     expect(sponsorRow(parse([]), '2026-12-12').detail).toBe('Tanımlı sponsor yok.');
     expect(sponsorRow(parse([booking()]), '2026-12-12').detail).toContain('bugün: Örnek');
     expect(sponsorRow(parse([booking({ logo: 'yok.png' })]), '2026-12-12').status).toBe('warn');
+  });
+});
+
+describe('weekly campaigns', () => {
+  it('rotates by booking week and carries the campaign message', async () => {
+    const { withWeeklyCampaign, bookingWeek } = await import('../src/sponsor.ts');
+    const [s] = parse([
+      {
+        marka: 'Örnek', mesaj: 'Genel', logo: 'ornek.svg', baslangic: '2026-12-09', bitis: '2027-03-01',
+        kampanyalar: [{ vurgu: 'A', mesaj: 'Birinci' }, { vurgu: 'B' }],
+      },
+    ]).sponsors;
+    expect(bookingWeek('2026-12-09', '2026-12-15')).toBe(0);
+    expect(bookingWeek('2026-12-09', '2026-12-16')).toBe(1);
+    expect(withWeeklyCampaign(s!, '2026-12-10')).toMatchObject({ kampanya: { vurgu: 'A' }, mesaj: 'Birinci' });
+    expect(withWeeklyCampaign(s!, '2026-12-17')).toMatchObject({ kampanya: { vurgu: 'B' }, mesaj: 'Genel' });
+    expect(withWeeklyCampaign(s!, '2026-12-24').kampanya?.vurgu).toBe('A');
+    expect(sponsorFor({ isoDate: '2026-12-17', slot: 'sabah' }, [s!])?.kampanya?.vurgu).toBe('B');
   });
 });

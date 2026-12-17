@@ -9,13 +9,88 @@
       "baslangic": "2026-12-09",
       "bitis": "2027-01-04",
       "bulten": "ikisi",
-      "kampanya": {
-        "ust": "TÜRKİYE",
-        "vurgu": "5,90 €",
-        "alt": "'dan başlayan fiyatlarla",
-        "kod": "BERLINKONUSUYOR10",
-        "renk": "#C60C30"
-      }
+      "kampanyalar": [
+        {
+          "ust": "AVRUPA · 33 ÜLKE",
+          "vurgu": "4,90 €",
+          "alt": "'dan başlayan fiyatlarla",
+          "kod": "BERLINKONUSUYOR10",
+          "renk": "#1D4EF5",
+          "mesaj": "Şehir turu, kayak ya da aile ziyareti: 33 Avrupa ülkesinde tek eSIM, sözleşme yok.",
+          "gorsel": "avrupa-prag.jpg",
+          "yer": "Prag"
+        },
+        {
+          "ust": "TÜRKİYE",
+          "vurgu": "4,90 €",
+          "alt": "'dan başlayan fiyatlarla",
+          "kod": "BERLINKONUSUYOR10",
+          "renk": "#C60C30",
+          "mesaj": "Yılbaşında Türkiye'ye mi gidiyorsun? İndiğin an internet hazır, roaming faturası yok.",
+          "gorsel": "turkiye-kapadokya.jpg",
+          "yer": "Kapadokya"
+        },
+        {
+          "ust": "BALKANLAR",
+          "vurgu": "5,90 €",
+          "alt": "'dan başlayan fiyatlarla",
+          "kod": "BERLINKONUSUYOR10",
+          "renk": "#0F7B6C",
+          "mesaj": "Sırbistan, Bosna-Hersek ve Arnavutluk için ayrı paketler. QR kod ödemeden hemen sonra e-postada.",
+          "gorsel": "balkan-mostar.jpg",
+          "yer": "Mostar"
+        },
+        {
+          "ust": "MISIR · FAS",
+          "vurgu": "5,90 €",
+          "alt": "'dan başlayan fiyatlarla",
+          "kod": "BERLINKONUSUYOR10",
+          "renk": "#D9822B",
+          "mesaj": "Kışın güneşe kaçış: Mısır ve Fas'ta uçaktan iner inmez internet.",
+          "gorsel": "fas-sefsavan.jpg",
+          "yer": "Şefşavan"
+        },
+        {
+          "ust": "SUUDİ ARABİSTAN",
+          "vurgu": "4,90 €",
+          "alt": "'dan başlayan fiyatlarla",
+          "kod": "BERLINKONUSUYOR10",
+          "renk": "#0B6E4F",
+          "mesaj": "Umre yolculuğunda ailenle bağlantıda kal. Kurulum iki dakika, destek Türkçe.",
+          "gorsel": "suudi-alula.jpg",
+          "yer": "AlUla"
+        },
+        {
+          "ust": "KÖRFEZ · 6 ÜLKE",
+          "vurgu": "6,90 €",
+          "alt": "'dan başlayan fiyatlarla",
+          "kod": "BERLINKONUSUYOR10",
+          "renk": "#7A3DB8",
+          "mesaj": "Dubai'de tatil ya da Körfez'de iş: fiyat baştan belli, sürpriz fatura yok.",
+          "gorsel": "korfez-sehir.jpg",
+          "yer": "Dubai"
+        },
+        {
+          "ust": "ABD · İNGİLTERE",
+          "vurgu": "4,90 €",
+          "alt": "'dan başlayan fiyatlarla",
+          "kod": "BERLINKONUSUYOR10",
+          "renk": "#14213D",
+          "mesaj": "Londra ya da New York: sabit fiyat, tek dokunuşla iPhone'a kurulum.",
+          "gorsel": "abd-newyork.jpg",
+          "yer": "New York"
+        },
+        {
+          "ust": "TAYLAND · JAPONYA",
+          "vurgu": "4,90 €",
+          "alt": "'dan başlayan fiyatlarla",
+          "kod": "BERLINKONUSUYOR10",
+          "renk": "#B5179E",
+          "mesaj": "Uzak Doğu'da yerel ağlar, ülkeye göre 5G'ye kadar hız.",
+          "gorsel": "japonya-kyoto.jpg",
+          "yer": "Kyoto"
+        }
+      ]
     }
   ]
 }

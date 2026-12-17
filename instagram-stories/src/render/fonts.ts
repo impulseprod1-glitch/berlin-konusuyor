@@ -26,6 +26,8 @@ const FACES: Face[] = [
   { family: 'Inter', pkg: '@fontsource-variable/inter', style: 'normal', file: 'inter-{subset}-opsz-normal.woff2' },
   // Condensed display face for numbers only: dates, times, prices, counters, figures.
   { family: 'Big Shoulders Display', pkg: '@fontsource-variable/big-shoulders-display', style: 'normal', file: 'big-shoulders-display-{subset}-wght-normal.woff2' },
+  // Condensed headline face of the photo slides (one weight).
+  { family: 'Anton', pkg: '@fontsource/anton', style: 'normal', file: 'anton-{subset}-400-normal.woff2' },
 ];
 
 let cached: string | undefined;

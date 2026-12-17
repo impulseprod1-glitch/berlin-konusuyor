@@ -31,6 +31,12 @@ const Campaign = z.object({
   kod: z.string().regex(/^[A-Z0-9-]{3,20}$/, 'kod: 3–20 büyük harf, rakam ya da tire').optional(),
   /** Background of the offer card, as #RRGGBB; defaults to the bulletin's accent. */
   renk: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'renk: #RRGGBB biçiminde').optional(),
+  /** This campaign's own message, in place of the booking's. */
+  mesaj: z.string().trim().min(1).max(140).optional(),
+  /** Destination photo in assets/sponsor/ (1080×1920); turns the slide into a photo card. */
+  gorsel: z.string().regex(/^[\w.-]+\.(png|jpe?g|webp)$/i, 'gorsel: assets/sponsor/ içindeki bir .png, .jpg ya da .webp dosyasının adı').optional(),
+  /** Where the photo was taken, shown small on it, e.g. "Kapadokya". */
+  yer: z.string().trim().min(1).max(32).optional(),
 });
 
 const Booking = z.object({
@@ -46,6 +52,12 @@ const Booking = z.object({
   /** Language of the slide's fixed wording; the message is written in it too. */
   dil: z.enum(['tr', 'de']).default('tr'),
   kampanya: Campaign.optional(),
+  /**
+   * Weekly rotation: week 1 of the booking (from `baslangic`) shows the
+   * first, week 2 the second, and so on, starting over after the last.
+   * Takes the place of `kampanya`.
+   */
+  kampanyalar: z.array(Campaign).min(1).max(26).optional(),
 });
 
 const File = z.object({ sponsorlar: z.array(z.unknown()) });
@@ -59,7 +71,7 @@ export interface SponsorBookings {
 }
 
 /** Parses and checks the bookings. Never throws: a bad file must not cost an edition. */
-export function parseSponsors(json: unknown, logoExists: (file: string) => boolean): SponsorBookings {
+export function parseSponsors(json: unknown, fileExists: (file: string) => boolean): SponsorBookings {
   const parsed = File.safeParse(json);
   if (!parsed.success) {
     return {
@@ -82,7 +94,9 @@ export function parseSponsors(json: unknown, logoExists: (file: string) => boole
   const valid = bookings.filter((s) => {
     const issues = [
       ...(s.bitis < s.baslangic ? ['bitiş tarihi başlangıçtan önce'] : []),
-      ...(logoExists(s.logo) ? [] : [`logo dosyası yok: assets/sponsor/${s.logo}`]),
+      ...(fileExists(s.logo) ? [] : [`logo dosyası yok: assets/sponsor/${s.logo}`]),
+      ...[s.kampanya, ...(s.kampanyalar ?? [])]
+        .flatMap((c) => (c?.gorsel && !fileExists(c.gorsel) ? [`görsel dosyası yok: assets/sponsor/${c.gorsel}`] : [])),
     ];
     issues.forEach((issue) => problems.push(`${s.marka}: ${issue}`));
     return issues.length === 0;
@@ -110,13 +124,27 @@ export function loadSponsors(file = SPONSOR_FILE): SponsorBookings {
   } catch (err) {
     return { sponsors: [], problems: [`sponsorlar.json okunamadı: ${(err as Error).message}`] };
   }
-  return parseSponsors(json, (logo) => existsSync(SPONSOR_DIR + logo));
+  return parseSponsors(json, (file) => existsSync(SPONSOR_DIR + file));
+}
+
+/** 0 in the booking's first seven days, 1 in the next seven, … */
+export function bookingWeek(baslangic: string, isoDate: string): number {
+  return Math.floor((Date.parse(`${isoDate}T12:00:00Z`) - Date.parse(`${baslangic}T12:00:00Z`)) / (7 * 86_400_000));
+}
+
+/** The booking as shown on `isoDate`: with a rotation, this week's campaign and message. */
+export function withWeeklyCampaign(s: Sponsor, isoDate: string): Sponsor {
+  const list = s.kampanyalar;
+  if (!list || list.length === 0) return s;
+  const { mesaj, ...kampanya } = list[bookingWeek(s.baslangic, isoDate) % list.length]!;
+  return { ...s, kampanya, mesaj: mesaj ?? s.mesaj };
 }
 
 /** Bookings cover the news bulletins ("ikisi" = morning and evening); the animated lunch edition carries no ad. */
 export function sponsorFor(edition: Edition, sponsors: Sponsor[]): Sponsor | undefined {
   if (isAnimated(edition.slot)) return undefined;
-  return sponsors.find(
+  const s = sponsors.find(
     (s) => s.baslangic <= edition.isoDate && edition.isoDate <= s.bitis && (s.bulten === 'ikisi' || s.bulten === edition.slot),
   );
+  return s ? withWeeklyCampaign(s, edition.isoDate) : undefined;
 }

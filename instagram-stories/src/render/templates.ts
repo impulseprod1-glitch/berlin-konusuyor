@@ -201,20 +201,21 @@ const PHOTO_CSS = `
 .photo-slide{background:#0d0d0f;color:#fff}
 .photo-slide::after{display:none}
 .photo{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center}
-.shade{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(10,10,12,.6) 0%,rgba(10,10,12,.08) 18%,rgba(10,10,12,.12) 28%,rgba(10,10,12,.72) 42%,rgba(10,10,12,.9) 56%,rgba(10,10,12,.96) 72%,rgba(10,10,12,.97) 100%)}
+.shade{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(10,10,12,.6) 0%,rgba(10,10,12,.05) 16%,rgba(10,10,12,0) 26%,rgba(10,10,12,.42) 40%,rgba(10,10,12,.85) 56%,rgba(10,10,12,.95) 70%,rgba(10,10,12,.97) 100%)}
 .photo-slide .masthead{border-bottom:0;padding-bottom:0}
 .photo-slide .wordmark{font-weight:800;font-size:28px;text-shadow:0 1px 12px rgba(0,0,0,.35)}
 .photo-slide .masthead .right{font-size:26px;text-shadow:0 1px 12px rgba(0,0,0,.35)}
 .photo-slide .content{position:relative;z-index:1;margin-top:auto;display:flex;flex-direction:column}
-.photo-slide .tags{display:flex;align-items:center;gap:20px;margin-bottom:32px}
-.photo-slide .tag{font-weight:700;font-size:26px;letter-spacing:.22em;padding:12px 18px 11px 20px;background:var(--accent);color:#fff}
-.photo-slide .kicker{font-weight:600;font-size:34px;letter-spacing:.01em;color:rgba(255,255,255,.88)}
-.photo-slide .headline{text-shadow:0 2px 24px rgba(0,0,0,.45);font-weight:800;line-height:1.0;letter-spacing:-.035em;font-variation-settings:'opsz' 32;text-wrap:balance}
-.photo-slide .bar{width:104px;height:8px;background:var(--accent);margin:38px 0 32px}
-.photo-slide .summary{font-weight:450;line-height:1.34;letter-spacing:-.005em;color:rgba(255,255,255,.9);text-wrap:pretty}
+.photo-slide .label{align-self:flex-start;display:inline-flex;align-items:center;gap:14px;margin-bottom:20px;padding:11px 20px 12px 16px;background:#111;font-weight:800;font-size:29px;letter-spacing:.01em;color:#fff}
+.photo-slide .label i{width:14px;height:14px;background:var(--band)}
+/* Manşet: white Anton on the photo; colour only in the label, so the eye rests on the words. */
+.photo-slide .headline{font-family:'Anton',var(--sans);font-weight:400;line-height:1.13;letter-spacing:.004em;color:#fff;text-shadow:0 2px 28px rgba(0,0,0,.55);text-wrap:balance}
+.photo-slide .headline .nb{white-space:nowrap}
+.photo-slide .rule{width:88px;height:6px;margin:34px 0 30px;background:var(--band)}
+.photo-slide .summary{max-width:880px;font-weight:420;line-height:1.42;letter-spacing:0;color:rgba(255,255,255,.88);text-wrap:pretty}
 .photo-slide .meta{display:flex;justify-content:space-between;gap:24px;margin-top:46px;padding-top:22px;border-top:1.5px solid rgba(255,255,255,.3);font-weight:500;font-size:26px;letter-spacing:.02em;color:rgba(255,255,255,.72)}
 .photo-slide .meta b{font-weight:600;color:#fff}
-.photo-slide .figure .value{color:#fff;text-shadow:0 4px 40px rgba(0,0,0,.45)}
+.photo-slide .figure .value{font-family:'Anton',var(--sans);font-weight:400;letter-spacing:-.01em;line-height:1;color:#fff;text-shadow:0 4px 40px rgba(0,0,0,.45)}
 .photo-slide .figure{margin-bottom:34px}
 .photo-slide .figure .label{color:rgba(255,255,255,.88)}
 .photo-slide .ai{margin-top:14px;align-self:flex-end;font-weight:500;font-size:24px;letter-spacing:.08em;color:rgba(255,255,255,.7)}
@@ -226,18 +227,33 @@ function figureHtml(story: Story): string {
   return `<div class="figure"><span class="value" data-fit="figure" data-max="260" data-min="150" data-maxh="230">${escapeHtml(story.figure.value)}</span><span class="label">${escapeHtml(story.figure.label)}</span></div>`;
 }
 
+/** Category accent (label square and the rule under the headline): Berlin red, Germany blue, world yellow. */
+export const BAND: Record<Category, { bg: string; ink: string }> = {
+  BERLİN: { bg: '#E0452C', ink: '#fff' },
+  ALMANYA: { bg: '#4C7DFF', ink: '#fff' },
+  DÜNYA: { bg: '#F2C230', ink: '#141413' },
+};
+
+const CATEGORY_NAME: Record<Category, string> = { BERLİN: 'Berlin', ALMANYA: 'Almanya', DÜNYA: 'Dünya' };
+
+/** "Berlin · Ulaşım": the category, then the kicker. */
+const labelOf = (story: Story) => (story.kicker ? `${CATEGORY_NAME[story.category]} · ${story.kicker}` : CATEGORY_NAME[story.category]);
+
+/** "S-Bahn", "Mietpreis-Bremse": never broken at the hyphen. */
+const keepHyphenated = (html: string) => html.replace(/[^\s<>]+-[^\s<>]+/g, (w) => `<span class="nb">${w}</span>`);
+
 function photoStoryHtml(story: Story, image: string, index: number, total: number, date: string): string {
   const headlineMax = story.figure ? 300 : 540;
   return page(
-    `<main class="frame photo-slide">
+    `<main class="frame photo-slide" style="--band:${BAND[story.category].bg};--band-ink:${BAND[story.category].ink}">
       <div class="photo" style="background-image:url('${photoDataUri(image)}')"></div>
       <div class="shade"></div>
       <header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${num(`${pad(index + 1)} / ${pad(total)}`)}</span></header>
       <section class="content">
-        <div class="tags"><span class="tag">${escapeHtml(story.category)}</span><span class="kicker">${escapeHtml(story.kicker)}</span></div>
+        <span class="label"><i></i>${escapeHtml(labelOf(story))}</span>
         ${figureHtml(story)}
-        <h2 class="headline" data-fit="headline" data-max="${story.figure ? 84 : 104}" data-min="${story.figure ? 64 : 76}" data-maxh="${headlineMax}">${escapeHtml(story.headline)}</h2>
-        <div class="bar"></div>
+        <h2 class="headline" data-fit="headline" data-max="${story.figure ? 74 : 88}" data-min="${story.figure ? 58 : 66}" data-maxh="${headlineMax}">${keepHyphenated(escapeHtml(story.headline))}</h2>
+        <div class="rule"></div>
         <p class="summary" data-fit="summary" data-max="44" data-min="36" data-maxh="360">${escapeHtml(story.summary)}</p>
         <footer class="meta"><span>Kaynak: <b>${escapeHtml(story.sources.join(' · '))}</b></span><span>${escapeHtml(date)}</span></footer>
         <span class="ai">${AI_TEXT} · GÖRSEL: YAPAY ZEKÂ</span>
@@ -302,6 +318,32 @@ const SPONSOR_CSS = `
 .sponsor.offer .address{margin-top:24px}
 .sponsor.offer .code{margin-top:32px}
 .sponsor .note{position:relative;z-index:1;margin-top:22px;text-align:center;font-weight:500;font-size:26px;letter-spacing:.04em;color:var(--mute)}
+/* Photo card: the week's destination fills the frame, the offer sits on a white card. */
+.sponsor.trip{background:#111;color:#fff}
+.sponsor.trip .photo{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center}
+.sponsor.trip .masthead{border-bottom:0;padding-bottom:0}
+.sponsor.trip .masthead .wordmark,.sponsor.trip .masthead .right{text-shadow:0 1px 14px rgba(0,0,0,.4)}
+.sponsor.trip .masthead .right{color:#fff}
+.sponsor.trip .shade{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 40%,rgba(0,0,0,.35) 58%,rgba(0,0,0,.82) 100%)}
+.sponsor.trip .place{position:relative;z-index:1;margin-top:34px;align-self:flex-start;display:flex;align-items:center;gap:14px;font-weight:700;font-size:34px;letter-spacing:.01em;text-shadow:0 1px 14px rgba(0,0,0,.5)}
+.sponsor.trip .place::before{content:'';width:14px;height:14px;border-radius:50%;background:var(--deal);box-shadow:0 0 0 5px rgba(255,255,255,.85)}
+.sponsor.trip .card{position:relative;z-index:1;margin-top:auto;background:#fff;color:var(--ink);border-radius:40px;padding:44px 52px 46px;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.sponsor.trip .card .head{display:flex;justify-content:space-between;align-items:center;gap:24px}
+.sponsor.trip .card .logo{margin:0;max-width:340px;max-height:84px;object-fit:contain;object-position:left center}
+.sponsor.trip .card .eyebrow{display:block;align-self:auto;font-size:22px;letter-spacing:.18em;color:var(--mute)}
+.sponsor.trip .card .eyebrow::before,.sponsor.trip .card .eyebrow::after{display:none}
+.sponsor.trip .card .top{margin-top:34px;font-weight:800;font-size:32px;letter-spacing:.16em;color:var(--deal)}
+.sponsor.trip .card .price{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.sponsor.trip .card .big{font-family:'Anton',var(--sans);font-weight:400;font-size:150px;line-height:1.05;letter-spacing:.005em;color:var(--deal);font-variant-numeric:tabular-nums}
+.sponsor.trip .card .sub{font-weight:600;font-size:34px;color:var(--ink-soft)}
+.sponsor.trip .card .message{margin-top:14px;font-size:36px;line-height:1.32;color:var(--ink-soft);text-wrap:pretty}
+.sponsor.trip .card .foot{margin-top:30px;padding-top:26px;border-top:2px solid var(--paper-deep);display:flex;justify-content:space-between;align-items:center;gap:24px}
+.sponsor.trip .card .code{margin:0;align-items:flex-start;border:3px dashed var(--deal);border-radius:20px;padding:12px 24px 14px}
+.sponsor.trip .card .code span{font-size:20px;color:var(--deal)}
+.sponsor.trip .card .code b{font-size:40px}
+.sponsor.trip .card .code small{display:none}
+.sponsor.trip .card .address{margin:0;font-size:38px;color:var(--ink)}
+.sponsor.trip .note{color:rgba(255,255,255,.78);margin-top:24px;text-shadow:0 1px 10px rgba(0,0,0,.5)}
 `;
 
 export const AD_LABEL = 'ANZEIGE · REKLAM';
@@ -314,6 +356,7 @@ const SPONSOR_WORDS = {
 export function sponsorHtml(sponsor: Sponsor): string {
   const words = SPONSOR_WORDS[sponsor.dil];
   const deal = sponsor.kampanya;
+  if (deal?.gorsel) return tripSponsorHtml(sponsor, deal, words);
   const dealHtml = deal
     ? `<div class="deal" style="background:${deal.renk ?? 'var(--accent)'}">
           ${deal.ust ? `<span class="top">${escapeHtml(deal.ust)}</span>` : ''}
@@ -340,6 +383,37 @@ export function sponsorHtml(sponsor: Sponsor): string {
   );
 }
 
+/** Photo card for a campaign with a destination photo; the ad label stays in the masthead and the note. */
+function tripSponsorHtml(
+  sponsor: Sponsor,
+  deal: NonNullable<Sponsor['kampanya']>,
+  words: (typeof SPONSOR_WORDS)[keyof typeof SPONSOR_WORDS],
+): string {
+  return page(
+    `<main class="frame sponsor trip" lang="${sponsor.dil}" style="--deal:${deal.renk ?? 'var(--accent)'}">
+      <div class="photo" style="background-image:url('${photoDataUri(deal.gorsel!, SPONSOR_DIR)}')"></div>
+      <div class="shade"></div>
+      <header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${words.label}</span></header>
+      ${deal.yer ? `<span class="place">${escapeHtml(deal.yer)}</span>` : ''}
+      <section class="card">
+        <div class="head">
+          <img class="logo" src="${photoDataUri(sponsor.logo, SPONSOR_DIR)}" alt="${escapeHtml(sponsor.marka)}">
+          <span class="eyebrow">${words.eyebrow}</span>
+        </div>
+        ${deal.ust ? `<span class="top">${escapeHtml(deal.ust)}</span>` : ''}
+        <div class="price"><span class="big">${escapeHtml(deal.vurgu)}</span>${deal.alt ? `<span class="sub">${escapeHtml(deal.alt)}</span>` : ''}</div>
+        <p class="message">${escapeHtml(sponsor.mesaj)}</p>
+        <div class="foot">
+          ${deal.kod ? `<div class="code"><span>${words.code}</span><b>${escapeHtml(deal.kod)}</b></div>` : ''}
+          ${sponsor.adres ? `<span class="address">${escapeHtml(sponsor.adres)}</span>` : ''}
+        </div>
+      </section>
+      <p class="note">${words.note}</p>
+    </main>`,
+    SPONSOR_CSS,
+  );
+}
+
 export function editionSlides(
   stories: Story[],
   isoDate: string,
@@ -347,9 +421,12 @@ export function editionSlides(
   coverImage?: string,
   title = 'Günün özeti',
   sponsor?: Sponsor,
+  /** Weather slide (see hava.ts): right after the cover, outside the story count. */
+  weather?: string,
 ): SlideSource[] {
   return [
     { name: '00-cover', html: coverHtml(stories, isoDate, label, coverImage, title) },
+    ...(weather ? [{ name: '00-hava', html: weather }] : []),
     ...stories.map((story, i) => ({ name: `${pad(i + 1)}-story`, html: storyHtml(story, i, stories.length, isoDate) })),
     ...(sponsor ? [{ name: `${pad(stories.length + 1)}-sponsor`, html: sponsorHtml(sponsor) }] : []),
   ];

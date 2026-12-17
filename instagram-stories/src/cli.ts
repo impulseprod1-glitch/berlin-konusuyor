@@ -10,7 +10,10 @@ import { renderSlides } from './render/render.ts';
 import { editionSlides } from './render/templates.ts';
 import { SAMPLE_STORIES } from './sample.ts';
 import * as storage from './storage.ts';
-import { sendMessage } from './telegram.ts';
+import { sendAudioFile, sendMessage, sendVideoFile } from './telegram.ts';
+import { speak } from './tts.ts';
+import { narrate } from './narration.ts';
+import { config } from './config.ts';
 import { duePrepare, duePublish, editionKey, isAnimated, isSlot, nearestEdition, type Edition } from './schedule.ts';
 import { runScheduler } from './scheduler.ts';
 import { localParts } from './time.ts';
@@ -20,6 +23,9 @@ import { sampleEventPicks } from './events/sample.ts';
 import { dueEventsPrepare, dueEventsPublish, eventsKey, latestEventsEdition, type EventsEdition, type EventsKind } from './events/schedule.ts';
 import { buildCaption, fallbackDraft } from './events/caption.ts';
 import { carouselSlides, eventsSlides, weekListHtml } from './render/etkinlik.ts';
+import { runWeatherAlerts } from './alerts.ts';
+import { alertStoryHtml, weatherHtml } from './render/hava.ts';
+import { fetchAlerts, fetchWeather, relevantAlerts } from './weather.ts';
 
 /*
  * Usage:
@@ -33,6 +39,8 @@ import { carouselSlides, eventsSlides, weekListHtml } from './render/etkinlik.ts
  *   tsx src/cli.ts events-prepare [--now] [--force] [--kind seri|pazartesi] [--date YYYY-MM-DD]
  *   tsx src/cli.ts events-publish [--now] [--kind seri|pazartesi] [--date YYYY-MM-DD]
  *   tsx src/cli.ts events-preview [--sample] [--kind seri|pazartesi]  → ./out/etkinlik-*.jpg
+ *   tsx src/cli.ts weather                   → today's weather slide (+ any warning story) → ./out, nothing sent
+ *   tsx src/cli.ts weather-alert [--now]     → DWD level 3+ warning → Telegram veto → story
  *   tsx src/cli.ts scheduler [--after ISO] [--hours 5] [--progress FILE]
  *                                            → starts prepare/publish on time (Actions only)
  *
@@ -207,6 +215,49 @@ async function main(): Promise<void> {
       return;
     }
 
+    case 'weather': {
+      const weather = await fetchWeather({ isoDate, when: 'bugün', from: now, leadHour: localParts(now).hour });
+      const all = relevantAlerts(await fetchAlerts(), isoDate, now);
+      const time = `${String(localParts(now).hour).padStart(2, '0')}:${String(localParts(now).minute).padStart(2, '0')}`;
+      const rendered = await renderSlides([
+        { name: 'hava', html: weatherHtml(weather, time) },
+        ...all.slice(0, 1).map((a) => ({ name: 'uyari', html: alertStoryHtml(a, isoDate, time) })),
+      ]);
+      mkdirSync('out', { recursive: true });
+      for (const slide of rendered) writeFileSync(`out/${slide.name}.jpg`, slide.jpeg);
+      console.log(`${weather.condition}, ${weather.low}…${weather.high} °C; warnings: ${all.map((a) => `${a.title} (${a.level})`).join(', ') || 'none'}`);
+      return;
+    }
+
+    case 'weather-alert': {
+      requireEnv('FIREBASE_SERVICE_ACCOUNT', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'IG_USER_ID', 'IG_ACCESS_TOKEN');
+      await runWeatherAlerts(now, { immediate });
+      return;
+    }
+
+    case 'voices': {
+      // Voice samples to Telegram, then a full sample edition read by --voice (default: config).
+      requireEnv('GEMINI_API_KEY', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID');
+      const line = 'Günaydın Berlin. Bir dakikada gündem: BVG grevi yarın sabah başlıyor, kiracılar için yeni kurallar yolda.';
+      const voices = (option('--voices') ?? 'Charon,Orus,Alnilam,Kore,Aoede,Sulafat').split(',').map((v) => v.trim()).filter(Boolean);
+      for (const voice of voices) {
+        try {
+          await sendAudioFile(await speak(line, { voice }), `${voice}.wav`, `Ses: ${voice}`);
+        } catch (err) {
+          await sendMessage(`Ses ${voice}: ${(err as Error).message.slice(0, 200)}`);
+        }
+      }
+      const voice = option('--voice') ?? config.narration.voice;
+      const pool = loadPool();
+      const picked = pickImages(SAMPLE_STORIES, pool, [], isoDate);
+      const stories = SAMPLE_STORIES.map((st, i) => (picked[i] ? { ...st, image: picked[i] } : st)).slice(0, config.storyCount);
+      const rendered = await renderSlides(editionSlides(stories, isoDate, 'Sabah Bülteni'));
+      const out = await narrate({ rendered, stories, look: 'sabah', isoDate, slot: 'sabah', speakImpl: (text) => speak(text, { voice }) });
+      await sendVideoFile(out.mp4, 'ornek-gundem.mp4', `Örnek sesli bülten · ${out.seconds.toFixed(1)} sn · ses: ${voice}`);
+      await sendMessage(`Ses seçimi: beğendiğin sesin adını yaz, config'te <code>narration.voice</code> olarak ayarlayayım. Şu an: <b>${config.narration.voice}</b>`);
+      return;
+    }
+
     case 'preview': {
       // Photo slides unless an edition is named, so the result does not depend on the clock.
       const edition: Edition = { isoDate, slot: slotOption && isSlot(slotOption) ? slotOption : 'sabah' };
@@ -237,7 +288,7 @@ async function main(): Promise<void> {
     }
 
     default:
-      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|events-prepare|events-publish|events-preview|check|audience|insights|poll|scheduler> [--now] [--force] [--sample] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]');
+      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|events-prepare|events-publish|events-preview|check|audience|insights|poll|voices|weather|weather-alert|scheduler> [--now] [--force] [--sample] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]');
       process.exitCode = command === 'help' ? 0 : 1;
   }
 }
@@ -246,7 +297,7 @@ main().catch(async (err: Error) => {
   console.error(err);
   process.exitCode = 1;
   // The editor should hear about a failed morning from Telegram, not from silence.
-  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID && command !== 'preview' && command !== 'events-preview' && command !== 'check' && command !== 'audience') {
+  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID && command !== 'preview' && command !== 'events-preview' && command !== 'voices' && command !== 'check' && command !== 'audience') {
     await sendMessage(`❌ <b>${command}</b> başarısız (${isoDate}):\n${escapeText(err.message)}`).catch(() => {});
   }
 });
