@@ -1,0 +1,38 @@
+name: 'Stories: TTS compare'
+
+# Manual: one sample morning script read by ElevenLabs and by Gemini; both MP3s go to Telegram,
+# so the editor can pick config.tts.primary by ear. Paid: about one bulletin per service (see README).
+on:
+  workflow_dispatch:
+    inputs:
+      text:
+        description: Text to read (empty = the sample morning script)
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: instagram-stories
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: instagram-stories/package-lock.json
+      - run: npm ci
+      - run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
+      - run: npx tsx src/cli.ts tts-compare ${TEXT:+--text "$TEXT"}
+        env:
+          TEXT: ${{ inputs.text }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID || vars.ELEVENLABS_VOICE_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

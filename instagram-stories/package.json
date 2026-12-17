@@ -10,6 +10,8 @@
     "edition:prepare": "tsx src/cli.ts prepare",
     "edition:publish": "tsx src/cli.ts publish",
     "preview": "tsx src/cli.ts preview",
+    "preview:sabah": "tsx src/cli.ts sabah-preview",
+    "tts-compare": "tsx src/cli.ts tts-compare",
     "events-prepare": "tsx src/cli.ts events-prepare",
     "events-publish": "tsx src/cli.ts events-publish",
     "events-preview": "tsx src/cli.ts events-preview",

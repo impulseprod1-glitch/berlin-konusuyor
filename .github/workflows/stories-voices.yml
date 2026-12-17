@@ -1,13 +1,13 @@
 name: 'Stories: voice samples'
 
-# Manual: sends Gemini voice samples and one full sample of the narrated
+# Manual: sends voice samples (ElevenLabs when its key is set, else Gemini) and one full sample of the narrated
 # edition ("60 saniyede gündem") to Telegram, to pick the voice.
 on:
   workflow_dispatch:
     inputs:
       voices:
-        description: Voices to sample (comma-separated)
-        default: Charon,Orus,Alnilam,Kore,Aoede,Sulafat
+        description: Voices to sample, comma-separated (ElevenLabs voice ids; empty = the account's voices)
+        default: ''
       voice:
         description: Voice for the full sample video (empty = config)
         default: ''
@@ -36,6 +36,8 @@ jobs:
           VOICES: ${{ inputs.voices }}
           VOICE: ${{ inputs.voice }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }} # reads the narration when a voice id is set too
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID || vars.ELEVENLABS_VOICE_ID }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           BRAND_HANDLE: ${{ vars.BRAND_HANDLE }}

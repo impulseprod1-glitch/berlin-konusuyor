@@ -115,12 +115,16 @@ export function composeArgs(o: {
   fps?: number;
   musicVolume?: number;
   crossfade?: number;
+  /** Transparent PNGs (subtitles) laid over the slides from `start` to `end`, at height `y`. */
+  overlays?: { file: string; start: number; end: number; y: number }[];
 }): string[] {
   const fps = o.fps ?? config.narration.fps;
   const x = o.crossfade ?? config.narration.crossfadeSeconds;
   const inputs: string[] = [];
   const f: string[] = [];
+  const overlays = o.overlays ?? [];
   o.images.forEach((img) => inputs.push('-i', img));
+  overlays.forEach((ov) => inputs.push('-i', ov.file));
   o.images.forEach((_, i) => {
     const frames = Math.ceil((o.durations[i] ?? 0) * fps);
     // Alternate zoom anchors so consecutive slides do not move identically.
@@ -129,14 +133,19 @@ export function composeArgs(o: {
   });
   let last = 'v0';
   for (let i = 1; i < o.images.length; i++) {
-    const label = i === o.images.length - 1 ? 'vx' : `x${i}`;
+    const label = i === o.images.length - 1 ? (overlays.length ? 'vx0' : 'vx') : `x${i}`;
     f.push(`[${last}][v${i}]xfade=transition=${TRANSITIONS[(i - 1) % TRANSITIONS.length]}:duration=${x}:offset=${(o.starts[i] ?? 0).toFixed(3)}[${label}]`);
     last = label;
   }
-  if (o.images.length === 1) f.push('[v0]null[vx]');
+  if (o.images.length === 1) f.push(`[v0]null[${overlays.length ? 'vx0' : 'vx'}]`);
+  overlays.forEach((ov, k) => {
+    const label = k === overlays.length - 1 ? 'vx' : `ov${k}`;
+    const from = k === 0 ? 'vx0' : `ov${k - 1}`;
+    f.push(`[${from}][${o.images.length + k}:v]overlay=x=0:y=${ov.y}:enable='between(t,${ov.start.toFixed(3)},${ov.end.toFixed(3)})'[${label}]`);
+  });
   f.push(`[vx]fade=t=in:st=0:d=0.3,fade=t=out:st=${Math.max(0, o.total - 0.4).toFixed(3)}:d=0.4[vout]`);
 
-  const base = o.images.length;
+  const base = o.images.length + overlays.length;
   o.clips.forEach((c) => inputs.push('-i', c.file));
   o.clips.forEach((c, k) => {
     const ms = Math.round(c.start * 1000);
@@ -221,8 +230,11 @@ export async function narrate(o: {
 }): Promise<Narrated> {
   const n = config.narration;
   const say = o.speakImpl ?? speak;
+  // Reading order, so each clip knows its neighbours and the voice flows as one take.
+  const order = [introText(o.look, o.isoDate), ...(o.weather ? [o.weather] : []), ...o.stories.map(spokenStory), outroText(o.sponsor)];
   const clip = async (text: string): Promise<Clip> => {
-    const wav = await say(text);
+    const at = order.indexOf(text);
+    const wav = await say(text, at < 0 ? {} : { previousText: order[at - 1], nextText: order[at + 1] });
     return { text, wav, seconds: wavSeconds(wav) };
   };
   const [cover, ...afterCover] = o.rendered;
@@ -280,7 +292,7 @@ export async function narrate(o: {
   }
 }
 
-function ffmpeg(args: string[]): Promise<void> {
+export function ffmpeg(args: string[]): Promise<void> {
   return new Promise((resolve, reject) => {
     const p = spawn('ffmpeg', args, { stdio: ['ignore', 'ignore', 'pipe'] });
     let err = '';

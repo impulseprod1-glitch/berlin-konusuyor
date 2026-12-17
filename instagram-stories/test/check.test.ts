@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { instagramCandidates, missingPermissions, runConnectionCheck } from '../src/check.ts';
+import { instagramCandidates, missingPermissions, runConnectionCheck, voiceRows } from '../src/check.ts';
 
-const SECRETS = ['IG_ACCESS_TOKEN', 'IG_USER_ID', 'IG_GRAPH_BASE', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'FIREBASE_SERVICE_ACCOUNT', 'ANTHROPIC_API_KEY', 'GITHUB_STEP_SUMMARY'];
+const SECRETS = ['IG_ACCESS_TOKEN', 'IG_USER_ID', 'IG_GRAPH_BASE', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'FIREBASE_SERVICE_ACCOUNT', 'ANTHROPIC_API_KEY', 'GITHUB_STEP_SUMMARY', 'ELEVENLABS_API_KEY', 'ELEVENLABS_VOICE_ID', 'GEMINI_API_KEY'];
 
 describe('helpers', () => {
   it('finds Instagram accounts behind Facebook Pages', () => {
@@ -67,5 +67,21 @@ describe('runConnectionCheck', () => {
     expect(output).toContain('`17841400000000000`');
     expect(output).toContain('Gerekli tüm izinler verilmiş');
     expect(output).not.toContain('secret-token-value');
+  });
+});
+
+describe('voiceRows', () => {
+  const ok = (async () => Response.json({ name: 'Ses' })) as unknown as typeof fetch;
+  const bad = (async () => new Response('{}', { status: 401 })) as unknown as typeof fetch;
+
+  it('warns about missing keys and says the cards go out without any voice', async () => {
+    const rows = await voiceRows({}, ok);
+    expect(rows.map((r) => r.status)).toEqual(['warn', 'warn', 'warn']);
+    expect(rows.at(-1)!.detail).toContain('kart story');
+  });
+
+  it('checks both keys and fails on a rejected one', async () => {
+    expect((await voiceRows({ ELEVENLABS_API_KEY: 'k', ELEVENLABS_VOICE_ID: 'v', GEMINI_API_KEY: 'g' }, ok)).map((r) => r.status)).toEqual(['ok', 'ok']);
+    expect((await voiceRows({ GEMINI_API_KEY: 'g' }, bad)).map((r) => r.status)).toEqual(['warn', 'fail', 'warn']);
   });
 });

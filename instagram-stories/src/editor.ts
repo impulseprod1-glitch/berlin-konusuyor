@@ -29,7 +29,21 @@ export interface Story {
   figure?: { value: string; label: string };
   /** Spoken version for the narrated edition; numbers checked against the sources. */
   narration?: string;
+  /** Short on-screen headline for the narrated video (at most 8 words). */
+  title?: string;
 }
+
+const wordsIn = (t: string) => t.trim().split(/\s+/).filter(Boolean).length;
+
+/**
+ * One story as read in the morning video: 2–3 short sentences. Checked after
+ * the call (structured output cannot carry word limits); a narration outside
+ * the limits is dropped and headline + summary are read instead.
+ */
+export const NarrationText = z
+  .string()
+  .refine((t) => wordsIn(t) >= config.sabah.storyWords.min && wordsIn(t) <= config.sabah.storyWords.max, 'narration word count out of range')
+  .refine((t) => (t.match(/[.!?…](\s|$)/g) ?? []).length <= 4, 'narration has more than 4 sentences');
 
 const DraftSchema = z.object({
   stories: z.array(
@@ -44,7 +58,7 @@ const DraftSchema = z.object({
         .object({ value: z.string(), label: z.string() })
         .nullable()
         .describe('The key number of the story, only if it appears in the source text; otherwise null'),
-      narration: z.string().describe('Spoken version of headline and summary for the narrated video, Turkish, max 32 words'),
+      narration: z.string().describe('Spoken version for the narrated morning video: 2–3 short Turkish sentences, 20–40 words'),
     }),
   ),
 });
@@ -82,7 +96,7 @@ Biçim:
 - headline: en fazla 70 karakter, tek cümle, sonunda nokta yok.
 - summary: en fazla 230 karakter, 1–2 cümle. Ne oldu ve okuru neden ilgilendiriyor.
 - figure: haberin özü tek bir sayıysa (fiyat, oran, süre, kişi sayısı, tarih) value'ya o sayıyı birimiyle kısa yaz ("49 €", "%3,2", "48 saat", "1.200 kişi"), label'a 2–5 kelimelik açıklama yaz ("yeni aylık bilet fiyatı"). Sayı kaynak metinde aynen geçmeli; hesaplama, yuvarlama ya da tahmin yapma. Böyle bir sayı yoksa ya da haber sayıyla anlatılmıyorsa null ver. Her habere sayı koymaya çalışma.
-- narration: haberin sesli bültende okunacak hali. headline ve summary'deki bilgileri kulağa doğal gelen 1–2 cümlede anlat; yeni bilgi ekleme. En fazla 32 kelime. Yazıldığı gibi okunacak: kısaltma ve sembol kullanma ("€" yerine "euro", "%" yerine "yüzde", "BVG" gibi kısaltmaları bir kez açıkla ya da kullanma). Sayıları rakamla yaz. "Bugün", "dün" gibi göreli zaman ifadelerini yalnızca kaynakta açıkça geçiyorsa kullan.
+- narration: haberin sesli bültende okunacak hali. Sabah bülteninde samimi ama profesyonel bir sunucu okuyacak; ajans ya da akademik dil kullanma, dinleyene konuşur gibi yaz. headline ve summary'deki bilgileri 2–3 kısa cümlede anlat (toplam 20–40 kelime); yeni bilgi ekleme. Selamlama ve kapanış yazma, onlar ayrıca ekleniyor. İkinci ve üçüncü haberi "Berlin'de ise…", "Bir de…" gibi doğal bir geçişle başlatabilirsin. Yazıldığı gibi okunacak: kısaltma ve sembol kullanma ("€" yerine "euro", "%" yerine "yüzde", "BVG" gibi kısaltmaları bir kez açıkla ya da kullanma). Sayıları rakamla yaz. "Bugün", "dün" gibi göreli zaman ifadelerini yalnızca kaynakta açıkça geçiyorsa kullan.
 - category: Berlin ve Brandenburg için BERLİN, Almanya'nın geri kalanı ve federal siyaset için ALMANYA, Almanya dışı için DÜNYA.
 - topic: arka plan fotoğrafının konusu. Haberin asıl konusuna en uygun olanı seç: ulasim (BVG, S-Bahn, Deutsche Bahn, grev, trafik, havalimanı), konut-kira, ekonomi-fiyatlar (enflasyon, vergi, enerji, emeklilik), is-calisma (iş piyasası, maaş, Bürgergeld), goc-oturum (göç, oturum, vatandaşlık), saglik, egitim, siyaset-almanya (federal hükümet, Bundestag, seçimler), siyaset-berlin (Senato, belediyeler), polis-guvenlik (polis, yangın, mahkeme), hava-cevre (hava durumu, iklim), kultur-yasam, spor, dunya (Almanya dışı gelişmeler), turkiye (Türkiye siyaseti, ekonomisi ve Türkiye–Almanya ilişkileri), berlin-genel ve almanya-genel (hiçbiri uymuyorsa).`;
 
@@ -188,8 +202,7 @@ export function figureInSources(value: string, cited: NewsItem[]): boolean {
  * text must stay short enough for a 60-second edition.
  */
 export function narrationChecks(text: string, cited: NewsItem[]): boolean {
-  const words = text.trim().split(/\s+/).length;
-  if (words < 6 || words > 40) return false;
+  if (!NarrationText.safeParse(text).success) return false;
   const numbers = (t: string) => (t.match(/\d[\d.,]*\d|\d/g) ?? []).map((n) => n.replace(/[.,]/g, ''));
   const found = new Set(cited.flatMap((c) => numbers(`${c.title} ${c.summary}`)));
   return numbers(text).every((n) => found.has(n));
