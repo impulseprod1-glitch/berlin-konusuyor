@@ -57,3 +57,46 @@ describe('speak', () => {
     expect(bad).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('speak with ElevenLabs', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('reads with ElevenLabs once a key and a voice are set, passing the neighbouring text', async () => {
+    vi.stubEnv('GEMINI_API_KEY', 'gemini-key');
+    vi.stubEnv('ELEVENLABS_API_KEY', 'eleven-key');
+    vi.stubEnv('ELEVENLABS_VOICE_ID', 'voice123');
+    const fetchImpl = vi.fn(async () => new Response(new Uint8Array(toWav(pcm(0.8)))));
+    const wav = await speak('İkinci haber', { previousText: 'Birinci haber', nextText: 'Üçüncü haber', fetchImpl });
+    expect(wavSeconds(wav)).toBeCloseTo(0.8, 3);
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toMatch(/\/v1\/text-to-speech\/voice123\?output_format=wav_24000$/);
+    expect((init.headers as Record<string, string>)['xi-api-key']).toBe('eleven-key');
+    const body = JSON.parse(String(init.body));
+    expect(body).toMatchObject({ text: 'İkinci haber', language_code: 'tr', previous_text: 'Birinci haber', next_text: 'Üçüncü haber' });
+  });
+
+  it('stays with Gemini while no ElevenLabs voice is chosen', async () => {
+    vi.stubEnv('GEMINI_API_KEY', 'gemini-key');
+    vi.stubEnv('ELEVENLABS_API_KEY', 'eleven-key');
+    vi.stubEnv('ELEVENLABS_VOICE_ID', '');
+    const audio = { candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/wav', data: toWav(pcm(0.5)).toString('base64') } }] } }] };
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify(audio), { status: 200 }));
+    await speak('Merhaba', { fetchImpl });
+    expect(String((fetchImpl.mock.calls[0] as unknown as [string])[0])).toMatch(/:generateContent$/);
+  });
+
+  it('retries a rate limit, then gives up on a bad request with the API message', async () => {
+    vi.stubEnv('ELEVENLABS_API_KEY', 'eleven-key');
+    vi.stubEnv('ELEVENLABS_VOICE_ID', 'voice123');
+    vi.useFakeTimers();
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ detail: { message: 'too many' } }), { status: 429 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ detail: { message: 'voice not found' } }), { status: 400 }));
+    const done = speak('Merhaba', { fetchImpl }).catch((e: Error) => e);
+    await vi.runAllTimersAsync();
+    vi.useRealTimers();
+    expect(((await done) as Error).message).toBe('ElevenLabs TTS: voice not found');
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+});
