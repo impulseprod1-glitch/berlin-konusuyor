@@ -142,8 +142,9 @@ Saatler, adet ve pencere `src/config.ts` → `events` içinde. Zamanlayıcı bu 
 uzak tarihler, aynı etkinliğin kopyaları ve son 2 haftada paylaşılanlar da çıkar. Claude en fazla 2 konser
 seçer; tarih, saat, mekân, fiyat ve link her zaman kaynaktan gelir, model yalnız Türkçe başlık ve tek cümle yazar.
 
-**Link:** Graph API story'ye link sticker ekleyemiyor. Bilet linkleri sitede
-(`berlinkonusuyor.com/#etkinlikler`), karelerde kısa adres yazıyor.
+**Link:** Graph API story'ye link sticker ekleyemiyor. Site adresi `config.events.siteUrl`'den okunur ve
+şimdilik boştur (alan adı yok): boşken hiçbir karede ya da açıklamada adres görünmez, metin "etkinlik adını arat,
+kaydet" der. Alan adı alınınca yalnız bu ayar doldurulur (örn. `berlinkonusuyor.com/#etkinlikler`); eski metin ve adres döner.
 
 **Görseller:** her karenin fotoğrafı o etkinliğin metnine uymalı (story ve karusel). Sıra (`src/events/images.ts`):
 

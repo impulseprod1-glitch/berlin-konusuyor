@@ -197,8 +197,12 @@ export function eventsClosingHtml(): string {
     `<main class="frame ev ev-end" data-box="closing">
       ${masthead('ETKİNLİK')}
       <section class="body">
-        <p class="lead">Tüm liste ve bilet linkleri sitemizde<span style="color:var(--accent)">.</span></p>
-        <span class="site">${escapeHtml(config.events.site)}</span>
+        ${
+          config.events.siteUrl
+            ? `<p class="lead">Tüm liste ve bilet linkleri sitemizde<span style="color:var(--accent)">.</span></p>
+        <span class="site">${escapeHtml(config.events.siteUrl)}</span>`
+            : `<p class="lead">Bilet ve detaylar için etkinlik adını arat · Kaydet, arkadaşına gönder<span style="color:var(--accent)">.</span></p>`
+        }
         <p class="note">Saat ve fiyatlar değişebilir; gitmeden önce etkinlik sayfasına bak.</p>
         <div class="ask"><b>Etkinliğini bize yaz.</b><span>Dernek, cami, konser, tiyatro: DM'den ${escapeHtml(config.brand.handle)}</span></div>
       </section>
@@ -224,7 +228,7 @@ export function weekListHtml(picks: EventPick[], from: string): string {
       <div class="eyebrow">HAFTANIN GERİ KALANI</div>
       <h1 class="title">Bu hafta<span class="dot">.</span></h1>
       <ul class="days" data-fit="days" data-max="54" data-min="36" data-maxh="820">${rows}</ul>
-      <footer class="footline"><span>Linkler: <b>${escapeHtml(config.events.site)}</b></span><span>${escapeHtml(config.brand.handle)}</span></footer>
+      <footer class="footline"><span>${config.events.siteUrl ? `Linkler: <b>${escapeHtml(config.events.siteUrl)}</b>` : 'Bilet için etkinlik adını arat'}</span><span>${escapeHtml(config.brand.handle)}</span></footer>
       <span class="ai">${AI_TEXT}</span>
     </main>`,
     EVENTS_CSS,
