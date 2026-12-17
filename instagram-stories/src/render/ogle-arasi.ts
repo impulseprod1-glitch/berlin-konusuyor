@@ -70,7 +70,7 @@ export function ogleScene(bubbles: Bubble[], isoDate: string, time = '12:30'): M
   const at = [0, ...shown.map((_, i) => (i + 1) * turn - 0.4)].slice(0, stops.length);
 
   const body = `
-<div class="top"><span class="seri">Öğle arası · ${time}</span><span class="brand">Berlin Konuşuyor</span></div>
+<div class="top"><span class="seri">Öğle arası · <span class="n">${escapeHtml(time)}</span></span><span class="brand">Berlin Konuşuyor</span></div>
 <h1>Öğle arası<br><span class="city">Berlin</span></h1>
 <div class="stage">
 <div class="line" style="top:${FIRST}px;height:${terminus - FIRST}px"></div>

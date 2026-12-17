@@ -63,6 +63,7 @@ jobs:
       # Renders the sample edition with the runner's Chrome, so a broken
       # template fails here and not at 08:10 on a Monday.
       - run: npm run preview -- --sample
+      - run: npm run events-preview -- --sample
       - uses: actions/upload-artifact@v4
         with:
           name: story-sample-slides

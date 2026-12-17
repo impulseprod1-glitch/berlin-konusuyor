@@ -83,6 +83,7 @@ repoda Actions dakikaları ücretsizdir.
 | Hazırla + Telegram önizlemesi | 55 dk önce (06:35 / hafta sonu 08:35 / 18:35) | `stories-prepare.yml` |
 | Yayınla (yayın saatini kendisi bekler) | 20 dk önce | `stories-publish.yml` |
 | Yedek yayın denemesi | 30 dk sonra | `stories-publish.yml` |
+| Etkinlik: hazırla / yayınla / yedek | perşembe 17:00 / 19:40 / 20:30, pazartesi 17:30 / 17:40 / 18:30 | `events.yml` |
 
 Çift çalışma zararsız: hazır bülten tekrar hazırlanmaz, yayınlanan story tekrar
 yayınlanmaz. Prepare başarısız olursa publish bülteni kendisi hazırlar.
@@ -105,6 +106,85 @@ yayınlanmaz. Prepare başarısız olursa publish bülteni kendisi hazırlar.
 Komutlar o bültenin yayın saatine kadar okunur. Bir şey ters giderse (kaynak okunamadı, token
 süresi doldu, Instagram hata verdi) Telegram'a ❌ mesajı gelir; GitHub da
 başarısız run için e-posta gönderir.
+
+## Haftalık etkinlikler: „Bu hafta Berlin'de"
+
+Her perşembe Berlin'deki Türk topluluğuna ve ailelere uygun 5 etkinlik; pazartesi
+de haftanın kalanı tek karede. Kod: `src/events/`, kareler: `src/render/etkinlik.ts`.
+
+| Ne zaman (Berlin) | Ne olur |
+| --- | --- |
+| Perşembe 17:00 | Kaynaklar toplanır, süzülür; Claude 5 etkinlik seçer; story kareleri, karusel kareleri ve karusel açıklaması Telegram'a önizleme olarak gelir. |
+| Perşembe 20:00 | Kapak + 5 etkinlik + kapanış story'si ve profilde kalıcı bir karusel gönderi (kapak + etkinlik başına bir 4:5 kare) yayınlanır; sitedeki etkinlik bölümü (Firestore `events`) güncellenir. |
+| Pazartesi 17:30 / 18:00 | Perşembe seçkisinden bitmemiş olanlar tek „Bu hafta" karesinde; önizleme, sonra yayın. |
+
+Saatler, adet ve pencere `src/config.ts` → `events` içinde. Zamanlayıcı bu adımları
+`events.yml` ile başlatır; elle: *Actions → Stories: events → Run workflow*
+(`prepare`, sonra `publish` + `now`).
+
+**Kaynaklar**
+
+- **Açık veri:** daten.berlin.de Noel pazarları ve sokak/halk festivalleri (CC BY; karede „Kaynak: Senatsverwaltung WEB").
+  berlin.de zaman zaman bot korumasıyla JSON yerine doğrulama sayfası döndürüyor; o hafta bu kaynak „okunamadı" olarak geçer.
+- **Elle liste:** `assets/etkinlik/elle.json` (alanlar dosyanın başında anlatılıyor).
+- **Claude web taraması:** haftada en fazla 12 arama. Önce `assets/etkinlik/sanatcilar.json` listesindeki
+  Türk sanatçıların Berlin tarihleri, 9 isim bir sorguda (`"A" OR "B" … Berlin Konzert 2026`, 45 isim ≈ 5 arama);
+  kalanlar DİTİB/IGMG cami etkinlikleri, Türkçe tiyatro ve film. Her öneri aramada gerçekten görülmüş bir URL ve
+  tarihi içeren bir alıntıyla gelmeli; yoksa atılır. Önizlemede 🔎 ile işaretlenir.
+  berlin.de, visitberlin.de ve berlindeyiz.de hiç açılmaz (kullanım şartları). Eventim, Tempodrom, Huxleys,
+  Columbiahalle ve Uber Eats Music Hall yalnız arama sonucu ve kaynak linki olur, sayfaları açılmaz
+  (`config.events.searchOnlyDomains`); tarih alıntısı arama sonucunun metninden gelir.
+  **Neden 12:** Ticketmaster çıkınca konserler de web aramasıyla bulunuyor; sanatçı grupları ~5 arama tutuyor,
+  eski 8'lik bütçe diğer konulara 3 arama bırakırdı. 12 arama haftada 0,12 $ ($10 / 1000 arama).
+
+**Süzgeç:** party, club, rave, techno, afterwork, DJ, disco, bar gibi kelimeler ve
+`assets/etkinlik/kara-liste.json` içindeki mekânlar kodla, modelden önce elenir. Geçmiş ya da 10 günden
+uzak tarihler, aynı etkinliğin kopyaları ve son 2 haftada paylaşılanlar da çıkar. Claude en fazla 2 konser
+seçer; tarih, saat, mekân, fiyat ve link her zaman kaynaktan gelir, model yalnız Türkçe başlık ve tek cümle yazar.
+
+**Link:** Graph API story'ye link sticker ekleyemiyor. Bilet linkleri sitede
+(`berlinkonusuyor.com/#etkinlikler`), karelerde kısa adres yazıyor.
+
+**Görseller:** her karenin fotoğrafı o etkinliğin metnine uymalı (story ve karusel). Sıra (`src/events/images.ts`):
+
+1. **Mekân:** dosya adındaki `@etiket` (`@philharmonie`, `@volksbühne`, `@kino-international` …) etkinliğin
+   mekân adıyla kodda eşleşirse o fotoğraf.
+2. **Konu:** yoksa Claude, kategorinin klasörlerinden (müzik, sahne, film → `kultur-yasam`; topluluk ve pazar →
+   ayrıca `ekonomi-fiyatlar`, `berlin-genel`; çocuk → `kultur-yasam`, `egitim`) aday dosyalardan birini seçip kısa
+   gerekçe yazar. Şema yalnız var olan dosya adlarını kabul eder; spor, sağlık vb. klasörler hiç aday olmaz.
+   Noel pazarı ve cami etkinliği yalnız adında `noel`/`weihnacht` ya da `cami` geçen dosyayı alabilir.
+3. **Yok:** uygun görsel yoksa fotoğraf kullanılmaz; kâğıt zemin, büyük tarih ve kategori ikonuyla tipografik
+   kare çıkar ve Telegram önizlemesi „uygun görsel yok" der. Aynı hafta bir fotoğraf iki karede kullanılmaz.
+
+Havuzda **eksik konular**: cami / topluluk buluşması, Noel pazarı, konser sahnesi (genel salon), çocuk / aile
+etkinliği, genel sinema salonu, genel tiyatro sahnesi. Bu konular için 9:16 ve 4:5 Flow promptları
+`assets/FLOW_PROMPTS.md` içinde.
+
+**Karusel:** perşembe story'lerine ek olarak aynı etkinlikler profilde kalıcı bir karusel olur
+(1080×1350, kapak + etkinlik başına bir kare, en fazla 10). Graph API akışı: her kare için
+`is_carousel_item=true` ile bir container, sonra `media_type=CAROUSEL` + `children`, sonra
+`media_publish`; ek izin gerekmez (`instagram_content_publish` yeter). Açıklamanın giriş cümlelerini ve
+en fazla 5 hashtag'i Claude yazar; etkinlik satırları (tarih · başlık · mekân), „Tüm linkler profildeki
+bağlantıda / sitede" notu ve açık veri kullanıldıysa CC BY atfı koddan gelir (en fazla 2200 karakter, 30 hashtag).
+Story'ler ve karusel ayrı yayınlanır: biri başarısız olursa diğeri yine çıkar ve Telegram'a ❌ gider; yeniden
+deneme yalnız eksik olanı yayınlar. Karusel manifest'te (`state-carousel`) işaretlenir, iki kez çıkmaz.
+
+**Telegram:** haber bültenleriyle karışmasın diye etkinlik komutlarının başında `etkinlik` var:
+
+| Komut | Etkisi |
+| --- | --- |
+| `/etkinlik iptal` | O hafta (story'ler ve karusel; ya da pazartesi karesi) yayınlanmaz. |
+| `/etkinlik cikar 2` | 2 numaralı etkinlik story'lerden, karuselden ve açıklamadan çıkarılır; kapaklar ve numaralar yeniden üretilir. |
+| `/etkinlik devam` | Etkinlik için verilen komutları geri alır. |
+| `/ekle <link> [not]` | Bağlantı bir sonraki perşembe seçiminde okunur ve değerlendirilir. |
+
+Telegram her mesajı bir kez verdiği için okunan komutlar Storage'da
+(`stories/telegram/commands.json`, 10 gün) tutulur; haber ve etkinlik vetoları oradan okur.
+
+**Yerelde:** `npm run events-preview -- --sample` (örnek kareler, API yok) ya da
+`npm run events-preview` (gerçek kaynaklar + Claude; `ANTHROPIC_API_KEY`). Çıktı: story kareleri
+`out/etkinlik-NN-*.jpg`, karusel kareleri `out/etkinlik-kNN-*.jpg`, açıklama `out/etkinlik-karusel-aciklama.txt`.
+Maliyet: haftada bir seçim, bir kısa açıklama çağrısı ve en fazla 12 web araması, tahminen hafta başına 0,3–0,7 $.
 
 ## Kurulum (bir kerelik)
 

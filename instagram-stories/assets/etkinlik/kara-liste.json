@@ -1,0 +1,35 @@
+{
+  "_aciklama": "Etkinlik serisine asla girmeyecek mekânlar ve ek kelimeler. Kod ayrıca party, club, rave, techno, afterwork, DJ, disco, bar gibi kelimeleri zaten eler (src/events/filter.ts).",
+  "kelimeler": [
+    "Ladies Night",
+    "Clubbing",
+    "Open Bar"
+  ],
+  "mekanlar": [
+    "Berghain",
+    "Panorama Bar",
+    "Tresor",
+    "Watergate",
+    "KitKat",
+    "Sisyphos",
+    "about blank",
+    "Kater Blau",
+    "Salon zur Wilden Renate",
+    "Club der Visionäre",
+    "Matrix Club",
+    "Cassiopeia",
+    "OHM Berlin",
+    "RSO.Berlin",
+    "Griessmuehle",
+    "Suicide Club",
+    "Weekend Club",
+    "Ritter Butzke",
+    "Birgit & Bier",
+    "Hoppetosse",
+    "Anomalie Art Club",
+    "Sage Club",
+    "Musik & Frieden",
+    "Insomnia Nightclub",
+    "Golden Gate Club"
+  ]
+}

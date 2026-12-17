@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { cert, getApps, initializeApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 
 /*
@@ -16,7 +17,7 @@ import { getStorage } from 'firebase-admin/storage';
 const BUCKET = process.env.FIREBASE_STORAGE_BUCKET || 'berlin-konusuyor.firebasestorage.app';
 const dir = (isoDate: string) => `stories/${isoDate}/`;
 
-function bucket() {
+function app() {
   if (getApps().length === 0) {
     const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
     initializeApp({
@@ -25,7 +26,17 @@ function bucket() {
       ...(serviceAccount ? { credential: cert(JSON.parse(serviceAccount)) } : {}),
     });
   }
+}
+
+function bucket() {
+  app();
   return getStorage().bucket();
+}
+
+/** The site's Firestore (events section); the Admin SDK bypasses firestore.rules. */
+export function firestore() {
+  app();
+  return getFirestore();
 }
 
 /** True when the service account can see the bucket (connection check). */

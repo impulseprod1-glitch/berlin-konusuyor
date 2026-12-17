@@ -1,0 +1,14 @@
+{
+  "_aciklama": "Elle girilen etkinlikler. Zorunlu: baslik, tarih (YYYY-MM-DD), mekan, link. İsteğe bağlı: bitis, saat (SS:DD), semt, fiyat (euro, 0 = ücretsiz), aciklama. Tarihi geçenler kendiliğinden elenir; temizlemek şart değil. Kaynak önerileri: Yunus Emre Enstitüsü Berlin, Türkische Gemeinde in Deutschland / TBB, Ballhaus Naunynstraße, Babylon, T.C. Berlin Başkonsolosluğu, DİTİB Şehitlik Camii, IGMG Berlin camileri.",
+  "ornek": {
+    "baslik": "Kermes",
+    "tarih": "2026-12-20",
+    "saat": "11:00",
+    "mekan": "Şehitlik Camii",
+    "semt": "Neukölln",
+    "link": "https://example.org/kermes",
+    "fiyat": 0,
+    "aciklama": "Ev yapımı yemekler, çocuk atölyesi"
+  },
+  "etkinlikler": []
+}

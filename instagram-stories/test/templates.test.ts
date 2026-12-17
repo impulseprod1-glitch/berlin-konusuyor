@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { editionSlides, escapeHtml, sponsorHtml } from '../src/render/templates.ts';
 import { SAMPLE_STORIES } from '../src/sample.ts';
 
+/** Slide HTML without the numeral spans, for text assertions. */
+const plain = (html: string) => html.replace(/<span class="n">(.*?)<\/span>/g, '$1');
+
 describe('editionSlides', () => {
   it('renders a cover plus one slide per story, in order', () => {
     const slides = editionSlides(SAMPLE_STORIES, '2026-10-05');
     expect(slides.map((s) => s.name)).toEqual(['00-cover', '01-story', '02-story', '03-story', '04-story', '05-story']);
-    expect(slides[2]!.html).toContain('02 / 05');
+    expect(plain(slides[2]!.html)).toContain('02 / 05');
   });
 
   it('never lets story text inject markup', () => {
@@ -54,5 +57,13 @@ describe('editionSlides', () => {
     const [cover] = editionSlides(SAMPLE_STORIES, '2026-10-05', 'Akşam Bülteni', undefined, 'Akşam özeti');
     expect(cover!.html).toContain('Akşam<br>özeti');
     expect(cover!.html).toContain('Akşam Bülteni');
+  });
+});
+
+describe('numerals', () => {
+  it('sets digit runs apart and leaves entities alone', async () => {
+    const { escNum } = await import('../src/render/templates.ts');
+    expect(escNum("€39,90'dan · 20:00")).toBe('€<span class="n">39,90</span>&#39;dan · <span class="n">20:00</span>');
+    expect(escNum('15–19 Ara')).toBe('<span class="n">15–19</span> Ara');
   });
 });

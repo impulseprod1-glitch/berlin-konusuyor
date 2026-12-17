@@ -16,6 +16,7 @@ import { weatherHtml } from './render/hava.ts';
 import { fetchWeather, weatherSpeech, type Weather } from './weather.ts';
 import * as storage from './storage.ts';
 import * as telegram from './telegram.ts';
+import { commandsBetween } from './commands.ts';
 import { loadSponsors, sponsorFor, type Sponsor } from './sponsor.ts';
 import { editionKey, isAnimated, previousEdition, publishAt, timeLabel, type Edition } from './schedule.ts';
 import { addDays, localParts, sleep, turkishDate } from './time.ts';
@@ -401,7 +402,7 @@ export async function publishEdition(edition: Edition, opts: { immediate: boolea
       console.log(`Waiting ${Math.round(wait / 1000)} s for the veto window to close`);
       await sleep(wait);
     }
-    decision = telegram.applyCommands(await telegram.readCommands(preparedAt, deadline), manifest.stories.length);
+    decision = telegram.applyCommands(await commandsBetween(preparedAt, deadline), manifest.stories.length);
     // Persisted because Telegram hands out each command only once.
     await storage.saveJson(key, 'state-decision', decision);
   }

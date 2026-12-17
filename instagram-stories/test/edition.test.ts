@@ -17,6 +17,9 @@ vi.mock('../src/storage.ts', () => ({
   uploadVideo: vi.fn(async (_d: string, name: string) => `https://storage/rerendered-${name}.mp4`),
   deleteOlderThan: vi.fn(async () => 0),
 }));
+vi.mock('../src/commands.ts', () => ({
+  commandsBetween: vi.fn(async () => []),
+}));
 vi.mock('../src/telegram.ts', async (orig) => ({
   ...(await orig<typeof import('../src/telegram.ts')>()),
   readCommands: vi.fn(async () => []),
@@ -37,6 +40,7 @@ vi.mock('../src/render/render.ts', () => ({
 const { publishEdition } = await import('../src/edition.ts');
 const instagram = await import('../src/instagram.ts');
 const telegram = await import('../src/telegram.ts');
+const commands = await import('../src/commands.ts');
 const music = await import('../src/music.ts');
 
 /** What was handed to Instagram, slide by slide. */
@@ -77,14 +81,14 @@ describe('publishEdition', () => {
   });
 
   it('posts nothing when the editor cancelled', async () => {
-    vi.mocked(telegram.readCommands).mockResolvedValueOnce([{ type: 'cancel' }]);
+    vi.mocked(commands.commandsBetween).mockResolvedValueOnce([{ type: 'cancel' }]);
     await publishEdition({ isoDate: '2026-10-05', slot: 'sabah' }, { immediate: true });
     expect(instagram.publishStory).not.toHaveBeenCalled();
     expect(store.get('state-done')).toMatchObject({ status: 'cancelled' });
   });
 
   it('re-renders without a removed story and keeps the decision for re-runs', async () => {
-    vi.mocked(telegram.readCommands).mockResolvedValueOnce([{ type: 'remove', stories: [2] }]);
+    vi.mocked(commands.commandsBetween).mockResolvedValueOnce([{ type: 'remove', stories: [2] }]);
     await publishEdition({ isoDate: '2026-10-05', slot: 'sabah' }, { immediate: true });
     expect(published()).toEqual([
       'https://storage/rerendered-00-cover.jpg',
@@ -123,7 +127,7 @@ describe('publishEdition', () => {
       videos: rendered.map((r) => ({ name: r.name, mp4: Buffer.from('') })),
       track: '/m/sabah.mp3',
     }));
-    vi.mocked(telegram.readCommands).mockResolvedValueOnce([{ type: 'remove', stories: [1] }]);
+    vi.mocked(commands.commandsBetween).mockResolvedValueOnce([{ type: 'remove', stories: [1] }]);
     await publishEdition({ isoDate: '2026-10-05', slot: 'sabah' }, { immediate: true });
     expect(published()).toEqual([
       'https://storage/rerendered-00-cover.mp4',

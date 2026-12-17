@@ -20,6 +20,8 @@ import { SPONSOR_DIR, type Sponsor } from '../sponsor.ts';
 export interface SlideSource {
   name: string;
   html: string;
+  /** Viewport height; stories are 1920 (9:16), feed carousel slides 1350 (4:5). */
+  height?: number;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -28,12 +30,24 @@ export function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
+/**
+ * Numbers set apart from the words: every run of digits (with its separators,
+ * "20:00", "39,90", "15–19") in the condensed numeral face. Takes text that
+ * is already escaped and leaves entities such as &#39; alone.
+ */
+export function num(escaped: string): string {
+  return escaped.replace(/(?<!&#\d*)\d(?:[\d.,:/–-]*\d)?/g, (m) => `<span class="n">${m}</span>`);
+}
+
+/** escapeHtml + num, for labels that mix words and numbers. */
+export const escNum = (text: string) => num(escapeHtml(text));
+
 /*
  * EU AI Act Art. 50(4): AI-written news text published to inform the public
  * must say so unless a person reviews it before publication. The Telegram
  * step is only a veto, so every slide carries the note.
  */
-const AI_TEXT = 'METİN: YAPAY ZEKÂ DESTEKLİ';
+export const AI_TEXT = 'METİN: YAPAY ZEKÂ DESTEKLİ';
 
 const GRAIN =
   "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
@@ -43,6 +57,7 @@ const BASE_CSS = `
   --ink:#141413; --ink-soft:#33312C; --paper:#F3EFE6; --paper-deep:#E8E2D5;
   --mute:#8A8377; --accent:#D63F27;
   --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,sans-serif;
+  --num:'Big Shoulders Display','Inter',sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1920px;overflow:hidden}
@@ -53,8 +68,10 @@ body{font-family:var(--sans);-webkit-font-smoothing:antialiased;font-kerning:nor
 .wordmark{font-weight:700;font-size:25px;letter-spacing:.3em}
 .masthead .right{font-weight:500;font-size:25px;letter-spacing:.08em;font-variant-numeric:tabular-nums}
 .serif{font-family:var(--serif)}
+/* Numbers: a condensed poster face, never the text faces. */
+.n{font-family:var(--num);font-weight:800;letter-spacing:.01em;font-variant-numeric:lining-nums tabular-nums;font-size:1.18em;line-height:1}
 .figure{display:flex;flex-direction:column;margin-bottom:40px}
-.figure .value{font-family:var(--sans);font-weight:800;font-size:210px;line-height:.86;letter-spacing:-.05em;color:var(--accent);font-variant-numeric:lining-nums;white-space:nowrap}
+.figure .value{font-family:var(--num);font-weight:900;font-size:210px;line-height:.86;letter-spacing:-.01em;color:var(--accent);font-variant-numeric:lining-nums;white-space:nowrap}
 .figure .label{margin-top:18px;font-weight:600;font-size:38px;line-height:1.2;letter-spacing:-.005em;color:var(--ink-soft)}
 `;
 
@@ -74,8 +91,23 @@ window.__ready = async () => {
 };
 </script>`;
 
+/*
+ * Fixed boxes (data-box) are checked after the text has been fitted: content
+ * that still spills out of its box counts as overflow, like a data-fit block.
+ */
+const BOX_SCRIPT = `
+<script>
+{ const fit = window.__ready;
+  window.__ready = async () => {
+    const overflow = await fit();
+    for (const el of document.querySelectorAll('[data-box]')) if (el.scrollHeight > el.clientHeight + 1) overflow.push(el.dataset.box);
+    return overflow;
+  };
+}
+</script>`;
+
 export function page(body: string, css: string): string {
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${BASE_CSS}${css}</style></head><body>${body}${FIT_SCRIPT}</body></html>`;
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${BASE_CSS}${css}</style></head><body>${body}${FIT_SCRIPT}${body.includes('data-box') ? BOX_SCRIPT : ''}</body></html>`;
 }
 
 const photoCache = new Map<string, string>();
@@ -111,7 +143,7 @@ const COVER_CSS = `
 .title .dot{color:var(--accent)}
 .toc{list-style:none;margin-top:auto}
 .toc li{display:grid;grid-template-columns:70px minmax(0,1fr);column-gap:6px;padding:.6em 0;border-top:1.5px solid rgba(255,255,255,.18)}
-.toc .num{font-weight:800;font-size:.8em;color:var(--accent);padding-top:.05em;font-variant-numeric:tabular-nums}
+.toc .num{font-family:var(--num);font-weight:800;font-size:1.05em;line-height:1;color:var(--accent);padding-top:.05em;font-variant-numeric:tabular-nums}
 .toc .cat{display:block;font-weight:700;font-size:.52em;letter-spacing:.2em;color:rgba(255,255,255,.55);margin-bottom:.3em}
 .toc .head{font-weight:650;line-height:1.16;letter-spacing:-.015em;text-wrap:balance}
 .footline{display:flex;justify-content:space-between;margin-top:34px;padding-top:22px;border-top:1.5px solid rgba(255,255,255,.18);font-weight:500;font-size:26px;letter-spacing:.02em;color:rgba(255,255,255,.65)}
@@ -131,8 +163,8 @@ export function coverHtml(stories: Story[], isoDate: string, label: string, imag
   return page(
     `<main class="frame cover">
       ${photo}<div class="shade"></div>
-      <header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${escapeHtml(label)}</span></header>
-      <div class="dateline"><span class="weekday">${escapeHtml(weekday)}</span><span class="date">${escapeHtml(date)}</span></div>
+      <header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${escNum(label)}</span></header>
+      <div class="dateline"><span class="weekday">${escapeHtml(weekday)}</span><span class="date">${escNum(date)}</span></div>
       <h1 class="title">${escapeHtml(firstWord ?? '')}<br>${escapeHtml(rest.join(' '))}<span class="dot">.</span></h1>
       <ol class="toc" data-fit="cover-toc" data-max="40" data-min="30" data-maxh="720">${toc}</ol>
       <footer class="footline"><span>${stories.length} haber · ${escapeHtml(config.brand.handle)}</span><span class="cta">Okumak için dokun →</span></footer>
@@ -144,7 +176,7 @@ export function coverHtml(stories: Story[], isoDate: string, label: string, imag
 
 const STORY_CSS = `
 .story{background:var(--paper);color:var(--ink)}
-.bignum{position:absolute;z-index:0;right:-40px;top:250px;font-family:var(--serif);font-weight:300;font-size:880px;line-height:1;letter-spacing:-.06em;color:var(--paper-deep);font-variation-settings:'opsz' 144,'SOFT' 50;font-variant-numeric:lining-nums}
+.bignum{position:absolute;z-index:0;right:-40px;top:250px;font-family:var(--num);font-weight:900;font-size:1000px;line-height:.9;letter-spacing:-.02em;color:var(--paper-deep);font-variant-numeric:lining-nums}
 .content{position:relative;z-index:1;margin-top:auto;display:flex;flex-direction:column}
 .tags{display:flex;align-items:center;gap:22px;margin-bottom:38px}
 .tag{font-weight:700;font-size:26px;letter-spacing:.24em;padding:12px 18px 11px 20px;border:2px solid var(--ink)}
@@ -192,7 +224,7 @@ const PHOTO_CSS = `
 /** The key number, when the story has one: it takes room from the headline. */
 function figureHtml(story: Story): string {
   if (!story.figure) return '';
-  return `<div class="figure"><span class="value" data-fit="figure" data-max="210" data-min="130" data-maxh="200">${escapeHtml(story.figure.value)}</span><span class="label">${escapeHtml(story.figure.label)}</span></div>`;
+  return `<div class="figure"><span class="value" data-fit="figure" data-max="260" data-min="150" data-maxh="230">${escapeHtml(story.figure.value)}</span><span class="label">${escapeHtml(story.figure.label)}</span></div>`;
 }
 
 /** Category accent (label square and the rule under the headline): Berlin red, Germany blue, world yellow. */
@@ -216,7 +248,7 @@ function photoStoryHtml(story: Story, image: string, index: number, total: numbe
     `<main class="frame photo-slide" style="--band:${BAND[story.category].bg};--band-ink:${BAND[story.category].ink}">
       <div class="photo" style="background-image:url('${photoDataUri(image)}')"></div>
       <div class="shade"></div>
-      <header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${pad(index + 1)} / ${pad(total)}</span></header>
+      <header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${num(`${pad(index + 1)} / ${pad(total)}`)}</span></header>
       <section class="content">
         <span class="label"><i></i>${escapeHtml(labelOf(story))}</span>
         ${figureHtml(story)}
@@ -239,7 +271,7 @@ export function storyHtml(story: Story, index: number, total: number, isoDate: s
   return page(
     `<main class="frame story">
       <div class="bignum" aria-hidden="true">${pad(index + 1)}</div>
-      <header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${pad(index + 1)} / ${pad(total)}</span></header>
+      <header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${num(`${pad(index + 1)} / ${pad(total)}`)}</span></header>
       <section class="content">
         <div class="tags"><span class="tag tag--${category}">${escapeHtml(category)}</span><span class="kicker">${escapeHtml(story.kicker)}</span></div>
         ${figureHtml(story)}
@@ -276,7 +308,7 @@ const SPONSOR_CSS = `
 .sponsor.offer .deal .big{font-size:170px}
 .sponsor .deal{width:100%;border-radius:36px;padding:52px 40px 56px;color:#fff;display:flex;flex-direction:column;align-items:center}
 .sponsor .deal .top{font-weight:800;font-size:34px;letter-spacing:.22em}
-.sponsor .deal .big{margin-top:6px;font-weight:900;font-size:200px;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.sponsor .deal .big{margin-top:6px;font-family:var(--num);font-weight:900;font-size:220px;letter-spacing:-.01em;line-height:1;font-variant-numeric:tabular-nums}
 .sponsor .deal .sub{margin-top:10px;font-weight:600;font-size:38px;opacity:.92}
 .sponsor .code{margin-top:44px;display:flex;flex-direction:column;align-items:center;gap:6px;border:4px dashed var(--ink);border-radius:24px;padding:22px 40px 24px}
 .sponsor .code span{font-weight:800;font-size:28px;letter-spacing:.2em;color:var(--accent)}
@@ -418,7 +450,7 @@ export function pollHtml(question: string, context: string, isoDate: string): st
   const { date } = turkishDate(isoDate);
   return page(
     `<main class="frame poll">
-      <header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${escapeHtml(date)}</span></header>
+      <header class="masthead"><span class="wordmark">${escapeHtml(config.brand.wordmark)}</span><span class="right">${escNum(date)}</span></header>
       <div class="eyebrow">Haftanın sorusu</div>
       <h1 class="question" data-fit="question" data-max="96" data-min="64" data-maxh="420">${escapeHtml(question)}</h1>
       <div class="sticker-zone"></div>

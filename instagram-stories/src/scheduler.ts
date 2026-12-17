@@ -1,4 +1,6 @@
 import { writeFileSync } from 'node:fs';
+import { config } from './config.ts';
+import { eventsKey, eventsPublishAt, kindOn, type EventsEdition } from './events/schedule.ts';
 import { publishAt, SLOTS, editionKey, type Edition } from './schedule.ts';
 import { addDays, localParts, sleep } from './time.ts';
 
@@ -11,11 +13,11 @@ import { addDays, localParts, sleep } from './time.ts';
  * few hours; the workflow then starts its successor.
  */
 
-export type Workflow = 'stories-prepare.yml' | 'stories-publish.yml';
+export type Workflow = 'stories-prepare.yml' | 'stories-publish.yml' | 'events.yml';
 
 export interface Step {
   at: Date;
-  edition: Edition;
+  edition: Edition | EventsEdition;
   name: string;
   workflow: Workflow;
   inputs: Record<string, string>;
@@ -33,6 +35,16 @@ const PLAN: { name: string; offset: number; workflow: Workflow; inputs: Record<s
   { name: 'publish retry', offset: 30, workflow: 'stories-publish.yml', inputs: {} },
 ];
 
+/**
+ * The weekly events slots (Thursday series, Monday list): prepare a few hours
+ * (Monday: half an hour) ahead for the Telegram veto, publish like the news.
+ */
+const EVENTS_PLAN = (e: EventsEdition) => [
+  { name: 'events prepare', offset: -config.events[e.kind].prepareLeadMinutes, inputs: { step: 'prepare', scheduled: 'true' } },
+  { name: 'events publish', offset: -20, inputs: { step: 'publish', scheduled: 'true' } },
+  { name: 'events publish retry', offset: 30, inputs: { step: 'publish', scheduled: 'true' } },
+];
+
 /** Steps with from < at <= until, in time order. */
 export function stepsBetween(from: Date, until: Date): Step[] {
   const first = localParts(from).isoDate;
@@ -44,6 +56,15 @@ export function stepsBetween(from: Date, until: Date): Step[] {
       for (const p of PLAN) {
         const at = new Date(publishAt(edition).getTime() + p.offset * 60_000);
         if (at > from && at <= until) steps.push({ at, edition, name: p.name, workflow: p.workflow, inputs: p.inputs });
+      }
+    }
+    const isoDate = addDays(first, d);
+    const kind = kindOn(isoDate);
+    if (kind) {
+      const edition = { isoDate, kind };
+      for (const p of EVENTS_PLAN(edition)) {
+        const at = new Date(eventsPublishAt(edition).getTime() + p.offset * 60_000);
+        if (at > from && at <= until) steps.push({ at, edition, name: p.name, workflow: 'events.yml', inputs: p.inputs });
       }
     }
   }
@@ -83,14 +104,14 @@ export async function runScheduler(o: SchedulerOptions): Promise<void> {
 
   const steps = stepsBetween(from, until);
   console.log(`Scheduler ${berlin(from)} → ${berlin(until)} (Berlin): ${steps.length} step(s)`);
-  for (const s of steps) console.log(`  ${berlin(s.at)}  ${s.name} ${editionKey(s.edition)}`);
+  for (const s of steps) console.log(`  ${berlin(s.at)}  ${s.name} ${stepKey(s.edition)}`);
 
   for (const s of steps) {
     const wait = s.at.getTime() - Date.now();
     if (wait > 0) await sleep(wait);
     try {
       await dispatch(s, o);
-      console.log(`${berlin(new Date())} started ${s.workflow} (${s.name} ${editionKey(s.edition)})`);
+      console.log(`${berlin(new Date())} started ${s.workflow} (${s.name} ${stepKey(s.edition)})`);
     } catch (err) {
       // One failed start must not stop the later steps; the retry step covers publish.
       console.error(`${berlin(new Date())} could not start ${s.workflow}: ${(err as Error).message}`);
@@ -128,3 +149,5 @@ function berlin(d: Date): string {
   const p = localParts(d);
   return `${p.isoDate} ${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
 }
+
+const stepKey = (e: Edition | EventsEdition) => ('kind' in e ? eventsKey(e) : editionKey(e));

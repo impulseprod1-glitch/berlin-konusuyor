@@ -20,6 +20,7 @@ interface Row {
   detail: string;
 }
 
+/** instagram_content_publish covers stories and feed carousels alike; nothing extra for the events carousel. */
 export const REQUIRED_PERMISSIONS = ['instagram_basic', 'instagram_content_publish', 'pages_show_list', 'pages_read_engagement'];
 
 export interface PageAccount {

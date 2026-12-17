@@ -168,4 +168,46 @@ export const config = {
 
   /** Story images are deleted from Firebase Storage after this many days. */
   retentionDays: 14,
+
+  /**
+   * Weekly events series "Bu hafta Berlin'de" (src/events/). Thursday evening:
+   * cover, five events and a closing slide; Monday evening: one slide with the
+   * rest of the week. Nightlife never makes it in (see assets/etkinlik/kara-liste.json).
+   */
+  events: {
+    /** Day of week as in Date.getUTCDay(): 0 = Sunday, 1 = Monday, 4 = Thursday. */
+    seri: { weekday: 4, hour: 20, minute: 0, prepareLeadMinutes: 180 },
+    pazartesi: { weekday: 1, hour: 18, minute: 0, prepareLeadMinutes: 30 },
+    count: 5,
+    /** Events further away than this are left for a later week. */
+    windowDays: 10,
+    /** Variety rules for the selection. */
+    maxConcerts: 2,
+    /**
+     * At most this many web searches per week (Claude web_search, $10 per
+     * 1000). 12 = about 5 grouped artist queries for Turkish concerts (they
+     * replaced Ticketmaster) plus 7 general ones.
+     */
+    maxWebSearches: 12,
+    /** Artists of assets/etkinlik/sanatcilar.json per search query. */
+    artistsPerQuery: 9,
+    /** Published events are not picked again for this many days. */
+    repeatDays: 14,
+    site: 'berlinkonusuyor.com/#etkinlikler',
+    /** Sites whose terms forbid scraping; never fetched, only an inspiration. */
+    blockedDomains: ['berlin.de', 'visitberlin.de', 'berlindeyiz.de'],
+    /**
+     * Ticket and venue sites: allowed as search results and source links,
+     * never opened with web_fetch (their pages are not scraped).
+     */
+    searchOnlyDomains: [
+      'eventim.de',
+      'tempodrom.de',
+      'huxleysneuewelt.com',
+      'columbiahalle.berlin',
+      'columbia-halle.berlin',
+      'uber-eats-music-hall.de',
+      'uber-eats-music-hall.com',
+    ],
+  },
 } as const;

@@ -3,11 +3,15 @@ import { startFrom, stepsBetween } from '../src/scheduler.ts';
 
 const at = (iso: string) => new Date(iso);
 const brief = (from: string, until: string) =>
-  stepsBetween(at(from), at(until)).map((s) => `${s.at.toISOString().slice(0, 16)} ${s.name} ${s.edition.slot} ${s.workflow}`);
+  stepsBetween(at(from), at(until)).map((s) => `${s.at.toISOString().slice(0, 16)} ${s.name} ${'slot' in s.edition ? s.edition.slot : s.edition.kind} ${s.workflow}`);
 
 describe('scheduler steps', () => {
   it('starts a winter evening edition on time (19:30 CET = 18:30 UTC)', () => {
+    // A Monday: the events list (18:00 CET) comes first.
     expect(brief('2026-12-07T13:00:00Z', '2026-12-07T18:15:00Z')).toEqual([
+      '2026-12-07T16:30 events prepare pazartesi events.yml',
+      '2026-12-07T16:40 events publish pazartesi events.yml',
+      '2026-12-07T17:30 events publish retry pazartesi events.yml',
       '2026-12-07T17:35 prepare aksam stories-prepare.yml',
       '2026-12-07T18:10 publish aksam stories-publish.yml',
     ]);
@@ -29,17 +33,32 @@ describe('scheduler steps', () => {
   });
 
   it('lists every step of a day exactly once across midnight', () => {
-    const steps = stepsBetween(at('2026-12-07T12:00:00Z'), at('2026-12-08T12:00:00Z'));
+    const steps = stepsBetween(at('2026-12-07T12:00:00Z'), at('2026-12-08T12:00:00Z')).filter((s) => s.workflow !== 'events.yml');
     expect(steps).toHaveLength(9);
     expect(new Set(steps.map((s) => s.at.getTime())).size).toBe(9);
-    expect(steps.map((s) => s.edition.slot).join(' ')).toBe('aksam aksam aksam sabah sabah sabah ogle ogle ogle');
+    expect(steps.map((s) => ('slot' in s.edition ? s.edition.slot : '')).join(' ')).toBe('aksam aksam aksam sabah sabah sabah ogle ogle ogle');
   });
 
   it('lets consecutive runs hand over without gaps or repeats', () => {
     const a = stepsBetween(at('2026-12-07T15:00:00Z'), at('2026-12-07T18:10:00Z'));
     const b = stepsBetween(at('2026-12-07T18:10:00Z'), at('2026-12-07T23:00:00Z'));
-    expect(a.map((s) => s.name)).toEqual(['prepare', 'publish']);
+    expect(a.map((s) => s.name)).toEqual(['events prepare', 'events publish', 'events publish retry', 'prepare', 'publish']);
     expect(b.map((s) => s.name)).toEqual(['publish retry']);
+  });
+});
+
+describe('weekly events steps', () => {
+  it('prepares Thursday 17:00 and publishes 20:00 Berlin time', () => {
+    const events = brief('2026-12-17T12:00:00Z', '2026-12-17T21:00:00Z').filter((s) => s.includes('events.yml'));
+    expect(events).toEqual([
+      '2026-12-17T16:00 events prepare seri events.yml',
+      '2026-12-17T18:40 events publish seri events.yml',
+      '2026-12-17T19:30 events publish retry seri events.yml',
+    ]);
+  });
+
+  it('has no events steps on other days', () => {
+    expect(brief('2026-12-15T00:00:00Z', '2026-12-16T23:00:00Z').filter((s) => s.includes('events.yml'))).toEqual([]);
   });
 });
 

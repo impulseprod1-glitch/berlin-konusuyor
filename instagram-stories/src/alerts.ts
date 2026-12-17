@@ -1,3 +1,4 @@
+import { commandsBetween } from './commands.ts';
 import { config } from './config.ts';
 import { publishStory } from './instagram.ts';
 import { alertStoryHtml } from './render/hava.ts';
@@ -66,7 +67,8 @@ export async function runWeatherAlerts(now: Date, opts: { immediate?: boolean } 
 
   if (veto > 0) {
     await sleep(veto * 60_000);
-    const commands = await telegram.readCommands(preparedAt, new Date(), { ack: false });
+    // From the command log: an edition's publish may already have acknowledged the Telegram queue.
+    const commands = await commandsBetween(preparedAt, new Date());
     if (commands.some((c) => c.type === 'alert-cancel')) {
       await storage.saveJson(key, 'state-done', { status: 'cancelled', at: new Date().toISOString() });
       await telegram.sendMessage(`⏸️ ${alert.title} story'si iptal edildi.`);
