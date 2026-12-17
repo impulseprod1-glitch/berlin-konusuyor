@@ -19,6 +19,8 @@ export const CAPTION_MAX_HASHTAGS = 30;
 export const MAX_HASHTAGS = 5;
 export const DEFAULT_HASHTAGS = ['#berlin', '#berlindeyaşam', '#berlintürk', '#berlinetkinlik'];
 export const LINK_NOTE = 'Tüm linkler profildeki bağlantıda / sitede: ';
+/** Used while config.events.siteUrl is empty. */
+export const NO_SITE_NOTE = 'Detaylar ve bilet için etkinlik sayfalarına göz at; gönderiyi kaydet.';
 
 export interface CaptionDraft {
   intro: string;
@@ -71,7 +73,7 @@ export function buildCaption(draft: CaptionDraft, picks: EventPick[], from: stri
     '',
     ...picks.map((p) => `📍 ${eventLine(p, from)}`),
     '',
-    `${LINK_NOTE}${config.events.site}`,
+    config.events.siteUrl ? `${LINK_NOTE}${config.events.siteUrl}` : NO_SITE_NOTE,
     'Saat ve fiyatlar değişebilir; gitmeden önce etkinlik sayfasına bak.',
     ...(credit.length > 0 ? ['', ...credit] : []),
     '',

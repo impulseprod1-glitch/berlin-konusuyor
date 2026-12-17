@@ -193,7 +193,12 @@ export const config = {
     artistsPerQuery: 9,
     /** Published events are not picked again for this many days. */
     repeatDays: 14,
-    site: 'berlinkonusuyor.com/#etkinlikler',
+    /**
+     * The public address of the events page. Empty until the domain exists:
+     * while empty it appears in no frame and no caption. Set it (for example
+     * 'berlinkonusuyor.com/#etkinlikler') and the old texts come back.
+     */
+    siteUrl: '' as string,
     /** Sites whose terms forbid scraping; never fetched, only an inspiration. */
     blockedDomains: ['berlin.de', 'visitberlin.de', 'berlindeyiz.de'],
     /**

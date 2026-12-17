@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { config } from '../src/config.ts';
 import { sampleEventPicks } from '../src/events/sample.ts';
 import { carouselSlides, dateChip, dateRange, eventHtml, eventsSlides, FEED_HEIGHT, weekListHtml } from '../src/render/etkinlik.ts';
 import { launchBrowser, renderSlides } from '../src/render/render.ts';
@@ -7,6 +8,12 @@ import { launchBrowser, renderSlides } from '../src/render/render.ts';
 const plain = (html: string) => html.replace(/<span class="n">(.*?)<\/span>/g, '$1');
 
 const from = '2026-12-17';
+
+const events = config.events as { siteUrl: string };
+const SITE = 'berlinkonusuyor.com/#etkinlikler';
+afterEach(() => {
+  events.siteUrl = '';
+});
 
 describe('feed carousel slides', () => {
   it('builds a 4:5 cover and one slide per event, at most ten items', () => {
@@ -23,8 +30,29 @@ describe('events slides', () => {
     const slides = eventsSlides(sampleEventPicks(from), from);
     expect(slides.map((s) => s.name)).toEqual(['00-etkinlik-kapak', '01-etkinlik', '02-etkinlik', '03-etkinlik', '04-etkinlik', '05-etkinlik', '06-etkinlik-kapanis']);
     expect(plain(slides[2]!.html)).toContain('02 / 05');
-    expect(slides.at(-1)!.html).toContain('berlinkonusuyor.com/#etkinlikler');
+    expect(plain(slides.at(-1)!.html)).toContain('Bilet ve detaylar için etkinlik adını arat · Kaydet, arkadaşına gönder');
+    expect(slides.at(-1)!.html).toContain('Etkinliğini bize yaz.');
     for (const s of slides) expect(s.html).toContain('METİN: YAPAY ZEKÂ DESTEKLİ');
+  });
+
+  it('shows no address in any frame while siteUrl is empty', () => {
+    expect(events.siteUrl).toBe('');
+    const picks = sampleEventPicks(from);
+    const frames = [...eventsSlides(picks, from), ...carouselSlides(picks, from), { name: 'hafta', html: weekListHtml(picks, from) }];
+    for (const s of frames) {
+      const text = s.html.replace(/<style[\s\S]*?<\/style>/g, '');
+      expect(text, s.name).not.toMatch(/https?:|\.com|berlinkonusuyor/i);
+    }
+  });
+
+  it('brings the old closing text and the address back once siteUrl is set', () => {
+    events.siteUrl = SITE;
+    const slides = eventsSlides(sampleEventPicks(from), from);
+    const closing = slides.at(-1)!.html;
+    expect(closing).toContain(SITE);
+    expect(closing).toContain('Tüm liste ve bilet linkleri sitemizde');
+    expect(closing).not.toContain('etkinlik adını arat');
+    expect(weekListHtml(sampleEventPicks(from), from)).toContain(SITE);
   });
 
   it('labels dates in Turkish', () => {

@@ -1,18 +1,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildCaption, CAPTION_MAX_CHARS, captionProblems, cleanHashtags, hashtagCount, LINK_NOTE } from '../src/events/caption.ts';
+import { config } from '../src/config.ts';
+import { buildCaption, CAPTION_MAX_CHARS, captionProblems, cleanHashtags, hashtagCount, LINK_NOTE, NO_SITE_NOTE } from '../src/events/caption.ts';
 import { sampleEventPicks } from '../src/events/sample.ts';
 import { publishCarousel } from '../src/instagram.ts';
 
 const from = '2026-12-17';
 
+const events = config.events as { siteUrl: string };
+
 describe('carousel caption', () => {
+  afterEach(() => {
+    events.siteUrl = '';
+  });
+
   const picks = sampleEventPicks(from);
   const draft = { intro: "Bu hafta Berlin'de dolu dolu bir program var.", hashtags: ['#berlin', 'berlindeyaşam', '#Berlin', '#berlintürk', '#a b', '#konser', '#aile', '#fazla'] };
 
   it('lists every event as date · title · venue, with the link note, the CC BY credit and at most five tags', () => {
     const caption = buildCaption(draft, picks, from);
     for (const p of picks) expect(caption).toContain(`${p.title} · ${p.event.venue}`);
-    expect(caption).toContain(LINK_NOTE);
+    expect(caption).toContain(NO_SITE_NOTE);
+    expect(caption).not.toMatch(/https?:|\.com|berlinkonusuyor|profildeki|sitede/i);
     expect(caption).toContain('(CC BY)');
     expect(hashtagCount(caption)).toBe(5);
     expect(caption.split('\n').at(-1)).toBe('#berlin #berlindeyaşam #berlintürk #ab #konser');
@@ -30,7 +38,14 @@ describe('carousel caption', () => {
     expect([...caption].length).toBeLessThanOrEqual(CAPTION_MAX_CHARS);
     expect(hashtagCount(caption)).toBeLessThanOrEqual(5);
     expect(captionProblems(caption)).toEqual([]);
-    expect(caption).toContain(LINK_NOTE);
+    expect(caption).toContain(NO_SITE_NOTE);
+  });
+
+  it('writes the address back into the caption once siteUrl is set', () => {
+    events.siteUrl = 'berlinkonusuyor.com/#etkinlikler';
+    const caption = buildCaption(draft, picks, from);
+    expect(caption).toContain(`${LINK_NOTE}berlinkonusuyor.com/#etkinlikler`);
+    expect(caption).not.toContain(NO_SITE_NOTE);
   });
 
   it('reports captions Instagram would reject', () => {
