@@ -245,62 +245,59 @@ export function eventsSlides(picks: EventPick[], from: string): SlideSource[] {
 
 /*
  * Feed carousel (1080×1350, 4:5): the same events as a permanent post on the
- * profile. Same paper, type and accent; no Instagram UI covers a feed post,
+ * profile, in the profile's own look: charcoal, its orange, bold Montserrat
+ * titles over Inter. Photo-led and quiet; no Instagram UI covers a feed post,
  * so the layout uses the full frame with an even margin.
  */
 export const FEED_HEIGHT = 1350;
 
 const FEED_CSS = `
-html,body{height:${FEED_HEIGHT}px}
-.frame.fd{height:${FEED_HEIGHT}px;padding:72px 72px 64px}
-.fd .ai{font-size:20px}
-.fd-cover .eyebrow{margin-top:44px;font-weight:700;font-size:26px;letter-spacing:.22em;color:var(--accent)}
-.fd-cover .title{margin-top:14px;font-family:var(--serif);font-weight:560;font-size:150px;line-height:.9;letter-spacing:-.035em;font-variation-settings:'opsz' 144,'SOFT' 0}
-.fd-cover .title em{font-style:italic;font-weight:400}
-.fd-cover .title .dot{color:var(--accent)}
-.fd-cover .range{margin-top:22px;font-weight:650;font-size:38px;letter-spacing:-.01em;color:var(--ink-soft)}
-.fd-cover .toc{list-style:none;margin-top:auto}
-.fd-cover .toc li{display:grid;grid-template-columns:132px minmax(0,1fr);column-gap:24px;align-items:center;padding:.42em 0;border-top:1.5px solid rgba(20,20,19,.16)}
-.fd-cover .toc .chip{justify-self:start;font-weight:800;font-size:.6em;letter-spacing:.12em;padding:.42em .6em .36em;background:var(--ink);color:var(--paper);white-space:nowrap;font-variant-numeric:tabular-nums}
-.fd-cover .toc li:first-child .chip{background:var(--accent)}
-.fd-cover .toc .head{font-family:var(--serif);font-weight:520;line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
-.fd-cover .footline{display:flex;justify-content:space-between;margin-top:24px;padding-top:18px;border-top:2px solid var(--ink);font-weight:500;font-size:24px;color:var(--ink-soft)}
-.fd-cover .footline b{font-weight:700;color:var(--ink)}
+html,body{height:${FEED_HEIGHT}px;background:#1C2024}
+.fd{--bg:#1C2024;--bg2:#252A30;--fg:#F3F3F1;--soft:#B7BCC1;--dim:#7E848B;--or:#F07838;--rule:rgba(255,255,255,.12);
+  position:relative;width:1080px;height:${FEED_HEIGHT}px;overflow:hidden;background:var(--bg);color:var(--fg);font-family:'Inter',sans-serif}
+.fd .n{font-family:inherit;font-weight:inherit;font-size:1em;letter-spacing:inherit;font-variant-numeric:lining-nums tabular-nums}
+.fd .bar{position:absolute;z-index:2;left:72px;right:72px;top:60px;display:flex;justify-content:space-between;align-items:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:22px;letter-spacing:.16em;text-shadow:0 1px 14px rgba(0,0,0,.45)}
+.fd .bar .r{color:var(--or)}
+.fd .img{position:absolute;background-size:cover;background-position:center}
+.fd .ai{font-weight:500;font-size:17px;letter-spacing:.08em;color:var(--dim)}
 
-.fd-item{padding-top:0}
-.fd-item .top{position:absolute;left:0;top:0;width:1080px;height:560px;overflow:hidden;background:#1b1a18}
-.fd-item .top .img{position:absolute;inset:0;background-size:cover;background-position:center}
-.fd-item .top::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,12,.6) 0%,rgba(10,10,12,.05) 36%,rgba(10,10,12,0) 70%,rgba(10,10,12,.25) 100%)}
-.fd-item .masthead{margin-top:64px;color:#fff;border-bottom:0;padding-bottom:0;text-shadow:0 1px 12px rgba(0,0,0,.4)}
-.fd-item .masthead .right{color:#fff}
-.fd-item .chip{position:absolute;z-index:1;left:72px;top:400px;width:170px;display:flex;flex-direction:column;align-items:center;background:var(--accent);color:#fff;padding:18px 0 20px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
-.fd-item .chip .wd,.fd-item .chip .m{font-weight:800;font-size:28px;letter-spacing:.22em;padding-left:.22em}
-.fd-item .chip .d{font-family:var(--num);font-weight:900;font-size:124px;line-height:.86;letter-spacing:-.01em;font-variant-numeric:lining-nums}
-.fd-item .until{position:absolute;z-index:1;left:262px;top:500px;font-weight:700;font-size:24px;letter-spacing:.04em;color:#fff;background:rgba(20,20,19,.78);padding:7px 12px}
-.fd-item .content{position:absolute;z-index:1;left:72px;right:72px;top:668px;bottom:64px;display:flex;flex-direction:column;overflow:hidden}
-.fd-item .kicker{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:24px;letter-spacing:.22em;color:var(--accent)}
-.fd-item .kicker .src{font-weight:600;font-size:21px;letter-spacing:.06em;color:var(--mute)}
-.fd-item .headline{margin-top:14px;font-family:var(--serif);font-weight:560;line-height:1.02;letter-spacing:-.018em;font-variation-settings:'opsz' 72,'SOFT' 0;text-wrap:balance}
-.fd-item .why{margin-top:14px;font-weight:450;line-height:1.3;color:var(--ink-soft);text-wrap:pretty}
-.fd-item .facts{list-style:none;margin-top:auto;border-top:1.5px solid rgba(20,20,19,.16)}
-.fd-item .facts li{display:flex;align-items:center;gap:18px;padding:10px 0;border-bottom:1.5px solid rgba(20,20,19,.16);font-weight:600;font-size:30px;letter-spacing:-.005em}
+.fd-cover .img{inset:0}
+.fd-cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,32,36,.6) 0%,rgba(28,32,36,.05) 16%,rgba(28,32,36,.45) 22%,rgba(28,32,36,.88) 36%,#1C2024 56%)}
+.fd-cover .body{position:absolute;z-index:1;left:72px;right:72px;bottom:60px;display:flex;flex-direction:column}
+.fd-cover .eyebrow{font-family:'Montserrat',sans-serif;font-weight:700;font-size:24px;letter-spacing:.16em;color:var(--or);text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.fd-cover .title{margin-top:14px;font-family:'Montserrat',sans-serif;font-weight:800;font-size:116px;line-height:.98;letter-spacing:-.035em}
+.fd-cover .toc{list-style:none;margin-top:40px}
+.fd-cover .toc li{display:grid;grid-template-columns:150px minmax(0,1fr);column-gap:20px;align-items:baseline;padding:.5em 0;border-top:1.5px solid var(--rule)}
+.fd-cover .toc .day{font-family:'Montserrat',sans-serif;font-weight:800;font-size:.72em;letter-spacing:.1em;color:var(--or);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fd-cover .toc .head{font-weight:500;line-height:1.2;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd-cover .foot{display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding-top:20px;border-top:1.5px solid var(--rule);font-weight:500;font-size:24px;color:var(--soft)}
+.fd-cover .foot b{font-weight:700;color:var(--fg)}
+.fd-cover .foot .go{font-family:'Montserrat',sans-serif;font-weight:700;color:var(--or)}
+.fd-cover .ai{margin-top:14px}
+
+.fd-item .img{left:0;top:0;width:1080px;height:720px}
+.fd-item .img::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,32,36,.55) 0%,rgba(28,32,36,0) 26%,rgba(28,32,36,0) 72%,rgba(28,32,36,.6) 100%)}
+.fd-item .date{position:absolute;z-index:1;left:72px;top:648px;display:flex;align-items:baseline;gap:14px;background:var(--or);color:#fff;padding:20px 28px 18px;font-family:'Montserrat',sans-serif;font-weight:800;font-variant-numeric:lining-nums}
+.fd-item .date .wd,.fd-item .date .m{font-size:28px;letter-spacing:.14em}
+.fd-item .date .d{font-size:56px;line-height:.8;letter-spacing:-.02em}
+.fd-item .date small{font-weight:600;font-size:22px;letter-spacing:.02em;opacity:.92}
+.fd-item .content{position:absolute;z-index:1;left:72px;right:72px;top:790px;bottom:56px;display:flex;flex-direction:column;overflow:hidden}
+.fd-item .kicker{display:flex;justify-content:space-between;align-items:baseline;font-family:'Montserrat',sans-serif;font-weight:700;font-size:21px;letter-spacing:.16em;color:var(--or)}
+.fd-item .kicker .src{font-family:'Inter',sans-serif;font-weight:500;font-size:18px;letter-spacing:.08em;color:var(--dim)}
+.fd-item .headline{margin-top:14px;font-family:'Montserrat',sans-serif;font-weight:800;line-height:1.06;letter-spacing:-.025em;text-wrap:balance}
+.fd-item .why{margin-top:12px;font-weight:400;line-height:1.36;color:var(--soft);text-wrap:pretty}
+.fd-item .facts{list-style:none;margin-top:auto;display:flex;flex-direction:column;gap:12px}
+.fd-item .facts li{display:flex;align-items:center;gap:16px;font-weight:500;font-size:27px;letter-spacing:-.005em}
 .fd-item .facts li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fd-item .facts li small{font-weight:500;color:var(--mute)}
-.fd-item .facts svg{flex:none;width:34px;height:34px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.fd-item .foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;margin-top:14px}
-.fd-item .badges{display:flex;gap:12px}
-.fd-item .badge{font-weight:700;font-size:21px;letter-spacing:.06em;padding:6px 13px 5px;border:2px solid var(--ink);border-radius:40px}
-.fd-item .badge.free{background:var(--ink);color:var(--paper)}
-.fd-item .ai{margin-top:0;margin-left:auto;white-space:nowrap}
-.fd-item.noimg .top{background:#e8e1d2}
-.fd-item.noimg .top::after{display:none}
-.fd-item.noimg .masthead,.fd-item.noimg .masthead .right{color:var(--ink);text-shadow:none}
-.fd-item.noimg .masthead{border-bottom:2px solid var(--ink);padding-bottom:16px}
-.fd-item.noimg .masthead .right{color:var(--accent)}
-.fd-item .typo{left:72px;right:72px;bottom:40px}
-.fd-item .typo .wd,.fd-item .typo .m{font-size:34px}
-.fd-item .typo .d{font-size:290px}
-.fd-item .typo svg{width:160px;height:160px}
+.fd-item .facts li small{font-weight:400;color:var(--dim)}
+.fd-item .facts svg{flex:none;width:28px;height:28px;fill:none;stroke:var(--or);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fd-item .foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;margin-top:20px;padding-top:16px;border-top:1.5px solid var(--rule)}
+.fd-item .badges{display:flex;gap:10px}
+.fd-item .badge{font-family:'Montserrat',sans-serif;font-weight:700;font-size:18px;letter-spacing:.1em;padding:7px 14px 6px;border:2px solid var(--or);color:var(--or);border-radius:40px;text-transform:uppercase}
+.fd-item .badge.free{background:var(--or);color:#fff}
+.fd-item .ai{margin-left:auto;white-space:nowrap}
+.fd-item.noimg .plate{position:absolute;left:0;top:0;width:1080px;height:720px;background:var(--bg2);display:flex;align-items:center;justify-content:center}
+.fd-item.noimg .plate svg{width:220px;height:220px;fill:none;stroke:#5A6067;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
 `;
 
 function eventFacts(p: EventPick): string {
@@ -314,25 +311,32 @@ function eventFacts(p: EventPick): string {
   ].join('');
 }
 
+const feedBar = (right: string) =>
+  `<header class="bar"><span>${escapeHtml(config.brand.wordmark)}</span><span class="r">${escNum(right)}</span></header>`;
+
 export function feedCoverHtml(picks: EventPick[], from: string): string {
   const until = picks.reduce((max, p) => (shownDate(p, from) > max ? shownDate(p, from) : max), from);
+  const cover = picks.find((p) => p.image);
   const toc = picks
     .map((p) => {
       const c = dateChip(shownDate(p, from));
-      return `<li><span class="chip">${c.weekday} <span class="n">${c.day}</span></span><span class="head">${escapeHtml(p.title)}</span></li>`;
+      return `<li><span class="day">${c.weekday} ${c.day}</span><span class="head">${escapeHtml(p.title)}</span></li>`;
     })
     .join('');
   return page(
-    `<main class="frame fd ev fd-cover" data-box="cover">
-      ${masthead('ETKİNLİK')}
-      <div class="eyebrow">HAFTALIK SEÇKİ</div>
-      <h1 class="title">Bu hafta<br><em>Berlin'de</em><span class="dot">.</span></h1>
-      <div class="range">${escNum(dateRange(from, until))}</div>
-      <ol class="toc" data-fit="toc" data-max="42" data-min="30" data-maxh="560">${toc}</ol>
-      <footer class="footline"><span>${picks.length} etkinlik · <b>${escapeHtml(config.brand.handle)}</b></span><span>Kaydır →</span></footer>
-      <span class="ai">${AI_TEXT}</span>
+    `<main class="fd fd-cover" data-box="cover">
+      ${cover ? `<div class="img" style="${photoStyle(cover)}"></div>` : ''}
+      <div class="shade"></div>
+      ${feedBar('ETKİNLİK')}
+      <section class="body">
+        <span class="eyebrow">HAFTALIK SEÇKİ · ${escNum(dateRange(from, until).toLocaleUpperCase('tr-TR'))}</span>
+        <h1 class="title">Bu hafta<br>Berlin'de</h1>
+        <ol class="toc" data-fit="toc" data-max="34" data-min="26" data-maxh="420">${toc}</ol>
+        <footer class="foot"><span>${picks.length} etkinlik · <b>${escapeHtml(config.brand.handle)}</b></span><span class="go">Kaydır →</span></footer>
+        <span class="ai">${AI_TEXT}${cover ? ' · GÖRSEL TEMSİLİ' : ''}</span>
+      </section>
     </main>`,
-    EVENTS_CSS + FEED_CSS,
+    FEED_CSS,
   );
 }
 
@@ -342,21 +346,23 @@ export function feedEventHtml(p: EventPick, index: number, total: number, from: 
   const month = e.endDate ? fmt(e.endDate, { month: 'long' }) : '';
   const until = e.endDate ? `${Number(e.endDate.slice(8, 10))} ${month}'${/eylül|ekim/i.test(month) ? 'e' : 'a'} kadar` : '';
   const badges = p.badges.map((b) => `<span class="badge${b === 'Ücretsiz' ? ' free' : ''}">${escapeHtml(b)}</span>`).join('');
+  const top = p.image
+    ? `<div class="img" style="${photoStyle(p)}"></div>`
+    : `<div class="plate"><span class="typo">${CATEGORY_ICON[p.category]}</span></div>`;
   return page(
-    `<main class="frame fd ev fd-item${p.image ? '' : ' noimg'}">
-      <div class="top">${p.image ? `<div class="img" style="${photoStyle(p)}"></div>` : typoBlock(p, from, until)}</div>
-      ${masthead(`${pad(index + 1)} / ${pad(total)}`)}
-      ${p.image ? `<div class="chip"><span class="wd">${chip.weekday}</span><span class="d">${chip.day}</span><span class="m">${chip.month}</span></div>` : ''}
-      ${e.endDate && p.image ? `<span class="until">${escNum(until)}</span>` : ''}
+    `<main class="fd fd-item${p.image ? '' : ' noimg'}">
+      ${top}
+      ${feedBar(`${pad(index + 1)} / ${pad(total)}`)}
+      <div class="date"><span class="wd">${chip.weekday}</span><span class="d">${chip.day}</span><span class="m">${chip.month}</span>${until ? `<small>· ${escNum(until)}</small>` : ''}</div>
       <section class="content" data-box="content">
         <div class="kicker"><span>${escapeHtml(p.category)}</span><span class="src">${escapeHtml(e.credit ?? `KAYNAK: ${SOURCE_LABEL[e.source]}`)}</span></div>
-        <h2 class="headline" data-fit="headline" data-max="70" data-min="46" data-maxh="160">${escapeHtml(p.title)}</h2>
-        <p class="why" data-fit="why" data-max="29" data-min="24" data-maxh="80">${escapeHtml(p.why)}</p>
+        <h2 class="headline" data-fit="headline" data-max="64" data-min="44" data-maxh="150">${escapeHtml(p.title)}</h2>
+        <p class="why" data-fit="why" data-max="28" data-min="23" data-maxh="78">${escapeHtml(p.why)}</p>
         <ul class="facts">${eventFacts(p)}</ul>
         <div class="foot"><div class="badges">${badges}</div><span class="ai">${AI_TEXT}${p.image ? ' · GÖRSEL TEMSİLİ' : ''}</span></div>
       </section>
     </main>`,
-    EVENTS_CSS + FEED_CSS,
+    FEED_CSS,
   );
 }
 
