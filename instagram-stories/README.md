@@ -24,35 +24,63 @@ Saatler `src/config.ts` → `editions` içinde. Takipçilerin hangi saatlerde
 çevrimiçi olduğunu görmek için *Actions* → „Stories: audience report" çalıştır;
 saatleri ara ara bu veriye göre güncelle.
 
-## Sesli bülten: 60 saniyede gündem
+## Sesli sabah bülteni
 
-Sabah ve akşam bültenleri, kart story'lerin yerine **tek bir sesli video**
-olarak yayınlanır: kapak ve haber kareleri yavaşça yakınlaşarak birbirine
-geçer, bir spiker sesi (ElevenLabs, yoksa Gemini) haberleri okur, arkada
-müzik sesin altına çekilir.
+Sabah bülteni (07:30, hafta sonu 09:30), kart story'lerin yerine **tek bir
+sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
 
-- Okunan metni Claude, haberi yazarken aynı çağrıda üretir (en fazla 32
-  kelime). Metindeki her sayı kaynakta geçmek zorunda; geçmeyen metin atılır,
-  yerine başlık ve özet okunur.
-- Video 58 saniyeyi aşarsa son haber videodan çıkarılır (en az 2 haber kalır).
-- Telegram önizlemesine video ve okunan metnin tamamı gelir; veto ve
-  `sil N` komutları aynen çalışır (`sil` sonrası metin yeniden seslendirilir).
-- **ElevenLabs** (önerilen ses): GitHub → Settings → Secrets'a
-  `ELEVENLABS_API_KEY`, Variables'a seçilen sesin id'si `ELEVENLABS_VOICE_ID`.
-  İkisi birden varsa ElevenLabs okur, yoksa Gemini. Model
-  `eleven_multilingual_v2` (Türkçe), her klip öncesindeki ve sonrasındaki
-  metni bilir; okuma tek nefeste kayıt gibi akar. Ses ayarları:
-  `src/config.ts` → `narration.elevenlabs`.
-- Türkçe ses bulmak için ElevenLabs'ta Voice Library → dil: Türkçe →
-  beğendiğin sesi "My Voices"a ekle; sonra *Stories: voice samples*
-  hesaptaki sesleri Telegram'a örnek olarak yollar (her birinin id'siyle).
-- Ses anahtarı yoksa, ses üretilemezse ya da Instagram videoyu reddederse
-  kart story'ler eskisi gibi yayınlanır; sebep Telegram'da yazar.
-- Ses seçimi: Actions → *Stories: voice samples* → Run. Ses örnekleri ve tam
-  bir örnek bülten Telegram'a gelir. Gemini sesi `src/config.ts` →
-  `narration.voice`, ElevenLabs sesi `ELEVENLABS_VOICE_ID`.
-- Arka plan için daha sakin bir parça istenirse `assets/muzik/anlatim.mp3`
-  koyulur; yoksa bültenin kendi müziği kullanılır.
+- **Metin:** Bir sunucu sesi bülteni baştan sona tek seferde okur.
+  „Günaydın Berlin! Bugün hava 3 derece, öğleden sonra yağmur bekleniyor,
+  şemsiyenizi unutmayın." Ardından 3 haber gelir, her biri 2–3 kısa cümle.
+  Kapanış: „İyi günler, akşam görüşürüz. Berlin Konuşuyor." Hedef 130–150
+  kelime, sınır 155.
+  - Haber cümlelerini Claude, haberi yazarken aynı çağrıda yazar
+    (`narration`, 10–48 kelime, zod ile doğrulanır). Metindeki her sayı
+    kaynakta geçmek zorunda. Geçmeyen ya da sınır dışı kalan metin atılır,
+    yerine başlık ve özet okunur.
+  - Hava cümlesini model yazmaz. DWD sayılarından kurallarla kurulur
+    (`src/sabah.ts` → `weatherLine`).
+- **Görüntü:** Kareler sesle senkron ilerler: kapak, hava karesi, sonra her
+  haberin karesi o haber okunurken, kapanışta sponsor karesi ya da yeniden
+  kapak.
+  - Videodaki haber karelerinde yalnız başlık durur. Ayrıntıyı ses okur;
+    özetin yerinde okunan cümle altyazı olarak akar (sessiz izleyenler için).
+  - Hava karesi videoda sadeleşir: 5 günlük liste çıkar, sıcaklık büyür.
+- **Ses:** Müzik (`assets/muzik/`, varsa `anlatim.mp3`) sesin altında çok
+  düşük seviyede çalar ve ses girince kısılır (ducking).
+- **Altyazı zamanlaması:** ElevenLabs kelime zamanlarını verir; altyazı
+  kelimesi kelimesine oturur. Gemini vermez; her cümle uzunluğuyla orantılı
+  süre alır.
+- **Süre:** Okuma 58 saniyeyi aşarsa önce en fazla %10 hızlandırılır. Yine de
+  sığmazsa son haber çıkarılır ve metin yeniden okunur (en az 2 haber kalır).
+- **Ses servisi:** `src/tts/` ortak arayüz: `synthesize(text)` → MP3 + kelime
+  zamanları. Ana servis `src/config.ts` → `tts.primary` (`elevenlabs` ya da
+  `gemini`). Ana servis hata verirse ya da anahtarı yoksa diğeri okur;
+  Telegram önizlemesi bunu sebebiyle yazar.
+- **Telegram önizlemesi:** Video ve okunan metnin tamamı gelir. `/iptal` ve
+  `/cikar N` aynen çalışır; `/cikar` sonrası metin ve ses yeniden üretilir.
+- **Ses yoksa:** Hiç anahtar yoksa, iki servis de hata verirse ya da Instagram
+  videoyu reddederse kart story'ler eskisi gibi yayınlanır; sebep Telegram'da
+  yazar.
+- **Akşam bülteni** eski sesli düzende kalır: kare başına ayrı okuma,
+  altyazısız, ses `narration.voice` / ElevenLabs.
+
+### Ses servisini seçmek
+
+1. Secret'ları ekle (değerleri kimseyle paylaşma): `ELEVENLABS_API_KEY`,
+   `ELEVENLABS_VOICE_ID` ve `GEMINI_API_KEY`. `ELEVENLABS_VOICE_ID` secret
+   ya da variable olabilir. Türkçe bir sesi ElevenLabs Voice Library'den
+   „My Voices"a ekle; id'si oradadır.
+2. *Actions → Stories: connection check*: ElevenLabs ve Gemini satırları ✅ olmalı.
+3. *Actions → Stories: TTS compare → Run*: Aynı örnek metni iki servis de
+   okur, iki MP3 Telegram'a gelir. Yerelde: `npm run tts-compare -- --local`
+   → `out/tts-*.mp3`.
+4. Beğenilen servis `config.tts.primary` olur; diğeri yedek kalır.
+
+Yerel önizleme: `npm run preview:sabah -- --sample` → `out/sabah-sesli.mp4`
+ve altyazı zamanlarıyla `out/sabah-sesli.txt`. Anahtar yoksa (ya da
+`--fake-voice` ile) sessiz bir yer tutucu sesle üretilir; altyazılar
+tahminle yerleşir. Hiçbir şey gönderilmez.
 
 ## Hava durumu ve DWD uyarıları
 
@@ -250,8 +278,9 @@ eski story dosyaları otomatik silinir.
 Repo → *Settings → Secrets and variables → Actions → New repository secret*:
 
 `ANTHROPIC_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `IG_USER_ID`,
-`IG_ACCESS_TOKEN` (`FIREBASE_SERVICE_ACCOUNT` ve sesli bülten için
-`GEMINI_API_KEY` zaten var)
+`IG_ACCESS_TOKEN` (`FIREBASE_SERVICE_ACCOUNT` ve `GEMINI_API_KEY` zaten var).
+Sesli sabah bülteni için ayrıca `ELEVENLABS_API_KEY` ve `ELEVENLABS_VOICE_ID`
+(bkz. „Ses servisini seçmek").
 
 İsteğe bağlı olarak *Variables* sekmesine: `BRAND_HANDLE` (görsellerde yazan
 kullanıcı adı, varsayılanı `@berlin.konusuyor`) ve `IG_GRAPH_BASE`.
@@ -299,10 +328,32 @@ olarak kök dizindeki `.github/workflows/stories-prepare.yml` ve
 | Kalem | Tahmini |
 | --- | --- |
 | Claude API (günde 3 çağrı) | ~0,10–0,20 $/gün |
-| Gemini TTS (günde 2 bülten, ~2 dk ses) | birkaç sent/gün |
-| ElevenLabs TTS (yerine; bülten başına ~1.300 karakter) | ~80.000 karakter/ay: Creator planı (100.000/ay) yeter, `sil` ile yeniden okumalar da sayılır |
+| Sesli sabah bülteni | aşağıda |
+| Akşam sesli bülteni (Gemini) | birkaç sent/gün |
 | GitHub Actions | public repoda ücretsiz |
-| Firebase Storage | ücretsiz kota içinde (günde ~1,5 MB) |
+| Firebase Storage | ücretsiz kota içinde (günde ~2 MB) |
+
+**Sesli sabah bülteni.** Varsayım: bülten başına ~900 karakter (~150
+kelime, ~60 sn ses), ayda 30 bülten = 27.000 karakter. Yeniden üretim payı
+(`/cikar`, süre aşımı, deneme) ×1,5. Fiyatlar 17.12.2026'da resmî
+sayfalardan okundu:
+[elevenlabs.io/pricing/api](https://elevenlabs.io/pricing/api),
+[ai.google.dev/gemini-api/docs/pricing](https://ai.google.dev/gemini-api/docs/pricing).
+
+| Servis | Birim fiyat | Bülten başına | Ay başına |
+| --- | --- | --- | --- |
+| ElevenLabs Multilingual v2 | 0,08 $ / 1.000 karakter | ~0,07 $ (payla 0,11 $) | ~2,2 $ kullanım (payla 3,2 $). Pratikte abonelik: Starter 6 $/ay (30 bin kredi) payla sınırda, Creator 22 $/ay (121 bin) rahat |
+| Gemini 3.8 Flash TTS | girdi 0,50 $, ses çıktısı 9 $ / 1M token (25 token/sn) | ~0,014 $ | ~0,41 $ (payla 0,61 $) |
+| Gemini, 1 Ocak 2027'den | fiyatlar iki katına çıkıyor | ~0,027 $ | ~0,82 $ (payla 1,23 $) |
+
+- ElevenLabs'in ücretsiz planı ticari kullanıma izin vermiyor ve API'den
+  Voice Library seslerini açmıyor; bu iş için en az Starter gerekir.
+  Fiyat sayfası ile API fiyat sayfası Starter'ın karakter sayısını farklı
+  veriyor (30 bin / 75 bin): hesabın *Subscription* sayfasında kontrol et.
+- Gemini'nin ücretsiz katmanı da var, ama orada gönderilen metin Google'ın
+  ürün geliştirmesinde kullanılır; ücretli katmanda kullanılmaz.
+- Bir *TTS compare* çalıştırması ≈ bir bülten: ElevenLabs ~0,06 $, Gemini ~0,01 $.
+- Yedek servis yalnız ana servis hata verince çalışır; normal günde tek servis ücretlenir.
 
 ## Hukuki notlar
 

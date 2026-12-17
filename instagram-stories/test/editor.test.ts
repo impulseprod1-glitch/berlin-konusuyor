@@ -76,12 +76,12 @@ describe('narrationChecks', () => {
   it('drops invented numbers and texts that are too short or too long', () => {
     expect(narrationChecks('Deutschlandticket ocaktan itibaren 65 euro oluyor, zam büyük.', [src])).toBe(false);
     expect(narrationChecks('Bilet pahalanıyor.', [src])).toBe(false);
-    expect(narrationChecks(Array.from({ length: 45 }, () => 'kelime').join(' '), [src])).toBe(false);
+    expect(narrationChecks(Array.from({ length: 50 }, () => 'kelime').join(' '), [src])).toBe(false);
   });
 
   it('falls back to no narration when the check fails', () => {
     const draft = (narration: string) => ({ stories: [{ sourceIds: ['n1'], category: 'BERLİN' as const, topic: 'ulasim' as const, kicker: 'k', headline: 'h', summary: 's', figure: null, narration }] });
-    expect(resolveDraft(draft('Deutschlandticket ocaktan itibaren 63 euro oluyor, herkes etkileniyor.'), [src], 3)[0]!.narration).toBeDefined();
-    expect(resolveDraft(draft('Deutschlandticket ocaktan itibaren 99 euro oluyor, herkes etkileniyor.'), [src], 3)[0]!.narration).toBeUndefined();
+    expect(resolveDraft(draft('Deutschlandticket ocaktan itibaren 63 euro oluyor. Bu zam her gün trene binen herkesi etkiliyor.'), [src], 3)[0]!.narration).toBeDefined();
+    expect(resolveDraft(draft('Deutschlandticket ocaktan itibaren 99 euro oluyor. Bu zam her gün trene binen herkesi etkiliyor.'), [src], 3)[0]!.narration).toBeUndefined();
   });
 });

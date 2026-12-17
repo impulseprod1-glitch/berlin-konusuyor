@@ -1,4 +1,5 @@
 import { appendFileSync } from 'node:fs';
+import { config } from './config.ts';
 import { graph, GraphError, usesInstagramLogin } from './instagram.ts';
 import { loadSponsors, type SponsorBookings } from './sponsor.ts';
 import { bucketReachable } from './storage.ts';
@@ -159,6 +160,51 @@ async function checkStorage(rows: Row[]): Promise<void> {
   }
 }
 
+/**
+ * Voices of the morning edition: each row tells whether that service can
+ * read. Neither is required (without both the cards go out), so a missing
+ * key is a warning; a key the service rejects is a failure.
+ */
+export async function voiceRows(env = process.env, fetchImpl: typeof fetch = fetch): Promise<Row[]> {
+  const rows: Row[] = [];
+  const primary = config.tts.primary;
+  const role = (name: string) => (name === primary ? 'ana ses' : 'yedek ses');
+  const voiceId = env.ELEVENLABS_VOICE_ID?.trim() || config.narration.elevenlabs.voice;
+  if (!env.ELEVENLABS_API_KEY) {
+    rows.push({ status: 'warn', item: `ElevenLabs (${role('elevenlabs')})`, detail: '`ELEVENLABS_API_KEY` secret yok.' });
+  } else if (!voiceId) {
+    rows.push({ status: 'warn', item: `ElevenLabs (${role('elevenlabs')})`, detail: 'Anahtar var, `ELEVENLABS_VOICE_ID` yok: ses seçilmeden okunmaz.' });
+  } else {
+    try {
+      const res = await fetchImpl(`https://api.elevenlabs.io/v1/voices/${encodeURIComponent(voiceId)}`, { headers: { 'xi-api-key': env.ELEVENLABS_API_KEY } });
+      const json = (await res.json().catch(() => ({}))) as { name?: string };
+      rows.push(
+        res.ok
+          ? { status: 'ok', item: `ElevenLabs (${role('elevenlabs')})`, detail: `Anahtar geçerli, ses: ${json.name ?? voiceId}.` }
+          : { status: 'fail', item: `ElevenLabs (${role('elevenlabs')})`, detail: `HTTP ${res.status}: anahtar ya da ses id'si geçersiz.` },
+      );
+    } catch (err) {
+      rows.push({ status: 'fail', item: `ElevenLabs (${role('elevenlabs')})`, detail: (err as Error).message });
+    }
+  }
+  if (!env.GEMINI_API_KEY) {
+    rows.push({ status: 'warn', item: `Gemini TTS (${role('gemini')})`, detail: '`GEMINI_API_KEY` secret yok.' });
+  } else {
+    try {
+      const res = await fetchImpl(`https://generativelanguage.googleapis.com/v1beta/models/${config.narration.model}`, { headers: { 'x-goog-api-key': env.GEMINI_API_KEY } });
+      rows.push(
+        res.ok
+          ? { status: 'ok', item: `Gemini TTS (${role('gemini')})`, detail: `Anahtar geçerli, model ${config.narration.model}.` }
+          : { status: 'fail', item: `Gemini TTS (${role('gemini')})`, detail: `HTTP ${res.status}: anahtar geçersiz ya da model yok.` },
+      );
+    } catch (err) {
+      rows.push({ status: 'fail', item: `Gemini TTS (${role('gemini')})`, detail: (err as Error).message });
+    }
+  }
+  if (rows.every((r) => r.status !== 'ok')) rows.push({ status: 'warn', item: 'Sesli sabah bülteni', detail: 'Okuyacak ses yok: sabah bülteni kart story olarak çıkar.' });
+  return rows;
+}
+
 /** Runs every check, prints a table and returns whether everything is ready. */
 /** Sponsor bookings: a broken entry is only a warning, the edition goes out without it. */
 export function sponsorRow({ sponsors, problems }: SponsorBookings, today: string): Row {
@@ -174,6 +220,7 @@ export async function runConnectionCheck(): Promise<boolean> {
   await checkTelegram(rows);
   await checkStorage(rows);
   rows.push(sponsorRow(loadSponsors(), localParts(new Date()).isoDate));
+  rows.push(...(await voiceRows()));
   rows.push(
     process.env.ANTHROPIC_API_KEY
       ? { status: 'ok', item: 'Claude API', detail: 'Anahtar tanımlı.' }
