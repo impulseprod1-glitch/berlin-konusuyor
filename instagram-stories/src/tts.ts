@@ -2,21 +2,81 @@ import { config } from './config.ts';
 import { env } from './env.ts';
 
 /*
- * Gemini text-to-speech over plain REST (no SDK): one request per clip, WAV
- * back. Unary requests return WAV by default; older models answered with
+ * Text-to-speech over plain REST (no SDK): one request per clip, WAV back.
+ *
+ * ElevenLabs reads when ELEVENLABS_API_KEY and a voice id (ELEVENLABS_VOICE_ID
+ * or config.narration.elevenlabs.voice) are set; otherwise Gemini does.
+ * ElevenLabs gets the neighbouring clips' text so the read flows as one take.
+ *
+ * Gemini: unary requests return WAV by default; older models answered with
  * headerless 16-bit PCM ("audio/L16;rate=24000"), which gets a header here.
  */
 
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
+const ELEVEN = 'https://api.elevenlabs.io/v1/text-to-speech';
 
 export interface SpeakOptions {
   voice?: string;
   style?: string;
   model?: string;
+  /** What is read just before and after this clip (ElevenLabs only). */
+  previousText?: string;
+  nextText?: string;
   fetchImpl?: typeof fetch;
 }
 
+export type TtsProvider = 'elevenlabs' | 'gemini';
+
+/** Voice id for ElevenLabs: the repository variable wins over config. */
+export function elevenVoice(): string {
+  return process.env.ELEVENLABS_VOICE_ID?.trim() || config.narration.elevenlabs.voice;
+}
+
+/** Who reads the narrated edition, or null when no key is set. */
+export function ttsProvider(): TtsProvider | null {
+  if (process.env.ELEVENLABS_API_KEY && elevenVoice()) return 'elevenlabs';
+  if (process.env.GEMINI_API_KEY) return 'gemini';
+  return null;
+}
+
 export async function speak(text: string, opts: SpeakOptions = {}): Promise<Buffer> {
+  return ttsProvider() === 'elevenlabs' ? speakEleven(text, opts) : speakGemini(text, opts);
+}
+
+/** ElevenLabs: WAV straight from the API, retried on rate limits and overload. */
+export async function speakEleven(text: string, opts: SpeakOptions = {}): Promise<Buffer> {
+  const e = config.narration.elevenlabs;
+  const doFetch = opts.fetchImpl ?? fetch;
+  const voice = opts.voice ?? elevenVoice();
+  const body = {
+    text,
+    model_id: opts.model ?? e.model,
+    language_code: 'tr',
+    voice_settings: e.voiceSettings,
+    ...(opts.previousText ? { previous_text: opts.previousText } : {}),
+    ...(opts.nextText ? { next_text: opts.nextText } : {}),
+  };
+  let lastError: Error | null = null;
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    const res = await doFetch(`${ELEVEN}/${encodeURIComponent(voice)}?output_format=${e.outputFormat}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'xi-api-key': env('ELEVENLABS_API_KEY') },
+      body: JSON.stringify(body),
+    });
+    if (res.ok) {
+      const audio = Buffer.from(await res.arrayBuffer());
+      return toWav(audio, `audio/L16;rate=${/_(\d+)$/.exec(e.outputFormat)?.[1] ?? 24000}`);
+    }
+    const detail = (await res.json().catch(() => ({}))) as { detail?: { message?: string } | string };
+    const msg = typeof detail.detail === 'string' ? detail.detail : detail.detail?.message;
+    lastError = new Error(`ElevenLabs TTS: ${msg ?? `HTTP ${res.status}`}`);
+    if (res.status !== 429 && res.status < 500) break;
+    await new Promise((r) => setTimeout(r, attempt * 2500));
+  }
+  throw lastError ?? new Error('ElevenLabs TTS failed');
+}
+
+export async function speakGemini(text: string, opts: SpeakOptions = {}): Promise<Buffer> {
   const n = config.narration;
   const doFetch = opts.fetchImpl ?? fetch;
   const body = {
@@ -81,4 +141,15 @@ export function wavSeconds(wav: Buffer): number {
     at += 8 + size + (size % 2);
   }
   throw new Error('Not a WAV file (no data chunk)');
+}
+
+/** Voices in the ElevenLabs account ("My Voices" and premade), for the samples command. */
+export async function elevenVoices(fetchImpl: typeof fetch = fetch): Promise<{ id: string; name: string }[]> {
+  const res = await fetchImpl('https://api.elevenlabs.io/v1/voices', { headers: { 'xi-api-key': env('ELEVENLABS_API_KEY') } });
+  if (!res.ok) throw new Error(`ElevenLabs voices: HTTP ${res.status}`);
+  const json = (await res.json()) as { voices?: { voice_id: string; name: string; category?: string }[] };
+  // The account's own and library voices first: premade ones are English-first.
+  return (json.voices ?? [])
+    .sort((a, b) => Number(a.category === 'premade') - Number(b.category === 'premade'))
+    .map((v) => ({ id: v.voice_id, name: v.name }));
 }

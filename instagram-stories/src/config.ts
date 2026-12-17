@@ -164,6 +164,19 @@ export const config = {
     fps: 30,
     /** Music level under the voice (before ducking). A calmer `anlatim.mp3` in assets/muzik/ wins. */
     musicVolume: 0.22,
+    /**
+     * ElevenLabs, used when ELEVENLABS_API_KEY is set. The voice is an id from
+     * the ElevenLabs voice library; the ELEVENLABS_VOICE_ID repository
+     * variable overrides it. Samples: `tsx src/cli.ts voices`.
+     */
+    elevenlabs: {
+      model: 'eleven_multilingual_v2',
+      voice: '',
+      /** wav_24000 works on every plan; wav_44100 needs Pro. */
+      outputFormat: 'wav_24000',
+      /** Calm, even news read: high stability, a touch of style, normal pace. */
+      voiceSettings: { stability: 0.6, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true, speed: 1.0 },
+    },
   },
 
   /** Story images are deleted from Firebase Storage after this many days. */

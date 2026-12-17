@@ -11,7 +11,7 @@ import { editionSlides } from './render/templates.ts';
 import { SAMPLE_STORIES } from './sample.ts';
 import * as storage from './storage.ts';
 import { sendAudioFile, sendMessage, sendVideoFile } from './telegram.ts';
-import { speak } from './tts.ts';
+import { elevenVoice, elevenVoices, speakEleven, speakGemini } from './tts.ts';
 import { narrate } from './narration.ts';
 import { config } from './config.ts';
 import { duePrepare, duePublish, editionKey, isAnimated, isSlot, nearestEdition, type Edition } from './schedule.ts';
@@ -237,24 +237,38 @@ async function main(): Promise<void> {
 
     case 'voices': {
       // Voice samples to Telegram, then a full sample edition read by --voice (default: config).
-      requireEnv('GEMINI_API_KEY', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID');
+      // With ELEVENLABS_API_KEY: the account's voices (or --voices ids), else Gemini's.
+      const eleven = Boolean(process.env.ELEVENLABS_API_KEY);
+      requireEnv(eleven ? 'ELEVENLABS_API_KEY' : 'GEMINI_API_KEY', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID');
       const line = 'Günaydın Berlin. Bir dakikada gündem: BVG grevi yarın sabah başlıyor, kiracılar için yeni kurallar yolda.';
-      const voices = (option('--voices') ?? 'Charon,Orus,Alnilam,Kore,Aoede,Sulafat').split(',').map((v) => v.trim()).filter(Boolean);
-      for (const voice of voices) {
+      const asked = option('--voices')?.split(',').map((v) => v.trim()).filter(Boolean);
+      const voices: { id: string; name: string }[] = eleven
+        ? asked?.length
+          ? asked.map((id) => ({ id, name: id }))
+          : (await elevenVoices()).slice(0, 8)
+        : (asked?.length ? asked : ['Charon', 'Orus', 'Alnilam', 'Kore', 'Aoede', 'Sulafat']).map((id) => ({ id, name: id }));
+      const sayWith = eleven ? speakEleven : speakGemini;
+      for (const v of voices) {
         try {
-          await sendAudioFile(await speak(line, { voice }), `${voice}.wav`, `Ses: ${voice}`);
+          await sendAudioFile(await sayWith(line, { voice: v.id }), `${v.name}.wav`, eleven ? `Ses: ${v.name} · id: ${v.id}` : `Ses: ${v.name}`);
         } catch (err) {
-          await sendMessage(`Ses ${voice}: ${(err as Error).message.slice(0, 200)}`);
+          await sendMessage(`Ses ${v.name}: ${(err as Error).message.slice(0, 200)}`);
         }
       }
-      const voice = option('--voice') ?? config.narration.voice;
+      const current = eleven ? elevenVoice() : config.narration.voice;
+      const voice = option('--voice') ?? (current || voices[0]?.id);
+      if (!voice) throw new Error('ElevenLabs hesabında ses yok: Voice Library\'den Türkçe bir sesi "My Voices"a ekle.');
       const pool = loadPool();
       const picked = pickImages(SAMPLE_STORIES, pool, [], isoDate);
       const stories = SAMPLE_STORIES.map((st, i) => (picked[i] ? { ...st, image: picked[i] } : st)).slice(0, config.storyCount);
       const rendered = await renderSlides(editionSlides(stories, isoDate, 'Sabah Bülteni'));
-      const out = await narrate({ rendered, stories, look: 'sabah', isoDate, slot: 'sabah', speakImpl: (text) => speak(text, { voice }) });
+      const out = await narrate({ rendered, stories, look: 'sabah', isoDate, slot: 'sabah', speakImpl: (text, o) => sayWith(text, { ...o, voice }) });
       await sendVideoFile(out.mp4, 'ornek-gundem.mp4', `Örnek sesli bülten · ${out.seconds.toFixed(1)} sn · ses: ${voice}`);
-      await sendMessage(`Ses seçimi: beğendiğin sesin adını yaz, config'te <code>narration.voice</code> olarak ayarlayayım. Şu an: <b>${config.narration.voice}</b>`);
+      await sendMessage(
+        eleven
+          ? `Ses seçimi: beğendiğin sesin <b>id</b>'sini GitHub'da <code>ELEVENLABS_VOICE_ID</code> değişkeni olarak kaydet (Settings → Variables). Şu an: <b>${current || 'yok'}</b>`
+          : `Ses seçimi: beğendiğin sesin adını yaz, config'te <code>narration.voice</code> olarak ayarlayayım. Şu an: <b>${config.narration.voice}</b>`,
+      );
       return;
     }
 

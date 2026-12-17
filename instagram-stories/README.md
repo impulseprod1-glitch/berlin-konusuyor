@@ -28,7 +28,8 @@ saatleri ara ara bu veriye göre güncelle.
 
 Sabah ve akşam bültenleri, kart story'lerin yerine **tek bir sesli video**
 olarak yayınlanır: kapak ve haber kareleri yavaşça yakınlaşarak birbirine
-geçer, bir Gemini sesi haberleri okur, arkada müzik sesin altına çekilir.
+geçer, bir spiker sesi (ElevenLabs, yoksa Gemini) haberleri okur, arkada
+müzik sesin altına çekilir.
 
 - Okunan metni Claude, haberi yazarken aynı çağrıda üretir (en fazla 32
   kelime). Metindeki her sayı kaynakta geçmek zorunda; geçmeyen metin atılır,
@@ -36,11 +37,20 @@ geçer, bir Gemini sesi haberleri okur, arkada müzik sesin altına çekilir.
 - Video 58 saniyeyi aşarsa son haber videodan çıkarılır (en az 2 haber kalır).
 - Telegram önizlemesine video ve okunan metnin tamamı gelir; veto ve
   `sil N` komutları aynen çalışır (`sil` sonrası metin yeniden seslendirilir).
-- Gemini anahtarı yoksa, ses üretilemezse ya da Instagram videoyu reddederse
+- **ElevenLabs** (önerilen ses): GitHub → Settings → Secrets'a
+  `ELEVENLABS_API_KEY`, Variables'a seçilen sesin id'si `ELEVENLABS_VOICE_ID`.
+  İkisi birden varsa ElevenLabs okur, yoksa Gemini. Model
+  `eleven_multilingual_v2` (Türkçe), her klip öncesindeki ve sonrasındaki
+  metni bilir; okuma tek nefeste kayıt gibi akar. Ses ayarları:
+  `src/config.ts` → `narration.elevenlabs`.
+- Türkçe ses bulmak için ElevenLabs'ta Voice Library → dil: Türkçe →
+  beğendiğin sesi "My Voices"a ekle; sonra *Stories: voice samples*
+  hesaptaki sesleri Telegram'a örnek olarak yollar (her birinin id'siyle).
+- Ses anahtarı yoksa, ses üretilemezse ya da Instagram videoyu reddederse
   kart story'ler eskisi gibi yayınlanır; sebep Telegram'da yazar.
 - Ses seçimi: Actions → *Stories: voice samples* → Run. Ses örnekleri ve tam
-  bir örnek bülten Telegram'a gelir. Seçilen ses `src/config.ts` →
-  `narration.voice`.
+  bir örnek bülten Telegram'a gelir. Gemini sesi `src/config.ts` →
+  `narration.voice`, ElevenLabs sesi `ELEVENLABS_VOICE_ID`.
 - Arka plan için daha sakin bir parça istenirse `assets/muzik/anlatim.mp3`
   koyulur; yoksa bültenin kendi müziği kullanılır.
 
@@ -291,6 +301,7 @@ olarak kök dizindeki `.github/workflows/stories-prepare.yml` ve
 | --- | --- |
 | Claude API (günde 3 çağrı) | ~0,10–0,20 $/gün |
 | Gemini TTS (günde 2 bülten, ~2 dk ses) | birkaç sent/gün |
+| ElevenLabs TTS (yerine; bülten başına ~1.300 karakter) | ~80.000 karakter/ay: Creator planı (100.000/ay) yeter, `sil` ile yeniden okumalar da sayılır |
 | GitHub Actions | public repoda ücretsiz |
 | Firebase Storage | ücretsiz kota içinde (günde ~1,5 MB) |
 
