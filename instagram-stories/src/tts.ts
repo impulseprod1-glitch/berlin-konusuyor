@@ -90,7 +90,9 @@ async function speakElevenLabs(text: string, opts: SpeakOptions): Promise<Speech
         },
       };
     }
-    const detail = typeof json.detail === 'string' ? json.detail : json.detail?.message;
+    const d = json.detail;
+    // 422 validation errors list their reasons; everything else has one message.
+    const detail = typeof d === 'string' ? d : Array.isArray(d) ? d.map((x) => x.msg).filter(Boolean).join('; ') : d?.message;
     return { status: res.status, ok: res.ok, ...(detail ? { error: detail } : {}) };
   });
 }
@@ -98,7 +100,7 @@ async function speakElevenLabs(text: string, opts: SpeakOptions): Promise<Speech
 interface ElevenLabsResponse {
   audio_base64?: string;
   alignment?: { characters: string[]; character_start_times_seconds: number[]; character_end_times_seconds: number[] };
-  detail?: string | { message?: string; status?: string };
+  detail?: string | { message?: string; status?: string } | { msg?: string }[];
 }
 
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models';

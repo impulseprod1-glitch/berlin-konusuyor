@@ -107,6 +107,12 @@ describe('speak · elevenlabs', () => {
     expect(denied).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the reason of a validation error', async () => {
+    vi.stubEnv('ELEVENLABS_API_KEY', 'k');
+    const invalid = vi.fn(async () => reply(422, { detail: [{ loc: ['body', 'text'], msg: 'text too long', type: 'value_error' }] }));
+    await expect(speak('x', { provider: 'elevenlabs', fetchImpl: invalid })).rejects.toThrow('ElevenLabs TTS: text too long');
+  });
+
   it('fails clearly when the reply has no audio', async () => {
     vi.stubEnv('ELEVENLABS_API_KEY', 'k');
     const empty = vi.fn(async () => reply(200, {}));
