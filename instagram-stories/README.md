@@ -28,7 +28,8 @@ saatleri ara ara bu veriye göre güncelle.
 
 Sabah ve akşam bültenleri, kart story'lerin yerine **tek bir sesli video**
 olarak yayınlanır: kapak ve haber kareleri yavaşça yakınlaşarak birbirine
-geçer, bir Gemini sesi haberleri okur, arkada müzik sesin altına çekilir.
+geçer, Ömer'in sesi (ElevenLabs klonu) haberleri okur, arkada müzik sesin
+altına çekilir.
 
 - Okunan metni Claude, haberi yazarken aynı çağrıda üretir (en fazla 32
   kelime). Metindeki her sayı kaynakta geçmek zorunda; geçmeyen metin atılır,
@@ -36,11 +37,25 @@ geçer, bir Gemini sesi haberleri okur, arkada müzik sesin altına çekilir.
 - Video 58 saniyeyi aşarsa son haber videodan çıkarılır (en az 2 haber kalır).
 - Telegram önizlemesine video ve okunan metnin tamamı gelir; veto ve
   `sil N` komutları aynen çalışır (`sil` sonrası metin yeniden seslendirilir).
-- Gemini anahtarı yoksa, ses üretilemezse ya da Instagram videoyu reddederse
-  kart story'ler eskisi gibi yayınlanır; sebep Telegram'da yazar.
-- Ses seçimi: Actions → *Stories: voice samples* → Run. Ses örnekleri ve tam
-  bir örnek bülten Telegram'a gelir. Seçilen ses `src/config.ts` →
-  `narration.voice`.
+- Ses: ElevenLabs, model `eleven_v4`, ses "Ömer (hızlı klon)"
+  (`src/config.ts` → `narration.elevenlabs`). Her klip okunurken bir önceki ve
+  bir sonraki klibin metni de gönderilir; tonlama bülten boyunca akar. Haberler
+  arasında 0,9 sn, aynı karedeki iki klip arasında 0,4 sn es var
+  (`tailSeconds`, `clipGapSeconds`).
+- ElevenLabs her klip için harf harf zamanlama döndürür; `narrate()` sonucu
+  `timeline` alanında klip başına başlangıç, süre, metin ve zamanlamayı verir
+  (ileride ağız hareketi senkronu için).
+- Ömer'in profesyonel klonu (`kur12deh5PREZdEk716F`) ElevenLabs'te eğitilmedi:
+  30 dakikadan az kayıt var ve sitede ses doğrulaması yapılmadı. Eğitilirse
+  `narration.elevenlabs.voice` o kimliğe çevrilir.
+- Gemini yedek olarak duruyor: `narration.provider: 'gemini'` ve
+  `GEMINI_API_KEY` ile eski ses (Charon) geri gelir.
+- `ELEVENLABS_API_KEY` yoksa, ses üretilemezse ya da Instagram videoyu
+  reddederse kart story'ler eskisi gibi yayınlanır; sebep Telegram'da yazar.
+  Bağlantı testi kalan krediyi gösterir, bir aylık ihtiyacın altına düşünce
+  uyarır.
+- Ses denemesi: Actions → *Stories: voice samples* → Run (boş bırakılırsa
+  config'teki ses). Ses örnekleri ve tam bir örnek bülten Telegram'a gelir.
 - Arka plan için daha sakin bir parça istenirse `assets/muzik/anlatim.mp3`
   koyulur; yoksa bültenin kendi müziği kullanılır.
 
@@ -241,8 +256,8 @@ eski story dosyaları otomatik silinir.
 Repo → *Settings → Secrets and variables → Actions → New repository secret*:
 
 `ANTHROPIC_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `IG_USER_ID`,
-`IG_ACCESS_TOKEN` (`FIREBASE_SERVICE_ACCOUNT` ve sesli bülten için
-`GEMINI_API_KEY` zaten var)
+`IG_ACCESS_TOKEN`, `ELEVENLABS_API_KEY` (sesli bülten; elevenlabs.io →
+Profile → API Keys) (`FIREBASE_SERVICE_ACCOUNT` zaten var)
 
 İsteğe bağlı olarak *Variables* sekmesine: `BRAND_HANDLE` (görsellerde yazan
 kullanıcı adı, varsayılanı `@berlin.konusuyor`) ve `IG_GRAPH_BASE`.
@@ -290,7 +305,7 @@ olarak kök dizindeki `.github/workflows/stories-prepare.yml` ve
 | Kalem | Tahmini |
 | --- | --- |
 | Claude API (günde 3 çağrı) | ~0,10–0,20 $/gün |
-| Gemini TTS (günde 2 bülten, ~2 dk ses) | birkaç sent/gün |
+| ElevenLabs (günde 2 bülten, ~600 kredi/bülten) | ~35 bin kredi/ay, Creator paketinin ~%27'si |
 | GitHub Actions | public repoda ücretsiz |
 | Firebase Storage | ücretsiz kota içinde (günde ~1,5 MB) |
 
