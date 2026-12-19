@@ -96,7 +96,8 @@ export function clipStarts(slides: { clips: { seconds: number }[] }[], t: Timing
   });
 }
 
-const TRANSITIONS = ['smoothleft', 'fade', 'smoothleft', 'smoothleft', 'fade'];
+/** One soft cross-fade everywhere: the push-in already carries the motion, a sideways slide on top was too much. */
+const TRANSITION = 'fade';
 
 /**
  * One ffmpeg run: every slide pushes in slowly (zoompan on a 2x upscale, so
@@ -130,7 +131,7 @@ export function composeArgs(o: {
   let last = 'v0';
   for (let i = 1; i < o.images.length; i++) {
     const label = i === o.images.length - 1 ? 'vx' : `x${i}`;
-    f.push(`[${last}][v${i}]xfade=transition=${TRANSITIONS[(i - 1) % TRANSITIONS.length]}:duration=${x}:offset=${(o.starts[i] ?? 0).toFixed(3)}[${label}]`);
+    f.push(`[${last}][v${i}]xfade=transition=${TRANSITION}:duration=${x}:offset=${(o.starts[i] ?? 0).toFixed(3)}[${label}]`);
     last = label;
   }
   if (o.images.length === 1) f.push('[v0]null[vx]');

@@ -107,7 +107,7 @@ export function resolveBubbles(draft: OgleDraft, items: NewsItem[]): Story[] {
   return stories.slice(0, 3);
 }
 
-export const toBubbles = (stories: Story[]): Bubble[] => stories.map((s) => ({ district: s.kicker, text: s.headline }));
+export const toBubbles = (stories: Story[]): Bubble[] => stories.map((s) => ({ district: s.kicker, text: s.headline, ...(s.image ? { photo: s.image } : {}) }));
 
 function tidy(text: string): string {
   return text.replace(/\s+/g, ' ').trim();

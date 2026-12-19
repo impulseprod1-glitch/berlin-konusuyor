@@ -24,6 +24,8 @@ const GuideSchema = z.object({
     .max(4),
   hatirlatma: z.object({ baslik: z.string().min(1).max(16), vurgu: z.string().min(1).max(14), alt: z.string().max(40).default('') }),
   ipucu: z.string().min(1).max(130),
+  /** Photo on top of every scene, relative to assets/arkaplan/. */
+  foto: z.string().min(1).default('goc-oturum/burgeramt-giris.jpg'),
   /** Where the facts were checked (shown on the steps scene). */
   kaynak: z.string().min(1).max(40),
 });
