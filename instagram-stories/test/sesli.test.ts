@@ -1,0 +1,96 @@
+import { describe, expect, it, vi } from 'vitest';
+import type Anthropic from '@anthropic-ai/sdk';
+import { config } from '../src/config.ts';
+import type { Story } from '../src/editor.ts';
+import type { PoolImage } from '../src/images.ts';
+import { videoPage } from '../src/render/sesli.ts';
+import { scriptText } from '../src/sabah.ts';
+import { SAMPLE_STORIES, SAMPLE_WEATHER } from '../src/sample.ts';
+import { motionScenes, motionSections, screenTitle } from '../src/sesli.ts';
+import { chooseStoryImages, storyCandidates, tagImage } from '../src/storyImages.ts';
+import { estimateSeconds, estimateWords } from '../src/tts/fake.ts';
+
+const isoDate = '2026-12-17';
+const stories: Story[] = SAMPLE_STORIES.slice(0, 3);
+const weather = { ...SAMPLE_WEATHER, isoDate };
+
+function scenesFor(o: { sponsorJpeg?: Buffer; words?: boolean } = {}) {
+  const sections = motionSections({ stories, isoDate, weather });
+  const text = scriptText(sections);
+  const seconds = estimateSeconds(text);
+  return motionScenes({ sections, speech: { seconds, words: o.words === false ? null : estimateWords(text, seconds) }, stories, isoDate, weather, ...o });
+}
+
+describe('motion video', () => {
+  it('opens with the weather card, shows one scene per story and closes on the brand card', () => {
+    const { scenes, total } = scenesFor();
+    expect(scenes.map((s) => s.kind)).toEqual(['open', 'story', 'story', 'story', 'close']);
+    expect(total).toBeLessThanOrEqual(config.sabah.maxSeconds);
+    scenes.slice(1).forEach((s, i) => expect(s.start).toBeGreaterThan(scenes[i]!.start));
+  });
+
+  it('puts the short title on screen and never the summary', () => {
+    const { scenes, lines } = scenesFor();
+    const html = videoPage({ scenes, lines, karaoke: true });
+    expect(html).toContain(screenTitle(stories[0]!));
+    for (const s of stories) expect(html).not.toContain(s.summary);
+    expect(screenTitle({ ...stories[0]!, title: undefined })).toBe(stories[0]!.headline);
+  });
+
+  it('gives every subtitle word a time inside its line (karaoke) and keeps lines short', () => {
+    const { lines } = scenesFor();
+    for (const l of lines) {
+      expect(l.words.length).toBeLessThanOrEqual(config.sabah.captionWords);
+      for (const w of l.words) expect(w.start).toBeGreaterThanOrEqual(l.start - 0.01);
+    }
+    const html = videoPage({ ...scenesFor(), karaoke: true });
+    expect(html.match(/class="w"/g)!.length).toBe(lines.reduce((a, l) => a + l.words.length, 0));
+  });
+
+  it('closes on the sponsor slide when there is one', () => {
+    const { scenes } = scenesFor({ sponsorJpeg: Buffer.from('jpeg') });
+    expect(scenes.at(-1)).toMatchObject({ kind: 'close', jpeg: Buffer.from('jpeg') });
+  });
+});
+
+describe('story photos', () => {
+  const pool: PoolImage[] = [
+    { path: 'ulasim/s-bahn-peron.jpg', topic: 'ulasim', tags: [] },
+    { path: 'ulasim/bvg-otobus@bvg.jpg', topic: 'ulasim', tags: ['bvg'] },
+    { path: 'saglik/hastane@charite.jpg', topic: 'saglik', tags: ['charite'] },
+    { path: 'berlin-genel/brandenburg-kapisi.jpg', topic: 'berlin-genel', tags: [] },
+  ];
+  const s = (headline: string, topic: Story['topic'] = 'ulasim'): Story => ({ ...stories[0]!, headline, summary: '', kicker: '', topic });
+
+  it('takes a tagged photo the story names, else offers the topic folders', () => {
+    expect(tagImage(s('Charité acil servisinde bekleme uzuyor', 'saglik'), pool, new Set())?.path).toBe('saglik/hastane@charite.jpg');
+    expect(tagImage(s('Ring hattında bakım'), pool, new Set())).toBeUndefined();
+    expect(storyCandidates(s('Ring hattında bakım'), pool, new Set())).toEqual(['ulasim/s-bahn-peron.jpg', 'berlin-genel/brandenburg-kapisi.jpg']);
+  });
+
+  it('lets Claude choose or refuse, and falls back to a typographic scene', async () => {
+    const parse = vi.fn(async () => ({ parsed_output: { choices: [{ id: 1, image: 'ulasim/s-bahn-peron.jpg', reason: 'peron' }, { id: 2, image: 'YOK', reason: 'yok' }] } }));
+    const client = { beta: { messages: { parse } } } as unknown as Anthropic;
+    vi.stubEnv('ANTHROPIC_API_KEY', 'k');
+    const out = await chooseStoryImages([s('Ring hattında bakım'), s('Kira freni', 'konut-kira')], { pool, recent: [], seed: 'x', client });
+    vi.unstubAllEnvs();
+    expect(out.choices.map((c) => c.image)).toEqual(['ulasim/s-bahn-peron.jpg', undefined]);
+    expect(out.warnings.join(' ')).toContain('tipografik');
+  });
+
+  it('picks by rule without the model', async () => {
+    const out = await chooseStoryImages([s('Ring hattında bakım')], { pool, recent: [], seed: 'x', model: false });
+    expect(out.choices[0]!.image).toMatch(/^ulasim\//);
+  });
+});
+
+describe('video font', () => {
+  it('uses the configured pair and embeds its face', async () => {
+    const { FONTS } = await import('../src/render/sesli.ts');
+    expect(FONTS[config.sabah.font]).toBeDefined();
+    const { scenes, lines } = scenesFor();
+    const html = videoPage({ scenes, lines, karaoke: true });
+    expect(html).toContain(`--head:'${FONTS[config.sabah.font]!.head}'`);
+    expect(html).toContain(`font-family:'${FONTS[config.sabah.font]!.head}'`);
+  });
+});

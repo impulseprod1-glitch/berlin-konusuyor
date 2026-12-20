@@ -177,6 +177,44 @@ export const config = {
     musicVolume: 0.22,
   },
 
+  /**
+   * Voices for the morning edition (src/tts/). `primary` reads; when it fails
+   * or has no key, the other one does. Compare both with `tsx src/cli.ts tts-compare`.
+   */
+  tts: {
+    primary: 'elevenlabs' as 'elevenlabs' | 'gemini',
+    /** Speaking rate assumed when a voice gives no word timings (subtitles, fake voice). */
+    wordsPerSecond: 2.6,
+  },
+
+  /**
+   * Sesli sabah bülteni: one script read in one take (greeting with the
+   * weather, three stories, closing), the slides change with the story being
+   * read and the sentence runs as a subtitle. Evening keeps `narration`.
+   */
+  sabah: {
+    /** Whole script; the editor aims at 130–150 words. */
+    maxWords: 155,
+    /** One story's narration: 2–3 short sentences. */
+    storyWords: { min: 10, max: 48 },
+    /** On-screen headline in the video (`title`): longer ones show the card headline. */
+    titleWords: 8,
+    /** Short, plain cross-fade between scenes. */
+    crossfadeSeconds: 0.4,
+    /** Typeface pair of the video (src/render/sesli.ts → FONTS). */
+    font: 'inter-tight',
+    /** Instagram cuts story videos at 60 s; this leaves a safety margin. */
+    maxSeconds: 58,
+    /** The read may be sped up by at most this much to fit, before a story is dropped. */
+    maxSpeedUp: 1.1,
+    /** Silence before the voice starts and after it ends. */
+    leadSeconds: 0.4,
+    tailSeconds: 1.0,
+    /** Words per subtitle line. */
+    captionWords: 7,
+    closing: 'İyi günler, akşam görüşürüz. Berlin Konuşuyor.',
+  },
+
   /** Story images are deleted from Firebase Storage after this many days. */
   retentionDays: 14,
 

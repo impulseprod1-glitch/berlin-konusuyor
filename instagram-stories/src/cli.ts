@@ -8,7 +8,11 @@ import { requireEnv } from './env.ts';
 import { loadPool, pickImages } from './images.ts';
 import { renderSlides } from './render/render.ts';
 import { editionSlides } from './render/templates.ts';
-import { SAMPLE_STORIES } from './sample.ts';
+import { SAMPLE_STORIES, SAMPLE_WEATHER } from './sample.ts';
+import { morningScript, scriptText } from './sabah.ts';
+import { narrateMorning } from './sesli.ts';
+import { chooseStoryImages } from './storyImages.ts';
+import { fakeVoice, voices as ttsVoices, wordCount } from './tts/index.ts';
 import * as storage from './storage.ts';
 import { sendAudioFile, sendMessage, sendVideoFile } from './telegram.ts';
 import { providerKey, speak, voiceLabel } from './tts.ts';
@@ -25,7 +29,10 @@ import { buildCaption, fallbackDraft } from './events/caption.ts';
 import { carouselSlides, eventsSlides, weekListHtml } from './render/etkinlik.ts';
 import { runWeatherAlerts } from './alerts.ts';
 import { alertStoryHtml, weatherHtml } from './render/hava.ts';
-import { fetchAlerts, fetchWeather, relevantAlerts } from './weather.ts';
+import { fetchAlerts, fetchWeather, relevantAlerts, type Weather } from './weather.ts';
+import type { Story } from './editor.ts';
+import type { RenderedSlide } from './render/render.ts';
+import type { Sponsor } from './sponsor.ts';
 
 /*
  * Usage:
@@ -39,6 +46,10 @@ import { fetchAlerts, fetchWeather, relevantAlerts } from './weather.ts';
  *   tsx src/cli.ts events-prepare [--now] [--force] [--kind seri|pazartesi] [--date YYYY-MM-DD]
  *   tsx src/cli.ts events-publish [--now] [--kind seri|pazartesi] [--date YYYY-MM-DD]
  *   tsx src/cli.ts events-preview [--sample] [--kind seri|pazartesi]  → ./out/etkinlik-*.jpg
+ *   tsx src/cli.ts sabah-preview [--sample] [--fake-voice]
+ *                                            → the narrated morning video → ./out/sabah-sesli.mp4 (+ frame strip), nothing sent;
+ *                                              without voice keys (or with --fake-voice) a silent stand-in voice
+ *   tsx src/cli.ts tts-compare [--local]     → the same sample script read by ElevenLabs and Gemini → Telegram (or ./out with --local)
  *   tsx src/cli.ts weather                   → today's weather slide (+ any warning story) → ./out, nothing sent
  *   tsx src/cli.ts weather-alert [--now]     → DWD level 3+ warning → Telegram veto → story
  *   tsx src/cli.ts scheduler [--after ISO] [--hours 5] [--progress FILE]
@@ -260,6 +271,72 @@ async function main(): Promise<void> {
       return;
     }
 
+    case 'sabah-preview': {
+      // The morning video locally; --sample needs no key, --fake-voice reads silently (word times estimated).
+      const sample = flag('--sample');
+      let stories: Story[];
+      let weather: Weather | undefined;
+      let sponsor: Sponsor | undefined;
+      let sponsorJpeg: Buffer | undefined;
+      if (sample) {
+        const chosen = await chooseStoryImages(SAMPLE_STORIES.slice(0, config.storyCount), { pool: loadPool(), recent: [], seed: isoDate, model: false });
+        stories = SAMPLE_STORIES.slice(0, config.storyCount).map((st, i) => (chosen.choices[i]?.image ? { ...st, image: chosen.choices[i]!.image } : st));
+        chosen.warnings.forEach((w) => console.warn(w));
+        weather = { ...SAMPLE_WEATHER, isoDate };
+      } else {
+        requireEnv('ANTHROPIC_API_KEY');
+        const p = await produce({ isoDate, slot: 'sabah' }, now);
+        ({ stories, weather, sponsor } = p);
+        sponsorJpeg = p.rendered.find((r) => r.name.endsWith('-sponsor'))?.jpeg;
+        p.imageWarnings?.forEach((w) => console.warn(w));
+      }
+      const fake = flag('--fake-voice') || !ttsVoices().some((v) => v.available());
+      if (fake) console.log('No voice key (or --fake-voice): silent stand-in voice, word times estimated');
+      const started = Date.now();
+      const out = await narrateMorning({
+        stories,
+        isoDate,
+        slot: 'sabah',
+        ...(weather ? { weather } : {}),
+        ...(sponsor ? { sponsor } : {}),
+        ...(sponsorJpeg ? { sponsorJpeg } : {}),
+        ...(fake ? { voices: [fakeVoice({ timed: true })] } : {}),
+      });
+      mkdirSync('out', { recursive: true });
+      writeFileSync('out/sabah-sesli.mp4', out.mp4);
+      writeFileSync('out/sabah-sesli.txt', `${out.script.join('\n')}\n\n${out.captions.map((c) => `${c.start.toFixed(2)}–${c.end.toFixed(2)}  ${c.text}`).join('\n')}\n`);
+      console.log(`out/sabah-sesli.mp4  ${out.seconds.toFixed(1)} s · ${out.words} words · ${out.provider} (${out.voice})${out.dropped ? ` · ${out.dropped} stories left out` : ''} · render ${((Date.now() - started) / 1000).toFixed(0)} s`);
+      return;
+    }
+
+    case 'tts-compare': {
+      // The same sample script through both voices, so the editor can pick config.tts.primary by ear.
+      const local = flag('--local') || !process.env.TELEGRAM_BOT_TOKEN || !process.env.TELEGRAM_CHAT_ID;
+      const text = option('--text') ?? scriptText(morningScript({ stories: SAMPLE_STORIES.slice(0, config.storyCount), isoDate, weather: SAMPLE_WEATHER }));
+      const lines: string[] = [`🎧 <b>Ses karşılaştırması</b> · ${wordCount(text)} kelime, ${text.length} karakter · ana servis şu an: <b>${config.tts.primary}</b>`];
+      if (local) mkdirSync('out', { recursive: true });
+      for (const voice of ttsVoices()) {
+        if (!voice.available()) {
+          lines.push(`• ${voice.name}: anahtar yok, atlandı`);
+          continue;
+        }
+        try {
+          const speech = await voice.synthesize(text);
+          const file = `tts-${voice.name}.mp3`;
+          const caption = `${voice.name} · ${speech.voice} · ${speech.seconds.toFixed(1)} sn${speech.words ? ' · kelime zamanlaması var' : ' · kelime zamanlaması yok (altyazı tahminle)'}`;
+          if (local) writeFileSync(`out/${file}`, speech.mp3);
+          else await sendAudioFile(speech.mp3, file, caption);
+          lines.push(`• ${caption}${local ? ` → out/${file}` : ''}`);
+        } catch (err) {
+          lines.push(`• ${voice.name}: ${(err as Error).message.slice(0, 200)}`);
+        }
+      }
+      lines.push('', 'Beğendiğin servisi <code>config.tts.primary</code> olarak ayarla; diğeri yedek kalır.');
+      if (local) console.log(lines.join('\n').replace(/<[^>]+>/g, ''));
+      else await sendMessage(lines.join('\n'));
+      return;
+    }
+
     case 'preview': {
       // Photo slides unless an edition is named, so the result does not depend on the clock.
       const edition: Edition = { isoDate, slot: slotOption && isSlot(slotOption) ? slotOption : 'sabah' };
@@ -290,7 +367,7 @@ async function main(): Promise<void> {
     }
 
     default:
-      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|events-prepare|events-publish|events-preview|check|audience|insights|poll|voices|weather|weather-alert|scheduler> [--now] [--force] [--sample] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]');
+      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|sabah-preview|tts-compare|events-prepare|events-publish|events-preview|check|audience|insights|poll|voices|weather|weather-alert|scheduler> [--now] [--force] [--sample] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]');
       process.exitCode = command === 'help' ? 0 : 1;
   }
 }
@@ -299,7 +376,7 @@ main().catch(async (err: Error) => {
   console.error(err);
   process.exitCode = 1;
   // The editor should hear about a failed morning from Telegram, not from silence.
-  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID && command !== 'preview' && command !== 'events-preview' && command !== 'voices' && command !== 'check' && command !== 'audience') {
+  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID && command !== 'preview' && command !== 'events-preview' && command !== 'voices' && command !== 'tts-compare' && command !== 'sabah-preview' && command !== 'check' && command !== 'audience') {
     await sendMessage(`❌ <b>${command}</b> başarısız (${isoDate}):\n${escapeText(err.message)}`).catch(() => {});
   }
 });
