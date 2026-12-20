@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { instagramCandidates, missingPermissions, runConnectionCheck } from '../src/check.ts';
+import { instagramCandidates, missingPermissions, narrationRow, runConnectionCheck } from '../src/check.ts';
 
-const SECRETS = ['IG_ACCESS_TOKEN', 'IG_USER_ID', 'IG_GRAPH_BASE', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'FIREBASE_SERVICE_ACCOUNT', 'ANTHROPIC_API_KEY', 'GITHUB_STEP_SUMMARY'];
+const SECRETS = ['IG_ACCESS_TOKEN', 'IG_USER_ID', 'IG_GRAPH_BASE', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'FIREBASE_SERVICE_ACCOUNT', 'ANTHROPIC_API_KEY', 'ELEVENLABS_API_KEY', 'GITHUB_STEP_SUMMARY'];
 
 describe('helpers', () => {
   it('finds Instagram accounts behind Facebook Pages', () => {
@@ -43,7 +43,7 @@ describe('runConnectionCheck', () => {
     expect(await runConnectionCheck()).toBe(false);
     expect(fetchSpy).not.toHaveBeenCalled();
     const output = vi.mocked(console.log).mock.calls.flat().join('\n');
-    for (const name of ['IG_ACCESS_TOKEN', 'TELEGRAM_BOT_TOKEN', 'FIREBASE_SERVICE_ACCOUNT', 'ANTHROPIC_API_KEY']) {
+    for (const name of ['IG_ACCESS_TOKEN', 'TELEGRAM_BOT_TOKEN', 'FIREBASE_SERVICE_ACCOUNT', 'ANTHROPIC_API_KEY', 'ELEVENLABS_API_KEY']) {
       expect(output).toContain(name);
     }
   });
@@ -67,5 +67,40 @@ describe('runConnectionCheck', () => {
     expect(output).toContain('`17841400000000000`');
     expect(output).toContain('Gerekli tüm izinler verilmiş');
     expect(output).not.toContain('secret-token-value');
+  });
+});
+
+describe('narrationRow', () => {
+  const reply = (status: number, body: unknown) => async () => new Response(JSON.stringify(body), { status });
+
+  it('warns, not fails, without the key: the card stories still go out', async () => {
+    const fetchImpl = vi.fn();
+    const row = await narrationRow({}, fetchImpl);
+    expect(row).toMatchObject({ status: 'warn', item: 'Sesli bülten' });
+    expect(row.detail).toContain('ELEVENLABS_API_KEY');
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('names the voice and the credits left when there are enough', async () => {
+    const fetchImpl = vi.fn(reply(200, { character_count: 2767, character_limit: 129632 }));
+    const row = await narrationRow({ ELEVENLABS_API_KEY: 'k' }, fetchImpl);
+    expect(row.status).toBe('ok');
+    expect(row.detail).toContain('Ömer · eleven_v4');
+    expect(row.detail).toContain('126.865');
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://api.elevenlabs.io/v1/user/subscription');
+    expect((init.headers as Record<string, string>)['xi-api-key']).toBe('k');
+  });
+
+  it('warns when fewer credits are left than a month of editions needs', async () => {
+    const row = await narrationRow({ ELEVENLABS_API_KEY: 'k' }, vi.fn(reply(200, { character_count: 100000, character_limit: 129632 })));
+    expect(row.status).toBe('warn');
+    expect(row.detail).toContain('29.632');
+  });
+
+  it('warns when the key is rejected', async () => {
+    const row = await narrationRow({ ELEVENLABS_API_KEY: 'bad' }, vi.fn(reply(401, { detail: { message: 'invalid_api_key' } })));
+    expect(row.status).toBe('warn');
+    expect(row.detail).toContain('anahtar geçersiz');
   });
 });

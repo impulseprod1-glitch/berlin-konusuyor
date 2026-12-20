@@ -11,7 +11,7 @@ import { editionSlides } from './render/templates.ts';
 import { SAMPLE_STORIES } from './sample.ts';
 import * as storage from './storage.ts';
 import { sendAudioFile, sendMessage, sendVideoFile } from './telegram.ts';
-import { speak } from './tts.ts';
+import { providerKey, speak, voiceLabel } from './tts.ts';
 import { narrate } from './narration.ts';
 import { config } from './config.ts';
 import { duePrepare, duePublish, editionKey, isAnimated, isSlot, nearestEdition, type Edition } from './schedule.ts';
@@ -237,24 +237,26 @@ async function main(): Promise<void> {
 
     case 'voices': {
       // Voice samples to Telegram, then a full sample edition read by --voice (default: config).
-      requireEnv('GEMINI_API_KEY', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID');
+      const provider = config.narration.provider;
+      requireEnv(providerKey(provider), 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID');
       const line = 'Günaydın Berlin. Bir dakikada gündem: BVG grevi yarın sabah başlıyor, kiracılar için yeni kurallar yolda.';
-      const voices = (option('--voices') ?? 'Charon,Orus,Alnilam,Kore,Aoede,Sulafat').split(',').map((v) => v.trim()).filter(Boolean);
+      const configured = provider === 'elevenlabs' ? config.narration.elevenlabs.voice : config.narration.gemini.voice;
+      const voices = (option('--voices') || configured).split(',').map((v) => v.trim()).filter(Boolean);
       for (const voice of voices) {
         try {
-          await sendAudioFile(await speak(line, { voice }), `${voice}.wav`, `Ses: ${voice}`);
+          await sendAudioFile((await speak(line, { voice })).wav, `${voice}.wav`, `Ses: ${voice}`);
         } catch (err) {
           await sendMessage(`Ses ${voice}: ${(err as Error).message.slice(0, 200)}`);
         }
       }
-      const voice = option('--voice') ?? config.narration.voice;
+      const voice = option('--voice') || configured;
       const pool = loadPool();
       const picked = pickImages(SAMPLE_STORIES, pool, [], isoDate);
       const stories = SAMPLE_STORIES.map((st, i) => (picked[i] ? { ...st, image: picked[i] } : st)).slice(0, config.storyCount);
       const rendered = await renderSlides(editionSlides(stories, isoDate, 'Sabah Bülteni'));
-      const out = await narrate({ rendered, stories, look: 'sabah', isoDate, slot: 'sabah', speakImpl: (text) => speak(text, { voice }) });
+      const out = await narrate({ rendered, stories, look: 'sabah', isoDate, slot: 'sabah', speakImpl: (text, ctx) => speak(text, { ...ctx, voice }) });
       await sendVideoFile(out.mp4, 'ornek-gundem.mp4', `Örnek sesli bülten · ${out.seconds.toFixed(1)} sn · ses: ${voice}`);
-      await sendMessage(`Ses seçimi: beğendiğin sesin adını yaz, config'te <code>narration.voice</code> olarak ayarlayayım. Şu an: <b>${config.narration.voice}</b>`);
+      await sendMessage(`Ses seçimi: beğendiğin sesin kimliğini yaz, config'te <code>narration.${provider}.voice</code> olarak ayarlayayım. Şu an: <b>${voiceLabel()}</b>`);
       return;
     }
 

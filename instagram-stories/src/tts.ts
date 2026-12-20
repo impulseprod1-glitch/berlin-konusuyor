@@ -2,22 +2,111 @@ import { config } from './config.ts';
 import { env } from './env.ts';
 
 /*
- * Gemini text-to-speech over plain REST (no SDK): one request per clip, WAV
- * back. Unary requests return WAV by default; older models answered with
- * headerless 16-bit PCM ("audio/L16;rate=24000"), which gets a header here.
+ * Text-to-speech for the narrated edition, one request per clip, WAV back.
+ * ElevenLabs (default): raw 24 kHz PCM plus per-character timings, which a
+ * lip-synced presenter can follow later. Gemini (kept as an alternative):
+ * unary requests return WAV; older models answered with headerless 16-bit PCM
+ * ("audio/L16;rate=24000"), which gets a header here. Both are plain REST.
  */
 
-const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
+export type Provider = 'elevenlabs' | 'gemini';
+
+/** When each character of the clip is spoken, in seconds from its start. */
+export interface Alignment {
+  characters: string[];
+  starts: number[];
+  ends: number[];
+}
+
+export interface Speech {
+  wav: Buffer;
+  alignment?: Alignment;
+}
 
 export interface SpeakOptions {
+  provider?: Provider;
   voice?: string;
-  style?: string;
   model?: string;
+  /** Gemini only: how to read. */
+  style?: string;
+  /** ElevenLabs only: the clips around this one, so it is intoned as part of the edition. */
+  previousText?: string;
+  nextText?: string;
   fetchImpl?: typeof fetch;
 }
 
-export async function speak(text: string, opts: SpeakOptions = {}): Promise<Buffer> {
+export const providerKey = (p: Provider): 'ELEVENLABS_API_KEY' | 'GEMINI_API_KEY' => (p === 'elevenlabs' ? 'ELEVENLABS_API_KEY' : 'GEMINI_API_KEY');
+
+/** "Ömer · eleven_v4", for logs and the Telegram preview. */
+export function voiceLabel(p: Provider = config.narration.provider): string {
   const n = config.narration;
+  return p === 'elevenlabs' ? `${n.elevenlabs.label} · ${n.elevenlabs.model}` : `${n.gemini.voice} · ${n.gemini.model}`;
+}
+
+export function speak(text: string, opts: SpeakOptions = {}): Promise<Speech> {
+  return (opts.provider ?? config.narration.provider) === 'elevenlabs' ? speakElevenLabs(text, opts) : speakGemini(text, opts);
+}
+
+/** Up to three tries; only overload and rate limits are worth another. */
+async function withRetry(name: string, attemptOnce: () => Promise<{ status: number; ok: boolean; result?: Speech; error?: string }>): Promise<Speech> {
+  let lastError: Error | null = null;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const r = await attemptOnce();
+    if (r.result) return r.result;
+    lastError = new Error(`${name}: ${r.error ?? (r.ok ? 'no audio in response' : `HTTP ${r.status}`)}`);
+    if (r.ok || (r.status !== 429 && r.status < 500)) break;
+    await new Promise((res) => setTimeout(res, attempt * 2000));
+  }
+  throw lastError ?? new Error(`${name} failed`);
+}
+
+const ELEVENLABS = 'https://api.elevenlabs.io/v1/text-to-speech';
+
+async function speakElevenLabs(text: string, opts: SpeakOptions): Promise<Speech> {
+  const n = config.narration.elevenlabs;
+  const doFetch = opts.fetchImpl ?? fetch;
+  const body = {
+    text,
+    model_id: opts.model ?? n.model,
+    language_code: 'tr',
+    ...(opts.previousText ? { previous_text: opts.previousText } : {}),
+    ...(opts.nextText ? { next_text: opts.nextText } : {}),
+  };
+  return withRetry('ElevenLabs TTS', async () => {
+    const res = await doFetch(`${ELEVENLABS}/${opts.voice ?? n.voice}/with-timestamps?output_format=pcm_24000`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'xi-api-key': env('ELEVENLABS_API_KEY') },
+      body: JSON.stringify(body),
+    });
+    const json = (await res.json().catch(() => ({}))) as ElevenLabsResponse;
+    const a = json.alignment;
+    if (res.ok && json.audio_base64) {
+      return {
+        status: res.status,
+        ok: true,
+        result: {
+          wav: toWav(Buffer.from(json.audio_base64, 'base64'), 'audio/L16;rate=24000'),
+          ...(a ? { alignment: { characters: a.characters, starts: a.character_start_times_seconds, ends: a.character_end_times_seconds } } : {}),
+        },
+      };
+    }
+    const d = json.detail;
+    // 422 validation errors list their reasons; everything else has one message.
+    const detail = typeof d === 'string' ? d : Array.isArray(d) ? d.map((x) => x.msg).filter(Boolean).join('; ') : d?.message;
+    return { status: res.status, ok: res.ok, ...(detail ? { error: detail } : {}) };
+  });
+}
+
+interface ElevenLabsResponse {
+  audio_base64?: string;
+  alignment?: { characters: string[]; character_start_times_seconds: number[]; character_end_times_seconds: number[] };
+  detail?: string | { message?: string; status?: string } | { msg?: string }[];
+}
+
+const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models';
+
+async function speakGemini(text: string, opts: SpeakOptions): Promise<Speech> {
+  const n = config.narration.gemini;
   const doFetch = opts.fetchImpl ?? fetch;
   const body = {
     contents: [{ role: 'user', parts: [{ text, speech_metadata: { style: opts.style ?? n.style } }] }],
@@ -26,22 +115,17 @@ export async function speak(text: string, opts: SpeakOptions = {}): Promise<Buff
       speechConfig: { voiceConfig: { voice: opts.voice ?? n.voice } },
     },
   };
-  let lastError: Error | null = null;
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    const res = await doFetch(`${ENDPOINT}/${opts.model ?? n.model}:generateContent`, {
+  return withRetry('Gemini TTS', async () => {
+    const res = await doFetch(`${GEMINI}/${opts.model ?? n.model}:generateContent`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': env('GEMINI_API_KEY') },
       body: JSON.stringify(body),
     });
     const json = (await res.json().catch(() => ({}))) as GeminiResponse;
     const part = json.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
-    if (res.ok && part?.inlineData) return toWav(Buffer.from(part.inlineData.data, 'base64'), part.inlineData.mimeType);
-    lastError = new Error(`Gemini TTS: ${json.error?.message ?? (res.ok ? 'no audio in response' : `HTTP ${res.status}`)}`);
-    // Only overload and rate limits are worth a retry.
-    if (res.ok || (res.status !== 429 && res.status < 500)) break;
-    await new Promise((r) => setTimeout(r, attempt * 2000));
-  }
-  throw lastError ?? new Error('Gemini TTS failed');
+    if (res.ok && part?.inlineData) return { status: res.status, ok: true, result: { wav: toWav(Buffer.from(part.inlineData.data, 'base64'), part.inlineData.mimeType) } };
+    return { status: res.status, ok: res.ok, ...(json.error?.message ? { error: json.error.message } : {}) };
+  });
 }
 
 interface GeminiResponse {

@@ -134,8 +134,9 @@ export const config = {
 
   /**
    * "60 saniyede gündem": the morning and evening editions as one narrated
-   * video (Gemini TTS over the slides, music ducked under the voice). Needs
-   * GEMINI_API_KEY; without it, or if anything fails, the card stories go out.
+   * video (ElevenLabs or Gemini TTS over the slides, music ducked under the
+   * voice). Needs the provider's key; without it, or if anything fails, the
+   * card stories go out.
    */
   /**
    * Weather slide after the cover (DWD data via Bright Sky, no key): today in
@@ -151,14 +152,24 @@ export const config = {
 
   narration: {
     slots: ['sabah', 'aksam'] as readonly string[],
-    model: 'gemini-3.8-flash-tts',
-    /** Try others with `tsx src/cli.ts voices` (samples go to Telegram). */
-    voice: 'Charon',
-    style: 'Deneyimli bir Türk haber spikeri: sıcak, güven veren, net diksiyon; canlı ama abartısız bir tempo.',
+    /** Who reads the edition. Needs that provider's key (ELEVENLABS_API_KEY or GEMINI_API_KEY). */
+    provider: 'elevenlabs' as 'elevenlabs' | 'gemini',
+    /**
+     * Ömer's instant clone. His professional clone (kur12deh5PREZdEk716F) was
+     * never trained; once it is, its id goes here. Samples: `tsx src/cli.ts voices`.
+     */
+    elevenlabs: { voice: 'unzv5KzHIscG8H1XEqfm', label: 'Ömer', model: 'eleven_v4' },
+    gemini: {
+      model: 'gemini-3.8-flash-tts',
+      voice: 'Charon',
+      style: 'Deneyimli bir Türk haber spikeri: sıcak, güven veren, net diksiyon; canlı ama abartısız bir tempo.',
+    },
     /** Instagram cuts story videos at 60 s. */
     maxSeconds: 58,
-    /** Silence after each slide's voice before the cut. */
-    tailSeconds: 0.6,
+    /** Silence after each slide's voice before the cut: the anchor's breath between stories. */
+    tailSeconds: 0.9,
+    /** Silence between two clips on the same slide. */
+    clipGapSeconds: 0.4,
     /** Cross-fade between slides. */
     crossfadeSeconds: 0.5,
     fps: 30,

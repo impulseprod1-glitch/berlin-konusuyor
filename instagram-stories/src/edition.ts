@@ -6,6 +6,7 @@ import { ContainerError, GraphError, publishStory } from './instagram.ts';
 import { guideFor, loadGuides, nextGuide } from './amt.ts';
 import { ffmpegAvailable, findTrack, videosIfMusic, type StoryVideo } from './music.ts';
 import { narrate, type Look } from './narration.ts';
+import { providerKey } from './tts.ts';
 import { toBubbles, writeBubbles } from './ogle.ts';
 import { amtScenes } from './render/amt-rehberi.ts';
 import { renderAnimated, type MotionScene } from './render/motion.ts';
@@ -70,9 +71,9 @@ export interface NarrationInfo {
 
 const escapeHtml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** Morning and evening editions, when a Gemini key is there. */
-export function wantsNarration(edition: Edition, env = process.env): boolean {
-  return config.narration.slots.includes(edition.slot) && !isAnimated(edition.slot) && Boolean(env.GEMINI_API_KEY);
+/** Morning and evening editions, when the key of the configured TTS provider is there. */
+export function wantsNarration(edition: Edition, env: Record<string, string | undefined> = process.env): boolean {
+  return config.narration.slots.includes(edition.slot) && !isAnimated(edition.slot) && Boolean(env[providerKey(config.narration.provider)]);
 }
 
 const lookOf = (edition: Edition): Look => (isWeeklyRecap(edition) ? 'hafta' : edition.slot === 'aksam' ? 'aksam' : 'sabah');

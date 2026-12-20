@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { assemble, clipStarts, composeArgs, fit, introText, outroText, spokenStory, timing, type Clip, type Parts } from '../src/narration.ts';
+import { assemble, clipStarts, composeArgs, fit, introText, neighbours, outroText, spokenStory, timelineOf, timing, type Clip, type Parts } from '../src/narration.ts';
 import { wantsNarration } from '../src/edition.ts';
 import type { Story } from '../src/editor.ts';
 
 const clip = (seconds: number, text = 't'): Clip => ({ text, wav: Buffer.alloc(0), seconds });
 const slide = (s: number) => ({ jpeg: Buffer.alloc(0), clips: [clip(s)] });
-const o = { tailSeconds: 0.6, crossfadeSeconds: 0.5 } as never;
+const o = { tailSeconds: 0.6, crossfadeSeconds: 0.5, clipGapSeconds: 0.4 } as never;
 
 describe('timing', () => {
   it('holds each slide for its voice plus tail, overlapping by the cross-fade', () => {
@@ -18,7 +18,7 @@ describe('timing', () => {
   it('starts every clip after its slide has faded in, clips on one slide back to back', () => {
     const slides = [slide(3), { jpeg: Buffer.alloc(0), clips: [clip(10), clip(2)] }];
     const t = timing(slides, o);
-    expect(clipStarts(slides, t, o)).toEqual([0.3, 3.9, 14.15]);
+    expect(clipStarts(slides, t, o)).toEqual([0.3, 3.9, 14.3]);
   });
 });
 
@@ -51,21 +51,50 @@ describe('assemble and fit', () => {
 });
 
 describe('script', () => {
-  it('greets by edition and names the weekday', () => {
-    expect(introText('sabah', '2026-12-15')).toBe('Günaydın Berlin. Salı sabahı, bir dakikada gündem.');
-    expect(introText('aksam', '2026-12-15')).toMatch(/^İyi akşamlar Berlin/);
+  it('greets by edition with the date and weekday', () => {
+    expect(introText('sabah', '2026-12-15')).toBe('Günaydın Berlin. 15 Aralık Salı, bir dakikada gündem.');
+    expect(introText('aksam', '2026-12-15')).toBe('İyi akşamlar Berlin. 15 Aralık Salı, günün özeti bir dakikada.');
     expect(introText('hafta', '2026-12-13')).toMatch(/haftanın özeti/);
   });
 
-  it('thanks a sponsor in the outro', () => {
-    expect(outroText({ marka: 'eSIMurg' } as never)).toMatch(/^Bu bülten eSIMurg katkılarıyla/);
-    expect(outroText()).toMatch(/^Ayrıntılar/);
+  it('signs off by edition and thanks a sponsor first', () => {
+    expect(outroText('sabah')).toBe("Ayrıntılar Berlin Konuşuyor'da. İyi günler.");
+    expect(outroText('aksam')).toMatch(/İyi akşamlar\.$/);
+    expect(outroText('hafta')).toMatch(/Sağlıcakla kalın\.$/);
+    expect(outroText('sabah', { marka: 'eSIMurg' } as never)).toMatch(/^Bu bülten eSIMurg katkılarıyla hazırlandı\. Ayrıntılar/);
   });
 
   it('reads headline and summary when no checked narration exists', () => {
     const story: Story = { category: 'BERLİN', kicker: 'k', headline: 'Başlık', summary: 'Özet.', sources: [], links: [] };
     expect(spokenStory(story)).toBe('Başlık. Özet.');
     expect(spokenStory({ ...story, narration: 'Sesli metin.' })).toBe('Sesli metin.');
+  });
+});
+
+describe('neighbours', () => {
+  it('gives each clip the text before and after it, none past the ends', () => {
+    const texts = ['giriş', 'haber', 'kapanış'];
+    expect(neighbours(texts, 0)).toEqual({ nextText: 'haber' });
+    expect(neighbours(texts, 1)).toEqual({ previousText: 'giriş', nextText: 'kapanış' });
+    expect(neighbours(texts, 2)).toEqual({ previousText: 'haber' });
+  });
+});
+
+describe('timelineOf', () => {
+  it('lists the clips that made it into the video at the second they start', () => {
+    const parts: Parts = {
+      cover: { jpeg: Buffer.alloc(0), clips: [clip(4, 'giriş')] },
+      stories: [1, 2, 3, 4].map((i) => ({ jpeg: Buffer.alloc(0), clips: [clip(14, `haber ${i}`)] })),
+      outro: { ...clip(3, 'kapanış'), alignment: { characters: ['k'], starts: [0], ends: [0.1] } },
+    };
+    const fitted = fit(parts, 2, 58);
+    expect(fitted.dropped).toBe(1);
+    const t = timing(fitted.slides, o);
+    const starts = clipStarts(fitted.slides, t, o);
+    const timeline = timelineOf(fitted.slides, starts);
+    expect(timeline.map((e) => e.text)).toEqual(['giriş', 'haber 1', 'haber 2', 'haber 3', 'kapanış']);
+    expect(timeline.map((e) => e.start)).toEqual(starts);
+    expect(timeline.at(-1)).toMatchObject({ seconds: 3, alignment: { characters: ['k'] } });
   });
 });
 
@@ -91,10 +120,11 @@ describe('composeArgs', () => {
 });
 
 describe('wantsNarration', () => {
-  it('narrates morning and evening when a Gemini key is set', () => {
-    expect(wantsNarration({ isoDate: '2026-12-15', slot: 'sabah' }, { GEMINI_API_KEY: 'k' })).toBe(true);
-    expect(wantsNarration({ isoDate: '2026-12-15', slot: 'aksam' }, { GEMINI_API_KEY: 'k' })).toBe(true);
-    expect(wantsNarration({ isoDate: '2026-12-15', slot: 'ogle' }, { GEMINI_API_KEY: 'k' })).toBe(false);
+  it('narrates morning and evening when the ElevenLabs key is set', () => {
+    expect(wantsNarration({ isoDate: '2026-12-15', slot: 'sabah' }, { ELEVENLABS_API_KEY: 'k' })).toBe(true);
+    expect(wantsNarration({ isoDate: '2026-12-15', slot: 'aksam' }, { ELEVENLABS_API_KEY: 'k' })).toBe(true);
+    expect(wantsNarration({ isoDate: '2026-12-15', slot: 'ogle' }, { ELEVENLABS_API_KEY: 'k' })).toBe(false);
+    expect(wantsNarration({ isoDate: '2026-12-15', slot: 'sabah' }, { GEMINI_API_KEY: 'k' })).toBe(false);
     expect(wantsNarration({ isoDate: '2026-12-15', slot: 'sabah' }, {})).toBe(false);
   });
 });
