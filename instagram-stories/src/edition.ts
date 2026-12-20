@@ -205,7 +205,7 @@ async function animate(scenes: MotionScene[], slot: string): Promise<{ rendered:
   };
 }
 
-const ogleScenes = (stories: Story[], edition: Edition) => [ogleScene(toBubbles(stories), edition.isoDate, timeLabel(edition))];
+const ogleScenes = (stories: Story[], edition: Edition) => [ogleScene(toBubbles(stories), timeLabel(edition))];
 
 /**
  * The lunch slot: this day's Amt Rehberi guide if there is one, otherwise
@@ -234,8 +234,19 @@ async function produceAnimated(edition: Edition, now: Date, previous: Manifest[]
   if (stories.length < config.animation.minItems) {
     throw new Error(`Only ${stories.length} usable Berlin notes – not enough for Öğle arası Berlin`);
   }
-  const out = await animate(ogleScenes(stories, edition), edition.slot);
-  return { stories, ...out, failedFeeds: failed, recentImages, sponsorProblems: guides.problems };
+  const pictured = withPhotos(stories, recentImages, editionKey(edition));
+  const out = await animate(ogleScenes(pictured.stories, edition), edition.slot);
+  return { stories: pictured.stories, ...out, failedFeeds: failed, recentImages: pictured.recentImages, sponsorProblems: guides.problems };
+}
+
+/** One pool photo per note, avoiding the photos of the last days; returns the updated recent list. */
+function withPhotos(stories: Story[], recent: string[], seed: string): { stories: Story[]; recentImages: string[] } {
+  const images = pickImages(stories, loadPool(), recent, seed);
+  const used = images.filter((x): x is string => x !== undefined);
+  return {
+    stories: stories.map((story, i) => (images[i] ? { ...story, image: images[i] } : story)),
+    recentImages: [...recent.filter((x) => !used.includes(x)), ...used].slice(-RECENT_LIMIT),
+  };
 }
 
 /** Sample notes for `preview --sample`: the day's guide if there is one, else three sample bubbles. */
@@ -245,11 +256,18 @@ export async function previewAnimated(edition: Edition): Promise<{ rendered: Ren
   if (guide) return animate(amtScenes(guide, nextGuide(edition.isoDate, guides)), edition.slot);
   const sample = (kicker: string, headline: string): Story => ({ category: 'BERLİN', kicker, headline, summary: '', sources: ['örnek'], links: [] });
   return animate(
-    ogleScenes([
-      sample('Neukölln', 'Sonnenallee’de yeni pazar alanı açılıyor'),
-      sample('Mitte', 'U5 hattında hafta sonu çalışma'),
-      sample('Pankow', 'Kira tavanı davasında yeni karar'),
-    ], edition),
+    ogleScenes(
+      withPhotos(
+        [
+          sample('Neukölln', 'Sonnenallee’de yeni pazar alanı açılıyor'),
+          sample('Mitte', 'U5 hattında hafta sonu çalışma'),
+          sample('Pankow', 'Kira tavanı davasında yeni karar'),
+        ],
+        [],
+        editionKey(edition),
+      ).stories,
+      edition,
+    ),
     edition.slot,
   );
 }

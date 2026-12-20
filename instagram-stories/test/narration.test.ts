@@ -104,7 +104,7 @@ describe('composeArgs', () => {
 
   it('cross-fades every slide into the next at its start and places clips by delay', () => {
     const graph = args(null)[args(null).indexOf('-filter_complex') + 1]!;
-    expect(graph).toContain('xfade=transition=smoothleft:duration=0.5:offset=3.500');
+    expect(graph).toContain('xfade=transition=fade:duration=0.5:offset=3.500');
     expect(graph).toContain('offset=13.000[vx]');
     expect(graph).toContain('adelay=4200|4200');
     expect(graph).toContain('loudnorm=I=-16');
