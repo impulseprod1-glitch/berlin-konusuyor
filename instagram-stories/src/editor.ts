@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { loadedTerms, WORDING_RULE } from './wording.ts';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { config } from './config.ts';
@@ -93,6 +94,7 @@ Dil ve ton:
 - Doğru Türkçe karakterlerle (ç, ğ, ı, İ, ö, ş, ü), sade ve akıcı bir haber dili kullan. Tarafsız, sakin ve saygılı ol; yorum, slogan, emoji, ünlem ve tık tuzağı kullanma.
 - Almanya'ya özgü kavramları Türkçe açıkla, gerekiyorsa Almancasını parantez içinde ver: "vatandaşlık geliri (Bürgergeld)".
 - Ölüm, şiddet ve felaket haberlerinde ayrıntıya girme, ölçülü yaz.
+${WORDING_RULE}
 
 Biçim:
 - kicker: konuyu anlatan 1–2 kelime ("Ulaşım", "Kira", "Ukrayna").
@@ -169,6 +171,11 @@ export function resolveDraft(draft: Draft, items: NewsItem[], count: number): St
     const cited = s.sourceIds.map((id) => byId.get(id)).filter((x): x is NewsItem => x !== undefined);
     if (cited.length === 0) {
       console.warn(`Dropping story without valid sources: ${s.headline}`);
+      continue;
+    }
+    const terms = loadedTerms([s.kicker, s.headline, s.summary, s.narration ?? '', s.title ?? '', s.figure?.label ?? ''].join(' '));
+    if (terms.length > 0) {
+      console.warn(`Dropping story with a forbidden term (${terms.join(', ')}): ${s.headline}`);
       continue;
     }
     stories.push({
