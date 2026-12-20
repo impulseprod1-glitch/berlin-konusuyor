@@ -163,7 +163,7 @@ export const config = {
     gemini: {
       model: 'gemini-3.8-flash-tts',
       voice: 'Charon',
-      style: 'Deneyimli bir Türk haber spikeri: sıcak, güven veren, net diksiyon; canlı ama abartısız bir tempo.',
+      style: 'Sevilen bir Türk radyo sunucusu: sıcak, samimi, güven veren, net diksiyon; dinleyiciyle sohbet eder gibi canlı ama abartısız bir tempo, haberin tonuna göre gülümseyen ya da ölçülü bir ses.',
     },
     /** Instagram cuts story videos at 60 s. */
     maxSeconds: 58,

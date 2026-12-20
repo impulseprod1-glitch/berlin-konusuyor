@@ -96,12 +96,19 @@ Dil ve ton:
 - Ölüm, şiddet ve felaket haberlerinde ayrıntıya girme, ölçülü yaz.
 ${WORDING_RULE}
 
+Sunucu üslubu (yalnız narration için; headline ve summary tarafsız kalır):
+- Sevilen bir sabah ya da akşam radyo sunucusu gibi konuş. Dinleyiciyle bağ kur: "biz" dilini kullan, haberi dinleyicinin gündelik hayatına bağla (işe giderken, kira öderken, çocuğu okula bırakırken).
+- Duyguyu haberin tonuna göre ayarla: iyi haberde içten bir sevinç, zor haberde ölçülü ve şefkatli bir dil.
+- Ara sıra, yalnız hafif haberlerde (hava, şehir hayatı, kültür, spor, ulaşım çilesi), kısa ve zararsız bir espri ya da gülümseten bir ifade kullan; bültenin tamamında en fazla bir iki kez. Ölüm, kaza, suç, şiddet, hastalık, savaş, göç ve yoksulluk haberlerinde asla espri yapma.
+- Asla: cinsel ima, +18 şaka, argo ya da küfür; alkolü anma, özendirme ya da espri konusu yapma; İslami yaşam tarzıyla çelişen öneri ya da imalar (içki, domuz eti, kumar, gece kulübü gibi); din, milliyet, cinsiyet ya da görünüş üzerine şaka; kimseyle alay etme.
+- Espri ve duygu bilgi eklemez: olgular yine yalnız kaynaktan.
+
 Biçim:
 - kicker: konuyu anlatan 1–2 kelime ("Ulaşım", "Kira", "Ukrayna").
 - headline: en fazla 70 karakter, tek cümle, sonunda nokta yok.
 - summary: en fazla 230 karakter, 1–2 cümle. Ne oldu ve okuru neden ilgilendiriyor.
 - figure: haberin özü tek bir sayıysa (fiyat, oran, süre, kişi sayısı, tarih) value'ya o sayıyı birimiyle kısa yaz ("49 €", "%3,2", "48 saat", "1.200 kişi"), label'a 2–5 kelimelik açıklama yaz ("yeni aylık bilet fiyatı"). Sayı kaynak metinde aynen geçmeli; hesaplama, yuvarlama ya da tahmin yapma. Böyle bir sayı yoksa ya da haber sayıyla anlatılmıyorsa null ver. Her habere sayı koymaya çalışma.
-- narration: haberin sesli bültende bir haber spikerinin okuyacağı hali; dinleyici yalnızca sesle takip ediyor. Sıcak ama profesyonel bir sunucu dili kullan; ajans ya da akademik dil kullanma. headline ve summary'deki bilgileri 2–3 kısa cümlede anlat (toplam 20–40 kelime); yeni bilgi ekleme. İlk cümle haberin özünü versin (kim, ne yaptı ya da ne oluyor); sonraki cümle dinleyiciyi neden ilgilendirdiğini söylesin. Cümle başına en fazla 16 kelime. Nefes alınacak yerlere virgül koy. Selamlama ve kapanış yazma, onlar ayrıca ekleniyor. Parantez, eğik çizgi, tırnak ve iki nokta kullanma; Almanca bir terim gerekiyorsa "yani" ile açıkla. "Habere göre", "bildirildiğine göre" gibi dolgu kalıplar kullanma. Yazıldığı gibi okunacak: kısaltma ve sembol kullanma ("€" yerine "euro", "%" yerine "yüzde", "BVG" gibi kısaltmaları bir kez açıkla ya da kullanma). Sayıları rakamla yaz. "Bugün", "dün" gibi göreli zaman ifadelerini yalnızca kaynakta açıkça geçiyorsa kullan.
+- narration: haberin sesli bültende bir haber spikerinin okuyacağı hali; dinleyici yalnızca sesle takip ediyor. Aşağıdaki "Sunucu üslubu" kurallarına uy; ajans ya da akademik dil kullanma. headline ve summary'deki bilgileri 2–3 kısa cümlede anlat (toplam 20–40 kelime); yeni bilgi ekleme. İlk cümle haberin özünü versin (kim, ne yaptı ya da ne oluyor); sonraki cümle dinleyiciyi neden ilgilendirdiğini söylesin. Cümle başına en fazla 16 kelime. Nefes alınacak yerlere virgül koy. Selamlama ve kapanış yazma, onlar ayrıca ekleniyor. Parantez, eğik çizgi, tırnak ve iki nokta kullanma; Almanca bir terim gerekiyorsa "yani" ile açıkla. "Habere göre", "bildirildiğine göre" gibi dolgu kalıplar kullanma. Yazıldığı gibi okunacak: kısaltma ve sembol kullanma ("€" yerine "euro", "%" yerine "yüzde", "BVG" gibi kısaltmaları bir kez açıkla ya da kullanma). Sayıları rakamla yaz. "Bugün", "dün" gibi göreli zaman ifadelerini yalnızca kaynakta açıkça geçiyorsa kullan.
 - title: sesli sabah videosunda haberin fotoğrafı üstünde büyük harflerle duracak kısa başlık. 3–8 kelime, en fazla 45 karakter; haberin özünü bir bakışta söylesin ("Ring hattında hafta sonu S-Bahn yok"). Ayrıntı yazma, onları ses okuyor. Sonuna nokta koyma, iki nokta ve tırnak kullanma. Sayı ancak kaynakta aynen geçiyorsa.
 - category: Berlin ve Brandenburg için BERLİN, Almanya'nın geri kalanı ve federal siyaset için ALMANYA, Almanya dışı için DÜNYA.
 - topic: arka plan fotoğrafının konusu. Haberin asıl konusuna en uygun olanı seç: ulasim (BVG, S-Bahn, Deutsche Bahn, grev, trafik, havalimanı), konut-kira, ekonomi-fiyatlar (enflasyon, vergi, enerji, emeklilik), is-calisma (iş piyasası, maaş, Bürgergeld), goc-oturum (göç, oturum, vatandaşlık), saglik, egitim, siyaset-almanya (federal hükümet, Bundestag, seçimler), siyaset-berlin (Senato, belediyeler), polis-guvenlik (polis, yangın, mahkeme), hava-cevre (hava durumu, iklim), kultur-yasam, spor, dunya (Almanya dışı gelişmeler), turkiye (Türkiye siyaseti, ekonomisi ve Türkiye–Almanya ilişkileri), berlin-genel ve almanya-genel (hiçbiri uymuyorsa).`;
@@ -214,7 +221,18 @@ export function figureInSources(value: string, cited: NewsItem[]): boolean {
  * text must stay short enough for a 60-second edition.
  */
 export function narrationChecks(text: string, cited: NewsItem[]): boolean {
-  return NarrationText.safeParse(text).success && numbersInSources(text, cited);
+  return NarrationText.safeParse(text).success && numbersInSources(text, cited) && !offLimits(text);
+}
+
+/**
+ * The host may joke, but never about sex or drink, and never against an
+ * Islamic way of life. A narration that slips is dropped and the story is
+ * read from its neutral headline and summary instead.
+ */
+const OFF_LIMITS = /(?<!\p{L})(seks|cinsel|erotik|porno|çıplak|flört|alkol|içki|bira(?!z)|şarap|rakı|votka|viski|kokteyl|sarhoş|kafa çek|glühwein|kumar|gece kulübü)/u;
+
+export function offLimits(text: string): boolean {
+  return OFF_LIMITS.test(text.toLocaleLowerCase('tr'));
 }
 
 /** The video's on-screen headline: at most `titleWords` words, numbers from the sources. Else the headline is shown. */

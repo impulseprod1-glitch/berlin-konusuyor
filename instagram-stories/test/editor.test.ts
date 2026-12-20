@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { figureInSources, narrationChecks, resolveDraft, titleChecks } from '../src/editor.ts';
+import { figureInSources, narrationChecks, offLimits, resolveDraft, titleChecks } from '../src/editor.ts';
 import type { NewsItem } from '../src/feeds.ts';
 
 const item = (id: string, source: string): NewsItem => ({
@@ -100,5 +100,14 @@ describe('titleChecks', () => {
     const draft = (title: string) => ({ stories: [{ sourceIds: ['n1'], category: 'BERLİN' as const, topic: 'ulasim' as const, kicker: 'k', headline: 'h', summary: 's', figure: null, narration: '', title }] });
     expect(resolveDraft(draft('Bilet pahalanıyor'), [src], 3)[0]!.title).toBe('Bilet pahalanıyor');
     expect(resolveDraft(draft('Bu başlık ekranda okunamayacak kadar uzun ve fazla kelime içeriyor'), [src], 3)[0]!.title).toBeUndefined();
+  });
+});
+
+describe('offLimits', () => {
+  it.each(['Akşam bir bira içip dinlenin', 'Glühwein keyfi başlıyor', 'Şarap festivali', 'Sarhoş sürücü', 'Cinsel içerikli şaka'])('flags "%s"', (t) => {
+    expect(offLimits(t)).toBe(true);
+  });
+  it.each(['Biraz yağmur bekleniyor', 'Rakip takım kazandı', 'Yaban domuzları Grunewald’da', 'Bahis konusu yasa', 'Dışişleri Bakanı Berlin’de'])('leaves "%s" alone', (t) => {
+    expect(offLimits(t)).toBe(false);
   });
 });
