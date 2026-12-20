@@ -89,6 +89,15 @@ describe('event photos', () => {
     expect(candidatesFor(street, pool, new Set()).some((f) => /sokak/.test(f))).toBe(true);
   });
 
+  it('labels a real concert photo as representative, not as AI-made', async () => {
+    const hall = pick({ category: 'MÜZİK', title: 'Bir Türk sanatçının Berlin konseri', venue: 'Huxleys Neue Welt' });
+    const { picks } = await chooseImages([hall], { pool, model: false });
+    expect(picks[0]!.image).toMatch(/konser-.*\.foto\.jpg$/);
+    const html = eventHtml(picks[0]!, 0, 1, from);
+    expect(html).toContain('GÖRSEL TEMSİLİ');
+    expect(html).not.toContain('GÖRSEL: YAPAY ZEKÂ');
+  });
+
   it('drops a file name that is not a candidate', () => {
     const r = resolveImageDraft({ choices: [{ id: 1, image: 'kultur-yasam/uydurma.jpg', reason: 'x' }] }, [{ index: 0, candidates: ['kultur-yasam/a.jpg'] }], new Set());
     expect(r.get(0)).toEqual({ note: 'uygun görsel yok (model geçersiz ya da kullanılmış dosya seçti)' });

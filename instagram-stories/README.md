@@ -169,10 +169,15 @@ kaydet" der. Alan adı alınınca yalnız bu ayar doldurulur (örn. `berlinkonus
    ayrıca `ekonomi-fiyatlar`, `berlin-genel`; çocuk → `kultur-yasam`, `egitim`) aday dosyalardan birini seçip kısa
    gerekçe yazar. Şema yalnız var olan dosya adlarını kabul eder; spor, sağlık vb. klasörler hiç aday olmaz.
    Noel pazarı ve cami etkinliği yalnız adında `noel`/`weihnacht` ya da `cami` geçen dosyayı alabilir.
-3. **Yok:** uygun görsel yoksa fotoğraf kullanılmaz; kâğıt zemin, büyük tarih ve kategori ikonuyla tipografik
-   kare çıkar ve Telegram önizlemesi „uygun görsel yok" der. Aynı hafta bir fotoğraf iki karede kullanılmaz.
+3. **Atmosfer:** konuya uygun görsel yoksa `berlin-genel/` klasöründen kullanılmamış bir Berlin fotoğrafı
+   gelir (karede „Görsel temsili"); Telegram önizlemesi bunu uyarı olarak yazar.
+4. **Yok:** o klasör de boşsa tipografik kare çıkar. Aynı hafta bir fotoğraf iki karede kullanılmaz.
 
-Havuzda **eksik konular**: cami / topluluk buluşması, Noel pazarı, konser sahnesi (genel salon), çocuk / aile
+**Gerçek fotoğraflar** `.foto.jpg` ile biter (örn. `konser-salon-tarihi-tiyatro.foto.jpg`): karede
+„Görsel: yapay zekâ" yerine yalnızca „Görsel temsili" yazar. Sokak/açık hava fotoğrafları (`sokak`, `street`)
+yalnızca etkinlik bu ortamı anıyorsa seçilir.
+
+Havuzda **eksik konular**: cami / topluluk buluşması, Noel pazarı, çocuk / aile
 etkinliği, genel sinema salonu, genel tiyatro sahnesi. Bu konular için 9:16 ve 4:5 Flow promptları
 `assets/FLOW_PROMPTS.md` içinde.
 
