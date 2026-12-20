@@ -155,10 +155,10 @@ export const config = {
     /** Who reads the edition. Needs that provider's key (ELEVENLABS_API_KEY or GEMINI_API_KEY). */
     provider: 'elevenlabs' as 'elevenlabs' | 'gemini',
     /**
-     * Ömer's instant clone. His professional clone (kur12deh5PREZdEk716F) was
-     * never trained; once it is, its id goes here. Samples: `tsx src/cli.ts voices`.
+     * Ömer's professional clone. The instant clone (unzv5KzHIscG8H1XEqfm) is the
+     * way back if it ever sounds wrong. Samples: `tsx src/cli.ts voices`.
      */
-    elevenlabs: { voice: 'unzv5KzHIscG8H1XEqfm', label: 'Ömer', model: 'eleven_v4' },
+    elevenlabs: { voice: 'kur12deh5PREZdEk716F', label: 'Ömer', model: 'eleven_v4' },
     gemini: {
       model: 'gemini-3.8-flash-tts',
       voice: 'Charon',

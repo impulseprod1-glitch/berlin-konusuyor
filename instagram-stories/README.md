@@ -81,7 +81,7 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
 
 1. Secret'ları ekle (değerleri kimseyle paylaşma): `ELEVENLABS_API_KEY` ve
    yedek ses için `GEMINI_API_KEY`. ElevenLabs sesi config'te:
-   `narration.elevenlabs.voice` (Ömer'in hızlı klonu).
+   `narration.elevenlabs.voice` (Ömer'in profesyonel klonu).
 2. *Actions → Stories: connection check*: „Sesli bülten" satırı ✅ olmalı (kalan ElevenLabs kredisini de gösterir).
 3. *Actions → Stories: TTS compare → Run*: Aynı örnek metni iki servis de
    okur, iki MP3 Telegram'a gelir. Yerelde: `npm run tts-compare -- --local`
@@ -105,7 +105,7 @@ altına çekilir.
 - Video 58 saniyeyi aşarsa son haber videodan çıkarılır (en az 2 haber kalır).
 - Telegram önizlemesine video ve okunan metnin tamamı gelir; veto ve
   `sil N` komutları aynen çalışır (`sil` sonrası metin yeniden seslendirilir).
-- Ses: ElevenLabs, model `eleven_v4`, ses "Ömer (hızlı klon)"
+- Ses: ElevenLabs, model `eleven_v4`, ses "Ömer - Güven Veren - Bariton - Samimi" (profesyonel klon)
   (`src/config.ts` → `narration.elevenlabs`). Her klip okunurken bir önceki ve
   bir sonraki klibin metni de gönderilir; tonlama bülten boyunca akar. Haberler
   arasında 0,9 sn, aynı karedeki iki klip arasında 0,4 sn es var
