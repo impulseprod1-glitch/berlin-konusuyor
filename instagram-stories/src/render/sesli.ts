@@ -6,7 +6,7 @@ import { config } from '../config.ts';
 import { turkishDate } from '../time.ts';
 import type { Icon } from '../weather.ts';
 import { fontFaceCss } from './fonts.ts';
-import { RING_CSS, RING_HTML, ringScript, type RingData } from './halka.ts';
+import { FRAMES, ringFitJs, ringParts, type RingData } from './halka.ts';
 import { degrees, iconSvg } from './hava.ts';
 import { launchBrowser } from './render.ts';
 import { photoDataUri } from './templates.ts';
@@ -156,7 +156,7 @@ window.render=(t)=>{
   l.style.opacity=t<a-0.08||t>b+0.08?0:Math.min(cl((t-a+0.08)/0.12),cl((b+0.08-t)/0.12));
   for(const w of l.children){const ws=+w.dataset.a,we=+w.dataset.b;w.className='w'+(t>=we?' on':t>=ws?' now':'');}
  }
- if(window.__halka)window.__halka(t,scenes,X,io,cl);
+ if(window.__follow)window.__follow(t,scenes,X,io,cl);
 };
 `;
 
@@ -206,12 +206,29 @@ function sceneHtml(s: Scene, lines: Line[], karaoke: boolean): string {
  * The whole video as one page. With `ring`, the voice ring (halka.ts) sits
  * above the scenes, centred between the top safe area and each scene's text.
  */
+/**
+ * The ring follows the scenes: each scene's text block is measured once and
+ * the ring sits between the top safe strip and it (ringFit); it slides with
+ * the cross-fade and fades out on the closing card.
+ */
+function followScript(fn: string): string {
+  return `{const FIT=${ringFitJs(FRAMES.story)},lerp=(a,b,k)=>a+(b-a)*k;let place=null;
+window.__follow=(t,scenes,X,io,cl)=>{
+ if(!place){place=scenes.map(s=>{if(s.classList.contains('close'))return null;const bl=s.querySelector('.block');return {...FIT(bl?bl.offsetTop:1300,s.classList.contains('open')?1.15:1),alpha:1};});
+  place=place.map((p,i)=>p||{...(place.slice(0,i).reverse().find(Boolean)||{cy:640,scale:1}),alpha:0});}
+ let i=0;scenes.forEach((s,j)=>{if(t>=+s.dataset.a)i=j;});
+ const k=i===0?1:io(cl((t-+scenes[i].dataset.a)/X)),P=place[Math.max(0,i-1)],Q=place[i];
+ window.${fn}(t,{cx:540,cy:lerp(P.cy,Q.cy,k),scale:lerp(P.scale,Q.scale,k),alpha:lerp(i===0?Q.alpha:P.alpha,Q.alpha,k)});
+};}`;
+}
+
 export function videoPage(o: { scenes: Scene[]; lines: Line[]; karaoke: boolean; crossfade?: number; font?: FontPair; fontCss?: string; ring?: RingData }): string {
   const x = o.crossfade ?? config.sabah.crossfadeSeconds;
   const font = o.font ?? FONTS[config.sabah.font] ?? FONTS.fraunces!;
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${o.fontCss ?? ''}${fontVars(font)}${CSS}${o.ring ? RING_CSS : ''}</style></head><body data-x="${x}">${o.scenes
+  const ring = o.ring ? ringParts(o.ring, { maxScale: 1.15 }) : null;
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${o.fontCss ?? ''}${fontVars(font)}${CSS}${ring?.css ?? ''}</style></head><body data-x="${x}">${o.scenes
     .map((s) => sceneHtml(s, o.lines, o.karaoke))
-    .join('')}${o.ring ? RING_HTML : ''}<script>${o.ring ? ringScript(o.ring) : ''}${SCRIPT}</script></body></html>`;
+    .join('')}${ring?.html ?? ''}<script>${ring ? ring.script + followScript(ring.fn) : ''}${SCRIPT}</script></body></html>`;
 }
 
 /** Every frame of the page → silent H.264. */

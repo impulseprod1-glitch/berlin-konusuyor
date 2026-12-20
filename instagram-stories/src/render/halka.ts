@@ -127,41 +127,95 @@ export async function decodePcm(audio: Buffer, sampleRate = 16000, ext = 'mp3'):
   }
 }
 
-/* ---------- placement ---------- */
+/* ---------- formats and placement ---------- */
 
-/** Instagram covers the top 250 px and the bottom 340 px of a story. */
-export const SAFE_TOP = 250;
+/** A frame the ring is drawn on, with the strips Instagram covers. */
+export interface Frame {
+  width: number;
+  height: number;
+  /** Covered at the top and bottom (profile row, reply bar); 0 for a feed post. */
+  safeTop: number;
+  safeBottom: number;
+}
+
+export const FRAMES = {
+  /** 9:16 story / reel. */
+  story: { width: 1080, height: 1920, safeTop: 250, safeBottom: 340 },
+  /** 4:5 feed post or carousel slide. */
+  feed: { width: 1080, height: 1350, safeTop: 0, safeBottom: 0 },
+} as const satisfies Record<string, Frame>;
+
 /** Outer radius of the ring at scale 1 (glass edge), and the free space kept around it. */
 export const RING_RADIUS = 162;
 export const RING_GAP = 40;
 export const RING_MIN_SCALE = 0.6;
+/** Kept for callers that think in story terms. */
+export const SAFE_TOP = FRAMES.story.safeTop;
+
+/** Where the ring sits and how big: centre in frame pixels, scale 1 = 324 px across. */
+export interface RingPlace {
+  cx: number;
+  cy: number;
+  scale: number;
+  /** 0–1; 0 hides it. */
+  alpha?: number;
+}
 
 /**
- * Where the ring sits in a scene, given the top edge of the scene's text
- * block: centred between the safe area and the block, at most `max` scale,
- * smaller when the space is short. Plain JS, also run inside the page.
+ * The ring centred between the frame's top safe strip and `bottom` (usually
+ * the top edge of the text below it), at most `max` scale, smaller when the
+ * room is short but never below RING_MIN_SCALE.
  */
-export function ringFit(blockTop: number, max: number): { cy: number; scale: number } {
-  const room = blockTop - SAFE_TOP - 2 * RING_GAP;
+export function ringFit(bottom: number, max = 1, frame: Frame = FRAMES.story): { cy: number; scale: number } {
+  const room = bottom - frame.safeTop - 2 * RING_GAP;
   const scale = Math.max(RING_MIN_SCALE, Math.min(max, room / (2 * RING_RADIUS)));
-  return { cy: Math.round((SAFE_TOP + blockTop) / 2), scale: Math.round(scale * 1000) / 1000 };
+  return { cy: Math.round((frame.safeTop + bottom) / 2), scale: Math.round(scale * 1000) / 1000 };
+}
+
+/** ringFit as page JavaScript `(bottom, max) => {cy, scale}` for a frame. */
+export function ringFitJs(frame: Frame = FRAMES.story): string {
+  return `((bottom,max)=>{const room=bottom-${frame.safeTop}-${2 * RING_GAP};const scale=Math.max(${RING_MIN_SCALE},Math.min(max,room/${2 * RING_RADIUS}));return {cy:Math.round((${frame.safeTop}+bottom)/2),scale:Math.round(scale*1000)/1000};})`;
 }
 
 /* ---------- page parts ---------- */
 
-export const RING_CSS = `
-#halka-cam{position:absolute;z-index:40;border-radius:50%;pointer-events:none;backdrop-filter:blur(26px) saturate(1.6) brightness(.62);-webkit-backdrop-filter:blur(26px) saturate(1.6) brightness(.62);background:rgba(14,10,18,.22);border:1.5px solid rgba(255,255,255,.16);box-shadow:0 24px 70px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)}
-#halka{position:absolute;z-index:41;width:760px;height:760px;pointer-events:none}
-`;
-
-export const RING_HTML = '<div id="halka-cam"></div><canvas id="halka" width="760" height="760"></canvas>';
+export interface RingParts {
+  css: string;
+  html: string;
+  /** Defines window[`fn`](t, place); call it from the page's render(t) with the video time. */
+  script: string;
+  /** Global function name the script defines. */
+  fn: string;
+}
 
 /**
- * The drawing script. Defines window.__halka(t, scenes); render(t) calls it
- * after the scenes. Constants are filled in by ringScript().
+ * Everything a page needs to draw the ring: CSS, two elements (frosted glass
+ * and a canvas, both positioned absolutely in the page) and the drawing
+ * script. `data.lead` is the video second the voice starts at. `maxScale` is
+ * the largest scale the caller will ask for (sizes the canvas); `id` lets two
+ * rings share a page.
  */
-const DRAW = String.raw`
-const RD=window.__RING,BOX=760,HB=BOX/2,cv=document.getElementById('halka'),g=cv.getContext('2d'),cam=document.getElementById('halka-cam');
+export function ringParts(data: RingData, o: { id?: string; maxScale?: number; zIndex?: number } = {}): RingParts {
+  const id = o.id ?? 'halka';
+  const size = Math.ceil(2 * 144 * 2.45 * (o.maxScale ?? 1.2));
+  const z = o.zIndex ?? 40;
+  const fn = `__${id.replace(/\W/g, '_')}`;
+  const css = `
+#${id}-cam{position:absolute;box-sizing:border-box;z-index:${z};border-radius:50%;pointer-events:none;backdrop-filter:blur(26px) saturate(1.6) brightness(.62);-webkit-backdrop-filter:blur(26px) saturate(1.6) brightness(.62);background:rgba(14,10,18,.22);border:1.5px solid rgba(255,255,255,.16);box-shadow:0 24px 70px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+#${id}{position:absolute;z-index:${z + 1};width:${size}px;height:${size}px;pointer-events:none}
+`;
+  const html = `<div id="${id}-cam"></div><canvas id="${id}" width="${size}" height="${size}"></canvas>`;
+  const script = DRAW.replace('DATA', JSON.stringify(data)).replace('SIZE', String(size)).replace('getElementById(ID)', `getElementById(${JSON.stringify(id)})`).replace("getElementById(ID+'-cam')", `getElementById(${JSON.stringify(id + '-cam')})`).replace('window[NAME]', `window.${fn}`);
+  return { css, html, script, fn };
+}
+
+/**
+ * Drawing code, one ring per call of ringParts. DATA, SIZE, ID and NAME are
+ * filled in there. place: {cx, cy, scale, alpha} in page pixels.
+ */
+const DRAW = String.raw`{
+
+const RD=DATA,BOX=SIZE,HB=BOX/2,cv=document.getElementById(ID),g=cv.getContext('2d'),cam=document.getElementById(ID+'-cam');
 const off=document.createElement('canvas');off.width=BOX;off.height=BOX;const o=off.getContext('2d');
 const lerp=(a,b,k)=>a+(b-a)*k;
 // Colour loop: brand red through warm and cool tones and back.
@@ -181,26 +235,9 @@ function state(v){
   const [pa,pb,pk]=at(PH,Math.max(0,v));const ph=lerp(pa,pb,pk)+(v>RD.seconds?(v-RD.seconds)*.07:0);
   return {bands,rms,ph};
 }
-// Per scene: where the ring sits (measured once from the text block) and whether it shows.
-const FIT=${'${FIT}'};
-let place=null;
-function measure(scenes){
-  place=scenes.map(s=>{
-    if(s.classList.contains('close'))return {cy:null,scale:null,alpha:0};
-    const bl=s.querySelector('.block');
-    const top=bl?bl.offsetTop:1300;
-    const f=FIT(top,s.classList.contains('open')?1.15:1);
-    return {cy:f.cy,scale:f.scale,alpha:1};
-  });
-  // the closing card keeps the last position while the ring fades
-  place.forEach((p,i)=>{if(p.cy===null){const q=place[i-1]||{cy:640,scale:1};p.cy=q.cy;p.scale=q.scale;}});
-}
-window.__halka=(t,scenes,X,io,cl)=>{
-  if(!place)measure(scenes);
-  let i=0;scenes.forEach((s,j)=>{if(t>=+s.dataset.a)i=j;});
-  const k=i===0?1:io(cl((t-+scenes[i].dataset.a)/X)),P=place[Math.max(0,i-1)],Q=place[i];
-  const cy=lerp(P.cy,Q.cy,k),sc=lerp(P.scale,Q.scale,k),alpha=lerp(i===0?Q.alpha:P.alpha,Q.alpha,k);
-  const v=t-RD.lead,s=state(v),cx=540;
+window[NAME]=(t,place)=>{
+  const cx=place.cx,cy=place.cy,sc=place.scale,alpha=place.alpha??1;
+  const v=t-RD.lead,s=state(v);
   cv.style.left=(cx-HB)+'px';cv.style.top=(cy-HB)+'px';cv.style.opacity=alpha;
   const r=58*sc,R0=r+16*sc,RG=R0+70*sc,gs=(RG+18*sc)*2;
   Object.assign(cam.style,{width:gs+'px',height:gs+'px',left:(cx-gs/2)+'px',top:(cy-gs/2)+'px',opacity:alpha});
@@ -245,10 +282,5 @@ window.__halka=(t,scenes,X,io,cl)=>{
   g.beginPath();g.moveTo(x0,y0+15*sc);g.lineTo(x0,y0+27*sc);g.moveTo(x0-9*sc,y0+27*sc);g.lineTo(x0+9*sc,y0+27*sc);g.stroke();
   g.restore();
 };
-`;
-
-/** The ring's data and drawing code for the page. */
-export function ringScript(data: RingData): string {
-  const fit = `(blockTop,max)=>{const room=blockTop-${SAFE_TOP}-${2 * RING_GAP};const scale=Math.max(${RING_MIN_SCALE},Math.min(max,room/${2 * RING_RADIUS}));return {cy:Math.round((${SAFE_TOP}+blockTop)/2),scale:Math.round(scale*1000)/1000};}`;
-  return `window.__RING=${JSON.stringify(data)};${DRAW.replace('${FIT}', fit)}`;
 }
+`;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Story } from '../src/editor.ts';
-import { RING_GAP, RING_MIN_SCALE, RING_RADIUS, SAFE_TOP, ringFit, voiceBands, type RingData } from '../src/render/halka.ts';
+import { FRAMES, RING_GAP, RING_MIN_SCALE, RING_RADIUS, SAFE_TOP, ringFit, ringParts, voiceBands, type RingData } from '../src/render/halka.ts';
 import { launchBrowser } from '../src/render/render.ts';
 import { videoPage } from '../src/render/sesli.ts';
 import { scriptText } from '../src/sabah.ts';
@@ -56,6 +56,13 @@ describe('ring placement', () => {
     }
   });
 
+  it('works on a 4:5 feed frame with no covered strips', () => {
+    const { cy, scale } = ringFit(900, 1, FRAMES.feed);
+    expect(cy).toBe(450);
+    expect(cy - RING_RADIUS * scale).toBeGreaterThanOrEqual(RING_GAP - 1);
+    expect(cy + RING_RADIUS * scale).toBeLessThanOrEqual(900 - RING_GAP + 1);
+  });
+
   it('shrinks, but not below the minimum, when the block is tall', () => {
     expect(ringFit(1100, 1).scale).toBe(1);
     expect(ringFit(620, 1).scale).toBeLessThan(1);
@@ -75,6 +82,33 @@ function page(o: { ring: boolean; words: boolean }) {
   const ring: RingData = { ...voiceBands(tone(220, seconds, 0.4), SR, FPS), lead: 0.4, seconds };
   return { ...m, html: videoPage({ scenes: m.scenes, lines: m.lines, karaoke: o.words, ...(o.ring ? { ring } : {}) }) };
 }
+
+describe('ring parts', () => {
+  const data: RingData = { ...voiceBands(tone(220, 2), SR, FPS), lead: 0, seconds: 2 };
+
+  it('can be placed freely on any page, also twice with different ids', async () => {
+    const a = ringParts(data), b = ringParts(data, { id: 'ikinci', maxScale: 0.8 });
+    expect(a.fn).not.toBe(b.fn);
+    const html = `<!doctype html><html><head><style>html,body{margin:0;width:1080px;height:1350px}${a.css}${b.css}</style></head><body>${a.html}${b.html}<script>${a.script}${b.script}</script></body></html>`;
+    const browser = await launchBrowser();
+    try {
+      const p = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
+      await p.setContent(html, { waitUntil: 'load' });
+      const r = (await p.evaluate(`(() => {
+        window.${a.fn}(1, { cx: 300, cy: 400, scale: 1 });
+        window.${b.fn}(1, { cx: 800, cy: 1000, scale: 0.7, alpha: 0.5 });
+        const box = (id) => { const e = document.getElementById(id).getBoundingClientRect(); return [Math.round((e.left + e.right) / 2), Math.round((e.top + e.bottom) / 2), Math.round(e.width)]; };
+        return { a: box('halka-cam'), b: box('ikinci-cam'), op: document.getElementById('ikinci').style.opacity };
+      })()`)) as { a: number[]; b: number[]; op: string };
+      expect(r.a).toEqual([300, 400, 2 * RING_RADIUS]);
+      expect(r.b.slice(0, 2)).toEqual([800, 1000]);
+      expect(r.b[2]).toBe(Math.round(2 * RING_RADIUS * 0.7));
+      expect(r.op).toBe('0.5');
+    } finally {
+      await browser.close();
+    }
+  }, 60_000);
+});
 
 describe('ring in the video page', () => {
   it('is in the page only when asked for', () => {
