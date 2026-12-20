@@ -6,6 +6,7 @@ import { config } from '../config.ts';
 import { turkishDate } from '../time.ts';
 import type { Icon } from '../weather.ts';
 import { fontFaceCss } from './fonts.ts';
+import { FRAMES, ringFitJs, ringParts, type RingData } from './halka.ts';
 import { degrees, iconSvg } from './hava.ts';
 import { launchBrowser } from './render.ts';
 import { photoDataUri } from './templates.ts';
@@ -96,7 +97,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0c0c0e;font-fam
 .credit{margin-top:26px;font-weight:500;font-size:24px;letter-spacing:.01em;color:rgba(255,255,255,.66)}
 .open .grad{background:linear-gradient(180deg,rgba(8,8,10,.55) 0%,rgba(8,8,10,.2) 18%,rgba(8,8,10,.35) 38%,rgba(8,8,10,.85) 58%,rgba(8,8,10,.96) 75%,rgba(8,8,10,.98) 100%)}
 .open .block{bottom:540px}
-.block{position:absolute;left:90px;right:90px}
+.block{position:absolute;left:90px;right:90px;text-align:center}
 .label{display:inline-flex;align-items:center;gap:14px;margin-bottom:26px;font-weight:700;font-size:28px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.92)}
 .label i{width:44px;height:5px;background:var(--accent)}
 .title{font-family:var(--head),serif;font-weight:var(--head-weight);font-size:calc(96px * var(--head-scale));line-height:1.02;letter-spacing:var(--head-tracking);text-wrap:balance;text-transform:var(--head-case);font-variation-settings:'opsz' 96}
@@ -112,7 +113,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0c0c0e;font-fam
 .open .hello .dot{color:var(--accent)}
 .open .date{margin-top:40px;font-weight:600;font-size:36px;letter-spacing:.02em;color:rgba(255,255,255,.86)}
 .open .date b{color:var(--accent);font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-right:16px}
-.open .wx{display:flex;align-items:center;gap:30px;margin-top:70px}
+.open .wx{display:flex;align-items:center;justify-content:center;gap:30px;margin-top:70px}
 .open .temp{font-weight:800;font-size:200px;line-height:.85;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
 .open .temp .deg{font-weight:500;font-size:.5em;vertical-align:.75em;letter-spacing:0}
 .open .temp .minus{display:inline-block;width:.34em;height:.07em;margin:0 .06em .3em 0;vertical-align:middle;background:currentColor}
@@ -155,6 +156,7 @@ window.render=(t)=>{
   l.style.opacity=t<a-0.08||t>b+0.08?0:Math.min(cl((t-a+0.08)/0.12),cl((b+0.08-t)/0.12));
   for(const w of l.children){const ws=+w.dataset.a,we=+w.dataset.b;w.className='w'+(t>=we?' on':t>=ws?' now':'');}
  }
+ if(window.__follow)window.__follow(t,scenes,X,io,cl);
 };
 `;
 
@@ -200,12 +202,33 @@ function sceneHtml(s: Scene, lines: Line[], karaoke: boolean): string {
   return `<section class="scene story" ${times}>${photo(s.image)}<div class="grad"></div>${head}${block}${caps}</section>`;
 }
 
-export function videoPage(o: { scenes: Scene[]; lines: Line[]; karaoke: boolean; crossfade?: number; font?: FontPair; fontCss?: string }): string {
+/**
+ * The whole video as one page. With `ring`, the voice ring (halka.ts) sits
+ * above the scenes, centred between the top safe area and each scene's text.
+ */
+/**
+ * The ring follows the scenes: each scene's text block is measured once and
+ * the ring sits between the top safe strip and it (ringFit); it slides with
+ * the cross-fade and fades out on the closing card.
+ */
+function followScript(fn: string): string {
+  return `{const FIT=${ringFitJs(FRAMES.story)},lerp=(a,b,k)=>a+(b-a)*k;let place=null;
+window.__follow=(t,scenes,X,io,cl)=>{
+ if(!place){place=scenes.map(s=>{if(s.classList.contains('close'))return null;const bl=s.querySelector('.block');return {...FIT(bl?bl.offsetTop:1300,s.classList.contains('open')?1.15:1),alpha:1};});
+  place=place.map((p,i)=>p||{...(place.slice(0,i).reverse().find(Boolean)||{cy:640,scale:1}),alpha:0});}
+ let i=0;scenes.forEach((s,j)=>{if(t>=+s.dataset.a)i=j;});
+ const k=i===0?1:io(cl((t-+scenes[i].dataset.a)/X)),P=place[Math.max(0,i-1)],Q=place[i];
+ window.${fn}(t,{cx:540,cy:lerp(P.cy,Q.cy,k),scale:lerp(P.scale,Q.scale,k),alpha:lerp(i===0?Q.alpha:P.alpha,Q.alpha,k)});
+};}`;
+}
+
+export function videoPage(o: { scenes: Scene[]; lines: Line[]; karaoke: boolean; crossfade?: number; font?: FontPair; fontCss?: string; ring?: RingData }): string {
   const x = o.crossfade ?? config.sabah.crossfadeSeconds;
   const font = o.font ?? FONTS[config.sabah.font] ?? FONTS.fraunces!;
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${o.fontCss ?? ''}${fontVars(font)}${CSS}</style></head><body data-x="${x}">${o.scenes
+  const ring = o.ring ? ringParts(o.ring, { maxScale: 1.15 }) : null;
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${o.fontCss ?? ''}${fontVars(font)}${CSS}${ring?.css ?? ''}</style></head><body data-x="${x}">${o.scenes
     .map((s) => sceneHtml(s, o.lines, o.karaoke))
-    .join('')}<script>${SCRIPT}</script></body></html>`;
+    .join('')}${ring?.html ?? ''}<script>${ring ? ring.script + followScript(ring.fn) : ''}${SCRIPT}</script></body></html>`;
 }
 
 /** Every frame of the page → silent H.264. */
