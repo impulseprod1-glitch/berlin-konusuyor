@@ -113,9 +113,9 @@ altına çekilir.
 - ElevenLabs her klip için harf harf zamanlama döndürür; `narrate()` sonucu
   `timeline` alanında klip başına başlangıç, süre, metin ve zamanlamayı verir
   (ileride ağız hareketi senkronu için).
-- Ömer'in profesyonel klonu (`kur12deh5PREZdEk716F`) ElevenLabs'te eğitilmedi:
-  30 dakikadan az kayıt var ve sitede ses doğrulaması yapılmadı. Eğitilirse
-  `narration.elevenlabs.voice` o kimliğe çevrilir.
+- Bülteni şu an Ömer'in hızlı klonu (`unzv5KzHIscG8H1XEqfm`) okuyor. Profesyonel
+  klon (`kur12deh5PREZdEk716F`) ElevenLabs'te henüz eğitilmedi ("not fine-tuned");
+  eğitilince `narration.elevenlabs.voice` o kimliğe çevrilir.
 - Gemini yedek olarak duruyor: `narration.provider: 'gemini'` ve
   `GEMINI_API_KEY` ile eski ses (Charon) geri gelir.
 - `ELEVENLABS_API_KEY` yoksa, ses üretilemezse ya da Instagram videoyu

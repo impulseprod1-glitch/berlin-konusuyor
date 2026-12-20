@@ -77,7 +77,7 @@ describe('speak · elevenlabs', () => {
     expect(wavSeconds(out.wav)).toBeCloseTo(0.5, 3);
     expect(out.alignment).toEqual({ characters: ['a'], starts: [0], ends: [0.1] });
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe('https://api.elevenlabs.io/v1/text-to-speech/kur12deh5PREZdEk716F/with-timestamps?output_format=pcm_24000');
+    expect(url).toBe('https://api.elevenlabs.io/v1/text-to-speech/unzv5KzHIscG8H1XEqfm/with-timestamps?output_format=pcm_24000');
     const body = JSON.parse(String(init.body));
     expect(body).toEqual({ text: "Konuşuyor'da", model_id: 'eleven_v4', language_code: 'tr', previous_text: 'önce', next_text: 'sonra' });
     expect((init.headers as Record<string, string>)['xi-api-key']).toBe('el-key');
