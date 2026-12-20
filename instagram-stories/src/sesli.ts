@@ -4,6 +4,7 @@ import { config } from './config.ts';
 import type { Story } from './editor.ts';
 import { loadPool } from './images.ts';
 import { ffmpeg, narrationTrack } from './narration.ts';
+import { decodePcm, voiceBands } from './render/halka.ts';
 import { mixArgs, readFile, renderPage, tmpDir, videoPage, type Line, type Scene } from './render/sesli.ts';
 import { captions, fitSpeech, fitStories, morningScript, scriptText, scriptWords, sentenceTimes, timeline, type MorningVideo, type Section } from './sabah.ts';
 import type { Sponsor } from './sponsor.ts';
@@ -94,7 +95,9 @@ export async function renderMotion(o: {
   const coverImage = morningPhoto(o.isoDate);
   const { scenes, lines, total } = motionScenes({ ...o, ...(coverImage ? { coverImage } : {}) });
   if (total > config.sabah.maxSeconds + 0.01) throw new Error(`Video ${total.toFixed(1)} s, sınır ${config.sabah.maxSeconds} s`);
-  const html = videoPage({ scenes, lines, karaoke: Boolean(o.speech.words) });
+  // The ring follows the voice itself, so it needs no word timings (Gemini reads without them).
+  const ring = config.sabah.ring ? { ...voiceBands(await decodePcm(o.speech.mp3), 16000, config.narration.fps), lead: config.sabah.leadSeconds, seconds: o.speech.seconds } : undefined;
+  const html = videoPage({ scenes, lines, karaoke: Boolean(o.speech.words), ...(ring ? { ring } : {}) });
   const track = await narrationTrack(o.slot ?? 'sabah');
   return tmpDir(async (dir) => {
     const silent = join(dir, 'v.mp4');

@@ -1,6 +1,6 @@
 # Sesli bülten: ses halkası
 
-Tarih: 20 Aralık 2026 · Durum: onaylandı (Ömer), uygulanmayı bekliyor
+Tarih: 20 Aralık 2026 · Durum: onaylandı (Ömer: "Halka tasarımını story videosuna koyalım"), uygulanıyor
 Örnek uygulama (spike): `instagram-stories/spike-sunucu/halka.html` + `halka.mjs`, branch `claude/optimistic-volhard-5d89d8`, commit `b9f28af`. Deneme videosu `spike-sunucu/cikti/halka-deneme.mp4` olarak üretilir (git'te değil).
 
 ## Amaç ve gerekçe
@@ -44,7 +44,7 @@ Eksik olan yalnız sesle hareket eden görsel öğe.
 
 ## Kaçınılacaklar
 
-- Halkanın başlığı, altyazıyı ya da Instagram'ın üst ve alt arayüz bölgesini (üst ~250 px, alt ~200 px) örtmesi.
+- Halkanın başlığı, altyazıyı ya da Instagram'ın güvenli alanlarına taşması: üst 250 px, alt 340 px.
 - Titreyen, sesle ilgisiz kıpırdayan ya da renkleri birden değişen bir görüntü.
 - Halkayı ucuz gösteren efektler: neon, kalın gölgeler, keskin renk geçişleri.
 
@@ -69,7 +69,7 @@ Eksik olan yalnız sesle hareket eden görsel öğe.
 - **Başlık bloğu:** `.story .block` ve `.open .block` ortalanır (`text-align:center`, etiket çizgisi ortada). Ömer "hepsi simetrik" dedi; bugün sola yaslı.
 - **Altyazı:** zaten ortalı (`top:1440px`), değişmez.
 - **Kapanış kartı** (krem zemin ya da sponsor): halka kapanış sahnesinin `crossfade`'i boyunca söner. Kapanış kartının kendi düzeni korunur.
-- Halka ile başlık bloğunun çakışmaması gerekir. Uzun başlıkta blok yukarı uzayabilir. Kontrol: halkanın alt sınırı (yaklaşık `y = 790`) ile bloğun üstü arasında en az 40 px kalmalı. Kalmıyorsa halka o sahnede yukarı kayar; ölçüt sayfada ölçülür.
+- **Sahneye göre yerleşim (sayfada ölçülür):** her sahnede başlık bloğunun üst kenarı ölçülür. Halka, üst güvenli alanın altı (y = 250) ile bloğun üstü arasındaki boşluğun ortasına oturur; iki yanda en az 40 px pay kalır. Boşluk yetmezse halka küçülür (en az %60). Açılış kartının bloğu (Günaydın + hava) uzun olduğu için halka orada daha yukarıda ve küçük durur. Sahne değişirken konum ve boyut, sahne geçişiyle aynı eğriyle kayar.
 
 ### Görünüm (spike'taki değerler başlangıç noktasıdır)
 
@@ -104,6 +104,9 @@ Eksik olan yalnız sesle hareket eden görsel öğe.
 5. Ayar: `config.sabah.ring` (açık/kapalı, varsayılan açık).
 
 ### Kısıtlar
+
+- **Gemini yedeği:** ElevenLabs düşüp Gemini okuduğunda kelime zamanları gelmez. Halka yalnız sesin kendisinden (frekans ve şiddet) beslendiği için bu durumda da aynen çalışır. Altyazı o durumda tahmini zamanlarla ve karaokesiz gösterilir (bugünkü davranış).
+- **Altyazı:** halka altyazı alanının (y = 1440–1620) hep üstünde kalır.
 
 - **Render süresi:** `renderPage()` kare başına ekran görüntüsü alıyor.
   - Spike'ta halka katmanı, kare başına ~0,1 sn'den az ek yük getirdi. 2× çözünürlükle (deviceScaleFactor 2 + lanczos küçültme) bu yaklaşık iki katına çıktı.

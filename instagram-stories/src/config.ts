@@ -213,6 +213,8 @@ export const config = {
     tailSeconds: 1.0,
     /** Words per subtitle line. */
     captionWords: 7,
+    /** Voice ring above the scenes (src/render/halka.ts); false → the video without it. */
+    ring: true,
     closing: 'İyi günler, akşam görüşürüz. Berlin Konuşuyor.',
   },
 

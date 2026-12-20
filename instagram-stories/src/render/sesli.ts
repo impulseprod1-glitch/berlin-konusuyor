@@ -6,6 +6,7 @@ import { config } from '../config.ts';
 import { turkishDate } from '../time.ts';
 import type { Icon } from '../weather.ts';
 import { fontFaceCss } from './fonts.ts';
+import { RING_CSS, RING_HTML, ringScript, type RingData } from './halka.ts';
 import { degrees, iconSvg } from './hava.ts';
 import { launchBrowser } from './render.ts';
 import { photoDataUri } from './templates.ts';
@@ -96,7 +97,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0c0c0e;font-fam
 .credit{margin-top:26px;font-weight:500;font-size:24px;letter-spacing:.01em;color:rgba(255,255,255,.66)}
 .open .grad{background:linear-gradient(180deg,rgba(8,8,10,.55) 0%,rgba(8,8,10,.2) 18%,rgba(8,8,10,.35) 38%,rgba(8,8,10,.85) 58%,rgba(8,8,10,.96) 75%,rgba(8,8,10,.98) 100%)}
 .open .block{bottom:540px}
-.block{position:absolute;left:90px;right:90px}
+.block{position:absolute;left:90px;right:90px;text-align:center}
 .label{display:inline-flex;align-items:center;gap:14px;margin-bottom:26px;font-weight:700;font-size:28px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.92)}
 .label i{width:44px;height:5px;background:var(--accent)}
 .title{font-family:var(--head),serif;font-weight:var(--head-weight);font-size:calc(96px * var(--head-scale));line-height:1.02;letter-spacing:var(--head-tracking);text-wrap:balance;text-transform:var(--head-case);font-variation-settings:'opsz' 96}
@@ -112,7 +113,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0c0c0e;font-fam
 .open .hello .dot{color:var(--accent)}
 .open .date{margin-top:40px;font-weight:600;font-size:36px;letter-spacing:.02em;color:rgba(255,255,255,.86)}
 .open .date b{color:var(--accent);font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-right:16px}
-.open .wx{display:flex;align-items:center;gap:30px;margin-top:70px}
+.open .wx{display:flex;align-items:center;justify-content:center;gap:30px;margin-top:70px}
 .open .temp{font-weight:800;font-size:200px;line-height:.85;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
 .open .temp .deg{font-weight:500;font-size:.5em;vertical-align:.75em;letter-spacing:0}
 .open .temp .minus{display:inline-block;width:.34em;height:.07em;margin:0 .06em .3em 0;vertical-align:middle;background:currentColor}
@@ -155,6 +156,7 @@ window.render=(t)=>{
   l.style.opacity=t<a-0.08||t>b+0.08?0:Math.min(cl((t-a+0.08)/0.12),cl((b+0.08-t)/0.12));
   for(const w of l.children){const ws=+w.dataset.a,we=+w.dataset.b;w.className='w'+(t>=we?' on':t>=ws?' now':'');}
  }
+ if(window.__halka)window.__halka(t,scenes,X,io,cl);
 };
 `;
 
@@ -200,12 +202,16 @@ function sceneHtml(s: Scene, lines: Line[], karaoke: boolean): string {
   return `<section class="scene story" ${times}>${photo(s.image)}<div class="grad"></div>${head}${block}${caps}</section>`;
 }
 
-export function videoPage(o: { scenes: Scene[]; lines: Line[]; karaoke: boolean; crossfade?: number; font?: FontPair; fontCss?: string }): string {
+/**
+ * The whole video as one page. With `ring`, the voice ring (halka.ts) sits
+ * above the scenes, centred between the top safe area and each scene's text.
+ */
+export function videoPage(o: { scenes: Scene[]; lines: Line[]; karaoke: boolean; crossfade?: number; font?: FontPair; fontCss?: string; ring?: RingData }): string {
   const x = o.crossfade ?? config.sabah.crossfadeSeconds;
   const font = o.font ?? FONTS[config.sabah.font] ?? FONTS.fraunces!;
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${o.fontCss ?? ''}${fontVars(font)}${CSS}</style></head><body data-x="${x}">${o.scenes
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${o.fontCss ?? ''}${fontVars(font)}${CSS}${o.ring ? RING_CSS : ''}</style></head><body data-x="${x}">${o.scenes
     .map((s) => sceneHtml(s, o.lines, o.karaoke))
-    .join('')}<script>${SCRIPT}</script></body></html>`;
+    .join('')}${o.ring ? RING_HTML : ''}<script>${o.ring ? ringScript(o.ring) : ''}${SCRIPT}</script></body></html>`;
 }
 
 /** Every frame of the page → silent H.264. */
