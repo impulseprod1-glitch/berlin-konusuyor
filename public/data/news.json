@@ -1,7 +1,52 @@
 {
-  "lastUpdated": "2026-12-19T21:20:14.658Z",
-  "count": 7,
+  "lastUpdated": "2026-12-20T00:58:55.753Z",
+  "count": 8,
   "articles": [
+    {
+      "title": "Anthropic, Claude'un büyük dil modellerinin ön eğitimi araştırmalarında kullanımını kısıtlayacak",
+      "description": "ABD'li yapay zeka şirketi Anthropic'in kurucu ortaklarından Sam McCandlish, Claude yapay zeka modelinin, büyük dil modellerinin (LLM) ön eğitimine yönelik araştırmalarda kullanılmasını kısıtlayacaklarını bildirdi.",
+      "url": "https://www.aa.com.tr/tr/bilim-teknoloji/anthropic-claudeun-buyuk-dil-modellerinin-on-egitimi-arastirmalarinda-kullanimini-kisitlayacak/4164855",
+      "image": "",
+      "date": "2026-12-19T23:52:34.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "economy",
+      "type": "rss",
+      "title_tr": "Anthropic, Claude'un dil modeli ön eğitimi araştırmalarında kullanımını kısıtlayacak",
+      "summary_tr": "Anthropic'in kurucu ortaklarından Sam McCandlish, Claude modelinin büyük dil modellerinin ön eğitimine yönelik araştırmalarda kullanılmasının kısıtlanacağını bildirdi. Karar, ABD'li yapay zeka şirketinin modelinin kullanım koşullarını etkiliyor.",
+      "importance": 3,
+      "relevant": true
+    },
+    {
+      "title": "Van'da 5,7 büyüklüğünde deprem",
+      "description": "Van'ın Muradiye ilçesinde saat 00.36'da 5,7 büyüklüğünde deprem meydana geldi.",
+      "url": "https://www.aa.com.tr/tr/gundem/vanda-5-7-buyuklugunde-deprem/4164844",
+      "image": "",
+      "date": "2026-12-19T22:16:20.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "gundem",
+      "type": "rss",
+      "title_tr": "Van'ın Muradiye ilçesinde 5,7 büyüklüğünde deprem",
+      "summary_tr": "Van'ın Muradiye ilçesinde saat 00.36'da 5,7 büyüklüğünde bir deprem meydana geldi. Kaynakta hasar ya da can kaybına ilişkin ayrıntı bulunmuyor.",
+      "importance": 5,
+      "relevant": true
+    },
+    {
+      "title": "Darts-WM: Pietreczko als sechster Deutscher in Runde zwei ",
+      "description": "",
+      "url": "https://www.rbb24.de/sport/beitrag/2026/12/darts-wm-london-ally-pally-ricardo-pietreczko-erste-runde-sieg-daniel-klose.html",
+      "image": "",
+      "date": "2026-12-19T21:42:00.000Z",
+      "source": "RBB24 Berlin",
+      "lang": "de",
+      "category": "gundem",
+      "type": "rss",
+      "title_tr": "Dünya Dart Şampiyonası: Pietreczko ikinci tura çıkan altıncı Alman oldu",
+      "summary_tr": "Ricardo Pietreczko, Dünya Dart Şampiyonası'nda ikinci tura yükselen altıncı Alman oyuncu oldu. Kaynakta maça ilişkin başka ayrıntı yer almıyor.",
+      "importance": 2,
+      "relevant": true
+    },
     {
       "title": "İsrail'de Netanyahu destekçileri, Eisenkot hükümetini protesto etmek için yine sokağa indi",
       "description": "İsrail'de ana muhalefet lideri Binyamin Netanyahu’nun çağrısıyla Tel Aviv’deki Kaplan Meydanı ve ülkenin pek çok noktasında toplanan göstericiler, Gadi Eisenkot hükümetine karşı protestolarını sürdürdü.",
@@ -63,21 +108,6 @@
       "relevant": true
     },
     {
-      "title": "Arap Koalisyonu: Hudeyde'deki Ras İsa Limanı'nda Husilere ait hayati kaynakları hedef aldık",
-      "description": "Yemen'deki meşru hükümeti destekleyen Arap Koalisyonu, Hudeyde kentindeki Ras İsa Limanı'nda Husilere ait \"hayati kaynakların\" hedef alındığını ve bölgeye “kaçak malzeme” taşıyan 3 gemiye müdahale edildiğini duyurdu.",
-      "url": "https://www.aa.com.tr/tr/dunya/arap-koalisyonu-hudeydedeki-ras-isa-limaninda-husilere-ait-hayati-kaynaklari-hedef-aldik/4164789",
-      "image": "",
-      "date": "2026-12-19T19:08:50.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "politics",
-      "type": "rss",
-      "title_tr": "Arap Koalisyonu: Ras İsa Limanı'nda Husilere ait kaynakları vurduk",
-      "summary_tr": "Yemen'deki meşru hükümeti destekleyen Arap Koalisyonu, Hudeyde'deki Ras İsa Limanı'nda Husilere ait \"hayati kaynakları\" hedef aldığını açıkladı. Koalisyon ayrıca bölgeye \"kaçak malzeme\" taşıyan 3 gemiye müdahale edildiğini duyurdu.",
-      "importance": 3,
-      "relevant": true
-    },
-    {
       "title": "Herthas Sieg bei St. Pauli: Einstellig mit Sternchen",
       "description": "Hertha BSC siegt deutlich bei St. Pauli und wackelt dabei nur kurz. Das 4:1 wird so zum Symbol für ein herausragendes Halbjahr der Berliner Mannschaft, die ihren Kapitän \"stolz\" macht und das Saisonziel bislang übererfüllt.",
       "url": "https://www.rbb24.de/sport/beitrag/2026/12/analyse-hertha-sieg-st-pauli-jahresabschluss-brekalo-leitl-stimmung.html",
@@ -91,25 +121,10 @@
       "summary_tr": "Hertha BSC, St. Pauli'yi deplasmanda 4-1 yendi ve yalnızca kısa bir süre sarsıldı. Galibiyet, sezon hedefini şimdiye kadar aşan takımın başarılı ilk yarısının simgesi oldu.",
       "importance": 3,
       "relevant": true
-    },
-    {
-      "title": "Bob-Weltcup: Friedrich/Fleischhauer in Italien entzaubert",
-      "description": "",
-      "url": "https://www.rbb24.de/sport/beitrag/2026/12/bob-weltcup-cortina-dampezzo-francesco-friedrich-georg-fleischhauer-potsdam-siegesserie-gerissen.html",
-      "image": "",
-      "date": "2026-12-19T16:32:02.000Z",
-      "source": "RBB24 Berlin",
-      "lang": "de",
-      "category": "gundem",
-      "type": "rss",
-      "title_tr": "Bob Dünya Kupası: Friedrich/Fleischhauer İtalya'da beklentinin altında kaldı",
-      "summary_tr": "Alman bob ekibi Friedrich/Fleischhauer, İtalya'daki Dünya Kupası ayağında beklenen başarıyı gösteremedi. Kaynakta yarışa ilişkin başka ayrıntı bulunmuyor.",
-      "importance": 2,
-      "relevant": true
     }
   ],
   "insights": {
     "weatherAdvice": "Berlin'de güzel bir gün dileriz!",
-    "newsBrief": "Berlin, Breitscheidplatz terör saldırısının 10. yılında kurbanları Kaiser-Wilhelm-Gedächtniskirche'de düzenlenen törenle andı. Sporda Hertha BSC, St. Pauli'yi 4-1 yendi; Füchse de Rhein-Neckar Löwen karşısında farklı kazandı."
+    "newsBrief": "Van'ın Muradiye ilçesinde 5,7 büyüklüğünde bir deprem meydana geldi. Ayrıca Anthropic, Claude'un dil modeli ön eğitimi araştırmalarında kullanımını kısıtlayacağını açıkladı."
   }
 }
