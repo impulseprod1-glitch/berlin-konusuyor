@@ -82,6 +82,13 @@ describe('event photos', () => {
     expect(candidatesFor(noel, pool, new Set())).toEqual([]);
   });
 
+  it('never shows street musicians for a concert in a hall', () => {
+    const hall = pick({ category: 'MÜZİK', title: 'Bir Türk sanatçının Berlin konseri', venue: 'Huxleys Neue Welt' });
+    expect(candidatesFor(hall, pool, new Set()).some((f) => /sokak/.test(f))).toBe(false);
+    const street = pick({ category: 'MÜZİK', title: 'Açık hava sokak müziği', venue: 'Mauerpark' });
+    expect(candidatesFor(street, pool, new Set()).some((f) => /sokak/.test(f))).toBe(true);
+  });
+
   it('drops a file name that is not a candidate', () => {
     const r = resolveImageDraft({ choices: [{ id: 1, image: 'kultur-yasam/uydurma.jpg', reason: 'x' }] }, [{ index: 0, candidates: ['kultur-yasam/a.jpg'] }], new Set());
     expect(r.get(0)).toEqual({ note: 'uygun görsel yok (model geçersiz ya da kullanılmış dosya seçti)' });

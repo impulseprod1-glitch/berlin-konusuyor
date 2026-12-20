@@ -36,7 +36,7 @@ export const FOLDERS: Record<EventCategory, Topic[]> = {
 
 /** Offline fallback (no API key, or the call failed): file names that plainly show the category. */
 const KEYWORDS: Record<EventCategory, RegExp> = {
-  MÜZİK: /concert|konzert|musician|philharmon|konser/i,
+  MÜZİK: /concert|konzert|philharmon|konser/i,
   SAHNE: /theat|volksbühne|opera|stage|sahne/i,
   FİLM: /cinema|sinema|kino/i,
   TOPLULUK: /festival/i,
@@ -56,6 +56,14 @@ export const SPECIFIC: { event: RegExp; file: RegExp; topic: string }[] = [
   { event: /\bcami|moschee|mosque|ditib|igmg|mescit/i, file: /cami|moschee|mosque/i, topic: 'cami / topluluk' },
 ];
 
+/**
+ * Photos of one setting only: street musicians are no concert in a hall.
+ * Such a file is a candidate only when the event names that setting.
+ */
+export const SETTING_ONLY: { file: RegExp; event: RegExp }[] = [
+  { file: /sokak|street|busk/i, event: /sokak|street|açık hava|open.?air|busk|straßenmusik/i },
+];
+
 /** The photo of this very venue, if the pool has one: every tag of the file is in the venue name. */
 export function venueImage(p: EventPick, pool: PoolImage[], taken: Set<string>): PoolImage | undefined {
   const venue = fold(`${p.event.venue} ${p.event.district ?? ''}`);
@@ -73,6 +81,7 @@ export function candidatesFor(p: EventPick, pool: PoolImage[], taken: Set<string
   return pool
     .filter((img) => FOLDERS[p.category].includes(img.topic) && !taken.has(img.path) && img.tags.every((tag) => text.includes(tag)))
     .filter((img) => specific.every((s) => s.file.test(img.path)))
+    .filter((img) => SETTING_ONLY.every((s) => !s.file.test(img.path) || s.event.test(raw)))
     .map((img) => img.path);
 }
 
