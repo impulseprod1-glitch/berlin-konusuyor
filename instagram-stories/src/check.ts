@@ -5,6 +5,7 @@ import { loadSponsors, type SponsorBookings } from './sponsor.ts';
 import { bucketReachable } from './storage.ts';
 import { botUsername, sendMessage } from './telegram.ts';
 import { localParts } from './time.ts';
+import { providerKey, voiceLabel } from './tts.ts';
 
 /*
  * Connection check for the story bot (`npm run check`, workflow
@@ -160,51 +161,6 @@ async function checkStorage(rows: Row[]): Promise<void> {
   }
 }
 
-/**
- * Voices of the morning edition: each row tells whether that service can
- * read. Neither is required (without both the cards go out), so a missing
- * key is a warning; a key the service rejects is a failure.
- */
-export async function voiceRows(env = process.env, fetchImpl: typeof fetch = fetch): Promise<Row[]> {
-  const rows: Row[] = [];
-  const primary = config.tts.primary;
-  const role = (name: string) => (name === primary ? 'ana ses' : 'yedek ses');
-  const voiceId = env.ELEVENLABS_VOICE_ID?.trim() || config.narration.elevenlabs.voice;
-  if (!env.ELEVENLABS_API_KEY) {
-    rows.push({ status: 'warn', item: `ElevenLabs (${role('elevenlabs')})`, detail: '`ELEVENLABS_API_KEY` secret yok.' });
-  } else if (!voiceId) {
-    rows.push({ status: 'warn', item: `ElevenLabs (${role('elevenlabs')})`, detail: 'Anahtar var, `ELEVENLABS_VOICE_ID` yok: ses seçilmeden okunmaz.' });
-  } else {
-    try {
-      const res = await fetchImpl(`https://api.elevenlabs.io/v1/voices/${encodeURIComponent(voiceId)}`, { headers: { 'xi-api-key': env.ELEVENLABS_API_KEY } });
-      const json = (await res.json().catch(() => ({}))) as { name?: string };
-      rows.push(
-        res.ok
-          ? { status: 'ok', item: `ElevenLabs (${role('elevenlabs')})`, detail: `Anahtar geçerli, ses: ${json.name ?? voiceId}.` }
-          : { status: 'fail', item: `ElevenLabs (${role('elevenlabs')})`, detail: `HTTP ${res.status}: anahtar ya da ses id'si geçersiz.` },
-      );
-    } catch (err) {
-      rows.push({ status: 'fail', item: `ElevenLabs (${role('elevenlabs')})`, detail: (err as Error).message });
-    }
-  }
-  if (!env.GEMINI_API_KEY) {
-    rows.push({ status: 'warn', item: `Gemini TTS (${role('gemini')})`, detail: '`GEMINI_API_KEY` secret yok.' });
-  } else {
-    try {
-      const res = await fetchImpl(`https://generativelanguage.googleapis.com/v1beta/models/${config.narration.model}`, { headers: { 'x-goog-api-key': env.GEMINI_API_KEY } });
-      rows.push(
-        res.ok
-          ? { status: 'ok', item: `Gemini TTS (${role('gemini')})`, detail: `Anahtar geçerli, model ${config.narration.model}.` }
-          : { status: 'fail', item: `Gemini TTS (${role('gemini')})`, detail: `HTTP ${res.status}: anahtar geçersiz ya da model yok.` },
-      );
-    } catch (err) {
-      rows.push({ status: 'fail', item: `Gemini TTS (${role('gemini')})`, detail: (err as Error).message });
-    }
-  }
-  if (rows.every((r) => r.status !== 'ok')) rows.push({ status: 'warn', item: 'Sesli sabah bülteni', detail: 'Okuyacak ses yok: sabah bülteni kart story olarak çıkar.' });
-  return rows;
-}
-
 /** Runs every check, prints a table and returns whether everything is ready. */
 /** Sponsor bookings: a broken entry is only a warning, the edition goes out without it. */
 export function sponsorRow({ sponsors, problems }: SponsorBookings, today: string): Row {
@@ -214,18 +170,43 @@ export function sponsorRow({ sponsors, problems }: SponsorBookings, today: strin
   return { status: 'ok', item: 'Sponsorlar', detail: `${sponsors.length} kayıt; bugün: ${now.join(', ') || 'yok'}.` };
 }
 
+/** About what two narrated editions a day use in a month (~600 credits each). */
+export const MONTHLY_CREDITS = 35000;
+
+/** The narrated edition: its key, and for ElevenLabs the credits left this month. Never a fail: without it the cards go out. */
+export async function narrationRow(env: Record<string, string | undefined> = process.env, fetchImpl: typeof fetch = fetch): Promise<Row> {
+  const item = 'Sesli bülten';
+  const provider = config.narration.provider;
+  const key = providerKey(provider);
+  if (!env[key]) return { status: 'warn', item, detail: `\`${key}\` secret eksik; sesli bülten yerine kart story'leri gider.` };
+  if (provider !== 'elevenlabs') return { status: 'ok', item, detail: `Anahtar tanımlı, ses: ${voiceLabel()}.` };
+  try {
+    const res = await fetchImpl('https://api.elevenlabs.io/v1/user/subscription', { headers: { 'xi-api-key': env[key]! } });
+    if (res.status === 401) return { status: 'warn', item, detail: 'ElevenLabs anahtar geçersiz; sesli bülten yerine kart story\'leri gider.' };
+    if (!res.ok) return { status: 'warn', item, detail: `ElevenLabs kredi bilgisi okunamadı (HTTP ${res.status}).` };
+    const sub = (await res.json()) as { character_count?: number; character_limit?: number };
+    const left = (sub.character_limit ?? 0) - (sub.character_count ?? 0);
+    const leftText = left.toLocaleString('tr-TR');
+    return left < MONTHLY_CREDITS
+      ? { status: 'warn', item, detail: `Ses ${voiceLabel()}; bu ay ${leftText} kredi kaldı, bir aylık bülten için ~${MONTHLY_CREDITS.toLocaleString('tr-TR')} gerekiyor.` }
+      : { status: 'ok', item, detail: `Ses ${voiceLabel()}; bu ay ${leftText} kredi kaldı.` };
+  } catch (err) {
+    return { status: 'warn', item, detail: `ElevenLabs'e ulaşılamadı: ${(err as Error).message}` };
+  }
+}
+
 export async function runConnectionCheck(): Promise<boolean> {
   const rows: Row[] = [];
   await checkInstagram(rows);
   await checkTelegram(rows);
   await checkStorage(rows);
   rows.push(sponsorRow(loadSponsors(), localParts(new Date()).isoDate));
-  rows.push(...(await voiceRows()));
   rows.push(
     process.env.ANTHROPIC_API_KEY
       ? { status: 'ok', item: 'Claude API', detail: 'Anahtar tanımlı.' }
       : { status: 'fail', item: 'Claude API', detail: '`ANTHROPIC_API_KEY` secret eksik (console.anthropic.com).' },
   );
+  rows.push(await narrationRow());
 
   const icon: Record<Status, string> = { ok: '✅', warn: '⚠️', fail: '❌' };
   const table = ['| | Kontrol | Sonuç |', '|---|---|---|', ...rows.map((r) => `| ${icon[r.status]} | ${r.item} | ${r.detail} |`)].join('\n');

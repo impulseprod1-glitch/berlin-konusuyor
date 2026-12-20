@@ -156,8 +156,8 @@ describe('subtitle timing', () => {
     const chars = [...'Merhaba Berlin'];
     const out = wordsFromAlignment({
       characters: chars,
-      character_start_times_seconds: chars.map((_, i) => i * 0.1),
-      character_end_times_seconds: chars.map((_, i) => i * 0.1 + 0.1),
+      starts: chars.map((_, i) => i * 0.1),
+      ends: chars.map((_, i) => i * 0.1 + 0.1),
     });
     expect(out.map((w) => w.word)).toEqual(['Merhaba', 'Berlin']);
     expect(out[1]!.start).toBeCloseTo(0.8);

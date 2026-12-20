@@ -7,6 +7,7 @@ import { guideFor, loadGuides, nextGuide } from './amt.ts';
 import { ffmpegAvailable, findTrack, videosIfMusic, type StoryVideo } from './music.ts';
 import { narrate, type Look } from './narration.ts';
 import { forVideo, narrateMorning } from './sabah.ts';
+import { providerKey } from './tts.ts';
 import { toBubbles, writeBubbles } from './ogle.ts';
 import { amtScenes } from './render/amt-rehberi.ts';
 import { renderAnimated, type MotionScene } from './render/motion.ts';
@@ -74,10 +75,9 @@ export interface NarrationInfo {
 
 const escapeHtml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** Morning and evening editions, when a voice is there (ElevenLabs with a voice id, or Gemini). */
-export function wantsNarration(edition: Edition, env = process.env): boolean {
-  const eleven = Boolean(env.ELEVENLABS_API_KEY) && Boolean(env.ELEVENLABS_VOICE_ID?.trim() || config.narration.elevenlabs.voice);
-  return config.narration.slots.includes(edition.slot) && !isAnimated(edition.slot) && (eleven || Boolean(env.GEMINI_API_KEY));
+/** Morning and evening editions, when the key of the configured TTS provider is there. */
+export function wantsNarration(edition: Edition, env: Record<string, string | undefined> = process.env): boolean {
+  return config.narration.slots.includes(edition.slot) && !isAnimated(edition.slot) && Boolean(env[providerKey(config.narration.provider)]);
 }
 
 /** The morning edition is read as one script with subtitles (src/sabah.ts); the evening keeps the clip-per-slide read. */

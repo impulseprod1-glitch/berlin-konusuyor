@@ -62,16 +62,15 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
 - **Ses yoksa:** Hiç anahtar yoksa, iki servis de hata verirse ya da Instagram
   videoyu reddederse kart story'ler eskisi gibi yayınlanır; sebep Telegram'da
   yazar.
-- **Akşam bülteni** eski sesli düzende kalır: kare başına ayrı okuma,
-  altyazısız, ses `narration.voice` / ElevenLabs.
+- **Akşam bülteni** kare başına okunan düzende kalır (aşağıda); ses aynı:
+  Ömer, ElevenLabs.
 
 ### Ses servisini seçmek
 
-1. Secret'ları ekle (değerleri kimseyle paylaşma): `ELEVENLABS_API_KEY`,
-   `ELEVENLABS_VOICE_ID` ve `GEMINI_API_KEY`. `ELEVENLABS_VOICE_ID` secret
-   ya da variable olabilir. Türkçe bir sesi ElevenLabs Voice Library'den
-   „My Voices"a ekle; id'si oradadır.
-2. *Actions → Stories: connection check*: ElevenLabs ve Gemini satırları ✅ olmalı.
+1. Secret'ları ekle (değerleri kimseyle paylaşma): `ELEVENLABS_API_KEY` ve
+   yedek ses için `GEMINI_API_KEY`. ElevenLabs sesi config'te:
+   `narration.elevenlabs.voice` (Ömer'in hızlı klonu).
+2. *Actions → Stories: connection check*: „Sesli bülten" satırı ✅ olmalı (kalan ElevenLabs kredisini de gösterir).
 3. *Actions → Stories: TTS compare → Run*: Aynı örnek metni iki servis de
    okur, iki MP3 Telegram'a gelir. Yerelde: `npm run tts-compare -- --local`
    → `out/tts-*.mp3`.
@@ -81,6 +80,39 @@ Yerel önizleme: `npm run preview:sabah -- --sample` → `out/sabah-sesli.mp4`
 ve altyazı zamanlarıyla `out/sabah-sesli.txt`. Anahtar yoksa (ya da
 `--fake-voice` ile) sessiz bir yer tutucu sesle üretilir; altyazılar
 tahminle yerleşir. Hiçbir şey gönderilmez.
+### Akşam bülteni ve ses ayarları
+
+Akşam bülteni (ve sabahın yedek düzeni) kare başına okunur: kapak ve haber kareleri yavaşça yakınlaşarak birbirine
+geçer, Ömer'in sesi (ElevenLabs klonu) haberleri okur, arkada müzik sesin
+altına çekilir.
+
+- Okunan metni Claude, haberi yazarken aynı çağrıda üretir (en fazla 32
+  kelime). Metindeki her sayı kaynakta geçmek zorunda; geçmeyen metin atılır,
+  yerine başlık ve özet okunur.
+- Video 58 saniyeyi aşarsa son haber videodan çıkarılır (en az 2 haber kalır).
+- Telegram önizlemesine video ve okunan metnin tamamı gelir; veto ve
+  `sil N` komutları aynen çalışır (`sil` sonrası metin yeniden seslendirilir).
+- Ses: ElevenLabs, model `eleven_v4`, ses "Ömer (hızlı klon)"
+  (`src/config.ts` → `narration.elevenlabs`). Her klip okunurken bir önceki ve
+  bir sonraki klibin metni de gönderilir; tonlama bülten boyunca akar. Haberler
+  arasında 0,9 sn, aynı karedeki iki klip arasında 0,4 sn es var
+  (`tailSeconds`, `clipGapSeconds`).
+- ElevenLabs her klip için harf harf zamanlama döndürür; `narrate()` sonucu
+  `timeline` alanında klip başına başlangıç, süre, metin ve zamanlamayı verir
+  (ileride ağız hareketi senkronu için).
+- Ömer'in profesyonel klonu (`kur12deh5PREZdEk716F`) ElevenLabs'te eğitilmedi:
+  30 dakikadan az kayıt var ve sitede ses doğrulaması yapılmadı. Eğitilirse
+  `narration.elevenlabs.voice` o kimliğe çevrilir.
+- Gemini yedek olarak duruyor: `narration.provider: 'gemini'` ve
+  `GEMINI_API_KEY` ile eski ses (Charon) geri gelir.
+- `ELEVENLABS_API_KEY` yoksa, ses üretilemezse ya da Instagram videoyu
+  reddederse kart story'ler eskisi gibi yayınlanır; sebep Telegram'da yazar.
+  Bağlantı testi kalan krediyi gösterir, bir aylık ihtiyacın altına düşünce
+  uyarır.
+- Ses denemesi: Actions → *Stories: voice samples* → Run (boş bırakılırsa
+  config'teki ses). Ses örnekleri ve tam bir örnek bülten Telegram'a gelir.
+- Arka plan için daha sakin bir parça istenirse `assets/muzik/anlatim.mp3`
+  koyulur; yoksa bültenin kendi müziği kullanılır.
 
 ## Hava durumu ve DWD uyarıları
 
@@ -180,8 +212,9 @@ Saatler, adet ve pencere `src/config.ts` → `events` içinde. Zamanlayıcı bu 
 uzak tarihler, aynı etkinliğin kopyaları ve son 2 haftada paylaşılanlar da çıkar. Claude en fazla 2 konser
 seçer; tarih, saat, mekân, fiyat ve link her zaman kaynaktan gelir, model yalnız Türkçe başlık ve tek cümle yazar.
 
-**Link:** Graph API story'ye link sticker ekleyemiyor. Bilet linkleri sitede
-(`berlinkonusuyor.com/#etkinlikler`), karelerde kısa adres yazıyor.
+**Link:** Graph API story'ye link sticker ekleyemiyor. Site adresi `config.events.siteUrl`'den okunur ve
+şimdilik boştur (alan adı yok): boşken hiçbir karede ya da açıklamada adres görünmez, metin "etkinlik adını arat,
+kaydet" der. Alan adı alınınca yalnız bu ayar doldurulur (örn. `berlinkonusuyor.com/#etkinlikler`); eski metin ve adres döner.
 
 **Görseller:** her karenin fotoğrafı o etkinliğin metnine uymalı (story ve karusel). Sıra (`src/events/images.ts`):
 
@@ -278,9 +311,9 @@ eski story dosyaları otomatik silinir.
 Repo → *Settings → Secrets and variables → Actions → New repository secret*:
 
 `ANTHROPIC_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `IG_USER_ID`,
-`IG_ACCESS_TOKEN` (`FIREBASE_SERVICE_ACCOUNT` ve `GEMINI_API_KEY` zaten var).
-Sesli sabah bülteni için ayrıca `ELEVENLABS_API_KEY` ve `ELEVENLABS_VOICE_ID`
-(bkz. „Ses servisini seçmek").
+`IG_ACCESS_TOKEN`, `ELEVENLABS_API_KEY` (sesli bülten; elevenlabs.io →
+Profile → API Keys) (`FIREBASE_SERVICE_ACCOUNT` zaten var).
+Sabahın yedek sesi için `GEMINI_API_KEY` (bkz. „Ses servisini seçmek").
 
 İsteğe bağlı olarak *Variables* sekmesine: `BRAND_HANDLE` (görsellerde yazan
 kullanıcı adı, varsayılanı `@berlin.konusuyor`) ve `IG_GRAPH_BASE`.
@@ -329,7 +362,7 @@ olarak kök dizindeki `.github/workflows/stories-prepare.yml` ve
 | --- | --- |
 | Claude API (günde 3 çağrı) | ~0,10–0,20 $/gün |
 | Sesli sabah bülteni | aşağıda |
-| Akşam sesli bülteni (Gemini) | birkaç sent/gün |
+| ElevenLabs akşam bülteni (~600 kredi/bülten) | ~18 bin kredi/ay |
 | GitHub Actions | public repoda ücretsiz |
 | Firebase Storage | ücretsiz kota içinde (günde ~2 MB) |
 
@@ -342,7 +375,7 @@ sayfalardan okundu:
 
 | Servis | Birim fiyat | Bülten başına | Ay başına |
 | --- | --- | --- | --- |
-| ElevenLabs Multilingual v2 | 0,08 $ / 1.000 karakter | ~0,07 $ (payla 0,11 $) | ~2,2 $ kullanım (payla 3,2 $). Pratikte abonelik: Starter 6 $/ay (30 bin kredi) payla sınırda, Creator 22 $/ay (121 bin) rahat |
+| ElevenLabs (Ömer, `eleven_v4`) | liste fiyatı 0,08 $ / 1.000 karakter (v4'ün kredi oranı ayrıca doğrulanmadı) | ~0,07 $ (payla 0,11 $) | ~2,2 $ kullanım (payla 3,2 $). Pratikte abonelik: Starter 6 $/ay (30 bin kredi) payla sınırda, Creator 22 $/ay (121 bin) rahat |
 | Gemini 3.8 Flash TTS | girdi 0,50 $, ses çıktısı 9 $ / 1M token (25 token/sn) | ~0,014 $ | ~0,41 $ (payla 0,61 $) |
 | Gemini, 1 Ocak 2027'den | fiyatlar iki katına çıkıyor | ~0,027 $ | ~0,82 $ (payla 1,23 $) |
 

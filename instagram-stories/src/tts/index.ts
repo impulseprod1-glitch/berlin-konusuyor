@@ -35,6 +35,6 @@ export async function synthesize(text: string, list: Voice[] = voices()): Promis
       failed.push({ provider: voice.name, error });
     }
   }
-  if (failed.length === 0) throw new Error('Ses servisi yok: ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID ya da GEMINI_API_KEY gerekli');
+  if (failed.length === 0) throw new Error('Ses servisi yok: ELEVENLABS_API_KEY ya da GEMINI_API_KEY gerekli');
   throw new Error(`Hiçbir ses servisi okuyamadı: ${failed.map((f) => `${f.provider}: ${f.error}`).join(' · ')}`);
 }

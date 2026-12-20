@@ -1,5 +1,4 @@
-import { config } from '../config.ts';
-import { speakGemini, wavSeconds } from '../tts.ts';
+import { speak, voiceLabel, wavSeconds } from '../tts.ts';
 import { wavToMp3 } from './audio.ts';
 import type { Speech, Voice } from './types.ts';
 
@@ -9,8 +8,8 @@ export function geminiVoice(fetchImpl: typeof fetch = fetch): Voice {
     name: 'gemini',
     available: () => Boolean(process.env.GEMINI_API_KEY),
     async synthesize(text: string): Promise<Speech> {
-      const wav = await speakGemini(text, { fetchImpl });
-      return { mp3: await wavToMp3(wav), seconds: wavSeconds(wav), words: null, provider: 'gemini', voice: config.narration.voice };
+      const { wav } = await speak(text, { provider: 'gemini', fetchImpl });
+      return { mp3: await wavToMp3(wav), seconds: wavSeconds(wav), words: null, provider: 'gemini', voice: voiceLabel('gemini') };
     },
   };
 }

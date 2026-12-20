@@ -134,8 +134,9 @@ export const config = {
 
   /**
    * "60 saniyede gündem": the morning and evening editions as one narrated
-   * video (Gemini TTS over the slides, music ducked under the voice). Needs
-   * GEMINI_API_KEY; without it, or if anything fails, the card stories go out.
+   * video (ElevenLabs or Gemini TTS over the slides, music ducked under the
+   * voice). Needs the provider's key; without it, or if anything fails, the
+   * card stories go out.
    */
   /**
    * Weather slide after the cover (DWD data via Bright Sky, no key): today in
@@ -151,32 +152,29 @@ export const config = {
 
   narration: {
     slots: ['sabah', 'aksam'] as readonly string[],
-    model: 'gemini-3.8-flash-tts',
-    /** Try others with `tsx src/cli.ts voices` (samples go to Telegram). */
-    voice: 'Charon',
-    style: 'Deneyimli bir Türk haber spikeri: sıcak, güven veren, net diksiyon; canlı ama abartısız bir tempo.',
+    /** Who reads the edition. Needs that provider's key (ELEVENLABS_API_KEY or GEMINI_API_KEY). */
+    provider: 'elevenlabs' as 'elevenlabs' | 'gemini',
+    /**
+     * Ömer's instant clone. His professional clone (kur12deh5PREZdEk716F) was
+     * never trained; once it is, its id goes here. Samples: `tsx src/cli.ts voices`.
+     */
+    elevenlabs: { voice: 'unzv5KzHIscG8H1XEqfm', label: 'Ömer', model: 'eleven_v4' },
+    gemini: {
+      model: 'gemini-3.8-flash-tts',
+      voice: 'Charon',
+      style: 'Deneyimli bir Türk haber spikeri: sıcak, güven veren, net diksiyon; canlı ama abartısız bir tempo.',
+    },
     /** Instagram cuts story videos at 60 s. */
     maxSeconds: 58,
-    /** Silence after each slide's voice before the cut. */
-    tailSeconds: 0.6,
+    /** Silence after each slide's voice before the cut: the anchor's breath between stories. */
+    tailSeconds: 0.9,
+    /** Silence between two clips on the same slide. */
+    clipGapSeconds: 0.4,
     /** Cross-fade between slides. */
     crossfadeSeconds: 0.5,
     fps: 30,
     /** Music level under the voice (before ducking). A calmer `anlatim.mp3` in assets/muzik/ wins. */
     musicVolume: 0.22,
-    /**
-     * ElevenLabs, used when ELEVENLABS_API_KEY is set. The voice is an id from
-     * the ElevenLabs voice library; the ELEVENLABS_VOICE_ID repository
-     * variable overrides it. Samples: `tsx src/cli.ts voices`.
-     */
-    elevenlabs: {
-      model: 'eleven_multilingual_v2',
-      voice: '',
-      /** wav_24000 works on every plan; wav_44100 needs Pro. */
-      outputFormat: 'wav_24000',
-      /** Calm, even news read: high stability, a touch of style, normal pace. */
-      voiceSettings: { stability: 0.6, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true, speed: 1.0 },
-    },
   },
 
   /**
@@ -185,8 +183,6 @@ export const config = {
    */
   tts: {
     primary: 'elevenlabs' as 'elevenlabs' | 'gemini',
-    /** ElevenLabs output for the timestamped call: MP3 works on every plan. */
-    elevenlabsFormat: 'mp3_44100_128',
     /** Speaking rate assumed when a voice gives no word timings (subtitles, fake voice). */
     wordsPerSecond: 2.6,
   },
@@ -240,7 +236,12 @@ export const config = {
     artistsPerQuery: 9,
     /** Published events are not picked again for this many days. */
     repeatDays: 14,
-    site: 'berlinkonusuyor.com/#etkinlikler',
+    /**
+     * The public address of the events page. Empty until the domain exists:
+     * while empty it appears in no frame and no caption. Set it (for example
+     * 'berlinkonusuyor.com/#etkinlikler') and the old texts come back.
+     */
+    siteUrl: '' as string,
     /** Sites whose terms forbid scraping; never fetched, only an inspiration. */
     blockedDomains: ['berlin.de', 'visitberlin.de', 'berlindeyiz.de'],
     /**

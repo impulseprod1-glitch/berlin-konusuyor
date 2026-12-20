@@ -39,7 +39,7 @@ const SYSTEM = `Sen "Berlin Konuşuyor" Instagram sayfasının editörüsün. Ö
 Seçim:
 - Yalnızca Berlin'de (gerekirse Brandenburg'un Berlin'e komşu bölgelerinde) olan ve Berlin'de yaşayanları ilgilendiren haberler: ulaşım, kira ve konut, okullar, belediye hizmetleri, güvenlik, hava, şehir hayatı, etkinlikler.
 - Mümkünse farklı semtlerden haberler seç. Bir semt bilgisi kaynakta yoksa district "Berlin" olsun; semt uydurma.
-- Ölüm, ağır suç ve felaket haberlerini bu hafif formatta kullanma.
+- Ölüm, kaza, ağır suç ve felaket haberlerini bu hafif formatta kullanma.
 - Önceki bültenlerde aynı haber verildiyse ancak yeni bir gelişme varsa seç.
 - En ilginç not ilk sırada.
 
