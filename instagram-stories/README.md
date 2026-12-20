@@ -40,12 +40,24 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
     yerine başlık ve özet okunur.
   - Hava cümlesini model yazmaz. DWD sayılarından kurallarla kurulur
     (`src/sabah.ts` → `weatherLine`).
-- **Görüntü:** Kareler sesle senkron ilerler: kapak, hava karesi, sonra her
-  haberin karesi o haber okunurken, kapanışta sponsor karesi ya da yeniden
-  kapak.
-  - Videodaki haber karelerinde yalnız başlık durur. Ayrıntıyı ses okur;
-    özetin yerinde okunan cümle altyazı olarak akar (sessiz izleyenler için).
-  - Hava karesi videoda sadeleşir: 5 günlük liste çıkar, sıcaklık büyür.
+- **Görüntü** (`src/sesli.ts`, `src/render/sesli.ts`): Ekranda yalnız
+  görsel, kısa başlık ve altyazı var; ayrıntıyı ses anlatır.
+  - Açılış: „Günaydın Berlin" kartı. Sabah fotoğraflarından biri, gün ve
+    tarih, büyük sıcaklık ve hava ikonu; sunucu bu sırada havayı okur.
+  - Her haber: tam ekran fotoğraf, yavaş Ken Burns yakınlaşması, altta koyu
+    gradyan, üstünde kategori ve büyük başlık (Fraunces). Başlık Claude'un
+    yazdığı kısa `title`; 8 kelimeyi aşarsa ya da kaynakta olmayan bir sayı
+    içerirse kart başlığı gösterilir.
+  - Altyazı: okunan cümle, 1–2 satır, Inter; okunan kelime `#D63F27` zeminle
+    vurgulanır (karaoke). Kelime zamanı yoksa vurgu yapılmaz, satırlar
+    tahmini sürede değişir. Instagram arayüzünün altındaki alanın üstünde durur.
+  - Kapanış: marka kartı ve `@berlin.konusuyor`; sponsorlu bültende sponsor karesi.
+  - Geçişler: 0,4 sn sade çapraz geçiş.
+  - Yazı tipi: `config.sabah.font` (`src/render/sesli.ts` → `FONTS`; şu an Fraunces + Inter).
+- **Haber görseli** (`src/storyImages.ts`): Önce dosya adındaki `@etiket`
+  haberde geçen bir fotoğraf, yoksa Claude haberin konu klasörlerinden dosya
+  adına bakarak seçer (uymayan fotoğraf yerine „YOK" der), o da yoksa
+  tipografik sahne. Sorunlar Telegram önizlemesinde „Görsel:" diye yazar.
 - **Ses:** Müzik (`assets/muzik/`, varsa `anlatim.mp3`) sesin altında çok
   düşük seviyede çalar ve ses girince kısılır (ducking).
 - **Altyazı zamanlaması:** ElevenLabs kelime zamanlarını verir; altyazı
@@ -76,10 +88,11 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
    → `out/tts-*.mp3`.
 4. Beğenilen servis `config.tts.primary` olur; diğeri yedek kalır.
 
-Yerel önizleme: `npm run preview:sabah -- --sample` → `out/sabah-sesli.mp4`
+Yerel önizleme: `npm run preview:sabah -- --sample --fake-voice` → `out/sabah-sesli.mp4`
 ve altyazı zamanlarıyla `out/sabah-sesli.txt`. Anahtar yoksa (ya da
 `--fake-voice` ile) sessiz bir yer tutucu sesle üretilir; altyazılar
 tahminle yerleşir. Hiçbir şey gönderilmez.
+
 ### Akşam bülteni ve ses ayarları
 
 Akşam bülteni (ve sabahın yedek düzeni) kare başına okunur: kapak ve haber kareleri yavaşça yakınlaşarak birbirine

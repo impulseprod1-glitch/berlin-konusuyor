@@ -197,6 +197,12 @@ export const config = {
     maxWords: 155,
     /** One story's narration: 2–3 short sentences. */
     storyWords: { min: 10, max: 48 },
+    /** On-screen headline in the video (`title`): longer ones show the card headline. */
+    titleWords: 8,
+    /** Short, plain cross-fade between scenes. */
+    crossfadeSeconds: 0.4,
+    /** Typeface pair of the video (src/render/sesli.ts → FONTS). */
+    font: 'fraunces',
     /** Instagram cuts story videos at 60 s; this leaves a safety margin. */
     maxSeconds: 58,
     /** The read may be sped up by at most this much to fit, before a story is dropped. */

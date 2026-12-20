@@ -59,6 +59,7 @@ const DraftSchema = z.object({
         .nullable()
         .describe('The key number of the story, only if it appears in the source text; otherwise null'),
       narration: z.string().describe('Spoken version for the narrated morning video: 2–3 short Turkish sentences, 20–40 words'),
+      title: z.string().describe('Short on-screen headline for the narrated video: 3–8 Turkish words'),
     }),
   ),
 });
@@ -99,6 +100,7 @@ Biçim:
 - summary: en fazla 230 karakter, 1–2 cümle. Ne oldu ve okuru neden ilgilendiriyor.
 - figure: haberin özü tek bir sayıysa (fiyat, oran, süre, kişi sayısı, tarih) value'ya o sayıyı birimiyle kısa yaz ("49 €", "%3,2", "48 saat", "1.200 kişi"), label'a 2–5 kelimelik açıklama yaz ("yeni aylık bilet fiyatı"). Sayı kaynak metinde aynen geçmeli; hesaplama, yuvarlama ya da tahmin yapma. Böyle bir sayı yoksa ya da haber sayıyla anlatılmıyorsa null ver. Her habere sayı koymaya çalışma.
 - narration: haberin sesli bültende bir haber spikerinin okuyacağı hali; dinleyici yalnızca sesle takip ediyor. Sıcak ama profesyonel bir sunucu dili kullan; ajans ya da akademik dil kullanma. headline ve summary'deki bilgileri 2–3 kısa cümlede anlat (toplam 20–40 kelime); yeni bilgi ekleme. İlk cümle haberin özünü versin (kim, ne yaptı ya da ne oluyor); sonraki cümle dinleyiciyi neden ilgilendirdiğini söylesin. Cümle başına en fazla 16 kelime. Nefes alınacak yerlere virgül koy. Selamlama ve kapanış yazma, onlar ayrıca ekleniyor. Parantez, eğik çizgi, tırnak ve iki nokta kullanma; Almanca bir terim gerekiyorsa "yani" ile açıkla. "Habere göre", "bildirildiğine göre" gibi dolgu kalıplar kullanma. Yazıldığı gibi okunacak: kısaltma ve sembol kullanma ("€" yerine "euro", "%" yerine "yüzde", "BVG" gibi kısaltmaları bir kez açıkla ya da kullanma). Sayıları rakamla yaz. "Bugün", "dün" gibi göreli zaman ifadelerini yalnızca kaynakta açıkça geçiyorsa kullan.
+- title: sesli sabah videosunda haberin fotoğrafı üstünde büyük harflerle duracak kısa başlık. 3–8 kelime, en fazla 45 karakter; haberin özünü bir bakışta söylesin ("Ring hattında hafta sonu S-Bahn yok"). Ayrıntı yazma, onları ses okuyor. Sonuna nokta koyma, iki nokta ve tırnak kullanma. Sayı ancak kaynakta aynen geçiyorsa.
 - category: Berlin ve Brandenburg için BERLİN, Almanya'nın geri kalanı ve federal siyaset için ALMANYA, Almanya dışı için DÜNYA.
 - topic: arka plan fotoğrafının konusu. Haberin asıl konusuna en uygun olanı seç: ulasim (BVG, S-Bahn, Deutsche Bahn, grev, trafik, havalimanı), konut-kira, ekonomi-fiyatlar (enflasyon, vergi, enerji, emeklilik), is-calisma (iş piyasası, maaş, Bürgergeld), goc-oturum (göç, oturum, vatandaşlık), saglik, egitim, siyaset-almanya (federal hükümet, Bundestag, seçimler), siyaset-berlin (Senato, belediyeler), polis-guvenlik (polis, yangın, mahkeme), hava-cevre (hava durumu, iklim), kultur-yasam, spor, dunya (Almanya dışı gelişmeler), turkiye (Türkiye siyaseti, ekonomisi ve Türkiye–Almanya ilişkileri), berlin-genel ve almanya-genel (hiçbiri uymuyorsa).`;
 
@@ -179,6 +181,7 @@ export function resolveDraft(draft: Draft, items: NewsItem[], count: number): St
       links: [...new Set(cited.map((c) => c.link))],
       ...(s.figure && figureInSources(s.figure.value, cited) ? { figure: { value: tidy(s.figure.value), label: tidy(s.figure.label) } } : {}),
       ...(s.narration && narrationChecks(s.narration, cited) ? { narration: tidy(s.narration) } : {}),
+      ...(s.title && titleChecks(tidy(s.title), cited) ? { title: tidy(s.title).replace(/\.$/, '') } : {}),
     });
   }
 
@@ -204,7 +207,16 @@ export function figureInSources(value: string, cited: NewsItem[]): boolean {
  * text must stay short enough for a 60-second edition.
  */
 export function narrationChecks(text: string, cited: NewsItem[]): boolean {
-  if (!NarrationText.safeParse(text).success) return false;
+  return NarrationText.safeParse(text).success && numbersInSources(text, cited);
+}
+
+/** The video's on-screen headline: at most `titleWords` words, numbers from the sources. Else the headline is shown. */
+export function titleChecks(text: string, cited: NewsItem[]): boolean {
+  const n = wordsIn(text);
+  return n >= 2 && n <= config.sabah.titleWords && numbersInSources(text, cited);
+}
+
+function numbersInSources(text: string, cited: NewsItem[]): boolean {
   const numbers = (t: string) => (t.match(/\d[\d.,]*\d|\d/g) ?? []).map((n) => n.replace(/[.,]/g, ''));
   const found = new Set(cited.flatMap((c) => numbers(`${c.title} ${c.summary}`)));
   return numbers(text).every((n) => found.has(n));

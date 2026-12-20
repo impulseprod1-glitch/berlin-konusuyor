@@ -17,14 +17,9 @@ import { photoDataUri } from './templates.ts';
  * The page exposes window.render(t); Chrome takes every frame (as in
  * motion.ts) and ffmpeg lays the voice and the ducked music under it.
  *
- * Variants (to be chosen by eye):
- *   a  full-bleed photo, dark gradient at the bottom, headline low
- *   b  photo on top, headline on paper below
- *   c  photo, headline large in the middle, subtitle at the very bottom
+ * Look (chosen from three samples): full-bleed photo, dark gradient at the
+ * bottom, headline low, subtitle under it.
  */
-
-export type Variant = 'a' | 'b' | 'c';
-export const VARIANTS: Variant[] = ['a', 'b', 'c'];
 
 export interface SceneOpen {
   kind: 'open';
@@ -62,12 +57,35 @@ export interface Line {
   words: { text: string; start: number; end: number }[];
 }
 
+/**
+ * Typeface pairs for the video: headline (`head`) and subtitle (`body`).
+ * `config.sabah.font` picks one. A face outside src/render/fonts.ts needs
+ * its @fontsource package added there before it can be chosen.
+ */
+export interface FontPair {
+  head: string;
+  body: string;
+  weight: number;
+  /** Letter spacing of the headline. */
+  tracking: string;
+  /** Size relative to the Fraunces layout (condensed faces run larger). */
+  scale?: number;
+  upper?: boolean;
+}
+
+export const FONTS: Record<string, FontPair> = {
+  fraunces: { head: 'Fraunces', body: 'Inter', weight: 650, tracking: '-.025em' },
+};
+
+const fontVars = (f: FontPair) =>
+  `:root{--head:'${f.head}';--body:'${f.body}';--head-weight:${f.weight};--head-tracking:${f.tracking};--head-scale:${f.scale ?? 1};--head-case:${f.upper ? 'uppercase' : 'none'}}`;
+
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const CSS = `
 :root{--accent:#D63F27;--paper:#F3EFE6;--ink:#141413;--ink-soft:#33312C}
 *{margin:0;box-sizing:border-box}
-html,body{width:1080px;height:1920px;overflow:hidden;background:#0c0c0e;font-family:Inter,sans-serif;color:#fff}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0c0c0e;font-family:var(--body),sans-serif;color:#fff}
 .scene{position:absolute;inset:0;opacity:0;overflow:hidden}
 .photo{position:absolute;inset:-2%;background-size:cover;background-position:center;will-change:transform}
 .plain{position:absolute;inset:0;background:radial-gradient(120% 80% at 30% 20%,#2a2622 0%,#121110 60%,#0c0c0e 100%)}
@@ -80,7 +98,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0c0c0e;font-fam
 .block{position:absolute;left:90px;right:90px}
 .label{display:inline-flex;align-items:center;gap:14px;margin-bottom:26px;font-weight:700;font-size:28px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.92)}
 .label i{width:44px;height:5px;background:var(--accent)}
-.title{font-family:Fraunces,serif;font-weight:650;font-size:96px;line-height:1.02;letter-spacing:-.025em;text-wrap:balance;font-variation-settings:'opsz' 96}
+.title{font-family:var(--head),serif;font-weight:var(--head-weight);font-size:calc(96px * var(--head-scale));line-height:1.02;letter-spacing:var(--head-tracking);text-wrap:balance;text-transform:var(--head-case);font-variation-settings:'opsz' 96}
 .title .dot{color:var(--accent)}
 .cap{position:absolute;left:70px;right:70px;top:1440px;height:180px;display:flex;align-items:center;justify-content:center;text-align:center}
 .cap .line{position:absolute;max-width:940px;font-weight:650;font-size:50px;line-height:1.25;letter-spacing:-.005em;opacity:0;text-shadow:0 2px 16px rgba(0,0,0,.55)}
@@ -89,7 +107,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0c0c0e;font-fam
 .cap .w.now{color:#fff;background:var(--accent);border-radius:8px;box-shadow:0 0 0 6px var(--accent)}
 .cap.plainlines .w{color:#fff}
 /* opening card */
-.open .hello{font-family:Fraunces,serif;font-weight:650;font-size:150px;line-height:.94;letter-spacing:-.035em}
+.open .hello{font-family:var(--head),serif;font-weight:var(--head-weight);font-size:calc(150px * var(--head-scale));line-height:.94;letter-spacing:var(--head-tracking);text-transform:var(--head-case)}
 .open .hello .dot{color:var(--accent)}
 .open .date{margin-top:40px;font-weight:600;font-size:36px;letter-spacing:.02em;color:rgba(255,255,255,.86)}
 .open .date b{color:var(--accent);font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-right:16px}
@@ -102,30 +120,15 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0c0c0e;font-fam
 .close{background:var(--paper);color:var(--ink)}
 .close .mark{position:absolute;left:90px;right:90px;top:640px}
 .close .bar{width:110px;height:10px;background:var(--accent);margin-bottom:56px}
-.close .name{font-family:Fraunces,serif;font-weight:650;font-size:132px;line-height:.96;letter-spacing:-.035em}
+.close .name{font-family:var(--head),serif;font-weight:var(--head-weight);font-size:calc(132px * var(--head-scale));line-height:.96;letter-spacing:var(--head-tracking);text-transform:var(--head-case)}
 .close .handle{margin-top:44px;font-weight:700;font-size:52px;letter-spacing:-.01em;color:var(--accent)}
 .close .next{margin-top:26px;font-weight:500;font-size:36px;color:var(--ink-soft)}
 .close .sponsor{position:absolute;inset:0;background-size:cover;background-position:center}
-.close .cap .line,.v-b .cap .line{text-shadow:none}
-.close .cap .w,.v-b .story .cap .w{color:rgba(20,20,19,.45)}
-.close .cap .w.on,.v-b .story .cap .w.on,.close .cap.plainlines .w,.v-b .story .cap.plainlines .w{color:var(--ink)}
-.close .cap .w.now,.v-b .story .cap .w.now{color:#fff}
-/* a: full photo, headline low */
-.v-a .story .block{bottom:540px}
-/* b: photo on top, paper below */
-.v-b .story .photo-wrap{position:absolute;left:0;right:0;top:0;height:1060px;overflow:hidden}
-.v-b .story .photo-wrap .grad{background:linear-gradient(180deg,rgba(8,8,10,.5) 0%,rgba(8,8,10,0) 22%,rgba(8,8,10,0) 80%,rgba(8,8,10,.18) 100%)}
-.v-b .story .paper{position:absolute;left:0;right:0;top:1060px;bottom:0;background:var(--paper)}
-.v-b .story .block{top:1130px;color:var(--ink)}
-.v-b .story .label,.v-b .story .credit{color:var(--ink-soft)}
-.v-b .story .title{font-size:84px}
-.v-b .story .cap{top:1470px}
-/* c: headline in the middle */
-.v-c .story .grad{background:linear-gradient(180deg,rgba(8,8,10,.6) 0%,rgba(8,8,10,.35) 30%,rgba(8,8,10,.55) 55%,rgba(8,8,10,.9) 78%,rgba(8,8,10,.97) 100%)}
-.v-c .story .block{top:700px;text-align:center}
-.v-c .story .label{justify-content:center}
-.v-c .story .title{font-size:112px}
-.v-c .story .cap{top:1470px}
+.close .cap .line{text-shadow:none}
+.close .cap .w{color:rgba(20,20,19,.45)}
+.close .cap .w.on,.close .cap.plainlines .w{color:var(--ink)}
+.close .cap .w.now{color:#fff}
+.story .block{bottom:540px}
 `;
 
 /* Ken Burns and cross-fades; words light up as they are read. Kept small: it runs once per frame. */
@@ -169,7 +172,7 @@ function linesHtml(lines: Line[], karaoke: boolean): string {
     .join('')}</div>`;
 }
 
-function sceneHtml(s: Scene, variant: Variant, lines: Line[], karaoke: boolean): string {
+function sceneHtml(s: Scene, lines: Line[], karaoke: boolean): string {
   const own = lines.filter((l) => l.start >= s.start - 0.01 && l.start < s.end);
   const caps = linesHtml(own, karaoke);
   const times = `data-a="${s.start.toFixed(3)}" data-b="${s.end.toFixed(3)}"`;
@@ -193,16 +196,14 @@ function sceneHtml(s: Scene, variant: Variant, lines: Line[], karaoke: boolean):
 `;
   const credit = `<p class="credit">Kaynak: ${esc(s.sources.join(' · '))} · Yapay zekâ destekli</p>`;
   const block = `<div class="block"><p class="label"><i></i>${esc(s.label)}</p><h2 class="title">${esc(s.title)}</h2>${credit}</div>`;
-  if (variant === 'b') {
-    return `<section class="scene story" ${times}><div class="photo-wrap">${photo(s.image)}<div class="grad"></div>${head}</div><div class="paper"></div>${block}${caps}</section>`;
-  }
   return `<section class="scene story" ${times}>${photo(s.image)}<div class="grad"></div>${head}${block}${caps}</section>`;
 }
 
-export function videoPage(o: { variant: Variant; scenes: Scene[]; lines: Line[]; karaoke: boolean; crossfade?: number }): string {
-  const x = o.crossfade ?? config.narration.crossfadeSeconds;
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${CSS}</style></head><body class="v-${o.variant}" data-x="${x}">${o.scenes
-    .map((s) => sceneHtml(s, o.variant, o.lines, o.karaoke))
+export function videoPage(o: { scenes: Scene[]; lines: Line[]; karaoke: boolean; crossfade?: number; font?: FontPair; fontCss?: string }): string {
+  const x = o.crossfade ?? config.sabah.crossfadeSeconds;
+  const font = o.font ?? FONTS[config.sabah.font] ?? FONTS.fraunces!;
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${o.fontCss ?? ''}${fontVars(font)}${CSS}</style></head><body data-x="${x}">${o.scenes
+    .map((s) => sceneHtml(s, o.lines, o.karaoke))
     .join('')}<script>${SCRIPT}</script></body></html>`;
 }
 

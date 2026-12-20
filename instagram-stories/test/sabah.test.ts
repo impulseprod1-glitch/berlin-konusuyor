@@ -6,7 +6,6 @@ import {
   chunkWords,
   fitSpeech,
   fitStories,
-  forVideo,
   morningScript,
   scriptWords,
   sentenceTimes,
@@ -186,16 +185,3 @@ describe('60-second limit', () => {
   });
 });
 
-describe('video slides', () => {
-  it('drops the summary from story slides and the day list from the weather slide', () => {
-    const out = forVideo([
-      { name: '00-cover', html: '<style>a{}</style>' },
-      { name: '00-hava', html: '<style>a{}</style>' },
-      { name: '01-story', html: '<style>a{}</style><h2 data-fit="headline" data-max="88" data-min="66">x</h2>' },
-    ]);
-    expect(out[0]!.html).toBe('<style>a{}</style>');
-    expect(out[1]!.html).toContain('.hava .days{display:none}');
-    expect(out[2]!.html).toContain('.summary{visibility:hidden');
-    expect(out[2]!.html).toContain('data-max="114" data-min="79"');
-  });
-});

@@ -2,11 +2,12 @@ import { config } from './config.ts';
 import { writeStories, type Story } from './editor.ts';
 import { fetchFeeds, type NewsItem } from './feeds.ts';
 import { loadPool, pickImages, RECENT_LIMIT } from './images.ts';
+import { chooseStoryImages } from './storyImages.ts';
 import { ContainerError, GraphError, publishStory } from './instagram.ts';
 import { guideFor, loadGuides, nextGuide } from './amt.ts';
 import { ffmpegAvailable, findTrack, videosIfMusic, type StoryVideo } from './music.ts';
 import { narrate, type Look } from './narration.ts';
-import { forVideo, narrateMorning } from './sabah.ts';
+import { narrateMorning } from './sesli.ts';
 import { providerKey } from './tts.ts';
 import { toBubbles, writeBubbles } from './ogle.ts';
 import { amtScenes } from './render/amt-rehberi.ts';
@@ -91,9 +92,9 @@ async function narrated(key: string, edition: Edition, rendered: RenderedSlide[]
   try {
     if (!(await ffmpegAvailable())) throw new Error('ffmpeg bulunamadı');
     if (isMorning(edition)) {
-      // Story slides without their summary: the voice reads it and the subtitle takes its place.
-      const video = await videoSlides(stories, edition, coverImage, sponsor, weather);
-      const out = await narrateMorning({ rendered: video, stories, isoDate: edition.isoDate, slot: edition.slot, ...(sponsor ? { sponsor } : {}), ...(weather ? { weather } : {}) });
+      // One full-screen photo and short headline per story, the read sentence as subtitle; the sponsor's card slide closes it.
+      const sponsorJpeg = sponsor ? rendered.find((r) => r.name.endsWith('-sponsor'))?.jpeg : undefined;
+      const out = await narrateMorning({ stories, isoDate: edition.isoDate, slot: edition.slot, ...(sponsor ? { sponsor } : {}), ...(sponsorJpeg ? { sponsorJpeg } : {}), ...(weather ? { weather } : {}) });
       const videoUrl = await storage.uploadVideo(key, 'sabah', out.mp4);
       console.log(`Narrated morning: ${out.seconds.toFixed(1)} s, ${out.words} words, ${out.provider} (${out.voice})${out.dropped ? `, ${out.dropped} stories left out` : ''}`);
       return {
@@ -125,6 +126,8 @@ export interface Production {
   track?: string;
   amt?: { no: number; konu: string };
   weather?: Weather;
+  /** Morning: photos that could not be matched to their story. */
+  imageWarnings?: string[];
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -155,8 +158,6 @@ const slides = (stories: Story[], edition: Edition, coverImage?: string, sponsor
 };
 
 /** The slides of the narrated morning video: story slides without their summary. */
-export const videoSlides = (stories: Story[], edition: Edition, coverImage?: string, sponsor?: Sponsor, weather?: Weather) =>
-  renderSlides(forVideo(slides(stories, edition, coverImage, sponsor, weather)));
 
 /** Today's weather in the morning, tomorrow's in the evening. Never throws: no data, no slide. */
 async function editionWeather(edition: Edition): Promise<Weather | undefined> {
@@ -278,7 +279,14 @@ export async function produce(edition: Edition, now: Date): Promise<Production> 
   const recent = previous.find((m) => m.recentImages)?.recentImages ?? [];
   const pool = loadPool();
   const seed = editionKey(edition);
-  const images = pickImages(written, pool, recent, seed);
+  // The morning video shows each story as one full-screen photo: tag, then Claude, then none (src/storyImages.ts).
+  let imageWarnings: string[] = [];
+  let images: (string | undefined)[];
+  if (isMorning(edition)) {
+    const chosen = await chooseStoryImages(written, { pool, recent, seed });
+    images = chosen.choices.map((c) => c.image);
+    imageWarnings = chosen.warnings;
+  } else images = pickImages(written, pool, recent, seed);
   const stories = written.map((story, i) => (images[i] ? { ...story, image: images[i] } : story));
   const storyImages = images.filter((x): x is string => x !== undefined);
   const [coverImage] = pickImages([COVER_PICK], pool.filter((p) => !storyImages.includes(p.path)), recent, `${seed}:cover`);
@@ -292,7 +300,7 @@ export async function produce(edition: Edition, now: Date): Promise<Production> 
 
   const weather = await editionWeather(edition);
   const rendered = await renderSlides(slides(stories, edition, coverImage, sponsor, weather));
-  return { stories, rendered, failedFeeds: failed, recentImages, coverImage, sponsor, sponsorProblems: bookings.problems, ...(weather ? { weather } : {}) };
+  return { stories, rendered, failedFeeds: failed, recentImages, coverImage, sponsor, sponsorProblems: bookings.problems, ...(weather ? { weather } : {}), ...(imageWarnings.length ? { imageWarnings } : {}) };
 }
 
 async function uploadAll(key: string, rendered: RenderedSlide[]): Promise<string[]> {
@@ -330,7 +338,7 @@ async function uploadEdition(key: string, slot: string, rendered: RenderedSlide[
 
 export async function prepareEdition(edition: Edition, now: Date): Promise<Manifest> {
   const key = editionKey(edition);
-  const { stories, rendered, failedFeeds, recentImages, coverImage, sponsor, sponsorProblems, videos, track, amt, weather } = await produce(edition, now);
+  const { stories, rendered, failedFeeds, recentImages, coverImage, sponsor, sponsorProblems, videos, track, amt, weather, imageWarnings } = await produce(edition, now);
   const { musicIssue, ...uploaded } = await uploadEdition(key, edition.slot, rendered, videos ? { videos, track } : undefined);
   const voice = videos ? {} : await narrated(key, edition, rendered, stories, sponsor, weather, coverImage);
   const manifest: Manifest = {
@@ -366,6 +374,7 @@ export async function prepareEdition(edition: Edition, now: Date): Promise<Manif
         ...(musicIssue ? [`Müzik eklenemedi, resim olarak yayınlanacak: ${musicIssue}`] : []),
         ...(voice.issue ? [`Sesli bülten üretilemedi, kart story'ler yayınlanacak: ${voice.issue}`] : []),
         ...sponsorProblems.map((p) => (isAnimated(edition.slot) ? `Amt Rehberi: ${p}` : `Sponsor: ${p}`)),
+        ...(imageWarnings ?? []).map((w) => `Görsel: ${w}`),
       ],
     }) +
       (videos ? `\n\n🎬 Animasyonlu video story (${rendered.length} sahne); albümde son kareler var.` : '') +

@@ -40,7 +40,7 @@ export type Topic = (typeof TOPICS)[number];
  * Where a story goes when its own topic folder has nothing usable. Berlin is
  * the capital, so its views can stand in for German stories; never for the world.
  */
-const FALLBACK: Record<Category, Topic[]> = {
+export const FALLBACK: Record<Category, Topic[]> = {
   BERLİN: ['berlin-genel'],
   ALMANYA: ['almanya-genel', 'berlin-genel'],
   DÜNYA: ['dunya'],
