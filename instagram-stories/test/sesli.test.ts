@@ -83,3 +83,14 @@ describe('story photos', () => {
     expect(out.choices[0]!.image).toMatch(/^ulasim\//);
   });
 });
+
+describe('video font', () => {
+  it('uses the configured pair and embeds its face', async () => {
+    const { FONTS } = await import('../src/render/sesli.ts');
+    expect(FONTS[config.sabah.font]).toBeDefined();
+    const { scenes, lines } = scenesFor();
+    const html = videoPage({ scenes, lines, karaoke: true });
+    expect(html).toContain(`--head:'${FONTS[config.sabah.font]!.head}'`);
+    expect(html).toContain(`font-family:'${FONTS[config.sabah.font]!.head}'`);
+  });
+});

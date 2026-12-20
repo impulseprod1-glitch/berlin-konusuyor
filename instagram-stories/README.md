@@ -45,7 +45,7 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
   - Açılış: „Günaydın Berlin" kartı. Sabah fotoğraflarından biri, gün ve
     tarih, büyük sıcaklık ve hava ikonu; sunucu bu sırada havayı okur.
   - Her haber: tam ekran fotoğraf, yavaş Ken Burns yakınlaşması, altta koyu
-    gradyan, üstünde kategori ve büyük başlık (Fraunces). Başlık Claude'un
+    gradyan, üstünde kategori ve büyük başlık (Inter Tight). Başlık Claude'un
     yazdığı kısa `title`; 8 kelimeyi aşarsa ya da kaynakta olmayan bir sayı
     içerirse kart başlığı gösterilir.
   - Altyazı: okunan cümle, 1–2 satır, Inter; okunan kelime `#D63F27` zeminle
@@ -53,7 +53,7 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
     tahmini sürede değişir. Instagram arayüzünün altındaki alanın üstünde durur.
   - Kapanış: marka kartı ve `@berlin.konusuyor`; sponsorlu bültende sponsor karesi.
   - Geçişler: 0,4 sn sade çapraz geçiş.
-  - Yazı tipi: `config.sabah.font` (`src/render/sesli.ts` → `FONTS`; şu an Fraunces + Inter).
+  - Yazı tipi: `config.sabah.font` (`src/render/sesli.ts` → `FONTS`; şu an Inter Tight başlık + Inter altyazı).
 - **Haber görseli** (`src/storyImages.ts`): Önce dosya adındaki `@etiket`
   haberde geçen bir fotoğraf, yoksa Claude haberin konu klasörlerinden dosya
   adına bakarak seçer (uymayan fotoğraf yerine „YOK" der), o da yoksa

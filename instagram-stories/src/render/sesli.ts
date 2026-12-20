@@ -75,6 +75,7 @@ export interface FontPair {
 
 export const FONTS: Record<string, FontPair> = {
   fraunces: { head: 'Fraunces', body: 'Inter', weight: 650, tracking: '-.025em' },
+  'inter-tight': { head: 'Inter Tight', body: 'Inter', weight: 700, tracking: '-.03em' },
 };
 
 const fontVars = (f: FontPair) =>

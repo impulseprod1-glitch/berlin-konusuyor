@@ -202,7 +202,7 @@ export const config = {
     /** Short, plain cross-fade between scenes. */
     crossfadeSeconds: 0.4,
     /** Typeface pair of the video (src/render/sesli.ts → FONTS). */
-    font: 'fraunces',
+    font: 'inter-tight',
     /** Instagram cuts story videos at 60 s; this leaves a safety margin. */
     maxSeconds: 58,
     /** The read may be sped up by at most this much to fit, before a story is dropped. */
