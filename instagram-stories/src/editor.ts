@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { loadedTerms, WORDING_RULE } from './wording.ts';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { config } from './config.ts';
@@ -29,7 +30,21 @@ export interface Story {
   figure?: { value: string; label: string };
   /** Spoken version for the narrated edition; numbers checked against the sources. */
   narration?: string;
+  /** Short on-screen headline for the narrated video (at most 8 words). */
+  title?: string;
 }
+
+const wordsIn = (t: string) => t.trim().split(/\s+/).filter(Boolean).length;
+
+/**
+ * One story as read in the morning video: 2–3 short sentences. Checked after
+ * the call (structured output cannot carry word limits); a narration outside
+ * the limits is dropped and headline + summary are read instead.
+ */
+export const NarrationText = z
+  .string()
+  .refine((t) => wordsIn(t) >= config.sabah.storyWords.min && wordsIn(t) <= config.sabah.storyWords.max, 'narration word count out of range')
+  .refine((t) => (t.match(/[.!?…](\s|$)/g) ?? []).length <= 4, 'narration has more than 4 sentences');
 
 const DraftSchema = z.object({
   stories: z.array(
@@ -44,7 +59,8 @@ const DraftSchema = z.object({
         .object({ value: z.string(), label: z.string() })
         .nullable()
         .describe('The key number of the story, only if it appears in the source text; otherwise null'),
-      narration: z.string().describe('Spoken version of headline and summary for the narrated video, Turkish, max 32 words'),
+      narration: z.string().describe('Spoken version for the narrated morning video: 2–3 short Turkish sentences, 20–40 words'),
+      title: z.string().describe('Short on-screen headline for the narrated video: 3–8 Turkish words'),
     }),
   ),
 });
@@ -78,13 +94,15 @@ Dil ve ton:
 - Doğru Türkçe karakterlerle (ç, ğ, ı, İ, ö, ş, ü), sade ve akıcı bir haber dili kullan. Tarafsız, sakin ve saygılı ol; yorum, slogan, emoji, ünlem ve tık tuzağı kullanma.
 - Almanya'ya özgü kavramları Türkçe açıkla, gerekiyorsa Almancasını parantez içinde ver: "vatandaşlık geliri (Bürgergeld)".
 - Ölüm, şiddet ve felaket haberlerinde ayrıntıya girme, ölçülü yaz.
+${WORDING_RULE}
 
 Biçim:
 - kicker: konuyu anlatan 1–2 kelime ("Ulaşım", "Kira", "Ukrayna").
 - headline: en fazla 70 karakter, tek cümle, sonunda nokta yok.
 - summary: en fazla 230 karakter, 1–2 cümle. Ne oldu ve okuru neden ilgilendiriyor.
 - figure: haberin özü tek bir sayıysa (fiyat, oran, süre, kişi sayısı, tarih) value'ya o sayıyı birimiyle kısa yaz ("49 €", "%3,2", "48 saat", "1.200 kişi"), label'a 2–5 kelimelik açıklama yaz ("yeni aylık bilet fiyatı"). Sayı kaynak metinde aynen geçmeli; hesaplama, yuvarlama ya da tahmin yapma. Böyle bir sayı yoksa ya da haber sayıyla anlatılmıyorsa null ver. Her habere sayı koymaya çalışma.
-- narration: haberin sesli bültende okunacak hali. headline ve summary'deki bilgileri kulağa doğal gelen 1–2 cümlede anlat; yeni bilgi ekleme. En fazla 32 kelime. Yazıldığı gibi okunacak: kısaltma ve sembol kullanma ("€" yerine "euro", "%" yerine "yüzde", "BVG" gibi kısaltmaları bir kez açıkla ya da kullanma). Sayıları rakamla yaz. "Bugün", "dün" gibi göreli zaman ifadelerini yalnızca kaynakta açıkça geçiyorsa kullan.
+- narration: haberin sesli bültende bir haber spikerinin okuyacağı hali; dinleyici yalnızca sesle takip ediyor. Sıcak ama profesyonel bir sunucu dili kullan; ajans ya da akademik dil kullanma. headline ve summary'deki bilgileri 2–3 kısa cümlede anlat (toplam 20–40 kelime); yeni bilgi ekleme. İlk cümle haberin özünü versin (kim, ne yaptı ya da ne oluyor); sonraki cümle dinleyiciyi neden ilgilendirdiğini söylesin. Cümle başına en fazla 16 kelime. Nefes alınacak yerlere virgül koy. Selamlama ve kapanış yazma, onlar ayrıca ekleniyor. Parantez, eğik çizgi, tırnak ve iki nokta kullanma; Almanca bir terim gerekiyorsa "yani" ile açıkla. "Habere göre", "bildirildiğine göre" gibi dolgu kalıplar kullanma. Yazıldığı gibi okunacak: kısaltma ve sembol kullanma ("€" yerine "euro", "%" yerine "yüzde", "BVG" gibi kısaltmaları bir kez açıkla ya da kullanma). Sayıları rakamla yaz. "Bugün", "dün" gibi göreli zaman ifadelerini yalnızca kaynakta açıkça geçiyorsa kullan.
+- title: sesli sabah videosunda haberin fotoğrafı üstünde büyük harflerle duracak kısa başlık. 3–8 kelime, en fazla 45 karakter; haberin özünü bir bakışta söylesin ("Ring hattında hafta sonu S-Bahn yok"). Ayrıntı yazma, onları ses okuyor. Sonuna nokta koyma, iki nokta ve tırnak kullanma. Sayı ancak kaynakta aynen geçiyorsa.
 - category: Berlin ve Brandenburg için BERLİN, Almanya'nın geri kalanı ve federal siyaset için ALMANYA, Almanya dışı için DÜNYA.
 - topic: arka plan fotoğrafının konusu. Haberin asıl konusuna en uygun olanı seç: ulasim (BVG, S-Bahn, Deutsche Bahn, grev, trafik, havalimanı), konut-kira, ekonomi-fiyatlar (enflasyon, vergi, enerji, emeklilik), is-calisma (iş piyasası, maaş, Bürgergeld), goc-oturum (göç, oturum, vatandaşlık), saglik, egitim, siyaset-almanya (federal hükümet, Bundestag, seçimler), siyaset-berlin (Senato, belediyeler), polis-guvenlik (polis, yangın, mahkeme), hava-cevre (hava durumu, iklim), kultur-yasam, spor, dunya (Almanya dışı gelişmeler), turkiye (Türkiye siyaseti, ekonomisi ve Türkiye–Almanya ilişkileri), berlin-genel ve almanya-genel (hiçbiri uymuyorsa).`;
 
@@ -155,6 +173,11 @@ export function resolveDraft(draft: Draft, items: NewsItem[], count: number): St
       console.warn(`Dropping story without valid sources: ${s.headline}`);
       continue;
     }
+    const terms = loadedTerms([s.kicker, s.headline, s.summary, s.narration ?? '', s.title ?? '', s.figure?.label ?? ''].join(' '));
+    if (terms.length > 0) {
+      console.warn(`Dropping story with a forbidden term (${terms.join(', ')}): ${s.headline}`);
+      continue;
+    }
     stories.push({
       category: s.category,
       topic: s.topic,
@@ -165,6 +188,7 @@ export function resolveDraft(draft: Draft, items: NewsItem[], count: number): St
       links: [...new Set(cited.map((c) => c.link))],
       ...(s.figure && figureInSources(s.figure.value, cited) ? { figure: { value: tidy(s.figure.value), label: tidy(s.figure.label) } } : {}),
       ...(s.narration && narrationChecks(s.narration, cited) ? { narration: tidy(s.narration) } : {}),
+      ...(s.title && titleChecks(tidy(s.title), cited) ? { title: tidy(s.title).replace(/\.$/, '') } : {}),
     });
   }
 
@@ -190,8 +214,16 @@ export function figureInSources(value: string, cited: NewsItem[]): boolean {
  * text must stay short enough for a 60-second edition.
  */
 export function narrationChecks(text: string, cited: NewsItem[]): boolean {
-  const words = text.trim().split(/\s+/).length;
-  if (words < 6 || words > 40) return false;
+  return NarrationText.safeParse(text).success && numbersInSources(text, cited);
+}
+
+/** The video's on-screen headline: at most `titleWords` words, numbers from the sources. Else the headline is shown. */
+export function titleChecks(text: string, cited: NewsItem[]): boolean {
+  const n = wordsIn(text);
+  return n >= 2 && n <= config.sabah.titleWords && numbersInSources(text, cited);
+}
+
+function numbersInSources(text: string, cited: NewsItem[]): boolean {
   const numbers = (t: string) => (t.match(/\d[\d.,]*\d|\d/g) ?? []).map((n) => n.replace(/[.,]/g, ''));
   const found = new Set(cited.flatMap((c) => numbers(`${c.title} ${c.summary}`)));
   return numbers(text).every((n) => found.has(n));

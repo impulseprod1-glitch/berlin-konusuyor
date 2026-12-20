@@ -104,7 +104,8 @@ export async function sendVideoFile(mp4: Buffer, filename: string, caption?: str
 
 /** Uploads a voice sample as an audio file. */
 export async function sendAudioFile(audio: Buffer, filename: string, caption?: string): Promise<void> {
-  await upload('sendAudio', 'audio', new Blob([new Uint8Array(audio)], { type: 'audio/wav' }), filename, caption ? { caption } : {});
+  const type = filename.endsWith('.mp3') ? 'audio/mpeg' : 'audio/wav';
+  await upload('sendAudio', 'audio', new Blob([new Uint8Array(audio)], { type }), filename, caption ? { caption } : {});
 }
 
 async function upload(method: string, field: string, file: Blob, filename: string, extra: Record<string, string>): Promise<void> {

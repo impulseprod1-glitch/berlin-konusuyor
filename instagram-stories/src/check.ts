@@ -1,9 +1,11 @@
 import { appendFileSync } from 'node:fs';
+import { config } from './config.ts';
 import { graph, GraphError, usesInstagramLogin } from './instagram.ts';
 import { loadSponsors, type SponsorBookings } from './sponsor.ts';
 import { bucketReachable } from './storage.ts';
 import { botUsername, sendMessage } from './telegram.ts';
 import { localParts } from './time.ts';
+import { providerKey, voiceLabel } from './tts.ts';
 
 /*
  * Connection check for the story bot (`npm run check`, workflow
@@ -168,6 +170,31 @@ export function sponsorRow({ sponsors, problems }: SponsorBookings, today: strin
   return { status: 'ok', item: 'Sponsorlar', detail: `${sponsors.length} kayıt; bugün: ${now.join(', ') || 'yok'}.` };
 }
 
+/** About what two narrated editions a day use in a month (~600 credits each). */
+export const MONTHLY_CREDITS = 35000;
+
+/** The narrated edition: its key, and for ElevenLabs the credits left this month. Never a fail: without it the cards go out. */
+export async function narrationRow(env: Record<string, string | undefined> = process.env, fetchImpl: typeof fetch = fetch): Promise<Row> {
+  const item = 'Sesli bülten';
+  const provider = config.narration.provider;
+  const key = providerKey(provider);
+  if (!env[key]) return { status: 'warn', item, detail: `\`${key}\` secret eksik; sesli bülten yerine kart story'leri gider.` };
+  if (provider !== 'elevenlabs') return { status: 'ok', item, detail: `Anahtar tanımlı, ses: ${voiceLabel()}.` };
+  try {
+    const res = await fetchImpl('https://api.elevenlabs.io/v1/user/subscription', { headers: { 'xi-api-key': env[key]! } });
+    if (res.status === 401) return { status: 'warn', item, detail: 'ElevenLabs anahtar geçersiz; sesli bülten yerine kart story\'leri gider.' };
+    if (!res.ok) return { status: 'warn', item, detail: `ElevenLabs kredi bilgisi okunamadı (HTTP ${res.status}).` };
+    const sub = (await res.json()) as { character_count?: number; character_limit?: number };
+    const left = (sub.character_limit ?? 0) - (sub.character_count ?? 0);
+    const leftText = left.toLocaleString('tr-TR');
+    return left < MONTHLY_CREDITS
+      ? { status: 'warn', item, detail: `Ses ${voiceLabel()}; bu ay ${leftText} kredi kaldı, bir aylık bülten için ~${MONTHLY_CREDITS.toLocaleString('tr-TR')} gerekiyor.` }
+      : { status: 'ok', item, detail: `Ses ${voiceLabel()}; bu ay ${leftText} kredi kaldı.` };
+  } catch (err) {
+    return { status: 'warn', item, detail: `ElevenLabs'e ulaşılamadı: ${(err as Error).message}` };
+  }
+}
+
 export async function runConnectionCheck(): Promise<boolean> {
   const rows: Row[] = [];
   await checkInstagram(rows);
@@ -179,6 +206,7 @@ export async function runConnectionCheck(): Promise<boolean> {
       ? { status: 'ok', item: 'Claude API', detail: 'Anahtar tanımlı.' }
       : { status: 'fail', item: 'Claude API', detail: '`ANTHROPIC_API_KEY` secret eksik (console.anthropic.com).' },
   );
+  rows.push(await narrationRow());
 
   const icon: Record<Status, string> = { ok: '✅', warn: '⚠️', fail: '❌' };
   const table = ['| | Kontrol | Sonuç |', '|---|---|---|', ...rows.map((r) => `| ${icon[r.status]} | ${r.item} | ${r.detail} |`)].join('\n');

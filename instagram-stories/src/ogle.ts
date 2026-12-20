@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { loadedTerms, WORDING_RULE } from './wording.ts';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { config } from './config.ts';
@@ -48,6 +49,7 @@ Doğruluk:
 
 Biçim:
 - text: en fazla ${BUBBLE_MAX} karakter, tek cümle, sonunda nokta yok. Doğru Türkçe karakterler, sade haber dili, emoji ve ünlem yok.
+${WORDING_RULE}
 - place: kaynakta geçen semt (Ortsteil) adı, Almanca yazımıyla ("Neukölln", "Prenzlauer Berg"); en fazla 20 karakter.`;
 
 export async function writeBubbles(
@@ -91,6 +93,10 @@ export function resolveBubbles(draft: OgleDraft, items: NewsItem[]): Story[] {
     const cited = d.sourceIds.map((id) => byId.get(id)).filter((x): x is NewsItem => x !== undefined);
     if (cited.length === 0) {
       console.warn(`Dropping note without valid sources: ${d.text}`);
+      continue;
+    }
+    if (loadedTerms(`${d.text} ${d.place}`).length > 0) {
+      console.warn(`Dropping note with a forbidden term: ${d.text}`);
       continue;
     }
     const place = tidy(d.place).slice(0, 20) || d.district;

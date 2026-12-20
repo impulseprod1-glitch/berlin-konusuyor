@@ -175,6 +175,27 @@ const EditorialSchema = z.object({
   brief: z.string(),
 });
 
+// Words the site never uses: they tie violence and politics to Islam itself
+// and so, indirectly, to every Muslim. Same list as instagram-stories/src/wording.ts.
+const WORDING_RULE = `"İslamcı", "İslamist", "İslami terör", "radikal İslam", "siyasal İslam", "cihatçı", "İslam Devleti" ve benzeri, şiddeti ya da siyaseti İslam'la ilişkilendiren ifadeleri hiçbir metinde kullanma; kaynak böyle yazsa da (Almanca "Islamist", "Dschihadist", "Islamischer Staat"). Bunun yerine örgütün adını ver (IŞİD için "DEAŞ") ya da "saldırgan", "şüpheli", "aşırılıkçı", "terör örgütü" gibi dine atıf yapmayan ifadeler kullan.`;
+const LOADED_TERMS = [
+  /islamci/, /islamist/, /islami\s*(teror|terror|asiri|militan|radikal|cihat)/, /radikal\s*islam/, /siyasal\s*islam/,
+  /politik\s*islam/, /militan\s*islam/, /cihatci|cihadci|cihadist|cihatist/, /islamofasi/, /islam(i)?\s*devlet/,
+];
+function hasLoadedTerm(text) {
+  const folded = String(text ?? '').toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i');
+  return LOADED_TERMS.some((p) => p.test(folded));
+}
+/** Drops every item whose Turkish text still carries one of those words. */
+function withoutLoadedTerms(articles) {
+  return articles.filter((a) => {
+    const text = [a.title_tr, a.summary_tr, a.lang === 'tr' ? `${a.title} ${a.description}` : ''].join(' ');
+    if (!hasLoadedTerm(text)) return true;
+    console.log(`    🚫 Yasaklı ifade, haber çıkarıldı: ${a.title_tr || a.title}`);
+    return false;
+  });
+}
+
 const EDITOR_SYSTEM = `Sen Berlin Konuşuyor'un haber editörüsün. Okur kitlesi Berlin ve Almanya'da yaşayan Türkçe konuşan insanlar.
 Her haber için:
 - title_tr: Türkçe, kısa ve net bir başlık (en fazla 90 karakter). Tık tuzağı, ünlem ve abartı yok. Yalnız kaynakta yazanı söyle.
@@ -183,7 +204,8 @@ Her haber için:
 - importance: 0-10; Berlin'deki gündelik hayatı doğrudan etkileyen haberler (grev, yeni yasa, büyük kaza) 8-10.
 - relevant: Berlin/Almanya'daki okur için anlamlıysa true. Yalnızca Türkiye'nin iç gündemini ilgilendiren yerel olaylar (ör. bir ilçedeki kaza) false.
 brief: Okur için bugünün en önemli gelişmelerini anlatan 1-2 cümlelik Türkçe özet.
-Özel isimleri (kurum, semt, kişi) olduğu gibi bırak.`;
+Özel isimleri (kurum, semt, kişi) olduğu gibi bırak.
+${WORDING_RULE}`;
 
 async function editWithClaude(articles, oldArticles, oldInsights) {
   const cached = new Map(oldArticles.filter((a) => a.title_tr).map((a) => [a.url, a]));
@@ -259,7 +281,7 @@ async function summarizeWithAI(articles) {
     for (const article of toSummarize.slice(0, 8)) {
       try {
         const prompt = `Aşağıdaki haberi analiz et.
-          1. Türkçe 2-3 cümlelik çok kaliteli bir özet yaz.
+          1. Türkçe 2-3 cümlelik çok kaliteli bir özet yaz. ${WORDING_RULE}
           2. Haberin önem derecesini (0-10 arası) belirle. (Berlin'deki S-Bahn grevleri, büyük kazalar, yeni yasalar 8-10 arası olmalı).
           3. Yanıtı mutlaka şu JSON formatında ver: {"summary": "...", "importance": 8}
           Sadece JSON döndür.
@@ -312,7 +334,7 @@ async function generateAIInsights(articles) {
 
     // 1. Haber Özeti (Flash ile hızlı)
     const titles = articles.slice(0, 5).map(a => a.title).join('\n');
-    const briefPrompt = `Aşağıdaki haber başlıklarını analiz et ve Berlin halkı için 1-2 cümlelik çok çarpıcı, modern dilli bir "Bugün Bilmeniz Gerekenler" özeti yaz. Sadece özeti yaz:\n\n${titles}`;
+    const briefPrompt = `Aşağıdaki haber başlıklarını analiz et ve Berlin halkı için 1-2 cümlelik çok çarpıcı, modern dilli bir "Bugün Bilmeniz Gerekenler" özeti yaz. ${WORDING_RULE} Sadece özeti yaz:\n\n${titles}`;
     
     const briefResult = await model.generateContent(briefPrompt);
     const newsBrief = briefResult.response.text().trim();
@@ -588,7 +610,7 @@ async function main() {
 
   // Özetleme ve Önem Analizi (Katman 3)
   console.log('\n🤖 Katman 3: AI Özetleme & Analiz...');
-  allArticles = await summarizeWithAI(allArticles);
+  allArticles = withoutLoadedTerms(await summarizeWithAI(allArticles));
 
   // Eski bildirim durumlarını yeni listeye aktar
   allArticles.forEach(a => {
@@ -608,6 +630,7 @@ async function main() {
   console.log('\n🤖 Katman 4: AI Insights...');
   const aiInsights = await generateAIInsights(allArticles);
   if (edited.brief && !CONFIG.GEMINI_API_KEY) aiInsights.newsBrief = edited.brief;
+  if (hasLoadedTerm(aiInsights.newsBrief)) aiInsights.newsBrief = hasLoadedTerm(edited.brief) || !edited.brief ? 'Berlin gündemi her zaman hareketli.' : edited.brief;
 
   // JSON'a kaydet
   const output = {

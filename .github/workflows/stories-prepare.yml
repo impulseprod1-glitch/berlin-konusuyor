@@ -73,7 +73,8 @@ jobs:
           ${{ inputs.edition && inputs.edition != 'otomatik' && format('--edition {0}', inputs.edition) || '' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }} # narrated edition; without it the card stories go out
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }} # narrated edition; without it the card stories go out
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }} # fallback voice of the morning edition
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

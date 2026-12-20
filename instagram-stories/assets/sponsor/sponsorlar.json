@@ -7,7 +7,7 @@
       "adres": "esimurg.com",
       "isimGoster": false,
       "baslangic": "2026-12-09",
-      "bitis": "2027-01-04",
+      "bitis": "2027-02-16",
       "bulten": "ikisi",
       "kampanyalar": [
         {
@@ -22,7 +22,7 @@
         },
         {
           "ust": "TÜRKİYE",
-          "vurgu": "4,90 €",
+          "vurgu": "2,90 €",
           "alt": "'dan başlayan fiyatlarla",
           "kod": "BERLINKONUSUYOR10",
           "renk": "#C60C30",
@@ -89,6 +89,22 @@
           "mesaj": "Uzak Doğu'da yerel ağlar, ülkeye göre 5G'ye kadar hız.",
           "gorsel": "japonya-kyoto.jpg",
           "yer": "Kyoto"
+        },
+        {
+          "ust": "GÜRCİSTAN",
+          "vurgu": "5,90 €",
+          "alt": "'dan başlayan fiyatlarla",
+          "kod": "BERLINKONUSUYOR10",
+          "renk": "#C8102E",
+          "mesaj": "Tiflis'te hafta sonu ya da Kafkas dağlarında yürüyüş: indiğin an internet hazır, roaming faturası yok."
+        },
+        {
+          "ust": "UKRAYNA",
+          "vurgu": "4,90 €",
+          "alt": "'dan başlayan fiyatlarla",
+          "kod": "BERLINKONUSUYOR10",
+          "renk": "#0057B7",
+          "mesaj": "Ukrayna'daki yakınlarını ziyaret ederken bağlantıda kal. QR kod ödemeden hemen sonra e-postada."
         }
       ]
     }

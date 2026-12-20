@@ -1,0 +1,156 @@
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { config } from './config.ts';
+import type { Story } from './editor.ts';
+import { loadPool } from './images.ts';
+import { ffmpeg, narrationTrack } from './narration.ts';
+import { mixArgs, readFile, renderPage, tmpDir, videoPage, type Line, type Scene } from './render/sesli.ts';
+import { captions, fitSpeech, fitStories, morningScript, scriptText, scriptWords, sentenceTimes, timeline, type MorningVideo, type Section } from './sabah.ts';
+import type { Sponsor } from './sponsor.ts';
+import { synthesize, type Speech, type Synthesized, type Voice } from './tts/index.ts';
+import type { Weather } from './weather.ts';
+
+/*
+ * Sesli sabah bülteni as a motion video (src/render/sesli.ts): an opening
+ * card with the weather, one full-screen photo and short headline per story,
+ * a brand card (or the sponsor's slide) at the end, the sentence being read
+ * as a karaoke subtitle. One script, one read.
+ */
+
+const CATEGORY_NAME = { BERLİN: 'Berlin', ALMANYA: 'Almanya', DÜNYA: 'Dünya' } as const;
+
+/** On-screen headline: the editor's short title when it passed its checks, else the card headline. */
+export const screenTitle = (s: Story) => s.title ?? s.headline;
+
+/** A morning photo for the opening card, stable for the day. */
+export function morningPhoto(isoDate: string, pool = loadPool()): string | undefined {
+  const morning = pool.filter((p) => /sabah/i.test(p.path)).map((p) => p.path).sort();
+  if (morning.length === 0) return undefined;
+  const day = Math.floor(Date.parse(`${isoDate}T12:00:00Z`) / 86_400_000);
+  return morning[day % morning.length];
+}
+
+/** Sections with a shot each: opening (greeting + weather), one per story, then the closing card. */
+export function motionSections(o: { stories: Story[]; isoDate: string; weather?: Weather; sponsor?: Sponsor }): Section[] {
+  return morningScript({ ...o, hasWeatherSlide: false }).map((s) => (s.kind === 'closing' ? { ...s, slide: o.stories.length + 1 } : s));
+}
+
+export function motionScenes(o: {
+  sections: Section[];
+  speech: Pick<Speech, 'seconds' | 'words'>;
+  stories: Story[];
+  isoDate: string;
+  weather?: Weather;
+  coverImage?: string;
+  sponsorJpeg?: Buffer;
+}): { scenes: Scene[]; lines: Line[]; total: number } {
+  const lead = config.sabah.leadSeconds;
+  const sentences = sentenceTimes(o.sections, o.speech.seconds, o.speech.words);
+  const t = timeline(o.sections, sentences, o.speech.seconds);
+  const scenes: Scene[] = t.shots.map((shot, i) => {
+    const start = t.starts[i]!;
+    const end = t.starts[i + 1] ?? t.total;
+    if (shot === 0)
+      return {
+        kind: 'open',
+        start,
+        end,
+        isoDate: o.isoDate,
+        ...(o.coverImage ? { image: o.coverImage } : {}),
+        ...(o.weather ? { weather: { lead: o.weather.lead, icon: o.weather.icon, condition: o.weather.condition } } : {}),
+      };
+    const story = o.stories[shot - 1];
+    if (!story) return { kind: 'close', start, end, ...(o.sponsorJpeg ? { jpeg: o.sponsorJpeg } : {}) };
+    return {
+      kind: 'story',
+      start,
+      end,
+      ...(story.image ? { image: story.image } : {}),
+      title: screenTitle(story),
+      label: story.kicker ? `${CATEGORY_NAME[story.category]} · ${story.kicker}` : CATEGORY_NAME[story.category],
+      index: shot - 1,
+      total: o.stories.length,
+      sources: story.sources,
+    };
+  });
+  const lines = captions(sentences).map((c) => ({
+    start: lead + c.start,
+    end: lead + c.end,
+    words: c.words.map((w) => ({ text: w.text, start: lead + w.start, end: lead + w.end })),
+  }));
+  return { scenes, lines, total: t.total };
+}
+
+/** Speech + script → finished MP4. */
+export async function renderMotion(o: {
+  sections: Section[];
+  speech: Pick<Speech, 'mp3' | 'seconds' | 'words'>;
+  stories: Story[];
+  isoDate: string;
+  weather?: Weather;
+  slot?: string;
+  sponsorJpeg?: Buffer;
+}): Promise<{ mp4: Buffer; seconds: number; lines: Line[] }> {
+  const coverImage = morningPhoto(o.isoDate);
+  const { scenes, lines, total } = motionScenes({ ...o, ...(coverImage ? { coverImage } : {}) });
+  if (total > config.sabah.maxSeconds + 0.01) throw new Error(`Video ${total.toFixed(1)} s, sınır ${config.sabah.maxSeconds} s`);
+  const html = videoPage({ scenes, lines, karaoke: Boolean(o.speech.words) });
+  const track = await narrationTrack(o.slot ?? 'sabah');
+  return tmpDir(async (dir) => {
+    const silent = join(dir, 'v.mp4');
+    const voice = join(dir, 'ses.mp3');
+    const out = join(dir, 'sabah.mp4');
+    await writeFile(voice, o.speech.mp3);
+    await renderPage(html, total, silent);
+    await ffmpeg(mixArgs({ video: silent, voice, lead: config.sabah.leadSeconds, track, total, out }));
+    return { mp4: await readFile(out), seconds: total, lines };
+  });
+}
+
+/**
+ * The whole morning video: fit the script, read it (primary voice, else the
+ * fallback), keep it under 60 s, render. Throws on any failure; the caller
+ * keeps the card edition.
+ */
+export async function narrateMorning(o: {
+  stories: Story[];
+  isoDate: string;
+  slot: string;
+  sponsor?: Sponsor;
+  /** The sponsor's rendered slide, shown as the closing card. */
+  sponsorJpeg?: Buffer;
+  weather?: Weather;
+  voices?: Voice[];
+}): Promise<MorningVideo> {
+  const build = (stories: Story[]) => motionSections({ stories, isoDate: o.isoDate, ...(o.weather ? { weather: o.weather } : {}), ...(o.sponsor ? { sponsor: o.sponsor } : {}) });
+  let { stories, sections } = fitStories(o.stories, build);
+  let speech: Synthesized | null = null;
+  // A read still too long after the speed-up costs one story and one more call.
+  for (;;) {
+    speech = await fitSpeech(await synthesize(scriptText(sections), o.voices));
+    if (speech || stories.length <= Math.min(config.minStoryCount, o.stories.length)) break;
+    stories = stories.slice(0, -1);
+    sections = build(stories);
+  }
+  if (!speech) throw new Error(`Sesli sabah bülteni ${config.sabah.maxSeconds} saniyeyi aşıyor`);
+  const out = await renderMotion({
+    sections,
+    speech,
+    stories,
+    isoDate: o.isoDate,
+    slot: o.slot,
+    ...(o.weather ? { weather: o.weather } : {}),
+    ...(o.sponsor && o.sponsorJpeg ? { sponsorJpeg: o.sponsorJpeg } : {}),
+  });
+  return {
+    mp4: out.mp4,
+    seconds: out.seconds,
+    provider: speech.provider,
+    voice: speech.voice,
+    script: sections.map((s) => s.text),
+    dropped: o.stories.length - stories.length,
+    failed: speech.failed,
+    captions: captions(sentenceTimes(sections, speech.seconds, speech.words)),
+    words: scriptWords(sections),
+  };
+}

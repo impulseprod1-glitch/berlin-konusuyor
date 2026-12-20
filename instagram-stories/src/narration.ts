@@ -8,11 +8,11 @@ import { findTrack, MUSIC_DIR, pickNarrationTrack } from './music.ts';
 import type { RenderedSlide } from './render/render.ts';
 import type { Sponsor } from './sponsor.ts';
 import { turkishDate } from './time.ts';
-import { speak, wavSeconds } from './tts.ts';
+import { speak, voiceLabel, wavSeconds, type Alignment, type Speech } from './tts.ts';
 
 /*
- * "60 saniyede gündem": the edition's slides as one video, read by a Gemini
- * voice. Each slide stays up for as long as its voice runs (plus a short
+ * "60 saniyede gündem": the edition's slides as one video, read by a TTS
+ * voice (ElevenLabs by default). Each slide stays up for as long as its voice runs (plus a short
  * breath), slides cross-fade into each other with a slow push-in, and the
  * music runs underneath, ducked whenever the voice speaks.
  */
@@ -21,6 +21,17 @@ export interface Clip {
   text: string;
   wav: Buffer;
   seconds: number;
+  /** Per-character timings from the provider, when it gives them. */
+  alignment?: Alignment;
+}
+
+/** One spoken clip as placed in the final video: the timing data a presenter's mouth can follow. */
+export interface TimelineEntry {
+  text: string;
+  /** Second, relative to the video, at which the clip starts. */
+  start: number;
+  seconds: number;
+  alignment?: Alignment;
 }
 
 export interface NarratedSlide {
@@ -37,20 +48,39 @@ export interface Narrated {
   script: string[];
   /** Stories that were left out to stay under the time limit. */
   dropped: number;
+  /** Every clip in the video, in order, with its start and timings. */
+  timeline: TimelineEntry[];
 }
 
 export type Look = 'sabah' | 'aksam' | 'hafta';
 
 export function introText(look: Look, isoDate: string): string {
-  const { weekday } = turkishDate(isoDate);
+  const { date, weekday } = turkishDate(isoDate);
+  const day = `${date.replace(/\s+\d{4}$/, '')} ${weekday}`;
   if (look === 'hafta') return 'Berlin Konuşuyor, haftanın özeti. Bu hafta öne çıkanlar.';
-  if (look === 'aksam') return `İyi akşamlar Berlin. ${weekday} akşamı, bir dakikada günün özeti.`;
-  return `Günaydın Berlin. ${weekday} sabahı, bir dakikada gündem.`;
+  if (look === 'aksam') return `İyi akşamlar Berlin. ${day}, günün özeti bir dakikada.`;
+  return `Günaydın Berlin. ${day}, bir dakikada gündem.`;
 }
 
-export function outroText(sponsor?: Sponsor): string {
+const SIGN_OFF: Record<Look, string> = { sabah: 'İyi günler.', aksam: 'İyi akşamlar.', hafta: 'Sağlıcakla kalın.' };
+
+export function outroText(look: Look, sponsor?: Sponsor): string {
   const thanks = sponsor ? `Bu bülten ${sponsor.marka} katkılarıyla hazırlandı. ` : '';
-  return `${thanks}Ayrıntılar Berlin Konuşuyor'da. Takipte kalın.`;
+  return `${thanks}Ayrıntılar Berlin Konuşuyor'da. ${SIGN_OFF[look]}`;
+}
+
+/** The clips read before and after clip i, so the provider intones it as part of one edition. */
+export function neighbours(texts: string[], i: number): { previousText?: string; nextText?: string } {
+  const previousText = texts[i - 1];
+  const nextText = texts[i + 1];
+  return { ...(previousText ? { previousText } : {}), ...(nextText ? { nextText } : {}) };
+}
+
+/** The clips of the fitted video, in order, at the seconds `clipStarts` placed them. */
+export function timelineOf(slides: { clips: Clip[] }[], starts: number[]): TimelineEntry[] {
+  return slides
+    .flatMap((s) => s.clips)
+    .map((c, k) => ({ text: c.text, start: starts[k] ?? 0, seconds: c.seconds, ...(c.alignment ? { alignment: c.alignment } : {}) }));
 }
 
 /** The text read for a story: the checked narration, else headline and summary. */
@@ -68,7 +98,7 @@ export interface Timing {
 
 /** Each slide shows its clips back to back, then a short tail; cross-fades eat into the next slide. */
 export function timing(slides: { clips: { seconds: number }[] }[], o = config.narration): Timing {
-  const gap = 0.25;
+  const gap = o.clipGapSeconds;
   const durations = slides.map((s, i) => {
     const voice = s.clips.reduce((sum, c) => sum + c.seconds, 0) + gap * Math.max(0, s.clips.length - 1);
     // The first slide also waits out the fade-in, every other one the fade from the previous slide.
@@ -85,7 +115,7 @@ export function timing(slides: { clips: { seconds: number }[] }[], o = config.na
 
 /** Second, relative to the video, at which every clip starts. */
 export function clipStarts(slides: { clips: { seconds: number }[] }[], t: Timing, o = config.narration): number[] {
-  const gap = 0.25;
+  const gap = o.clipGapSeconds;
   return slides.flatMap((s, i) => {
     let at = (t.starts[i] ?? 0) + (i === 0 ? 0.3 : o.crossfadeSeconds);
     return s.clips.map((c) => {
@@ -116,12 +146,16 @@ export function composeArgs(o: {
   fps?: number;
   musicVolume?: number;
   crossfade?: number;
+  /** Transparent PNGs (subtitles) laid over the slides from `start` to `end`, at height `y`. */
+  overlays?: { file: string; start: number; end: number; y: number }[];
 }): string[] {
   const fps = o.fps ?? config.narration.fps;
   const x = o.crossfade ?? config.narration.crossfadeSeconds;
   const inputs: string[] = [];
   const f: string[] = [];
+  const overlays = o.overlays ?? [];
   o.images.forEach((img) => inputs.push('-i', img));
+  overlays.forEach((ov) => inputs.push('-i', ov.file));
   o.images.forEach((_, i) => {
     const frames = Math.ceil((o.durations[i] ?? 0) * fps);
     // Alternate zoom anchors so consecutive slides do not move identically.
@@ -130,14 +164,19 @@ export function composeArgs(o: {
   });
   let last = 'v0';
   for (let i = 1; i < o.images.length; i++) {
-    const label = i === o.images.length - 1 ? 'vx' : `x${i}`;
+    const label = i === o.images.length - 1 ? (overlays.length ? 'vx0' : 'vx') : `x${i}`;
     f.push(`[${last}][v${i}]xfade=transition=${TRANSITION}:duration=${x}:offset=${(o.starts[i] ?? 0).toFixed(3)}[${label}]`);
     last = label;
   }
-  if (o.images.length === 1) f.push('[v0]null[vx]');
+  if (o.images.length === 1) f.push(`[v0]null[${overlays.length ? 'vx0' : 'vx'}]`);
+  overlays.forEach((ov, k) => {
+    const label = k === overlays.length - 1 ? 'vx' : `ov${k}`;
+    const from = k === 0 ? 'vx0' : `ov${k - 1}`;
+    f.push(`[${from}][${o.images.length + k}:v]overlay=x=0:y=${ov.y}:enable='between(t,${ov.start.toFixed(3)},${ov.end.toFixed(3)})'[${label}]`);
+  });
   f.push(`[vx]fade=t=in:st=0:d=0.3,fade=t=out:st=${Math.max(0, o.total - 0.4).toFixed(3)}:d=0.4[vout]`);
 
-  const base = o.images.length;
+  const base = o.images.length + overlays.length;
   o.clips.forEach((c) => inputs.push('-i', c.file));
   o.clips.forEach((c, k) => {
     const ms = Math.round(c.start * 1000);
@@ -218,14 +257,10 @@ export async function narrate(o: {
   sponsor?: Sponsor;
   /** What to say over the weather slide; its presence means rendered[1] is that slide. */
   weather?: string;
-  speakImpl?: typeof speak;
+  speakImpl?: (text: string, ctx: { previousText?: string; nextText?: string }) => Promise<Speech>;
 }): Promise<Narrated> {
   const n = config.narration;
-  const say = o.speakImpl ?? speak;
-  const clip = async (text: string): Promise<Clip> => {
-    const wav = await say(text);
-    return { text, wav, seconds: wavSeconds(wav) };
-  };
+  const say = o.speakImpl ?? ((text, ctx) => speak(text, ctx));
   const [cover, ...afterCover] = o.rendered;
   if (!cover) throw new Error('No slides to narrate');
   const weatherJpeg = o.weather ? afterCover[0] : undefined;
@@ -233,18 +268,25 @@ export async function narrate(o: {
   const storyJpegs = rest.slice(0, o.stories.length);
   const sponsorJpeg = o.sponsor ? rest[o.stories.length] : undefined;
 
-  const [intro, outro, weatherClip, ...storyClips] = await Promise.all([
-    clip(introText(o.look, o.isoDate)),
-    clip(outroText(o.sponsor)),
-    o.weather && weatherJpeg ? clip(o.weather) : Promise.resolve(null),
-    ...o.stories.map((s) => clip(spokenStory(s))),
-  ]);
+  // In the order they are heard, so every clip knows what comes before and after it.
+  const weatherText = o.weather && weatherJpeg ? o.weather : null;
+  const texts = [introText(o.look, o.isoDate), ...(weatherText ? [weatherText] : []), ...o.stories.map(spokenStory), outroText(o.look, o.sponsor)];
+  const spoken = await Promise.all(
+    texts.map(async (text, i): Promise<Clip> => {
+      const { wav, alignment } = await say(text, neighbours(texts, i));
+      return { text, wav, seconds: wavSeconds(wav), ...(alignment ? { alignment } : {}) };
+    }),
+  );
+  const intro = spoken[0]!;
+  const outro = spoken.at(-1)!;
+  const weatherClip = weatherText ? spoken[1]! : null;
+  const storyClips = spoken.slice(weatherText ? 2 : 1, -1);
   const parts: Parts = {
-    cover: { jpeg: cover.jpeg, clips: [intro!] },
+    cover: { jpeg: cover.jpeg, clips: [intro] },
     ...(weatherJpeg && weatherClip ? { weather: { jpeg: weatherJpeg.jpeg, clips: [weatherClip] } } : {}),
     stories: storyJpegs.map((sl, i) => ({ jpeg: sl.jpeg, clips: [storyClips[i]!] })),
     ...(sponsorJpeg ? { sponsor: sponsorJpeg.jpeg } : {}),
-    outro: outro!,
+    outro,
   };
   const fitted = fit(parts, config.minStoryCount, n.maxSeconds);
   const t = timing(fitted.slides);
@@ -272,16 +314,17 @@ export async function narrate(o: {
     return {
       mp4: await readFile(out),
       seconds: t.total,
-      voice: n.voice,
+      voice: voiceLabel(),
       script: fitted.slides.flatMap((s) => s.clips.map((c) => c.text)),
       dropped: fitted.dropped,
+      timeline: timelineOf(fitted.slides, starts),
     };
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
 }
 
-function ffmpeg(args: string[]): Promise<void> {
+export function ffmpeg(args: string[]): Promise<void> {
   return new Promise((resolve, reject) => {
     const p = spawn('ffmpeg', args, { stdio: ['ignore', 'ignore', 'pipe'] });
     let err = '';

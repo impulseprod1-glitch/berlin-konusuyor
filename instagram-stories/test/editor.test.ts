@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { figureInSources, narrationChecks, resolveDraft } from '../src/editor.ts';
+import { figureInSources, narrationChecks, resolveDraft, titleChecks } from '../src/editor.ts';
 import type { NewsItem } from '../src/feeds.ts';
 
 const item = (id: string, source: string): NewsItem => ({
@@ -17,8 +17,8 @@ describe('resolveDraft', () => {
     const stories = resolveDraft(
       {
         stories: [
-          { sourceIds: ['n1', 'n2', 'n1'], category: 'ALMANYA', topic: 'konut-kira', kicker: ' Kira ', headline: 'Başlık.', summary: ' Özet  metni ', figure: null, narration: "" },
-          { sourceIds: ['n99'], category: 'DÜNYA', topic: 'dunya', kicker: 'x', headline: 'Uydurma', summary: '', figure: null, narration: "" },
+          { sourceIds: ['n1', 'n2', 'n1'], category: 'ALMANYA', topic: 'konut-kira', kicker: ' Kira ', headline: 'Başlık.', summary: ' Özet  metni ', figure: null, narration: "", title: "" },
+          { sourceIds: ['n99'], category: 'DÜNYA', topic: 'dunya', kicker: 'x', headline: 'Uydurma', summary: '', figure: null, narration: "", title: "" },
         ],
       },
       [item('n1', 'tagesschau'), item('n2', 'DW Türkçe')],
@@ -38,7 +38,7 @@ describe('resolveDraft', () => {
   });
 
   it('caps the number of stories', () => {
-    const draft = { stories: Array.from({ length: 7 }, () => ({ sourceIds: ['n1'], category: 'DÜNYA' as const, topic: 'dunya' as const, kicker: 'k', headline: 'h', summary: 's', figure: null, narration: "" })) };
+    const draft = { stories: Array.from({ length: 7 }, () => ({ sourceIds: ['n1'], category: 'DÜNYA' as const, topic: 'dunya' as const, kicker: 'k', headline: 'h', summary: 's', figure: null, narration: "", title: "" })) };
     expect(resolveDraft(draft, [item('n1', 'BBC News')], 5)).toHaveLength(5);
   });
 });
@@ -60,7 +60,7 @@ describe('figure', () => {
   });
 
   it('attaches only checked figures to the story', () => {
-    const draft = (value: string) => ({ stories: [{ sourceIds: ['n1'], category: 'BERLİN' as const, topic: 'ulasim' as const, kicker: 'k', headline: 'h', summary: 's', figure: { value, label: ' aylık bilet ' }, narration: '' }] });
+    const draft = (value: string) => ({ stories: [{ sourceIds: ['n1'], category: 'BERLİN' as const, topic: 'ulasim' as const, kicker: 'k', headline: 'h', summary: 's', figure: { value, label: ' aylık bilet ' }, narration: '', title: '' }] });
     expect(resolveDraft(draft('63 €'), [src], 3)[0]!.figure).toEqual({ value: '63 €', label: 'aylık bilet' });
     expect(resolveDraft(draft('99 €'), [src], 3)[0]!.figure).toBeUndefined();
   });
@@ -76,12 +76,29 @@ describe('narrationChecks', () => {
   it('drops invented numbers and texts that are too short or too long', () => {
     expect(narrationChecks('Deutschlandticket ocaktan itibaren 65 euro oluyor, zam büyük.', [src])).toBe(false);
     expect(narrationChecks('Bilet pahalanıyor.', [src])).toBe(false);
-    expect(narrationChecks(Array.from({ length: 45 }, () => 'kelime').join(' '), [src])).toBe(false);
+    expect(narrationChecks(Array.from({ length: 50 }, () => 'kelime').join(' '), [src])).toBe(false);
   });
 
   it('falls back to no narration when the check fails', () => {
-    const draft = (narration: string) => ({ stories: [{ sourceIds: ['n1'], category: 'BERLİN' as const, topic: 'ulasim' as const, kicker: 'k', headline: 'h', summary: 's', figure: null, narration }] });
-    expect(resolveDraft(draft('Deutschlandticket ocaktan itibaren 63 euro oluyor, herkes etkileniyor.'), [src], 3)[0]!.narration).toBeDefined();
-    expect(resolveDraft(draft('Deutschlandticket ocaktan itibaren 99 euro oluyor, herkes etkileniyor.'), [src], 3)[0]!.narration).toBeUndefined();
+    const draft = (narration: string) => ({ stories: [{ sourceIds: ['n1'], category: 'BERLİN' as const, topic: 'ulasim' as const, kicker: 'k', headline: 'h', summary: 's', figure: null, narration, title: "" }] });
+    expect(resolveDraft(draft('Deutschlandticket ocaktan itibaren 63 euro oluyor. Bu zam her gün trene binen herkesi etkiliyor.'), [src], 3)[0]!.narration).toBeDefined();
+    expect(resolveDraft(draft('Deutschlandticket ocaktan itibaren 99 euro oluyor. Bu zam her gün trene binen herkesi etkiliyor.'), [src], 3)[0]!.narration).toBeUndefined();
+  });
+});
+
+describe('titleChecks', () => {
+  const src = { id: 'n1', source: 'rbb24', title: 'Deutschlandticket kostet ab Januar 63 Euro', summary: '', link: 'https://x', published: '' } as unknown as Parameters<typeof titleChecks>[1][number];
+
+  it('keeps a short title and drops a long one or one with a made-up number', () => {
+    expect(titleChecks('Deutschlandticket 63 euro oluyor', [src])).toBe(true);
+    expect(titleChecks('Bu başlık ekranda okunamayacak kadar uzun ve fazla kelime içeriyor', [src])).toBe(false);
+    expect(titleChecks('Bilet 70 euro oluyor', [src])).toBe(false);
+    expect(titleChecks('Zam', [src])).toBe(false);
+  });
+
+  it('shows the headline when the title fails', () => {
+    const draft = (title: string) => ({ stories: [{ sourceIds: ['n1'], category: 'BERLİN' as const, topic: 'ulasim' as const, kicker: 'k', headline: 'h', summary: 's', figure: null, narration: '', title }] });
+    expect(resolveDraft(draft('Bilet pahalanıyor'), [src], 3)[0]!.title).toBe('Bilet pahalanıyor');
+    expect(resolveDraft(draft('Bu başlık ekranda okunamayacak kadar uzun ve fazla kelime içeriyor'), [src], 3)[0]!.title).toBeUndefined();
   });
 });

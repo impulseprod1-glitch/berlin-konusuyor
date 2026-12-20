@@ -24,10 +24,14 @@ const FACES: Face[] = [
   { family: 'Fraunces', pkg: '@fontsource-variable/fraunces', style: 'normal', file: 'fraunces-{subset}-full-normal.woff2' },
   { family: 'Fraunces', pkg: '@fontsource-variable/fraunces', style: 'italic', file: 'fraunces-{subset}-full-italic.woff2' },
   { family: 'Inter', pkg: '@fontsource-variable/inter', style: 'normal', file: 'inter-{subset}-opsz-normal.woff2' },
+  // Headline face of the narrated morning video (config.sabah.font).
+  { family: 'Inter Tight', pkg: '@fontsource-variable/inter-tight', style: 'normal', file: 'inter-tight-{subset}-wght-normal.woff2' },
   // Condensed display face for numbers only: dates, times, prices, counters, figures.
   { family: 'Big Shoulders Display', pkg: '@fontsource-variable/big-shoulders-display', style: 'normal', file: 'big-shoulders-display-{subset}-wght-normal.woff2' },
   // Condensed headline face of the photo slides (one weight).
   { family: 'Anton', pkg: '@fontsource/anton', style: 'normal', file: 'anton-{subset}-400-normal.woff2' },
+  // Geometric sans of the profile's wordmark: bold titles of the feed carousel.
+  { family: 'Montserrat', pkg: '@fontsource-variable/montserrat', style: 'normal', file: 'montserrat-{subset}-wght-normal.woff2' },
 ];
 
 let cached: string | undefined;

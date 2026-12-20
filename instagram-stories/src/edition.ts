@@ -2,10 +2,13 @@ import { config } from './config.ts';
 import { writeStories, type Story } from './editor.ts';
 import { fetchFeeds, type NewsItem } from './feeds.ts';
 import { loadPool, pickImages, RECENT_LIMIT } from './images.ts';
+import { chooseStoryImages } from './storyImages.ts';
 import { ContainerError, GraphError, publishStory } from './instagram.ts';
 import { guideFor, loadGuides, nextGuide } from './amt.ts';
 import { ffmpegAvailable, findTrack, videosIfMusic, type StoryVideo } from './music.ts';
 import { narrate, type Look } from './narration.ts';
+import { narrateMorning } from './sesli.ts';
+import { providerKey } from './tts.ts';
 import { toBubbles, writeBubbles } from './ogle.ts';
 import { amtScenes } from './render/amt-rehberi.ts';
 import { renderAnimated, type MotionScene } from './render/motion.ts';
@@ -66,22 +69,39 @@ export interface NarrationInfo {
   script: string[];
   /** Stories left out of the video to stay under 60 s (they are still in `stories`). */
   dropped: number;
+  /** Morning: who read it, and the voices that failed before (the fallback's reason). */
+  provider?: string;
+  failed?: { provider: string; error: string }[];
 }
 
 const escapeHtml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** Morning and evening editions, when a Gemini key is there. */
-export function wantsNarration(edition: Edition, env = process.env): boolean {
-  return config.narration.slots.includes(edition.slot) && !isAnimated(edition.slot) && Boolean(env.GEMINI_API_KEY);
+/** Morning and evening editions, when the key of the configured TTS provider is there. */
+export function wantsNarration(edition: Edition, env: Record<string, string | undefined> = process.env): boolean {
+  return config.narration.slots.includes(edition.slot) && !isAnimated(edition.slot) && Boolean(env[providerKey(config.narration.provider)]);
 }
+
+/** The morning edition is read as one script with subtitles (src/sabah.ts); the evening keeps the clip-per-slide read. */
+export const isMorning = (edition: Edition) => edition.slot === 'sabah' && !isWeeklyRecap(edition);
 
 const lookOf = (edition: Edition): Look => (isWeeklyRecap(edition) ? 'hafta' : edition.slot === 'aksam' ? 'aksam' : 'sabah');
 
 /** Narrated video, uploaded. Never throws: a failure leaves the card edition and says why. */
-async function narrated(key: string, edition: Edition, rendered: RenderedSlide[], stories: Story[], sponsor?: Sponsor, weather?: Weather): Promise<{ info?: NarrationInfo; mp4?: Buffer; issue?: string }> {
+async function narrated(key: string, edition: Edition, rendered: RenderedSlide[], stories: Story[], sponsor?: Sponsor, weather?: Weather, coverImage?: string): Promise<{ info?: NarrationInfo; mp4?: Buffer; issue?: string }> {
   if (!wantsNarration(edition)) return {};
   try {
     if (!(await ffmpegAvailable())) throw new Error('ffmpeg bulunamadı');
+    if (isMorning(edition)) {
+      // One full-screen photo and short headline per story, the read sentence as subtitle; the sponsor's card slide closes it.
+      const sponsorJpeg = sponsor ? rendered.find((r) => r.name.endsWith('-sponsor'))?.jpeg : undefined;
+      const out = await narrateMorning({ stories, isoDate: edition.isoDate, slot: edition.slot, ...(sponsor ? { sponsor } : {}), ...(sponsorJpeg ? { sponsorJpeg } : {}), ...(weather ? { weather } : {}) });
+      const videoUrl = await storage.uploadVideo(key, 'sabah', out.mp4);
+      console.log(`Narrated morning: ${out.seconds.toFixed(1)} s, ${out.words} words, ${out.provider} (${out.voice})${out.dropped ? `, ${out.dropped} stories left out` : ''}`);
+      return {
+        info: { videoUrl, seconds: Math.round(out.seconds * 10) / 10, voice: `${out.provider} · ${out.voice}`, script: out.script, dropped: out.dropped, provider: out.provider, failed: out.failed },
+        mp4: out.mp4,
+      };
+    }
     const out = await narrate({ rendered, stories, look: lookOf(edition), isoDate: edition.isoDate, slot: edition.slot, sponsor, ...(weather ? { weather: weatherSpeech(weather) } : {}) });
     const videoUrl = await storage.uploadVideo(key, 'gundem', out.mp4);
     console.log(`Narrated: ${out.seconds.toFixed(1)} s, voice ${out.voice}${out.dropped ? `, ${out.dropped} stories left out` : ''}`);
@@ -106,6 +126,8 @@ export interface Production {
   track?: string;
   amt?: { no: number; konu: string };
   weather?: Weather;
+  /** Morning: photos that could not be matched to their story. */
+  imageWarnings?: string[];
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -134,6 +156,8 @@ const slides = (stories: Story[], edition: Edition, coverImage?: string, sponsor
   const hava = weather ? weatherHtml(weather, timeLabel(edition)) : undefined;
   return editionSlides(stories, edition.isoDate, look.label, coverImage, look.title, sponsor, hava);
 };
+
+/** The slides of the narrated morning video: story slides without their summary. */
 
 /** Today's weather in the morning, tomorrow's in the evening. Never throws: no data, no slide. */
 async function editionWeather(edition: Edition): Promise<Weather | undefined> {
@@ -273,7 +297,14 @@ export async function produce(edition: Edition, now: Date): Promise<Production> 
   const recent = previous.find((m) => m.recentImages)?.recentImages ?? [];
   const pool = loadPool();
   const seed = editionKey(edition);
-  const images = pickImages(written, pool, recent, seed);
+  // The morning video shows each story as one full-screen photo: tag, then Claude, then none (src/storyImages.ts).
+  let imageWarnings: string[] = [];
+  let images: (string | undefined)[];
+  if (isMorning(edition)) {
+    const chosen = await chooseStoryImages(written, { pool, recent, seed });
+    images = chosen.choices.map((c) => c.image);
+    imageWarnings = chosen.warnings;
+  } else images = pickImages(written, pool, recent, seed);
   const stories = written.map((story, i) => (images[i] ? { ...story, image: images[i] } : story));
   const storyImages = images.filter((x): x is string => x !== undefined);
   const [coverImage] = pickImages([COVER_PICK], pool.filter((p) => !storyImages.includes(p.path)), recent, `${seed}:cover`);
@@ -287,7 +318,7 @@ export async function produce(edition: Edition, now: Date): Promise<Production> 
 
   const weather = await editionWeather(edition);
   const rendered = await renderSlides(slides(stories, edition, coverImage, sponsor, weather));
-  return { stories, rendered, failedFeeds: failed, recentImages, coverImage, sponsor, sponsorProblems: bookings.problems, ...(weather ? { weather } : {}) };
+  return { stories, rendered, failedFeeds: failed, recentImages, coverImage, sponsor, sponsorProblems: bookings.problems, ...(weather ? { weather } : {}), ...(imageWarnings.length ? { imageWarnings } : {}) };
 }
 
 async function uploadAll(key: string, rendered: RenderedSlide[]): Promise<string[]> {
@@ -325,9 +356,9 @@ async function uploadEdition(key: string, slot: string, rendered: RenderedSlide[
 
 export async function prepareEdition(edition: Edition, now: Date): Promise<Manifest> {
   const key = editionKey(edition);
-  const { stories, rendered, failedFeeds, recentImages, coverImage, sponsor, sponsorProblems, videos, track, amt, weather } = await produce(edition, now);
+  const { stories, rendered, failedFeeds, recentImages, coverImage, sponsor, sponsorProblems, videos, track, amt, weather, imageWarnings } = await produce(edition, now);
   const { musicIssue, ...uploaded } = await uploadEdition(key, edition.slot, rendered, videos ? { videos, track } : undefined);
-  const voice = videos ? {} : await narrated(key, edition, rendered, stories, sponsor, weather);
+  const voice = videos ? {} : await narrated(key, edition, rendered, stories, sponsor, weather, coverImage);
   const manifest: Manifest = {
     isoDate: edition.isoDate,
     preparedAt: new Date().toISOString(),
@@ -344,7 +375,7 @@ export async function prepareEdition(edition: Edition, now: Date): Promise<Manif
   await storage.saveJson(key, 'manifest', manifest);
   if (voice.mp4 && voice.info) {
     await telegram
-      .sendVideoFile(voice.mp4, 'gundem.mp4', `🎙️ 60 saniyede gündem · ${voice.info.seconds} sn · ses: ${voice.info.voice}`)
+      .sendVideoFile(voice.mp4, isMorning(edition) ? 'sabah.mp4' : 'gundem.mp4', `🎙️ ${isMorning(edition) ? 'Sesli sabah bülteni' : '60 saniyede gündem'} · ${voice.info.seconds} sn · ses: ${voice.info.voice}`)
       .catch((err: Error) => console.warn(`Telegram video preview failed: ${err.message}`));
   }
 
@@ -361,12 +392,14 @@ export async function prepareEdition(edition: Edition, now: Date): Promise<Manif
         ...(musicIssue ? [`Müzik eklenemedi, resim olarak yayınlanacak: ${musicIssue}`] : []),
         ...(voice.issue ? [`Sesli bülten üretilemedi, kart story'ler yayınlanacak: ${voice.issue}`] : []),
         ...sponsorProblems.map((p) => (isAnimated(edition.slot) ? `Amt Rehberi: ${p}` : `Sponsor: ${p}`)),
+        ...(imageWarnings ?? []).map((w) => `Görsel: ${w}`),
       ],
     }) +
       (videos ? `\n\n🎬 Animasyonlu video story (${rendered.length} sahne); albümde son kareler var.` : '') +
       (manifest.narration
         ? `\n\n🎙️ <b>Sesli bülten</b> (${manifest.narration.seconds} sn): kartların yerine bu tek video yayınlanacak.` +
           (manifest.narration.dropped ? ` Süre için son ${manifest.narration.dropped} haber videoya girmedi.` : '') +
+          (manifest.narration.failed?.length ? `\n⚠️ Yedek ses okudu (${escapeHtml(manifest.narration.voice)}); ${manifest.narration.failed.map((f) => `${f.provider}: ${escapeHtml(f.error)}`).join(' · ')}` : '') +
           `\nOkunan metin:\n${manifest.narration.script.map((l) => `• ${escapeHtml(l)}`).join('\n')}`
         : manifest.music
           ? `\n\n🎵 Müzik: ${manifest.music} (story'ler sesli video olarak yayınlanacak)`
@@ -444,7 +477,7 @@ export async function publishEdition(edition: Edition, opts: { immediate: boolea
       const rendered = await renderSlides(slides(kept, edition, manifest.coverImage, manifest.sponsor, manifest.weather));
       ({ imageUrls, videoUrls } = await uploadEdition(key, edition.slot, rendered));
       // The narration names the removed story too: read it again without it.
-      if (narration) narration = (await narrated(key, edition, rendered, kept, manifest.sponsor, manifest.weather)).info;
+      if (narration) narration = (await narrated(key, edition, rendered, kept, manifest.sponsor, manifest.weather, manifest.coverImage)).info;
     }
     console.log(`Re-rendered without stories ${decision.removed.join(', ')}`);
   }
