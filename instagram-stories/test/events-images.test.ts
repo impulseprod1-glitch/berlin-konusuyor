@@ -35,8 +35,8 @@ describe('event photos', () => {
     expect(offered.every((f) => f.startsWith('kultur-yasam/'))).toBe(true);
     const sport = pool.find((i) => i.topic === 'spor')!.path;
     const { picks, warnings } = await chooseImages([film], { pool, client: fakeClient([{ id: 1, image: sport, reason: 'stadyum' }]) });
-    expect(picks[0]!.image).toBeUndefined();
-    expect(warnings.some((w) => w.includes('uygun görsel yok'))).toBe(true);
+    expect(picks[0]!.image).toMatch(/^berlin-genel\//);
+    expect(warnings.some((w) => w.includes('Berlin atmosfer fotoğrafı'))).toBe(true);
   });
 
   it('takes the model choice when it is a real candidate, and never the same file twice', async () => {
@@ -53,13 +53,21 @@ describe('event photos', () => {
     });
     expect(picks[0]!.image).toBe(file);
     expect(picks[0]!.imageNote).toBe('sinema cephesi');
-    expect(picks[1]!.image).toBeUndefined();
+    expect(picks[1]!.image).toMatch(/^berlin-genel\//);
   });
 
-  it('falls back to the typographic slide when nothing fits', async () => {
+  it('gives every slide a photo: a Berlin street photo when no topic photo fits', async () => {
     const kermes = pick({ category: 'TOPLULUK', title: 'Şehitlik Camii kış kermesi', venue: 'Şehitlik Camii' });
     expect(candidatesFor(kermes, pool, new Set())).toEqual([]);
-    const { picks, warnings } = await chooseImages([kermes], { pool, client: fakeClient([]) });
+    const { picks } = await chooseImages([kermes], { pool, client: fakeClient([]) });
+    expect(picks[0]!.image).toMatch(/^berlin-genel\//);
+    expect(feedEventHtml(picks[0]!, 0, 1, from)).toContain('GÖRSEL TEMSİLİ');
+  });
+
+  it('falls back to the typographic slide only when even the Berlin folder is empty', async () => {
+    const kermes = pick({ category: 'TOPLULUK', title: 'Şehitlik Camii kış kermesi', venue: 'Şehitlik Camii' });
+    const noCity = pool.filter((i) => i.topic !== 'berlin-genel');
+    const { picks, warnings } = await chooseImages([kermes], { pool: noCity, client: fakeClient([]) });
     expect(picks[0]!.image).toBeUndefined();
     expect(warnings).toContain('1. Şehitlik Camii kış kermesi: uygun görsel yok, tipografik kare kullanılıyor');
     for (const html of [eventHtml(picks[0]!, 0, 1, from), feedEventHtml(picks[0]!, 0, 1, from)]) {
@@ -72,6 +80,13 @@ describe('event photos', () => {
   it('keeps a Christmas market away from any other market photo', () => {
     const noel = pick({ category: 'PAZAR/FESTİVAL', title: 'Gendarmenmarkt Noel Pazarı', eventTitle: 'WeihnachtsZauber', venue: 'Gendarmenmarkt' });
     expect(candidatesFor(noel, pool, new Set())).toEqual([]);
+  });
+
+  it('never shows street musicians for a concert in a hall', () => {
+    const hall = pick({ category: 'MÜZİK', title: 'Bir Türk sanatçının Berlin konseri', venue: 'Huxleys Neue Welt' });
+    expect(candidatesFor(hall, pool, new Set()).some((f) => /sokak/.test(f))).toBe(false);
+    const street = pick({ category: 'MÜZİK', title: 'Açık hava sokak müziği', venue: 'Mauerpark' });
+    expect(candidatesFor(street, pool, new Set()).some((f) => /sokak/.test(f))).toBe(true);
   });
 
   it('drops a file name that is not a candidate', () => {
