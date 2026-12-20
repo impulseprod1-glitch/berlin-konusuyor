@@ -152,6 +152,9 @@ export function eventsCoverHtml(picks: EventPick[], from: string): string {
   );
 }
 
+/** Real photographs in the pool end in ".foto.jpg"; every other file is AI-made. */
+export const isRealPhoto = (path: string) => /\.foto\.(jpe?g|png|webp)$/i.test(path);
+
 function photoStyle(p: EventPick): string {
   if (p.image) return `background-image:url('${photoDataUri(p.image)}')`;
   return '';
@@ -185,7 +188,7 @@ export function eventHtml(p: EventPick, index: number, total: number, from: stri
         <p class="why" data-fit="why" data-max="34" data-min="28" data-maxh="128">${escapeHtml(p.why)}</p>
         <ul class="facts">${facts}</ul>
         ${badges ? `<div class="badges">${badges}</div>` : ''}
-        <span class="ai">${AI_TEXT}${p.image ? ' · GÖRSEL: YAPAY ZEKÂ, TEMSİLİ' : ''}</span>
+        <span class="ai">${AI_TEXT}${p.image ? (isRealPhoto(p.image) ? ' · GÖRSEL TEMSİLİ' : ' · GÖRSEL: YAPAY ZEKÂ, TEMSİLİ') : ''}</span>
       </section>
     </main>`,
     EVENTS_CSS,
