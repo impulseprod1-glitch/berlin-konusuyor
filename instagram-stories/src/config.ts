@@ -155,11 +155,12 @@ export const config = {
     /** Who reads the edition. Needs that provider's key (ELEVENLABS_API_KEY or GEMINI_API_KEY). */
     provider: 'elevenlabs' as 'elevenlabs' | 'gemini',
     /**
-     * Ömer's instant clone. The professional clone (kur12deh5PREZdEk716F) is not
-     * fine-tuned yet (ElevenLabs: "not fine-tuned and cannot be used"); switch
-     * back to it once it is. Samples: `tsx src/cli.ts voices`.
+     * Ömer's professional clone, fine-tuned on about 16 minutes of recordings.
+     * Adding samples in ElevenLabs resets its training and the voice fails until
+     * it is retrained; his instant clone (unzv5KzHIscG8H1XEqfm) is the fallback.
+     * Samples: `tsx src/cli.ts voices`.
      */
-    elevenlabs: { voice: 'unzv5KzHIscG8H1XEqfm', label: 'Ömer', model: 'eleven_v4' },
+    elevenlabs: { voice: 'kur12deh5PREZdEk716F', label: 'Ömer', model: 'eleven_v4' },
     gemini: {
       model: 'gemini-3.8-flash-tts',
       voice: 'Charon',
