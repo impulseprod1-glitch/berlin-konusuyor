@@ -15,6 +15,7 @@ import admin from 'firebase-admin';
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
+import { hasLoadedTerm, selectNews, STANCE_RULE, withoutLoadedTerms, WORDING_RULE } from './haber-suzgeci.mjs';
 
 dotenv.config();
 
@@ -54,11 +55,17 @@ const CONFIG = {
       lang: 'tr',
       category: 'almanya',
     },
+    {
+      name: 'tagesschau',
+      url: 'https://www.tagesschau.de/ausland/index~rss2.xml',
+      lang: 'de',
+      category: 'gundem',
+    },
   ],
 
-  // Max haber sayısı
-  MAX_NEWS: 20,
-  MAX_RSS_PER_FEED: 5,
+  // Seçimden önce editöre giden aday sayısı; yayın sayısı haber-suzgeci.mjs içinde.
+  MAX_CANDIDATES: 40,
+  MAX_RSS_PER_FEED: 10,
 
   // Push Bildirim Ayarları
   IMPORTANCE_THRESHOLD: 7, // 0-10 arası, 7 ve üzeri bildirim atar
@@ -170,48 +177,32 @@ const EditorialSchema = z.object({
       category: z.enum(['politics', 'economy', 'culture', 'lifestyle', 'gundem']),
       importance: z.number().int().min(0).max(10),
       relevant: z.boolean(),
+      scope: z.enum(['berlin', 'almanya', 'turkiye', 'dunya']),
+      incident: z.boolean(),
     }),
   ),
   brief: z.string(),
 });
-
-// Words the site never uses: they tie violence and politics to Islam itself
-// and so, indirectly, to every Muslim. Same list as instagram-stories/src/wording.ts.
-const WORDING_RULE = `"İslamcı", "İslamist", "İslami terör", "radikal İslam", "siyasal İslam", "cihatçı", "İslam Devleti" ve benzeri, şiddeti ya da siyaseti İslam'la ilişkilendiren ifadeleri hiçbir metinde kullanma; kaynak böyle yazsa da (Almanca "Islamist", "Dschihadist", "Islamischer Staat"). Bunun yerine örgütün adını ver (IŞİD için "DEAŞ") ya da "saldırgan", "şüpheli", "aşırılıkçı", "terör örgütü" gibi dine atıf yapmayan ifadeler kullan.`;
-const LOADED_TERMS = [
-  /islamci/, /islamist/, /islami\s*(teror|terror|asiri|militan|radikal|cihat)/, /radikal\s*islam/, /siyasal\s*islam/,
-  /politik\s*islam/, /militan\s*islam/, /cihatci|cihadci|cihadist|cihatist/, /islamofasi/, /islam(i)?\s*devlet/,
-];
-function hasLoadedTerm(text) {
-  const folded = String(text ?? '').toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i');
-  return LOADED_TERMS.some((p) => p.test(folded));
-}
-/** Drops every item whose Turkish text still carries one of those words. */
-function withoutLoadedTerms(articles) {
-  return articles.filter((a) => {
-    const text = [a.title_tr, a.summary_tr, a.lang === 'tr' ? `${a.title} ${a.description}` : ''].join(' ');
-    if (!hasLoadedTerm(text)) return true;
-    console.log(`    🚫 Yasaklı ifade, haber çıkarıldı: ${a.title_tr || a.title}`);
-    return false;
-  });
-}
 
 const EDITOR_SYSTEM = `Sen Berlin Konuşuyor'un haber editörüsün. Okur kitlesi Berlin ve Almanya'da yaşayan Türkçe konuşan insanlar.
 Her haber için:
 - title_tr: Türkçe, kısa ve net bir başlık (en fazla 90 karakter). Tık tuzağı, ünlem ve abartı yok. Yalnız kaynakta yazanı söyle.
 - summary_tr: 2 cümlelik Türkçe özet. Kaynakta olmayan bilgi ekleme.
 - category: politics (siyaset, hükümet, seçim), economy (ekonomi, fiyatlar, iş), culture (kültür, sanat, etkinlik), lifestyle (şehir yaşamı, ulaşım, hava, sağlık), gundem (diğer).
-- importance: 0-10; Berlin'deki gündelik hayatı doğrudan etkileyen haberler (grev, yeni yasa, büyük kaza) 8-10.
-- relevant: Berlin/Almanya'daki okur için anlamlıysa true. Yalnızca Türkiye'nin iç gündemini ilgilendiren yerel olaylar (ör. bir ilçedeki kaza) false.
+- importance: 0-10; haber değeri. Okurun hayatını doğrudan etkileyen haberler (grev, yeni yasa, fiyat, vatandaşlık ve oturum, kira) 8-10. Okurun birine anlatmak isteyeceği gerçekten ilgi çekici haberler 6-8. Rutin açıklama, protokol haberi ve küçük yerel olay 0-3.
+- relevant: Berlin/Almanya'daki okur için anlamlıysa true. Yalnızca Türkiye'nin iç gündemini ilgilendiren yerel olaylar false.
+- scope: haberin yeri: berlin (Brandenburg dahil), almanya, turkiye, dunya. Türkiye'yi doğrudan ilgilendiren dış haberler (Türkiye-AB, Türkiye-Almanya) turkiye olsun. dunya haberine ancak ülkeleri etkileyen önemli bir gelişmeyse (savaş ve ateşkes, seçim, büyük afet, küresel ekonomi, AB kararı) 6 ve üstü önem ver.
+- incident: bireysel bir olaysa true: tek bir trafik kazası, iş kazası, ev yangını, kayıp ya da tekil suç. Çok sayıda insanı, şehrin ulaşımını ya da yasaları etkiliyorsa false.
 brief: Okur için bugünün en önemli gelişmelerini anlatan 1-2 cümlelik Türkçe özet.
 Özel isimleri (kurum, semt, kişi) olduğu gibi bırak.
-${WORDING_RULE}`;
+${WORDING_RULE}
+${STANCE_RULE}`;
 
 async function editWithClaude(articles, oldArticles, oldInsights) {
   const cached = new Map(oldArticles.filter((a) => a.title_tr).map((a) => [a.url, a]));
   for (const a of articles) {
     const old = cached.get(a.url);
-    if (old) Object.assign(a, pick(old, ['title_tr', 'summary_tr', 'category', 'importance', 'relevant']));
+    if (old) Object.assign(a, pick(old, ['title_tr', 'summary_tr', 'category', 'importance', 'relevant', 'scope', 'incident']));
   }
 
   const fresh = articles.filter((a) => !a.title_tr);
@@ -221,7 +212,7 @@ async function editWithClaude(articles, oldArticles, oldInsights) {
   }
   if (fresh.length === 0) {
     console.log('  ✅ Yeni haber yok, önceki çeviriler kullanıldı');
-    return { articles: keepRelevant(articles), brief: oldInsights?.newsBrief };
+    return { articles: articles, brief: oldInsights?.newsBrief };
   }
 
   try {
@@ -243,10 +234,10 @@ async function editWithClaude(articles, oldArticles, oldInsights) {
     }
     for (const item of response.parsed_output.items) {
       const a = fresh[item.id];
-      if (a) Object.assign(a, pick(item, ['title_tr', 'summary_tr', 'category', 'importance', 'relevant']));
+      if (a) Object.assign(a, pick(item, ['title_tr', 'summary_tr', 'category', 'importance', 'relevant', 'scope', 'incident']));
     }
     console.log(`    ✅ ${response.parsed_output.items.length} haber çevrildi`);
-    return { articles: keepRelevant(articles), brief: response.parsed_output.brief };
+    return { articles: articles, brief: response.parsed_output.brief };
   } catch (err) {
     console.log(`    ⚠️  Claude hatası: ${err.message}`);
     return { articles, brief: oldInsights?.newsBrief };
@@ -255,12 +246,6 @@ async function editWithClaude(articles, oldArticles, oldInsights) {
 
 function pick(obj, keys) {
   return Object.fromEntries(keys.filter((k) => obj[k] !== undefined).map((k) => [k, obj[k]]));
-}
-
-/** Drops items marked irrelevant, as long as enough news is left to fill the page. */
-function keepRelevant(articles) {
-  const relevant = articles.filter((a) => a.relevant !== false);
-  return relevant.length >= 6 ? relevant : articles;
 }
 
 // ── Katman 3: Gemini AI Özetleme ────────────
@@ -281,8 +266,8 @@ async function summarizeWithAI(articles) {
     for (const article of toSummarize.slice(0, 8)) {
       try {
         const prompt = `Aşağıdaki haberi analiz et.
-          1. Türkçe 2-3 cümlelik çok kaliteli bir özet yaz. ${WORDING_RULE}
-          2. Haberin önem derecesini (0-10 arası) belirle. (Berlin'deki S-Bahn grevleri, büyük kazalar, yeni yasalar 8-10 arası olmalı).
+          1. Türkçe 2-3 cümlelik çok kaliteli bir özet yaz. ${WORDING_RULE} ${STANCE_RULE}
+          2. Haberin önem derecesini (0-10 arası) belirle. (Berlin'deki S-Bahn grevleri, yeni yasalar 8-10 arası, bireysel kaza ve suçlar 0-2 arası olmalı).
           3. Yanıtı mutlaka şu JSON formatında ver: {"summary": "...", "importance": 8}
           Sadece JSON döndür.
           
@@ -334,7 +319,7 @@ async function generateAIInsights(articles) {
 
     // 1. Haber Özeti (Flash ile hızlı)
     const titles = articles.slice(0, 5).map(a => a.title).join('\n');
-    const briefPrompt = `Aşağıdaki haber başlıklarını analiz et ve Berlin halkı için 1-2 cümlelik çok çarpıcı, modern dilli bir "Bugün Bilmeniz Gerekenler" özeti yaz. ${WORDING_RULE} Sadece özeti yaz:\n\n${titles}`;
+    const briefPrompt = `Aşağıdaki haber başlıklarını analiz et ve Berlin halkı için 1-2 cümlelik çok çarpıcı, modern dilli bir "Bugün Bilmeniz Gerekenler" özeti yaz. ${WORDING_RULE} ${STANCE_RULE} Sadece özeti yaz:\n\n${titles}`;
     
     const briefResult = await model.generateContent(briefPrompt);
     const newsBrief = briefResult.response.text().trim();
@@ -590,7 +575,7 @@ async function main() {
   allArticles.sort((a, b) => new Date(b.date) - new Date(a.date));
 
   // Limitle
-  allArticles = allArticles.slice(0, CONFIG.MAX_NEWS);
+  allArticles = allArticles.slice(0, CONFIG.MAX_CANDIDATES);
 
   // Eski verileri yükle (Zaten bildirim gönderilenleri korumak için)
   let oldData = { articles: [] };
@@ -610,7 +595,7 @@ async function main() {
 
   // Özetleme ve Önem Analizi (Katman 3)
   console.log('\n🤖 Katman 3: AI Özetleme & Analiz...');
-  allArticles = withoutLoadedTerms(await summarizeWithAI(allArticles));
+  allArticles = selectNews(withoutLoadedTerms(await summarizeWithAI(allArticles)));
 
   // Eski bildirim durumlarını yeni listeye aktar
   allArticles.forEach(a => {
