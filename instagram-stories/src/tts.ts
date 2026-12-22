@@ -1,5 +1,6 @@
 import { config } from './config.ts';
 import { env } from './env.ts';
+import type { Delivery } from './tts/delivery.ts';
 
 /*
  * Text-to-speech for the narrated edition, one request per clip, WAV back.
@@ -32,6 +33,8 @@ export interface SpeakOptions {
   /** ElevenLabs only: the clips around this one, so it is intoned as part of the edition. */
   previousText?: string;
   nextText?: string;
+  /** ElevenLabs only: audio tag and voice settings; `null` = plain text with the settings stored with the voice. */
+  delivery?: Pick<Delivery, 'tag' | 'settings'> | null;
   fetchImpl?: typeof fetch;
 }
 
@@ -60,15 +63,27 @@ async function withRetry(name: string, attemptOnce: () => Promise<{ status: numb
   throw lastError ?? new Error(`${name} failed`);
 }
 
+/** Timings without a leading "[tag]": it is an instruction, not a word of the script. */
+export function withoutTag(a: Alignment): Alignment {
+  const lead = a.characters.join('').match(/^\s*\[[^\]]*\]\s*/)?.[0];
+  // Entries are single characters; count by them, not by UTF-16 units.
+  if (!lead) return a;
+  let n = 0;
+  for (let used = 0; used < lead.length; n++) used += a.characters[n]!.length;
+  return { characters: a.characters.slice(n), starts: a.starts.slice(n), ends: a.ends.slice(n) };
+}
+
 const ELEVENLABS = 'https://api.elevenlabs.io/v1/text-to-speech';
 
 async function speakElevenLabs(text: string, opts: SpeakOptions): Promise<Speech> {
   const n = config.narration.elevenlabs;
   const doFetch = opts.fetchImpl ?? fetch;
+  const d = opts.delivery === undefined ? n.delivery : opts.delivery;
   const body = {
-    text,
+    text: d?.tag ? `${d.tag} ${text}` : text,
     model_id: opts.model ?? n.model,
     language_code: 'tr',
+    ...(d?.settings ? { voice_settings: d.settings } : {}),
     ...(opts.previousText ? { previous_text: opts.previousText } : {}),
     ...(opts.nextText ? { next_text: opts.nextText } : {}),
   };
@@ -86,7 +101,7 @@ async function speakElevenLabs(text: string, opts: SpeakOptions): Promise<Speech
         ok: true,
         result: {
           wav: toWav(Buffer.from(json.audio_base64, 'base64'), 'audio/L16;rate=24000'),
-          ...(a ? { alignment: { characters: a.characters, starts: a.character_start_times_seconds, ends: a.character_end_times_seconds } } : {}),
+          ...(a ? { alignment: withoutTag({ characters: a.characters, starts: a.character_start_times_seconds, ends: a.character_end_times_seconds }) } : {}),
         },
       };
     }

@@ -1,3 +1,5 @@
+import { config } from '../config.ts';
+import { deliver } from './delivery.ts';
 import { speak, voiceLabel, wavSeconds, type Alignment } from '../tts.ts';
 import { wavToMp3 } from './audio.ts';
 import type { Speech, Voice, WordTiming } from './types.ts';
@@ -35,7 +37,7 @@ export function elevenlabsVoice(fetchImpl: typeof fetch = fetch): Voice {
     name: 'elevenlabs',
     available: () => Boolean(process.env.ELEVENLABS_API_KEY),
     async synthesize(text: string): Promise<Speech> {
-      const { wav, alignment } = await speak(text, { provider: 'elevenlabs', fetchImpl });
+      const { wav, alignment } = await deliver(await speak(text, { provider: 'elevenlabs', fetchImpl }), text, config.narration.elevenlabs.delivery);
       const words = alignment ? wordsFromAlignment(alignment) : null;
       return { mp3: await wavToMp3(wav), seconds: wavSeconds(wav), words: words && words.length > 0 ? words : null, provider: 'elevenlabs', voice: voiceLabel('elevenlabs') };
     },

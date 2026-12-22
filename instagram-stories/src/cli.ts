@@ -15,6 +15,7 @@ import { morningScript, scriptText } from './sabah.ts';
 import { narrateMorning } from './sesli.ts';
 import { chooseStoryImages } from './storyImages.ts';
 import { fakeVoice, voices as ttsVoices, wordCount } from './tts/index.ts';
+import { sendTakes } from './tts/takes.ts';
 import * as storage from './storage.ts';
 import { sendAudioFile, sendMessage, sendVideoFile } from './telegram.ts';
 import { providerKey, speak, voiceLabel } from './tts.ts';
@@ -352,6 +353,7 @@ async function main(): Promise<void> {
     }
 
     case 'tts-compare': {
+      if (flag('--takes')) return sendTakes(option('--text') ?? scriptText(morningScript({ stories: SAMPLE_STORIES.slice(0, 4), isoDate, weather: SAMPLE_WEATHER })), sendAudioFile);
       // The same sample script through both voices, so the editor can pick config.tts.primary by ear.
       const local = flag('--local') || !process.env.TELEGRAM_BOT_TOKEN || !process.env.TELEGRAM_CHAT_ID;
       const text = option('--text') ?? scriptText(morningScript({ stories: SAMPLE_STORIES.slice(0, config.storyCount), isoDate, weather: SAMPLE_WEATHER }));

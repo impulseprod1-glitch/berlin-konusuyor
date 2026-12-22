@@ -1,3 +1,5 @@
+import type { Delivery } from './tts/delivery.ts';
+
 /**
  * Everything an editor may want to tune lives here. Secrets never do – they
  * come from the environment (see .env.example and env.ts).
@@ -160,7 +162,20 @@ export const config = {
      * it is retrained; his instant clone (unzv5KzHIscG8H1XEqfm) is the fallback.
      * Samples: `tsx src/cli.ts voices`.
      */
-    elevenlabs: { voice: 'kur12deh5PREZdEk716F', label: 'Ömer', model: 'eleven_v4' },
+    elevenlabs: {
+      voice: 'kur12deh5PREZdEk716F',
+      label: 'Ömer',
+      model: 'eleven_v4',
+      /** How he reads (src/tts/delivery.ts). Compare: `tsx src/cli.ts tts-compare --takes`. */
+      delivery: {
+        tag: '[confident, crisp news anchor]',
+        settings: { stability: 0.5, clone_strength: 0 },
+        maxPause: 0.28,
+        pace: 16,
+        maxTempo: 1.2,
+        tone: 'highpass=f=75,equalizer=f=230:t=q:w=1:g=-2.5,equalizer=f=3300:t=q:w=1.1:g=3,acompressor=threshold=0.1:ratio=2.5:attack=8:release=120',
+      } as Delivery,
+    },
     gemini: {
       model: 'gemini-3.8-flash-tts',
       voice: 'Charon',

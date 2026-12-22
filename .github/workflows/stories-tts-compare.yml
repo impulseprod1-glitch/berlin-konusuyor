@@ -8,6 +8,10 @@ on:
       text:
         description: Text to read (empty = the sample morning script)
         default: ''
+      takes:
+        description: Compare ways of reading (pace, tone) with the ElevenLabs voice instead of the services
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,8 +32,9 @@ jobs:
           cache-dependency-path: instagram-stories/package-lock.json
       - run: npm ci
       - run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
-      - run: npx tsx src/cli.ts tts-compare ${TEXT:+--text "$TEXT"}
+      - run: npx tsx src/cli.ts tts-compare ${TEXT:+--text "$TEXT"} $([ "$TAKES" = true ] && echo --takes)
         env:
+          TAKES: ${{ inputs.takes }}
           TEXT: ${{ inputs.text }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
