@@ -6,7 +6,8 @@ import {
   chunkWords,
   fitSpeech,
   fitStories,
-  morningScript,
+  closingLine,
+  editionScript,
   scriptWords,
   sentenceTimes,
   timeline,
@@ -30,21 +31,41 @@ describe('narration length', () => {
   });
 
   it('builds greeting, weather, stories and closing, and stays within the word limit', () => {
-    const sections = morningScript({ stories: SAMPLE_STORIES.slice(0, 3), isoDate: '2026-12-17', weather: SAMPLE_WEATHER });
+    const sections = editionScript({ stories: SAMPLE_STORIES.slice(0, 3), isoDate: '2026-12-17', weather: SAMPLE_WEATHER });
     expect(sections.map((s) => s.kind)).toEqual(['greeting', 'weather', 'story', 'story', 'story', 'closing']);
     expect(sections[0]!.text).toBe('Günaydın Berlin!');
-    expect(sections.at(-1)!.text).toContain('akşam görüşürüz');
+    expect(sections.at(-1)!.text).toBe(closingLine('sabah', '2026-12-17'));
     expect(scriptWords(sections)).toBeLessThanOrEqual(config.sabah.maxWords);
   });
 
   it('drops the last stories when the script is over the word limit, never below the minimum', () => {
     const long = [story(words(35)), story(words(35)), story(words(35)), story(words(35))];
-    const build = (s: Story[]) => morningScript({ stories: s, isoDate: '2026-12-17', weather: SAMPLE_WEATHER });
+    const build = (s: Story[]) => editionScript({ stories: s, isoDate: '2026-12-17', weather: SAMPLE_WEATHER });
     const fitted = fitStories(long, build);
     expect(fitted.stories.length).toBe(3);
     expect(scriptWords(fitted.sections)).toBeLessThanOrEqual(config.sabah.maxWords);
     const huge = [story(words(200)), story(words(200)), story(words(200))];
     expect(fitStories(huge, build).stories.length).toBe(config.minStoryCount);
+  });
+});
+
+describe('evening script', () => {
+  const evening = { ...SAMPLE_WEATHER, when: 'yarın' as const };
+
+  it('greets for the evening, tells tomorrow’s weather and closes for the night', () => {
+    const texts = editionScript({ stories: SAMPLE_STORIES.slice(0, 2), isoDate: '2026-12-22', look: 'aksam', weather: evening }).map((s) => s.text);
+    expect(texts[0]).toBe('İyi akşamlar Berlin!');
+    expect(texts[1]).toBe('Yarın hava en yüksek 6 derece, öğleden sonra yağmur bekleniyor, şemsiyenizi unutmayın.');
+    expect(texts.at(-1)).toMatch(/sabah/);
+    expect(weatherLine({ ...evening, condition: 'Kapalı', hours: evening.hours.map((h) => ({ ...h, icon: 'cloudy' as const })) })).toBe('Yarın hava gün boyu kapalı, en yüksek 6 derece.');
+  });
+
+  it('picks the closing by date, then weekday, then by turns', () => {
+    expect(closingLine('aksam', '2026-12-31')).toMatch(/Mutlu yıllar/);
+    expect(closingLine('aksam', '2026-12-25')).toMatch(/hafta sonları/); // Friday
+    expect(closingLine('sabah', '2026-12-28')).toMatch(/güzel bir hafta/); // Monday
+    expect(new Set(['2026-12-22', '2026-12-23', '2026-12-24'].map((d) => closingLine('sabah', d))).size).toBe(3);
+    expect(closingLine('hafta', '2026-12-27')).toMatch(/^Haftanın özeti/);
   });
 });
 
@@ -165,7 +186,7 @@ describe('subtitle timing', () => {
 });
 
 describe('60-second limit', () => {
-  const sections = morningScript({ stories: SAMPLE_STORIES.slice(0, 3), isoDate: '2026-12-17', weather: SAMPLE_WEATHER });
+  const sections = editionScript({ stories: SAMPLE_STORIES.slice(0, 3), isoDate: '2026-12-17', weather: SAMPLE_WEATHER });
 
   it('cuts slides on the parts and ends inside the limit', () => {
     const seconds = voiceBudget();

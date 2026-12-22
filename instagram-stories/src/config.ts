@@ -168,8 +168,7 @@ export const config = {
       model: 'eleven_v4',
       /** How he reads (src/tts/delivery.ts). Compare: `tsx src/cli.ts tts-compare --takes`. */
       delivery: {
-        tag: '[confident, crisp news anchor]',
-        settings: { stability: 0.5, clone_strength: 0 },
+        // No tag and no settings: the voice as it is, only quicker and crisper (chosen by ear, 22 Dec 2026).
         maxPause: 0.24,
         /** His own rate is about 15.5. */
         pace: 18.2,
@@ -237,7 +236,42 @@ export const config = {
      * photo video of src/render/sesli.ts. A failed animated render falls back to it.
      */
     animated: true,
-    closing: 'İyi günler, akşam görüşürüz. Berlin Konuşuyor.',
+    /**
+     * Last sentences, by edition. `gunler` (0 = Sunday … 6 = Saturday) and
+     * `tarihler` (MM-DD) win over `her`, which takes turns day by day.
+     */
+    closings: {
+      sabah: {
+        her: [
+          'Şimdilik bu kadar. Güzel bir gün geçirin, akşam yine buradayız.',
+          'Sabahın gündemi böyle. Gününüz güzel geçsin, akşam görüşmek üzere.',
+          'Bu sabahlık bizden bu kadar. Hepinize iyi günler, akşam görüşürüz.',
+        ],
+        gunler: {
+          0: 'Şimdilik bu kadar. Güzel bir pazar geçirin, akşam haftanın özetinde görüşürüz.',
+          1: 'Şimdilik bu kadar. Hepinize güzel bir hafta, akşam görüşürüz.',
+          6: 'Şimdilik bu kadar. İyi hafta sonları, akşam görüşürüz.',
+        },
+        tarihler: {},
+      },
+      aksam: {
+        her: [
+          'Bugünlük bu kadar. İyi akşamlar, yarın sabah görüşmek üzere.',
+          'Günün özeti böyle. Güzel bir akşam geçirin, yarın sabah yine buradayız.',
+          'Bugün öne çıkanlar bunlardı. İyi akşamlar, sabah görüşürüz.',
+        ],
+        gunler: { 5: 'Bugünlük bu kadar. İyi hafta sonları, yarın sabah görüşürüz.' },
+        tarihler: { '12-31': 'Yılın son bülteni buydu. Mutlu yıllar, yeni yılda görüşmek üzere.' },
+      },
+      hafta: { her: ['Haftanın özeti böyle. İyi akşamlar, yarın sabah yeni haftada görüşürüz.'], gunler: {}, tarihler: {} },
+    } as Record<'sabah' | 'aksam' | 'hafta', { her: string[]; gunler: Record<number, string>; tarihler: Record<string, string> }>,
+    /** Opening photo of the evening video (Berlin after dark), one per day in turn; the morning takes the pool's "sabah" photos. */
+    eveningCovers: [
+      'berlin-genel/kurfürstendamm-rainy-night-neon.jpg',
+      'ekonomi-fiyatlar/spatkauf-sokagi-aksam.jpg',
+      'berlin-genel/sony-center-illuminated-tent-roof.jpg',
+      'ekonomi-fiyatlar/firin-kis-aksami.jpg',
+    ],
   },
 
   /** Story images are deleted from Firebase Storage after this many days. */

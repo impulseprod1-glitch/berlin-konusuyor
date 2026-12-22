@@ -15,7 +15,7 @@ interface Take {
 export function takes(base: Delivery = config.narration.elevenlabs.delivery): Take[] {
   return [
     { name: '1 Bugünkü okuma, hızlandırılmış', delivery: base, plain: true },
-    { name: '2 Net haberci', delivery: base },
+    { name: '2 Net haberci', delivery: { ...base, tag: '[confident, crisp news anchor]', settings: { stability: 0.5, clone_strength: 0 } } },
     { name: '3 Sert haberci', delivery: { ...base, tag: '[firm, assertive, energetic news anchor]', settings: { stability: 0.35, clone_strength: 0 } } },
   ];
 }

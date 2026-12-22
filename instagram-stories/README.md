@@ -108,8 +108,8 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
 - **Ses yoksa:** Hiç anahtar yoksa, iki servis de hata verirse ya da Instagram
   videoyu reddederse kart story'ler eskisi gibi yayınlanır; sebep Telegram'da
   yazar.
-- **Akşam bülteni** kare başına okunan düzende kalır (aşağıda); ses aynı:
-  Ömer, ElevenLabs.
+- **Akşam bülteni ve pazar özeti** aynı animasyonla gelir: akşam fotoğrafı, yarının havası, akşam selamı.
+- **Kapanış cümleleri** `config.sabah.closings`: her gün sırayla değişir; hafta günlerinin ve özel günlerin (31 Aralık) kendi cümlesi olabilir.
 
 ### Ses servisini seçmek
 
@@ -122,31 +122,21 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
    → `out/tts-*.mp3`.
 4. Beğenilen servis `config.tts.primary` olur; diğeri yedek kalır.
 
-Yerel önizleme: `npm run preview:sabah -- --sample --fake-voice` → `out/sabah-sesli.mp4`
+Yerel önizleme: `npm run preview:sabah -- --sample --fake-voice` → `out/sabah-sesli.mp4` (akşam için `--edition aksam`)
 ve altyazı zamanlarıyla `out/sabah-sesli.txt`. Anahtar yoksa (ya da
 `--fake-voice` ile) sessiz bir yer tutucu sesle üretilir; altyazılar
 tahminle yerleşir. Hiçbir şey gönderilmez.
 
-### Akşam bülteni ve ses ayarları
+### Ses ayarları
 
-Akşam bülteni (ve sabahın yedek düzeni) kare başına okunur: kapak ve haber kareleri yavaşça yakınlaşarak birbirine
-geçer, Ömer'in sesi (ElevenLabs klonu) haberleri okur, arkada müzik sesin
-altına çekilir.
-
-- Okunan metni Claude, haberi yazarken aynı çağrıda üretir (en fazla 32
+- Okunan metni Claude, haberi yazarken aynı çağrıda üretir (18–28
   kelime). Metindeki her sayı kaynakta geçmek zorunda; geçmeyen metin atılır,
   yerine başlık ve özet okunur.
 - Video 58 saniyeyi aşarsa son haber videodan çıkarılır (en az 2 haber kalır).
 - Telegram önizlemesine video ve okunan metnin tamamı gelir; veto ve
   `sil N` komutları aynen çalışır (`sil` sonrası metin yeniden seslendirilir).
 - Ses: ElevenLabs, model `eleven_v4`, ses "Ömer - Güven Veren - Bariton - Samimi" (profesyonel klon)
-  (`src/config.ts` → `narration.elevenlabs`). Her klip okunurken bir önceki ve
-  bir sonraki klibin metni de gönderilir; tonlama bülten boyunca akar. Haberler
-  arasında 0,9 sn, aynı karedeki iki klip arasında 0,4 sn es var
-  (`tailSeconds`, `clipGapSeconds`).
-- ElevenLabs her klip için harf harf zamanlama döndürür; `narrate()` sonucu
-  `timeline` alanında klip başına başlangıç, süre, metin ve zamanlamayı verir
-  (ileride ağız hareketi senkronu için).
+  (`src/config.ts` → `narration.elevenlabs`).
 - Bülteni Ömer'in profesyonel klonu (`kur12deh5PREZdEk716F`) okuyor; yaklaşık
   16 dakikalık kayıtla eğitildi. ElevenLabs'te klona yeni kayıt eklenirse eğitim
   sıfırlanır ve yeniden eğitilene kadar ses üretilemez; bu arada

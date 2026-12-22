@@ -1,6 +1,6 @@
 import { config } from './config.ts';
 import type { Story } from './editor.ts';
-import { spokenStory } from './narration.ts';
+import { spokenStory, type Look } from './narration.ts';
 import type { Sponsor } from './sponsor.ts';
 import { turkishDate } from './time.ts';
 import { speedUp } from './tts/audio.ts';
@@ -8,7 +8,7 @@ import { estimateSeconds, wordCount, type Synthesized, type WordTiming } from '.
 import { spokenDegrees, type Icon, type Weather } from './weather.ts';
 
 /*
- * Sesli sabah bülteni. The whole script (greeting with the weather, four
+ * Sesli bülten, morning and evening. The whole script (greeting with the weather, four
  * stories, closing) is read in one take; the slides change with the part
  * being read (cover, weather, each story, sponsor or cover again) and the
  * sentence being read runs along the bottom as a subtitle, for the many who
@@ -41,12 +41,19 @@ const WET: Partial<Record<Icon, string>> = {
 
 const dayPart = (hour: number) => (hour < 12 ? 'sabah saatlerinde' : hour < 18 ? 'öğleden sonra' : 'akşam');
 
-/** "Bugün hava 3 derece, öğleden sonra yağmur bekleniyor, şemsiyenizi unutmayın." From numbers only. */
+/**
+ * "Bugün hava 3 derece, öğleden sonra yağmur bekleniyor, şemsiyenizi unutmayın."
+ * In the evening it is about tomorrow. From numbers only.
+ */
 export function weatherLine(w: Weather): string {
   const wetHour = w.hours.find((h) => WET[h.icon]);
-  const parts = [`Bugün hava ${spokenDegrees(w.lead)} derece`];
+  const tomorrow = w.when === 'yarın';
+  const dry = `gün boyu ${w.condition.toLocaleLowerCase('tr-TR')}`;
+  const parts = tomorrow
+    ? [`Yarın ${wetHour ? 'hava' : `hava ${dry},`} en yüksek ${spokenDegrees(w.high)} derece`]
+    : [`Bugün hava ${spokenDegrees(w.lead)} derece`];
   if (wetHour) parts.push(`${dayPart(wetHour.hour)} ${WET[wetHour.icon]} bekleniyor`);
-  else parts.push(`gün boyu ${w.condition.toLocaleLowerCase('tr-TR')}, en yüksek ${spokenDegrees(w.high)} derece`);
+  else if (!tomorrow) parts.push(`${dry}, en yüksek ${spokenDegrees(w.high)} derece`);
   const icon = wetHour?.icon;
   if (icon === 'rain' || icon === 'sleet' || icon === 'thunderstorm' || icon === 'hail') parts.push('şemsiyenizi unutmayın');
   else if (icon === 'snow' || w.low <= 0) parts.push('yollar kaygan olabilir, dikkatli olun');
@@ -57,20 +64,37 @@ export function weatherLine(w: Weather): string {
   return text;
 }
 
-export function morningScript(o: { stories: Story[]; isoDate: string; weather?: Weather; sponsor?: Sponsor; hasWeatherSlide?: boolean }): Section[] {
+const HELLO: Record<Look, { withWeather: string; without: (weekday: string) => string }> = {
+  sabah: { withWeather: 'Günaydın Berlin!', without: (d) => `Günaydın Berlin! ${d} sabahı, işte gündem.` },
+  aksam: { withWeather: 'İyi akşamlar Berlin!', without: (d) => `İyi akşamlar Berlin! ${d} akşamı, işte günün özeti.` },
+  hafta: { withWeather: 'İyi akşamlar Berlin, işte haftanın özeti!', without: () => 'İyi akşamlar Berlin, işte haftanın özeti!' },
+};
+
+const dayNumber = (isoDate: string) => Math.floor(Date.parse(`${isoDate}T12:00:00Z`) / 86_400_000);
+/** The day's entry of a list that takes turns. */
+export const ofTheDay = <T>(list: T[], isoDate: string): T | undefined => list[dayNumber(isoDate) % list.length];
+
+/** The last sentences: the date's own, else the weekday's, else the next of the usual ones. */
+export function closingLine(look: Look, isoDate: string): string {
+  const c = config.sabah.closings[look];
+  return c.tarihler[isoDate.slice(5)] ?? c.gunler[new Date(`${isoDate}T12:00:00Z`).getUTCDay()] ?? ofTheDay(c.her, isoDate)!;
+}
+
+export function editionScript(o: { stories: Story[]; isoDate: string; look?: Look; weather?: Weather; sponsor?: Sponsor; hasWeatherSlide?: boolean }): Section[] {
   const { weekday } = turkishDate(o.isoDate);
+  const look = o.look ?? 'sabah';
   const weatherSlide = Boolean(o.weather && o.hasWeatherSlide !== false);
   const first = weatherSlide ? 2 : 1;
   const sections: Section[] = [];
   if (o.weather) {
-    sections.push({ kind: 'greeting', text: 'Günaydın Berlin!', slide: 0 });
+    sections.push({ kind: 'greeting', text: HELLO[look].withWeather, slide: 0 });
     sections.push({ kind: 'weather', text: weatherLine(o.weather), slide: weatherSlide ? 1 : 0 });
   } else {
-    sections.push({ kind: 'greeting', text: `Günaydın Berlin! ${weekday} sabahı, işte gündem.`, slide: 0 });
+    sections.push({ kind: 'greeting', text: HELLO[look].without(weekday), slide: 0 });
   }
   o.stories.forEach((s, i) => sections.push({ kind: 'story', text: spokenStory(s), slide: first + i }));
   const thanks = o.sponsor ? `Bu bülten ${o.sponsor.marka} katkılarıyla hazırlandı. ` : '';
-  sections.push({ kind: 'closing', text: `${thanks}${config.sabah.closing}`, slide: o.sponsor ? first + o.stories.length : 0 });
+  sections.push({ kind: 'closing', text: `${thanks}${closingLine(look, o.isoDate)}`, slide: o.sponsor ? first + o.stories.length : 0 });
   return sections;
 }
 

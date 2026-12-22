@@ -97,9 +97,9 @@ describe('in the browser', () => {
   ];
   it('plays every scene with the ring, and ends on the exact figure', async () => {
     const scenes: Scene[] = [
-      { kind: 'open', start: 0, end: 6, isoDate: '2026-12-22', weather: { lead: -3, icon: 'snow', condition: 'Karlı' } },
+      { kind: 'open', start: 0, end: 6, title: 'Günaydın Berlin', pill: 'Sabah bülteni', isoDate: '2026-12-22', weather: { lead: -3, icon: 'snow', condition: 'Karlı' } },
       ...visuals.map((visual, i): Scene => ({ kind: 'story', start: 6 + i * 6, end: 12 + i * 6, title: 'Kısa bir haber başlığı', label: 'Berlin', index: i, total: visuals.length, sources: ['rbb24'], ...(visual ? { visual } : {}) })),
-      { kind: 'close', start: 60, end: 66 },
+      { kind: 'close', start: 60, end: 66, title: 'İyi günler Berlin', pill: 'Akşam 19.30’da' },
     ];
     const lines: Line[] = scenes.map((s) => ({ start: s.start + 0.4, end: s.end, words: [{ text: 'Merhaba', start: s.start + 0.4, end: s.start + 1 }] }));
     const frames = 66 * 5;

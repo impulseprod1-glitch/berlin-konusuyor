@@ -23,11 +23,16 @@ import { photoDataUri } from './templates.ts';
  * bottom, headline low, subtitle under it.
  */
 
-export interface SceneOpen {
+export interface CardText {
+  title: string;
+  /** Small label: which edition this is, or when the next one comes. */
+  pill: string;
+}
+export interface SceneOpen extends CardText {
   kind: 'open';
   start: number;
   end: number;
-  /** Pool path of a morning photo; none → dark background. */
+  /** Pool path of a photo; none → dark background. */
   image?: string;
   isoDate: string;
   weather?: { lead: number; icon: Icon; condition: string };
@@ -46,7 +51,7 @@ export interface SceneStory {
   /** Animated graphic; only the animated video (durak.ts) draws it. */
   visual?: Visual;
 }
-export interface SceneClose {
+export interface SceneClose extends CardText {
   kind: 'close';
   start: number;
   end: number;
@@ -188,14 +193,14 @@ function sceneHtml(s: Scene, lines: Line[], karaoke: boolean): string {
       ? `<div class="wx"><span class="temp">${tempHtml(s.weather.lead)}</span>${iconSvg(s.weather.icon, 190)}</div><p class="cond">${esc(s.weather.condition)} · Berlin</p>`
       : '';
     return `<section class="scene open" ${times}>${photo(s.image)}<div class="grad"></div>
-      <header class="top"><span>${esc(config.brand.wordmark)}</span><span>Sabah</span></header>
-      <div class="block"><h1 class="hello">Günaydın<br>Berlin<span class="dot">.</span></h1>
+      <header class="top"><span>${esc(config.brand.wordmark)}</span><span>${esc(s.pill)}</span></header>
+      <div class="block"><h1 class="hello">${esc(s.title).replace(/ (?=\S+$)/, '<br>')}<span class="dot">.</span></h1>
       <p class="date"><b>${esc(weekday)}</b>${esc(date)}</p>${wx}</div>${caps}</section>`;
   }
   if (s.kind === 'close') {
     const body = s.jpeg
       ? `<div class="sponsor" style="background-image:url('data:image/jpeg;base64,${s.jpeg.toString('base64')}')"></div>`
-      : `<div class="mark"><div class="bar"></div><p class="name">Berlin<br>Konuşuyor<span style="color:var(--accent)">.</span></p><p class="handle">${esc(config.brand.handle)}</p><p class="next">Akşam bülteni 19:30'da</p></div>`;
+      : `<div class="mark"><div class="bar"></div><p class="name">Berlin<br>Konuşuyor<span style="color:var(--accent)">.</span></p><p class="handle">${esc(config.brand.handle)}</p><p class="next">${esc(s.pill)}</p></div>`;
     return `<section class="scene close" ${times}>${body}${caps}</section>`;
   }
   const head = `<header class="top"><span>${esc(config.brand.wordmark)}</span><span class="n">${String(s.index + 1).padStart(2, '0')} / ${String(s.total).padStart(2, '0')}</span></header>

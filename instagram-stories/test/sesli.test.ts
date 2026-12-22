@@ -6,7 +6,7 @@ import type { PoolImage } from '../src/images.ts';
 import { videoPage } from '../src/render/sesli.ts';
 import { scriptText } from '../src/sabah.ts';
 import { SAMPLE_STORIES, SAMPLE_WEATHER } from '../src/sample.ts';
-import { motionScenes, motionSections, screenTitle } from '../src/sesli.ts';
+import { cardTexts, coverPhoto, motionScenes, motionSections, screenTitle } from '../src/sesli.ts';
 import { chooseStoryImages, storyCandidates, tagImage } from '../src/storyImages.ts';
 import { estimateSeconds, estimateWords } from '../src/tts/fake.ts';
 
@@ -92,5 +92,24 @@ describe('video font', () => {
     const html = videoPage({ scenes, lines, karaoke: true });
     expect(html).toContain(`--head:'${FONTS[config.sabah.font]!.head}'`);
     expect(html).toContain(`font-family:'${FONTS[config.sabah.font]!.head}'`);
+  });
+});
+
+describe('opening and closing cards', () => {
+  it('name the edition and when the next one comes', () => {
+    expect(cardTexts('sabah', '2026-12-22')).toEqual({ open: { title: 'Günaydın Berlin', pill: 'Sabah bülteni' }, close: { title: 'İyi günler Berlin', pill: 'Akşam 19.30’da' } });
+    expect(cardTexts('aksam', '2026-12-22').close.pill).toBe('Yarın 07.30’da');
+    // Friday evening: the weekend edition comes later.
+    expect(cardTexts('aksam', '2026-12-25').close.pill).toBe('Yarın 09.30’da');
+    expect(cardTexts('hafta', '2026-12-27').open).toEqual({ title: 'İyi akşamlar Berlin', pill: 'Haftanın özeti' });
+  });
+
+  it('take a photo of the right time of day that no story shows', () => {
+    expect(coverPhoto('sabah', '2026-12-22')).toMatch(/sabah/);
+    const evening = coverPhoto('aksam', '2026-12-22')!;
+    expect(config.sabah.eveningCovers).toContain(evening);
+    expect(coverPhoto('aksam', '2026-12-22', [evening])).not.toBe(evening);
+    const days = ['2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25'].map((d) => coverPhoto('aksam', d));
+    expect(new Set(days).size).toBe(config.sabah.eveningCovers.length);
   });
 });

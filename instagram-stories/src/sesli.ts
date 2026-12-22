@@ -4,17 +4,19 @@ import { sceneVisual } from './animasyon.ts';
 import { config } from './config.ts';
 import type { Story } from './editor.ts';
 import { loadPool } from './images.ts';
-import { ffmpeg, narrationTrack } from './narration.ts';
+import { ffmpeg, narrationTrack, type Look } from './narration.ts';
 import { decodePcm, voiceBands } from './render/halka.ts';
 import { stationPage } from './render/durak.ts';
-import { mixArgs, readFile, renderPage, tmpDir, videoPage, type Line, type Scene } from './render/sesli.ts';
-import { captions, fitSpeech, fitStories, morningScript, scriptText, scriptWords, sentenceTimes, timeline, type MorningVideo, type Section } from './sabah.ts';
+import { mixArgs, readFile, renderPage, tmpDir, videoPage, type CardText, type Line, type Scene } from './render/sesli.ts';
+import { captions, editionScript, fitSpeech, fitStories, ofTheDay, scriptText, scriptWords, sentenceTimes, timeline, type MorningVideo, type Section } from './sabah.ts';
+import { timeLabel } from './schedule.ts';
 import type { Sponsor } from './sponsor.ts';
+import { addDays } from './time.ts';
 import { synthesize, type Speech, type Synthesized, type Voice } from './tts/index.ts';
 import type { Weather } from './weather.ts';
 
 /*
- * Sesli sabah bülteni as a motion video (src/render/sesli.ts): an opening
+ * Sesli bülten (morning, evening, Sunday's recap) as a motion video (src/render/sesli.ts): an opening
  * card with the weather, one full-screen photo and short headline per story,
  * a brand card (or the sponsor's slide) at the end, the sentence being read
  * as a karaoke subtitle. One script, one read.
@@ -25,17 +27,30 @@ const CATEGORY_NAME = { BERLİN: 'Berlin', ALMANYA: 'Almanya', DÜNYA: 'Dünya' 
 /** On-screen headline: the editor's short title when it passed its checks, else the card headline. */
 export const screenTitle = (s: Story) => s.title ?? s.headline;
 
-/** A morning photo for the opening card, stable for the day. */
-export function morningPhoto(isoDate: string, pool = loadPool()): string | undefined {
-  const morning = pool.filter((p) => /sabah/i.test(p.path)).map((p) => p.path).sort();
-  if (morning.length === 0) return undefined;
-  const day = Math.floor(Date.parse(`${isoDate}T12:00:00Z`) / 86_400_000);
-  return morning[day % morning.length];
+/**
+ * The opening card's photo, by turns: the pool's morning photos, or Berlin
+ * after dark for the evening. Photos a story already shows are passed over.
+ */
+export function coverPhoto(look: Look, isoDate: string, used: (string | undefined)[] = [], pool = loadPool()): string | undefined {
+  const paths = pool.map((p) => p.path);
+  const fits = look === 'sabah' ? paths.filter((p) => /sabah/i.test(p)).sort() : config.sabah.eveningCovers.filter((p) => paths.includes(p));
+  const free = fits.filter((p) => !used.includes(p));
+  return ofTheDay(free.length ? free : fits, isoDate);
+}
+
+/** Titles and labels of the opening and closing cards. */
+export function cardTexts(look: Look, isoDate: string): { open: CardText; close: CardText } {
+  const clock = (e: Parameters<typeof timeLabel>[0]) => `${timeLabel(e).replace(':', '.')}’da`;
+  if (look === 'sabah') return { open: { title: 'Günaydın Berlin', pill: 'Sabah bülteni' }, close: { title: 'İyi günler Berlin', pill: `Akşam ${clock({ isoDate, slot: 'aksam' })}` } };
+  return {
+    open: { title: 'İyi akşamlar Berlin', pill: look === 'hafta' ? 'Haftanın özeti' : 'Akşam bülteni' },
+    close: { title: 'Yarın görüşürüz', pill: `Yarın ${clock({ isoDate: addDays(isoDate, 1), slot: 'sabah' })}` },
+  };
 }
 
 /** Sections with a shot each: opening (greeting + weather), one per story, then the closing card. */
-export function motionSections(o: { stories: Story[]; isoDate: string; weather?: Weather; sponsor?: Sponsor }): Section[] {
-  return morningScript({ ...o, hasWeatherSlide: false }).map((s) => (s.kind === 'closing' ? { ...s, slide: o.stories.length + 1 } : s));
+export function motionSections(o: { stories: Story[]; isoDate: string; look?: Look; weather?: Weather; sponsor?: Sponsor }): Section[] {
+  return editionScript({ ...o, hasWeatherSlide: false }).map((s) => (s.kind === 'closing' ? { ...s, slide: o.stories.length + 1 } : s));
 }
 
 export function motionScenes(o: {
@@ -43,11 +58,13 @@ export function motionScenes(o: {
   speech: Pick<Speech, 'seconds' | 'words'>;
   stories: Story[];
   isoDate: string;
+  look?: Look;
   weather?: Weather;
   coverImage?: string;
   sponsorJpeg?: Buffer;
 }): { scenes: Scene[]; lines: Line[]; total: number } {
   const lead = config.sabah.leadSeconds;
+  const cards = cardTexts(o.look ?? 'sabah', o.isoDate);
   const sentences = sentenceTimes(o.sections, o.speech.seconds, o.speech.words);
   const t = timeline(o.sections, sentences, o.speech.seconds);
   const scenes: Scene[] = t.shots.map((shot, i) => {
@@ -58,12 +75,13 @@ export function motionScenes(o: {
         kind: 'open',
         start,
         end,
+        ...cards.open,
         isoDate: o.isoDate,
         ...(o.coverImage ? { image: o.coverImage } : {}),
-        ...(o.weather ? { weather: { lead: o.weather.lead, icon: o.weather.icon, condition: o.weather.condition } } : {}),
+        ...(o.weather ? { weather: { lead: o.weather.lead, icon: o.weather.icon, condition: o.weather.when === 'yarın' ? `Yarın ${o.weather.condition.toLocaleLowerCase('tr-TR')}` : o.weather.condition } } : {}),
       };
     const story = o.stories[shot - 1];
-    if (!story) return { kind: 'close', start, end, ...(o.sponsorJpeg ? { jpeg: o.sponsorJpeg } : {}) };
+    if (!story) return { kind: 'close', start, end, ...cards.close, ...(o.sponsorJpeg ? { jpeg: o.sponsorJpeg } : {}) };
     const visual = sceneVisual(story);
     return {
       kind: 'story',
@@ -92,11 +110,12 @@ export async function renderMotion(o: {
   speech: Pick<Speech, 'mp3' | 'seconds' | 'words'>;
   stories: Story[];
   isoDate: string;
+  look?: Look;
   weather?: Weather;
   slot?: string;
   sponsorJpeg?: Buffer;
 }): Promise<{ mp4: Buffer; seconds: number; lines: Line[] }> {
-  const coverImage = morningPhoto(o.isoDate);
+  const coverImage = coverPhoto(o.look ?? 'sabah', o.isoDate, o.stories.map((s) => s.image));
   const { scenes, lines, total } = motionScenes({ ...o, ...(coverImage ? { coverImage } : {}) });
   if (total > config.sabah.maxSeconds + 0.01) throw new Error(`Video ${total.toFixed(1)} s, sınır ${config.sabah.maxSeconds} s`);
   // The ring follows the voice itself, so it needs no word timings (Gemini reads without them).
@@ -106,7 +125,7 @@ export async function renderMotion(o: {
   return tmpDir(async (dir) => {
     const silent = join(dir, 'v.mp4');
     const voice = join(dir, 'ses.mp3');
-    const out = join(dir, 'sabah.mp4');
+    const out = join(dir, 'bulten.mp4');
     await writeFile(voice, o.speech.mp3);
     if (config.sabah.animated) {
       try {
@@ -123,21 +142,22 @@ export async function renderMotion(o: {
 }
 
 /**
- * The whole morning video: fit the script, read it (primary voice, else the
+ * The whole video: fit the script, read it (primary voice, else the
  * fallback), keep it under 60 s, render. Throws on any failure; the caller
  * keeps the card edition.
  */
-export async function narrateMorning(o: {
+export async function narrateEdition(o: {
   stories: Story[];
   isoDate: string;
   slot: string;
+  look?: Look;
   sponsor?: Sponsor;
   /** The sponsor's rendered slide, shown as the closing card. */
   sponsorJpeg?: Buffer;
   weather?: Weather;
   voices?: Voice[];
 }): Promise<MorningVideo> {
-  const build = (stories: Story[]) => motionSections({ stories, isoDate: o.isoDate, ...(o.weather ? { weather: o.weather } : {}), ...(o.sponsor ? { sponsor: o.sponsor } : {}) });
+  const build = (stories: Story[]) => motionSections({ stories, isoDate: o.isoDate, ...(o.look ? { look: o.look } : {}), ...(o.weather ? { weather: o.weather } : {}), ...(o.sponsor ? { sponsor: o.sponsor } : {}) });
   let { stories, sections } = fitStories(o.stories, build);
   let speech: Synthesized | null = null;
   // A read still too long after the speed-up costs one story and one more call.
@@ -147,13 +167,14 @@ export async function narrateMorning(o: {
     stories = stories.slice(0, -1);
     sections = build(stories);
   }
-  if (!speech) throw new Error(`Sesli sabah bülteni ${config.sabah.maxSeconds} saniyeyi aşıyor`);
+  if (!speech) throw new Error(`Sesli bülten ${config.sabah.maxSeconds} saniyeyi aşıyor`);
   const out = await renderMotion({
     sections,
     speech,
     stories,
     isoDate: o.isoDate,
     slot: o.slot,
+    ...(o.look ? { look: o.look } : {}),
     ...(o.weather ? { weather: o.weather } : {}),
     ...(o.sponsor && o.sponsorJpeg ? { sponsorJpeg: o.sponsorJpeg } : {}),
   });
