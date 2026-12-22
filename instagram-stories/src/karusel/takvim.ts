@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { captionProblems } from '../events/caption.ts';
 import { localParts, turkishDate, zonedTime } from '../time.ts';
+import { trackPath, type CarouselMusic } from './muzik.ts';
 
 /*
  * The calendar of finished feed posts. Each post is a folder under
@@ -29,6 +30,8 @@ const Meta = z.strictObject({
   yorum: z.string().optional(),
   /** What must be checked again before approving, shown in the preview. */
   kontrol: z.string().optional(),
+  /** Track (file name without .mp3) and where it is cut: one more cut than cards, in seconds. */
+  muzik: z.strictObject({ parca: z.string().regex(/^[a-z0-9-]+$/), kesimler: z.array(z.number().min(0)) }).optional(),
 }).refine((m) => !m.tarih === !m.saat, 'tarih ve saat birlikte verilmeli');
 
 export interface CarouselPost {
@@ -40,6 +43,8 @@ export interface CarouselPost {
   caption: string;
   comment?: string;
   check?: string;
+  /** With music every card goes out as a video. */
+  music?: CarouselMusic;
   slides: { name: string; path: string }[];
   /** Changes with every edit, so an approval only counts for what was shown. */
   hash: string;
@@ -56,6 +61,16 @@ export function jpegSize(b: Buffer): { width: number; height: number } | null {
     i += 2 + b.readUInt16BE(i + 2);
   }
   return null;
+}
+
+/** Instagram takes carousel videos of 3 to 60 seconds. */
+function readMusic(m: { parca: string; kesimler: number[] }, slides: number): CarouselMusic {
+  const path = trackPath(m.parca);
+  if (!path) throw new Error(`müzik bulunamadı: ${m.parca}.mp3`);
+  if (slides < 2) throw new Error('müzik en az iki kare ister');
+  if (m.kesimler.length !== slides + 1) throw new Error(`${slides} kare için ${slides + 1} müzik kesimi gerekir, ${m.kesimler.length} var`);
+  if (m.kesimler.slice(1).some((to, i) => to - m.kesimler[i]! < 3 || to - m.kesimler[i]! > 60)) throw new Error('her kartın müziği 3–60 saniye olmalı');
+  return { track: m.parca, path, cuts: m.kesimler };
 }
 
 function readPost(dir: string, folder: string): CarouselPost {
@@ -80,6 +95,9 @@ function readPost(dir: string, folder: string): CarouselPost {
   const problems = captionProblems(meta.aciklama);
   if (problems.length > 0) throw new Error(problems.join('; '));
 
+  const music = meta.muzik && readMusic(meta.muzik, files.length);
+  if (music) hash.update(readFileSync(music.path));
+
   const [hour, minute] = (meta.saat ?? '').split(':').map(Number);
   return {
     code,
@@ -88,6 +106,7 @@ function readPost(dir: string, folder: string): CarouselPost {
     caption: meta.aciklama,
     ...(meta.yorum ? { comment: meta.yorum } : {}),
     ...(meta.kontrol ? { check: meta.kontrol } : {}),
+    ...(music ? { music } : {}),
     slides: files.map((f) => ({ name: f.replace('.jpg', ''), path: root + f })),
     hash: hash.digest('hex').slice(0, 16),
   };

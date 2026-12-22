@@ -4,6 +4,7 @@ import { config } from '../config.ts';
 import { ContainerError, GraphError, publishCarousel, publishPhoto } from '../instagram.ts';
 import * as storage from '../storage.ts';
 import * as telegram from '../telegram.ts';
+import { cardVideos } from './muzik.ts';
 import { clock, timeLabel, type CarouselPost } from './takvim.ts';
 
 /*
@@ -18,6 +19,8 @@ interface Manifest {
   hash: string;
   preparedAt: string;
   imageUrls: string[];
+  /** The same cards with music; the images stay as the way out if Instagram refuses the videos. */
+  videoUrls?: string[];
 }
 
 const PENDING = 'state-pending';
@@ -65,6 +68,17 @@ export function previewText(post: CarouselPost, now: Date): string {
 }
 
 /** Uploads the slides and sends the preview; does nothing when this exact version was already shown. */
+/** Music is an extra: without ffmpeg or after a failed encode the cards go out as images. */
+async function musicVideos(post: CarouselPost): Promise<Buffer[] | null> {
+  if (!post.music) return null;
+  try {
+    return await cardVideos(post.slides.map((s) => s.path), post.music);
+  } catch (err) {
+    console.warn(`Music skipped for ${post.code}: ${(err as Error).message}`);
+    return null;
+  }
+}
+
 export async function prepareCarousel(post: CarouselPost, now: Date, opts: { force?: boolean } = {}): Promise<void> {
   const key = carouselKey(post);
   if (await storage.exists(key, DONE)) {
@@ -78,13 +92,16 @@ export async function prepareCarousel(post: CarouselPost, now: Date, opts: { for
   }
   const files = post.slides.map((s) => ({ name: s.name, jpeg: readFileSync(s.path) }));
   const imageUrls = await Promise.all(files.map((f) => storage.uploadImage(key, f.name, f.jpeg)));
-  if (imageUrls.length > 1) await telegram.sendAlbum(imageUrls);
+  const videos = await musicVideos(post);
+  const videoUrls = videos && (await Promise.all(videos.map((v, i) => storage.uploadVideo(key, files[i]!.name, v))));
+  if (videoUrls) await telegram.sendAlbum(videoUrls, 'video');
+  else if (imageUrls.length > 1) await telegram.sendAlbum(imageUrls);
   else await telegram.sendPhotoFile(files[0]!.jpeg, `${post.code}.jpg`);
   // Taken before the text with the commands goes out, whole seconds like Telegram's own clock.
   const preparedAt = new Date(Math.floor(Date.now() / 1000) * 1000).toISOString();
-  await telegram.sendMessage(`${previous && previous.hash !== post.hash ? '🔄 Gönderi değişti, önceki onay geçersiz.\n' : ''}${previewText(post, now)}`);
+  await telegram.sendMessage(`${previous && previous.hash !== post.hash ? '🔄 Gönderi değişti, önceki onay geçersiz.\n' : ''}${videoUrls ? '🎵 Kartlar müzikli.\n' : post.music ? '⚠️ Müzik eklenemedi, kartlar resim olarak çıkar.\n' : ''}${previewText(post, now)}`);
   // Saved last: if Telegram failed, the next run sends the preview again.
-  await storage.saveJson(key, 'manifest', { hash: post.hash, preparedAt, imageUrls } satisfies Manifest);
+  await storage.saveJson(key, 'manifest', { hash: post.hash, preparedAt, imageUrls, ...(videoUrls ? { videoUrls } : {}) } satisfies Manifest);
   console.log(`Sent ${post.code} for approval (${imageUrls.length} slides)`);
 }
 
@@ -93,6 +110,20 @@ async function verdict(post: CarouselPost, since: Date): Promise<'approve' | 'ca
   const mine = (await commandsBetween(since, new Date())).filter((c) => c.type === 'carousel' && c.code === post.code);
   const last = mine.at(-1);
   return last?.type === 'carousel' ? last.action : null;
+}
+
+/** With music if there is any; a ContainerError means nothing went out yet, so the images may follow. */
+async function send(m: Manifest, caption: string): Promise<{ mediaId: string; muted: boolean }> {
+  if (m.imageUrls.length === 1) return { mediaId: await publishPhoto(m.imageUrls[0]!, caption), muted: false };
+  if (m.videoUrls) {
+    try {
+      return { mediaId: await publishCarousel(m.videoUrls.map((video) => ({ video })), caption), muted: false };
+    } catch (err) {
+      if (!(err instanceof ContainerError) || err.isAuth) throw err;
+      console.warn(`Videos refused, posting the images: ${err.message}`);
+    }
+  }
+  return { mediaId: await publishCarousel(m.imageUrls, caption), muted: m.videoUrls !== undefined };
 }
 
 export async function publishApproved(post: CarouselPost, now: Date): Promise<void> {
@@ -117,8 +148,9 @@ export async function publishApproved(post: CarouselPost, now: Date): Promise<vo
   }
 
   let mediaId: string;
+  let muted = false;
   try {
-    mediaId = manifest.imageUrls.length > 1 ? await publishCarousel(manifest.imageUrls, post.caption) : await publishPhoto(manifest.imageUrls[0]!, post.caption);
+    ({ mediaId, muted } = await send(manifest, post.caption));
   } catch (err) {
     // Refused by Instagram, so nothing went out: the next attempt may try again.
     if (err instanceof ContainerError || (err instanceof GraphError && err.code !== undefined)) throw new Error(`Karusel ${post.code}: ${err.isAuth ? 'Instagram token geçersiz veya süresi dolmuş (README → Token). ' : ''}${err.message}`);
@@ -129,7 +161,7 @@ export async function publishApproved(post: CarouselPost, now: Date): Promise<vo
   // Saved right away: a later failure must never post the same carousel twice.
   await storage.saveJson(key, DONE, { status: 'published', mediaId, at: new Date().toISOString() });
   console.log(`Published ${post.code}: ${mediaId}`);
-  await telegram.sendMessage(`✅ Karusel ${post.code} yayında: ${esc(post.title)}${post.comment ? `\n📌 Yoruma yazıp sabitle: ${esc(post.comment)}` : ''}`);
+  await telegram.sendMessage(`✅ Karusel ${post.code} yayında: ${esc(post.title)}${muted ? '\n⚠️ Instagram müzikli kartları almadı, karusel müziksiz çıktı.' : ''}${post.comment ? `\n📌 Yoruma yazıp sabitle: ${esc(post.comment)}` : ''}`);
 }
 
 /** Says once that nothing went out and why, and once more when the last attempt passed. */

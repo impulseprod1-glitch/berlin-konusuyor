@@ -1,5 +1,6 @@
 {
   "baslik": "Biz kimiz",
   "aciklama": "Yeni misin? Hoş geldin.\n\nHer gün üç bülten, her hafta etkinlik, quiz ve rehber. Hepsi Türkçe, hepsi kaynağıyla.\n\nBerlin’de çözemediğin bir şey mi var? Mesajla yaz, araştıralım, cevabı herkesle paylaşalım.\n\n#berlin #berlinkonusuyor #almanyadayasam #berlinhaber #türkçehaber",
-  "kontrol": "3. kare haftalık ritim sözü veriyor (salı, perşembe, pazar). Bu ritmi tutmayacaksan onaylama. Yayınladıktan sonra profilde 1. sıraya sabitle."
+  "kontrol": "3. kare haftalık ritim sözü veriyor (salı, perşembe, pazar). Bu ritmi tutmayacaksan onaylama. Yayınladıktan sonra profilde 1. sıraya sabitle.",
+  "muzik": { "parca": "gun-basinda", "kesimler": [0.34, 7.69, 15.03, 22.38, 29.73, 37.08] }
 }

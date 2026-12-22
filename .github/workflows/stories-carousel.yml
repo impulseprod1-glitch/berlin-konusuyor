@@ -50,6 +50,10 @@ jobs:
           cache: npm
           cache-dependency-path: instagram-stories/package-lock.json
       - run: npm ci
+      # Turns the cards into videos; without it they go out as images.
+      - name: ffmpeg (cards with music)
+        continue-on-error: true
+        run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
       - name: Run the carousel step
         run: >-
           npx tsx src/cli.ts "carousel-$STEP" --code "$CODE"

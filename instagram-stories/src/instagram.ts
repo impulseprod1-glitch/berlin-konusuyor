@@ -144,16 +144,20 @@ export async function publishPhoto(imageUrl: string, caption: string): Promise<s
 }
 
 /**
- * Publishes a feed carousel (2–10 images, same aspect ratio) with a caption:
- * one container per image with is_carousel_item, then the CAROUSEL container
+ * Publishes a feed carousel (2–10 images or videos, same aspect ratio) with a
+ * caption: one container per card with is_carousel_item, then the CAROUSEL container
  * with the children in order, then media_publish. Everything before the last
  * step throws ContainerError, i.e. nothing went out.
  */
-export async function publishCarousel(imageUrls: string[], caption: string): Promise<string> {
-  if (imageUrls.length < 2 || imageUrls.length > 10) throw new ContainerError(`A carousel needs 2–10 images, got ${imageUrls.length}`);
+export async function publishCarousel(cards: (string | StoryMedia)[], caption: string): Promise<string> {
+  if (cards.length < 2 || cards.length > 10) throw new ContainerError(`A carousel needs 2–10 images, got ${cards.length}`);
   const igUser = env('IG_USER_ID');
   const children: string[] = [];
-  for (const url of imageUrls) children.push(await container(igUser, 'carousel item', { image_url: url, is_carousel_item: 'true' }, false));
+  for (const card of cards) {
+    const video = typeof card === 'object' && 'video' in card;
+    const source: Record<string, string> = video ? { media_type: 'VIDEO', video_url: card.video } : { image_url: typeof card === 'string' ? card : card.image };
+    children.push(await container(igUser, 'carousel item', { ...source, is_carousel_item: 'true' }, video));
+  }
   const parent = await container(igUser, 'carousel container', { media_type: 'CAROUSEL', children: children.join(','), caption }, false);
   const published = await retrying('Publish carousel', () =>
     graph<{ id: string }>('POST', `/${igUser}/media_publish`, { creation_id: parent }),
