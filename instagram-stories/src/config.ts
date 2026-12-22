@@ -216,6 +216,11 @@ export const config = {
     captionWords: 7,
     /** Voice ring above the scenes (src/render/halka.ts); false → the video without it. */
     ring: true,
+    /**
+     * Moving scenes with a graphic per story (src/render/durak.ts); false → the
+     * photo video of src/render/sesli.ts. A failed animated render falls back to it.
+     */
+    animated: true,
     closing: 'İyi günler, akşam görüşürüz. Berlin Konuşuyor.',
   },
 

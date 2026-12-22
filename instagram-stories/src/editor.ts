@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { loadedTerms, WORDING_RULE } from './wording.ts';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
+import { visualProblem, visualText, VISUAL_RULE, VisualSchema, type Visual } from './animasyon.ts';
 import { config } from './config.ts';
 import type { NewsItem } from './feeds.ts';
 import { TOPICS, type Topic } from './images.ts';
@@ -32,6 +33,8 @@ export interface Story {
   narration?: string;
   /** Short on-screen headline for the narrated video (at most 8 words). */
   title?: string;
+  /** Animated graphic for the morning video; numbers checked against the sources (animasyon.ts). */
+  visual?: Visual;
 }
 
 const wordsIn = (t: string) => t.trim().split(/\s+/).filter(Boolean).length;
@@ -46,24 +49,24 @@ export const NarrationText = z
   .refine((t) => wordsIn(t) >= config.sabah.storyWords.min && wordsIn(t) <= config.sabah.storyWords.max, 'narration word count out of range')
   .refine((t) => (t.match(/[.!?…](\s|$)/g) ?? []).length <= 4, 'narration has more than 4 sentences');
 
-const DraftSchema = z.object({
-  stories: z.array(
-    z.object({
-      sourceIds: z.array(z.string()).describe('IDs of the input items (e.g. "n4") this story is based on'),
-      category: z.enum(CATEGORIES),
-      topic: z.enum(TOPICS).describe('Topic folder for the background photo'),
-      kicker: z.string().describe('Topic label in Turkish, one or two words'),
-      headline: z.string(),
-      summary: z.string(),
-      figure: z
-        .object({ value: z.string(), label: z.string() })
-        .nullable()
-        .describe('The key number of the story, only if it appears in the source text; otherwise null'),
-      narration: z.string().describe('Spoken version for the narrated morning video: 2–3 short Turkish sentences, 20–40 words'),
-      title: z.string().describe('Short on-screen headline for the narrated video: 3–8 Turkish words'),
-    }),
-  ),
+const StoryDraft = z.object({
+  sourceIds: z.array(z.string()).describe('IDs of the input items (e.g. "n4") this story is based on'),
+  category: z.enum(CATEGORIES),
+  topic: z.enum(TOPICS).describe('Topic folder for the background photo'),
+  kicker: z.string().describe('Topic label in Turkish, one or two words'),
+  headline: z.string(),
+  summary: z.string(),
+  figure: z
+    .object({ value: z.string(), label: z.string() })
+    .nullable()
+    .describe('The key number of the story, only if it appears in the source text; otherwise null'),
+  narration: z.string().describe('Spoken version for the narrated morning video: 2–3 short Turkish sentences, 20–40 words'),
+  title: z.string().describe('Short on-screen headline for the narrated video: 3–8 Turkish words'),
+  visual: VisualSchema.nullable().describe('Animated graphic for the video, only when it makes the story clearer; otherwise null'),
 });
+export const DraftSchema = z.object({ stories: z.array(StoryDraft) });
+/** The same without the graphic: used when the API does not accept the full schema. */
+export const PlainDraftSchema = z.object({ stories: z.array(StoryDraft.omit({ visual: true })) });
 export type Draft = z.infer<typeof DraftSchema>;
 
 /*
@@ -110,6 +113,7 @@ Biçim:
 - figure: haberin özü tek bir sayıysa (fiyat, oran, süre, kişi sayısı, tarih) value'ya o sayıyı birimiyle kısa yaz ("49 €", "%3,2", "48 saat", "1.200 kişi"), label'a 2–5 kelimelik açıklama yaz ("yeni aylık bilet fiyatı"). Sayı kaynak metinde aynen geçmeli; hesaplama, yuvarlama ya da tahmin yapma. Böyle bir sayı yoksa ya da haber sayıyla anlatılmıyorsa null ver. Her habere sayı koymaya çalışma.
 - narration: haberin sesli bültende bir haber spikerinin okuyacağı hali; dinleyici yalnızca sesle takip ediyor. Aşağıdaki "Sunucu üslubu" kurallarına uy; ajans ya da akademik dil kullanma. headline ve summary'deki bilgileri 2–3 kısa cümlede anlat (toplam 20–40 kelime); yeni bilgi ekleme. İlk cümle haberin özünü versin (kim, ne yaptı ya da ne oluyor); sonraki cümle dinleyiciyi neden ilgilendirdiğini söylesin. Cümle başına en fazla 16 kelime. Nefes alınacak yerlere virgül koy. Selamlama ve kapanış yazma, onlar ayrıca ekleniyor. Parantez, eğik çizgi, tırnak ve iki nokta kullanma; Almanca bir terim gerekiyorsa "yani" ile açıkla. "Habere göre", "bildirildiğine göre" gibi dolgu kalıplar kullanma. Yazıldığı gibi okunacak: kısaltma ve sembol kullanma ("€" yerine "euro", "%" yerine "yüzde", "BVG" gibi kısaltmaları bir kez açıkla ya da kullanma). Sayıları rakamla yaz. "Bugün", "dün" gibi göreli zaman ifadelerini yalnızca kaynakta açıkça geçiyorsa kullan.
 - title: sesli sabah videosunda haberin fotoğrafı üstünde büyük harflerle duracak kısa başlık. 3–8 kelime, en fazla 45 karakter; haberin özünü bir bakışta söylesin ("Ring hattında hafta sonu S-Bahn yok"). Ayrıntı yazma, onları ses okuyor. Sonuna nokta koyma, iki nokta ve tırnak kullanma. Sayı ancak kaynakta aynen geçiyorsa.
+${VISUAL_RULE}
 - category: Berlin ve Brandenburg için BERLİN, Almanya'nın geri kalanı ve federal siyaset için ALMANYA, Almanya dışı için DÜNYA.
 - topic: arka plan fotoğrafının konusu. Haberin asıl konusuna en uygun olanı seç: ulasim (BVG, S-Bahn, Deutsche Bahn, grev, trafik, havalimanı), konut-kira, ekonomi-fiyatlar (enflasyon, vergi, enerji, emeklilik), is-calisma (iş piyasası, maaş, Bürgergeld), goc-oturum (göç, oturum, vatandaşlık), saglik, egitim, siyaset-almanya (federal hükümet, Bundestag, seçimler), siyaset-berlin (Senato, belediyeler), polis-guvenlik (polis, yangın, mahkeme), hava-cevre (hava durumu, iklim), kultur-yasam, spor, dunya (Almanya dışı gelişmeler), turkiye (Türkiye siyaseti, ekonomisi ve Türkiye–Almanya ilişkileri), berlin-genel ve almanya-genel (hiçbiri uymuyorsa).`;
 
@@ -144,16 +148,22 @@ export async function writeStories(
     ...lines,
   ].join('\n');
 
-  const response = await client.beta.messages.parse({
+  const ask = (schema: typeof DraftSchema | typeof PlainDraftSchema) => client.beta.messages.parse({
     model: config.model,
     max_tokens: 16000,
     system: SYSTEM,
     messages: [{ role: 'user', content: user }],
-    output_config: { effort: config.effort, format: betaZodOutputFormat(DraftSchema) },
+    output_config: { effort: config.effort, format: betaZodOutputFormat(schema) },
     // On a policy decline the API reruns the request on a fallback model
     // instead of leaving the morning without an edition.
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
+  });
+  // Graphics are an extra: a rejected schema must not cost the day its edition.
+  const response = await ask(DraftSchema).catch((err: unknown) => {
+    if (!(err instanceof Anthropic.BadRequestError)) throw err;
+    console.warn(`Editor call rejected (${err.message.slice(0, 200)}), asking again without graphics`);
+    return ask(PlainDraftSchema);
   });
 
   if (response.stop_reason === 'refusal') {
@@ -163,7 +173,8 @@ export async function writeStories(
     throw new Error(`Claude returned no usable edition (stop_reason: ${response.stop_reason})`);
   }
 
-  return resolveDraft(response.parsed_output, items, count);
+  const draft: Draft = { stories: response.parsed_output.stories.map((s) => ({ visual: null, ...s })) };
+  return resolveDraft(draft, items, count);
 }
 
 /**
@@ -185,6 +196,7 @@ export function resolveDraft(draft: Draft, items: NewsItem[], count: number): St
       console.warn(`Dropping story with a forbidden term (${terms.join(', ')}): ${s.headline}`);
       continue;
     }
+    const visual = s.visual ? checkedVisual(s.visual, cited, [s.headline, s.summary, s.narration].join(' '), s.headline) : undefined;
     stories.push({
       category: s.category,
       topic: s.topic,
@@ -196,10 +208,20 @@ export function resolveDraft(draft: Draft, items: NewsItem[], count: number): St
       ...(s.figure && figureInSources(s.figure.value, cited) ? { figure: { value: tidy(s.figure.value), label: tidy(s.figure.label) } } : {}),
       ...(s.narration && narrationChecks(s.narration, cited) ? { narration: tidy(s.narration) } : {}),
       ...(s.title && titleChecks(tidy(s.title), cited) ? { title: tidy(s.title).replace(/\.$/, '') } : {}),
+      ...(visual ? { visual } : {}),
     });
   }
 
   return stories.slice(0, count);
+}
+
+/** A graphic that fails a check costs only itself: the story keeps its photo scene. */
+function checkedVisual(visual: Visual, cited: NewsItem[], storyText: string, headline: string): Visual | undefined {
+  const text = visualText(visual);
+  const problem = visualProblem(visual, cited, storyText) ?? (loadedTerms(text).length > 0 || offLimits(text) ? 'yasaklı ifade' : null);
+  if (!problem) return visual;
+  console.warn(`Dropping ${visual.tur} graphic (${problem}): ${headline}`);
+  return undefined;
 }
 
 /**

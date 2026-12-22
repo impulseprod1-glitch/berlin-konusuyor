@@ -18,7 +18,7 @@ const item: NewsItem = { id: 'n1', source: 'tagesschau', region: 'DE', title: 't
 
 describe('forbidden terms in drafts', () => {
   it('drops a bulletin story that still carries one, in any field', () => {
-    const story = { sourceIds: ['n1'], category: 'ALMANYA' as const, topic: 'polis-guvenlik' as const, kicker: 'Güvenlik', headline: 'Saldırgan tutuklandı', summary: 'Polis açıklama yaptı', figure: null, narration: '', title: '' };
+    const story = { sourceIds: ['n1'], category: 'ALMANYA' as const, topic: 'polis-guvenlik' as const, kicker: 'Güvenlik', headline: 'Saldırgan tutuklandı', summary: 'Polis açıklama yaptı', figure: null, narration: '', title: '', visual: null };
     const stories = resolveDraft(
       { stories: [story, { ...story, summary: 'Polis İslamcı bir grubu araştırıyor' }, { ...story, narration: 'Cihatçı şüpheli yakalandı.' }] },
       [item],

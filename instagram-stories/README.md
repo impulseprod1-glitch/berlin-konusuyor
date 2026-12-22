@@ -40,7 +40,22 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
     yerine başlık ve özet okunur.
   - Hava cümlesini model yazmaz. DWD sayılarından kurallarla kurulur
     (`src/sabah.ts` → `weatherLine`).
-- **Görüntü** (`src/sesli.ts`, `src/render/sesli.ts`): Ekranda yalnız
+- **Animasyonlu görüntü** (`config.sabah.animated`, `src/render/durak.ts`):
+  Sahneler yan yana durur, kamera turuncu hat boyunca duraktan durağa kayar;
+  hat aynı zamanda ilerleme çubuğudur. Haberin grafiği varsa önce fotoğraf
+  görünür, sonra kararır ve grafik okunan kelimeyle birlikte canlanır.
+  - Türler (`src/animasyon.ts`): sayı (eski → yeni), karşılaştırma, harita,
+    takvim, liste, açıklama. Türü ve içeriği haberi yazan aynı Claude çağrısı
+    seçer (`visual`); ek çağrı ve ek ses karakteri yoktur.
+  - Kontroller: grafikteki her sayı kaynakta aynı değerle, haritadaki her
+    şehir haber metninde geçmek zorunda; birimler aynı, metinler kısa olmalı.
+    Geçmeyen grafik atılır, haber fotoğraflı sahneyle çıkar. Yanlış ama
+    kaynakta geçen bir sayıyı kod ayırt edemez: Telegram önizlemesine bak.
+  - Harita yerel dosyadan çizilir (`assets/harita/avrupa.json`, Natural Earth,
+    kamu malı); yeni şehir `PLACES` listesine koordinatıyla eklenir.
+  - Animasyon render edilemezse video aşağıdaki sade düzende üretilir.
+    Tamamen kapatmak için `animated: false`.
+- **Sade görüntü, yedek** (`src/sesli.ts`, `src/render/sesli.ts`): Ekranda yalnız
   görsel, kısa başlık ve altyazı var; ayrıntıyı ses anlatır.
   - Açılış: „Günaydın Berlin" kartı. Sabah fotoğraflarından biri, gün ve
     tarih, büyük sıcaklık ve hava ikonu; sunucu bu sırada havayı okur.

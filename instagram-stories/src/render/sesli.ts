@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { Visual } from '../animasyon.ts';
 import { config } from '../config.ts';
 import { turkishDate } from '../time.ts';
 import type { Icon } from '../weather.ts';
@@ -42,6 +43,8 @@ export interface SceneStory {
   index: number;
   total: number;
   sources: string[];
+  /** Animated graphic; only the animated video (durak.ts) draws it. */
+  visual?: Visual;
 }
 export interface SceneClose {
   kind: 'close';

@@ -1,10 +1,12 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { sceneVisual } from './animasyon.ts';
 import { config } from './config.ts';
 import type { Story } from './editor.ts';
 import { loadPool } from './images.ts';
 import { ffmpeg, narrationTrack } from './narration.ts';
 import { decodePcm, voiceBands } from './render/halka.ts';
+import { stationPage } from './render/durak.ts';
 import { mixArgs, readFile, renderPage, tmpDir, videoPage, type Line, type Scene } from './render/sesli.ts';
 import { captions, fitSpeech, fitStories, morningScript, scriptText, scriptWords, sentenceTimes, timeline, type MorningVideo, type Section } from './sabah.ts';
 import type { Sponsor } from './sponsor.ts';
@@ -62,6 +64,7 @@ export function motionScenes(o: {
       };
     const story = o.stories[shot - 1];
     if (!story) return { kind: 'close', start, end, ...(o.sponsorJpeg ? { jpeg: o.sponsorJpeg } : {}) };
+    const visual = sceneVisual(story);
     return {
       kind: 'story',
       start,
@@ -72,6 +75,7 @@ export function motionScenes(o: {
       index: shot - 1,
       total: o.stories.length,
       sources: story.sources,
+      ...(visual ? { visual } : {}),
     };
   });
   const lines = captions(sentences).map((c) => ({
@@ -97,14 +101,22 @@ export async function renderMotion(o: {
   if (total > config.sabah.maxSeconds + 0.01) throw new Error(`Video ${total.toFixed(1)} s, sınır ${config.sabah.maxSeconds} s`);
   // The ring follows the voice itself, so it needs no word timings (Gemini reads without them).
   const ring = config.sabah.ring ? { ...voiceBands(await decodePcm(o.speech.mp3), 16000, config.narration.fps), lead: config.sabah.leadSeconds, seconds: o.speech.seconds } : undefined;
-  const html = videoPage({ scenes, lines, karaoke: Boolean(o.speech.words), ...(ring ? { ring } : {}) });
+  const pageInput = { scenes, lines, karaoke: Boolean(o.speech.words), ...(ring ? { ring } : {}) };
   const track = await narrationTrack(o.slot ?? 'sabah');
   return tmpDir(async (dir) => {
     const silent = join(dir, 'v.mp4');
     const voice = join(dir, 'ses.mp3');
     const out = join(dir, 'sabah.mp4');
     await writeFile(voice, o.speech.mp3);
-    await renderPage(html, total, silent);
+    if (config.sabah.animated) {
+      try {
+        await renderPage(stationPage(pageInput), total, silent);
+      } catch (err) {
+        // The voice is already paid for: keep the edition, in the plain look.
+        console.warn(`Animated video failed, plain photo video instead: ${(err as Error).message}`);
+        await renderPage(videoPage(pageInput), total, silent);
+      }
+    } else await renderPage(videoPage(pageInput), total, silent);
     await ffmpeg(mixArgs({ video: silent, voice, lead: config.sabah.leadSeconds, track, total, out }));
     return { mp4: await readFile(out), seconds: total, lines };
   });
