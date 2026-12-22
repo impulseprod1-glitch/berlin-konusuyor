@@ -5,11 +5,11 @@ import { resolveBubbles } from '../src/ogle.ts';
 import { loadedTerms } from '../src/wording.ts';
 
 describe('loadedTerms', () => {
-  it.each(['İslamcı saldırgan', 'İSLAMİ TERÖR', 'Cihatçılar', 'İslam Devleti', 'siyasal İslam', 'radikal islam', 'İslamist grup'])('catches "%s"', (text) => {
+  it.each(['İslamcı saldırgan', 'İSLAMİ TERÖR', 'Cihatçılar', 'İslam Devleti', 'siyasal İslam', 'radikal islam', 'İslamist grup', 'Erdoğan rejimi', 'Türk rejimi', 'Ankara’daki rejimi'])('catches "%s"', (text) => {
     expect(loadedTerms(text)).not.toEqual([]);
   });
 
-  it.each(['İslam bayramı', 'Müslüman toplum', 'Berlin camisi', 'DEAŞ üyesi tutuklandı', 'aşırılıkçı saldırgan'])('leaves "%s" alone', (text) => {
+  it.each(['İslam bayramı', 'Müslüman toplum', 'Berlin camisi', 'DEAŞ üyesi tutuklandı', 'aşırılıkçı saldırgan', 'Türkiye hükümeti', 'Cumhurbaşkanı Erdoğan', 'Türk mutfağında beslenme rejimi'])('leaves "%s" alone', (text) => {
     expect(loadedTerms(text)).toEqual([]);
   });
 });

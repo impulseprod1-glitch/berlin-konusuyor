@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { loadedTerms, WORDING_RULE } from './wording.ts';
+import { loadedTerms, STANCE_RULE, WORDING_RULE } from './wording.ts';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { config } from './config.ts';
@@ -50,6 +50,7 @@ Doğruluk:
 Biçim:
 - text: en fazla ${BUBBLE_MAX} karakter, tek cümle, sonunda nokta yok. Doğru Türkçe karakterler, sade haber dili, emoji ve ünlem yok.
 ${WORDING_RULE}
+${STANCE_RULE}
 - place: kaynakta geçen semt (Ortsteil) adı, Almanca yazımıyla ("Neukölln", "Prenzlauer Berg"); en fazla 20 karakter.`;
 
 export async function writeBubbles(
