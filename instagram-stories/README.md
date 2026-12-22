@@ -320,8 +320,10 @@ Bültenlerin tersine burada sessizlik „hayır" demektir. Kod: `src/karusel/`.
 
 | Komut | Etkisi |
 | --- | --- |
-| `/karusel_onay_K05` | K05 yayınlanır. |
-| `/karusel_iptal_K05` | K05 yayınlanmaz. Son yazılan komut geçerlidir. |
+| `/ok05` | K05 yayınlanır. |
+| `/no05` | K05 yayınlanmaz. Son yazılan komut geçerlidir. |
+
+Eski `/karusel_onay_K05` ve `/karusel_iptal_K05` de çalışır.
 
 Onay yalnızca görülen sürüm için geçerlidir: gönderi sonradan değişirse önizleme yeniden gelir ve yeniden
 onay gerekir. Bağlantı yayın anında koparsa bot kendiliğinden tekrar denemez, profile bakmanı ister.

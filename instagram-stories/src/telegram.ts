@@ -15,7 +15,7 @@ export type Veto = ({ type: 'cancel' } | { type: 'remove'; stories: number[] } |
 export type AddLink = { type: 'add'; url: string; note?: string };
 /** "/uyari_iptal": stops a weather warning story, never an edition. */
 export type AlertCancel = { type: 'alert-cancel' };
-/** "/karusel_onay_K05", "/karusel_iptal_K05": the yes or no to one feed post. */
+/** "/ok05", "/no05" (or the older "/karusel_onay_K05", "/karusel_iptal_K05"): the yes or no to one feed post. */
 export type CarouselVerdict = { type: 'carousel'; action: 'approve' | 'cancel'; code: string };
 export type Command = Veto | AddLink | AlertCancel | CarouselVerdict;
 
@@ -173,7 +173,9 @@ export function parseCommand(text: string): Command | null {
     .replace(/^\//, '')
     .replace(/@\w+/, '')
     .trim();
-  // Tappable in the preview (underscores) or typed with spaces; without a code it approves nothing.
+  // Tappable in the preview or typed with a space; without a number it approves nothing.
+  const short = normalized.match(/^(ok|no)[_\s]*k?(\d{1,3})$/);
+  if (short) return { type: 'carousel', action: short[1] === 'ok' ? 'approve' : 'cancel', code: `K${short[2]!.padStart(2, '0')}` };
   const carousel = normalized.match(/^karusel[_\s]+(onay|iptal)[_\s]+(k\d{2,3})$/);
   if (carousel) return { type: 'carousel', action: carousel[1] === 'onay' ? 'approve' : 'cancel', code: carousel[2]!.toUpperCase() };
   const [first, ...words] = normalized.split(/[\s,]+/);
@@ -189,6 +191,11 @@ export function parseCommand(text: string): Command | null {
     return stories.length > 0 ? scoped({ type: 'remove', stories }) : null;
   }
   return null;
+}
+
+/** What the editor taps for one feed post: "/ok05" or "/no05" for K05. */
+export function verdictCommand(action: CarouselVerdict['action'], code: string): string {
+  return `/${action === 'approve' ? 'ok' : 'no'}${code.replace(/^K/, '')}`;
 }
 
 /** Commands apply in the order they were sent; /devam wipes everything before it. */
