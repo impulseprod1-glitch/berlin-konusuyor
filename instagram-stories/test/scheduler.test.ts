@@ -3,7 +3,7 @@ import { startFrom, stepsBetween } from '../src/scheduler.ts';
 
 const at = (iso: string) => new Date(iso);
 const brief = (from: string, until: string) =>
-  stepsBetween(at(from), at(until)).map((s) => `${s.at.toISOString().slice(0, 16)} ${s.name} ${'slot' in s.edition ? s.edition.slot : s.edition.kind} ${s.workflow}`);
+  stepsBetween(at(from), at(until)).map((s) => `${s.at.toISOString().slice(0, 16)} ${s.name} ${'slot' in s.edition ? s.edition.slot : 'kind' in s.edition ? s.edition.kind : s.edition.code} ${s.workflow}`);
 
 describe('scheduler steps', () => {
   it('starts a winter evening edition on time (19:30 CET = 18:30 UTC)', () => {
@@ -59,6 +59,28 @@ describe('weekly events steps', () => {
 
   it('has no events steps on other days', () => {
     expect(brief('2026-12-15T00:00:00Z', '2026-12-16T23:00:00Z').filter((s) => s.includes('events.yml'))).toEqual([]);
+  });
+});
+
+describe('carousel steps', () => {
+  const post = (code: string, publishAt?: Date) => ({ code, title: code, caption: 'x', slides: [], hash: 'h', ...(publishAt ? { publishAt, isoDate: '2026-12-26' } : {}) });
+  const steps = (from: string, until: string, ...posts: ReturnType<typeof post>[]) =>
+    stepsBetween(at(from), at(until), posts)
+      .filter((s) => s.workflow === 'stories-carousel.yml')
+      .map((s) => `${s.at.toISOString().slice(0, 16)} ${s.inputs.step} ${s.inputs.code}`);
+
+  it('shows a post a day ahead and looks for the approval four times (11:00 CET)', () => {
+    expect(steps('2026-12-24T00:00:00Z', '2026-12-27T00:00:00Z', post('K05', at('2026-12-26T10:00:00Z')))).toEqual([
+      '2026-12-25T10:00 prepare K05',
+      '2026-12-26T10:00 publish K05',
+      '2026-12-26T10:40 publish K05',
+      '2026-12-26T11:40 publish K05',
+      '2026-12-26T13:10 publish K05',
+    ]);
+  });
+
+  it('never starts a post without a date', () => {
+    expect(steps('2026-12-01T00:00:00Z', '2027-02-01T00:00:00Z', post('K11'))).toEqual([]);
   });
 });
 

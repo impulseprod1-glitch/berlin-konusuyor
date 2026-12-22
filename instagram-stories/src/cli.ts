@@ -29,6 +29,8 @@ import { sampleEventPicks } from './events/sample.ts';
 import { dueEventsPrepare, dueEventsPublish, eventsKey, latestEventsEdition, type EventsEdition, type EventsKind } from './events/schedule.ts';
 import { buildCaption, fallbackDraft } from './events/caption.ts';
 import { carouselSlides, eventsSlides, weekListHtml } from './render/etkinlik.ts';
+import { loadCarousels } from './karusel/takvim.ts';
+import { isDue, prepareCarousel, publishApproved } from './karusel/yayin.ts';
 import { runWeatherAlerts } from './alerts.ts';
 import { alertStoryHtml, weatherHtml } from './render/hava.ts';
 import { fetchAlerts, fetchWeather, relevantAlerts, type Weather } from './weather.ts';
@@ -49,6 +51,8 @@ import type { Sponsor } from './sponsor.ts';
  *   tsx src/cli.ts events-prepare [--now] [--force] [--kind seri|pazartesi] [--date YYYY-MM-DD]
  *   tsx src/cli.ts events-publish [--now] [--kind seri|pazartesi] [--date YYYY-MM-DD]
  *   tsx src/cli.ts events-preview [--sample] [--kind seri|pazartesi]  → ./out/etkinlik-*.jpg
+ *   tsx src/cli.ts carousel-prepare --code K05 [--scheduled] [--force]  → a feed post from karuseller/ to Telegram for approval
+ *   tsx src/cli.ts carousel-publish --code K05 [--scheduled]            → posts it if /karusel_onay_K05 came back
  *   tsx src/cli.ts sabah-preview [--sample] [--fake-voice]
  *                                            → the narrated morning video → ./out/sabah-sesli.mp4 (+ frame strip), nothing sent;
  *                                              without voice keys (or with --fake-voice) a silent stand-in voice
@@ -158,6 +162,23 @@ async function main(): Promise<void> {
         return;
       }
       await publishEvents(edition, { immediate });
+      return;
+    }
+
+    case 'carousel-prepare':
+    case 'carousel-publish': {
+      requireEnv('FIREBASE_SERVICE_ACCOUNT', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'IG_USER_ID', 'IG_ACCESS_TOKEN');
+      const code = (option('--code') ?? '').trim().toUpperCase();
+      const { posts, problems } = loadCarousels();
+      const post = posts.find((p) => p.code === code);
+      if (!post) throw new Error(`Karusel "${code}" bulunamadı. Takvimdekiler: ${posts.map((p) => p.code).join(', ') || 'yok'}${problems.length > 0 ? `. Hatalı klasör: ${problems.join(' | ')}` : ''}`);
+      const step = command === 'carousel-prepare' ? 'prepare' : 'publish';
+      if (flag('--scheduled') && !isDue(post, step, now)) {
+        console.log(`${code} is not due for ${step} now – skipping (its date was changed)`);
+        return;
+      }
+      if (step === 'prepare') await prepareCarousel(post, now, { force: flag('--force') });
+      else await publishApproved(post, now);
       return;
     }
 
@@ -388,7 +409,7 @@ async function main(): Promise<void> {
     }
 
     default:
-      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|sabah-preview|tts-compare|events-prepare|events-publish|events-preview|check|audience|insights|weekly|poll|voices|weather|weather-alert|scheduler> [--now] [--force] [--sample] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]');
+      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|sabah-preview|tts-compare|events-prepare|events-publish|events-preview|carousel-prepare|carousel-publish|check|audience|insights|weekly|poll|voices|weather|weather-alert|scheduler> [--now] [--force] [--sample] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]');
       process.exitCode = command === 'help' ? 0 : 1;
   }
 }

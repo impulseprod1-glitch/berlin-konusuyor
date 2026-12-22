@@ -1,0 +1,66 @@
+name: 'Stories: carousel'
+
+# Finished feed posts from instagram-stories/karuseller/. Prepare sends one to
+# Telegram a day ahead; publish posts it only if /karusel_onay_<code> came
+# back. Started on time by "Stories: scheduler". By hand (posts without a
+# date, or a late approval): enter the code, run "prepare", approve on
+# Telegram, then run "publish".
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: 'prepare = send to Telegram for approval; publish = post it if approved'
+        type: choice
+        options: [prepare, publish]
+        default: prepare
+      code:
+        description: 'Code of the post, e.g. K05'
+        type: string
+        required: true
+      force:
+        description: 'prepare: send the preview again'
+        type: boolean
+        default: false
+      scheduled:
+        description: 'Sent by the scheduler: run only if the post is due now'
+        type: boolean
+        default: false
+
+# One at a time, so a post never goes out twice. Not the editions' group: there
+# a waiting run is replaced by a newer one, and an edition must not be lost.
+concurrency:
+  group: stories-carousel
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  carousel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: instagram-stories
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: instagram-stories/package-lock.json
+      - run: npm ci
+      - name: Run the carousel step
+        run: >-
+          npx tsx src/cli.ts "carousel-$STEP" --code "$CODE"
+          ${{ inputs.scheduled && '--scheduled' || '' }}
+          ${{ inputs.force && '--force' || '' }}
+        env:
+          STEP: ${{ inputs.step }}
+          CODE: ${{ inputs.code }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_BASE: ${{ vars.IG_GRAPH_BASE }}

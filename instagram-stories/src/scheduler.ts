@@ -1,5 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { config } from './config.ts';
+import { carouselKey } from './karusel/yayin.ts';
+import { loadCarousels, type CarouselPost } from './karusel/takvim.ts';
 import { eventsKey, eventsPublishAt, kindOn, type EventsEdition } from './events/schedule.ts';
 import { publishAt, SLOTS, editionKey, type Edition } from './schedule.ts';
 import { addDays, localParts, sleep } from './time.ts';
@@ -13,11 +15,11 @@ import { addDays, localParts, sleep } from './time.ts';
  * few hours; the workflow then starts its successor.
  */
 
-export type Workflow = 'stories-prepare.yml' | 'stories-publish.yml' | 'events.yml';
+export type Workflow = 'stories-prepare.yml' | 'stories-publish.yml' | 'events.yml' | 'stories-carousel.yml';
 
 export interface Step {
   at: Date;
-  edition: Edition | EventsEdition;
+  edition: Edition | EventsEdition | CarouselPost;
   name: string;
   workflow: Workflow;
   inputs: Record<string, string>;
@@ -45,8 +47,14 @@ const EVENTS_PLAN = (e: EventsEdition) => [
   { name: 'events publish retry', offset: 30, inputs: { step: 'publish', scheduled: 'true' } },
 ];
 
+/** A feed post: the preview a day ahead, then each look for the editor's approval. */
+const CAROUSEL_PLAN = [
+  { name: 'carousel prepare', offset: -config.carousel.previewLeadMinutes, step: 'prepare' },
+  ...config.carousel.attemptMinutes.map((offset) => ({ name: 'carousel publish', offset, step: 'publish' })),
+];
+
 /** Steps with from < at <= until, in time order. */
-export function stepsBetween(from: Date, until: Date): Step[] {
+export function stepsBetween(from: Date, until: Date, carousels: CarouselPost[] = []): Step[] {
   const first = localParts(from).isoDate;
   const days = Math.ceil((until.getTime() - from.getTime()) / 86_400_000) + 1;
   const steps: Step[] = [];
@@ -66,6 +74,13 @@ export function stepsBetween(from: Date, until: Date): Step[] {
         const at = new Date(eventsPublishAt(edition).getTime() + p.offset * 60_000);
         if (at > from && at <= until) steps.push({ at, edition, name: p.name, workflow: 'events.yml', inputs: p.inputs });
       }
+    }
+  }
+  for (const edition of carousels) {
+    if (!edition.publishAt) continue;
+    for (const p of CAROUSEL_PLAN) {
+      const at = new Date(edition.publishAt.getTime() + p.offset * 60_000);
+      if (at > from && at <= until) steps.push({ at, edition, name: p.name, workflow: 'stories-carousel.yml', inputs: { step: p.step, code: edition.code, scheduled: 'true' } });
     }
   }
   return steps.sort((a, b) => a.at.getTime() - b.at.getTime());
@@ -102,7 +117,9 @@ export async function runScheduler(o: SchedulerOptions): Promise<void> {
   const progress = (t: Date) => o.progressFile && writeFileSync(o.progressFile, t.toISOString());
   progress(from);
 
-  const steps = stepsBetween(from, until);
+  const carousels = loadCarousels();
+  carousels.problems.forEach((p) => console.warn(`Carousel left out: ${p}`));
+  const steps = stepsBetween(from, until, carousels.posts);
   console.log(`Scheduler ${berlin(from)} → ${berlin(until)} (Berlin): ${steps.length} step(s)`);
   for (const s of steps) console.log(`  ${berlin(s.at)}  ${s.name} ${stepKey(s.edition)}`);
 
@@ -150,4 +167,4 @@ function berlin(d: Date): string {
   return `${p.isoDate} ${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
 }
 
-const stepKey = (e: Edition | EventsEdition) => ('kind' in e ? eventsKey(e) : editionKey(e));
+const stepKey = (e: Step['edition']) => ('code' in e ? carouselKey(e) : 'kind' in e ? eventsKey(e) : editionKey(e));

@@ -133,6 +133,16 @@ export async function publishStory(media: StoryMedia | string): Promise<string> 
   return published.id;
 }
 
+/** Publishes one image with a caption as a feed post. */
+export async function publishPhoto(imageUrl: string, caption: string): Promise<string> {
+  const igUser = env('IG_USER_ID');
+  const creationId = await container(igUser, 'feed photo', { image_url: imageUrl, caption }, false);
+  const published = await retrying('Publish photo', () =>
+    graph<{ id: string }>('POST', `/${igUser}/media_publish`, { creation_id: creationId }),
+  );
+  return published.id;
+}
+
 /**
  * Publishes a feed carousel (2–10 images, same aspect ratio) with a caption:
  * one container per image with is_carousel_item, then the CAROUSEL container
