@@ -41,6 +41,7 @@ vi.mock('../src/karusel/muzik.ts', async (orig) => ({ ...(await orig<typeof impo
 const telegram = await import('../src/telegram.ts');
 const instagram = await import('../src/instagram.ts');
 const { CAROUSEL_DIR, jpegSize, loadCarousels } = await import('../src/karusel/takvim.ts');
+const { gainFor } = await import('../src/karusel/muzik.ts');
 const { isDue, prepareCarousel, previewText, publishApproved } = await import('../src/karusel/yayin.ts');
 
 const dir = `${mkdtempSync(join(tmpdir(), 'karusel-'))}/`;
@@ -229,6 +230,14 @@ describe('music', () => {
     write('K08-kisa', { ...MUSIC, muzik: { parca: 'marka', kesimler: [0, 2, 8, 14] } });
     write('K09-tek', { ...MUSIC, muzik: { parca: 'marka', kesimler: [0, 5] } }, 1);
     expect(loadCarousels(dir).problems).toHaveLength(4);
+  });
+
+  it('is brought to one loudness without clipping', () => {
+    const summary = (i: number, peak: number) => `t: 1 M: -20 S: -20 I: -30.0 LUFS\n  I:         ${i} LUFS\n  LRA low: -20 LUFS\n    Peak:       ${peak} dBFS`;
+    expect(gainFor(summary(-13.4, 0.1))).toBe(-2.6);
+    expect(gainFor(summary(-20, -10))).toBe(4);
+    expect(gainFor(summary(-20, -3))).toBe(1.5);
+    expect(() => gainFor('')).toThrow('ölçülemedi');
   });
 
   it('counts as an edit, so it needs a new approval', () => {

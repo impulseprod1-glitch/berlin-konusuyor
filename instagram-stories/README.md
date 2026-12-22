@@ -336,7 +336,7 @@ onay gerekir. Bağlantı yayın anında koparsa bot kendiliğinden tekrar deneme
   "aciklama": "Açıklama metni ve #etiketler",
   "yorum": "Elle sabitlenecek yorum (isteğe bağlı)",
   "kontrol": "Onaydan önce bakılacak şey (isteğe bağlı)",
-  "muzik": { "parca": "marka", "kesimler": [0.39, 6.93, 13.48] }
+  "muzik": { "parca": "rain-on-the-embassy", "kesimler": [0.14, 7.07, 14.01] }
 }
 ```
 
