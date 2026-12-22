@@ -10,7 +10,7 @@ import { clock, timeLabel, type CarouselPost } from './takvim.ts';
 /*
  * Feed posts from the calendar go out only with the editor's yes. Unlike the
  * news editions, silence means no: prepare sends the slides and the caption
- * to Telegram a day ahead, publish looks for /karusel_onay_K05 and otherwise
+ * to Telegram a day ahead, publish looks for /ok05 and otherwise
  * posts nothing. The approval is looked for at the publish time and again a
  * few times after it (config.carousel.attemptMinutes).
  */
@@ -61,8 +61,8 @@ export function previewText(post: CarouselPost, now: Date): string {
     '',
     esc(post.caption),
     '',
-    `Yayınlamak için: /karusel_onay_${post.code}`,
-    `Vazgeçmek için: /karusel_iptal_${post.code}`,
+    `Yayınla: ${telegram.verdictCommand('approve', post.code)}`,
+    `Vazgeç: ${telegram.verdictCommand('cancel', post.code)}`,
     `<b>Onay vermezsen yayınlanmaz.</b>${times.length > 0 ? ` Bot onaya şu saatlerde bakar: ${times.join(', ')}.` : ''}`,
   ].join('\n');
 }
@@ -156,7 +156,7 @@ export async function publishApproved(post: CarouselPost, now: Date): Promise<vo
     if (err instanceof ContainerError || (err instanceof GraphError && err.code !== undefined)) throw new Error(`Karusel ${post.code}: ${err.isAuth ? 'Instagram token geçersiz veya süresi dolmuş (README → Token). ' : ''}${err.message}`);
     // No clear answer from Instagram: it may be out. Posting again on our own could double it.
     await storage.saveJson(key, UNCLEAR, { at: new Date(Math.ceil(Date.now() / 1000) * 1000).toISOString() });
-    throw new Error(`Karusel ${post.code}: bağlantı koptu, çıkıp çıkmadığı belli değil. Profile bak; yoksa tekrar /karusel_onay_${post.code} yaz. (${(err as Error).message})`);
+    throw new Error(`Karusel ${post.code}: bağlantı koptu, çıkıp çıkmadığı belli değil. Profile bak; yoksa tekrar ${telegram.verdictCommand('approve', post.code)} yaz. (${(err as Error).message})`);
   }
   // Saved right away: a later failure must never post the same carousel twice.
   await storage.saveJson(key, DONE, { status: 'published', mediaId, at: new Date().toISOString() });
@@ -172,7 +172,7 @@ async function reportPending(post: CarouselPost, answer: 'cancel' | null, now: D
   const before = await storage.loadJson<{ state: string; hash: string }>(key, PENDING);
   console.log(`${post.code} not published: ${state}`);
   if (before?.state === state && before.hash === post.hash) return;
-  const approve = `/karusel_onay_${post.code}`;
+  const approve = telegram.verdictCommand('approve', post.code);
   const text = {
     cancelled: `⏸️ Karusel ${post.code} iptal edildi, yayınlanmadı.${times.length > 0 ? ` Fikrin değişirse: ${approve}` : ''}`,
     waiting: `⏳ Karusel ${post.code} onayını bekliyor: ${approve}${times.length > 0 ? `\nBot tekrar bakacak: ${times.join(', ')}.` : ''}`,

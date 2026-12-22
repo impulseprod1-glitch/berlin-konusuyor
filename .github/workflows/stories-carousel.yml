@@ -1,7 +1,7 @@
 name: 'Stories: carousel'
 
 # Finished feed posts from instagram-stories/karuseller/. Prepare sends one to
-# Telegram a day ahead; publish posts it only if /karusel_onay_<code> came
+# Telegram a day ahead; publish posts it only if /ok<number> came
 # back. Started on time by "Stories: scheduler". By hand (posts without a
 # date, or a late approval): enter the code, run "prepare", approve on
 # Telegram, then run "publish".

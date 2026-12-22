@@ -122,6 +122,13 @@ describe('commands', () => {
     expect(telegram.parseCommand('Karusel onay k05')).toEqual({ type: 'carousel', action: 'approve', code: 'K05' });
   });
 
+  it('reads the short form, with or without slash, space and leading zero', () => {
+    for (const text of ['/ok05', 'ok 5', 'OK K05', '/ok05@berlin_bot']) expect(telegram.parseCommand(text)).toEqual({ type: 'carousel', action: 'approve', code: 'K05' });
+    expect(telegram.parseCommand('/no15')).toEqual({ type: 'carousel', action: 'cancel', code: 'K15' });
+    for (const text of ['ok', '/no', 'ok 15 dakika', 'ok15 no16', 'okul 15']) expect(telegram.parseCommand(text)).toBeNull();
+    for (const action of ['approve', 'cancel'] as const) expect(telegram.parseCommand(telegram.verdictCommand(action, 'K05'))).toEqual({ type: 'carousel', action, code: 'K05' });
+  });
+
   it('approves nothing without a code, and never touches an edition', () => {
     expect(telegram.parseCommand('/karusel onay')).toBeNull();
     const cancel = telegram.parseCommand('/karusel_iptal_K05')!;
@@ -138,7 +145,7 @@ describe('approval', () => {
     expect(messages()).toHaveLength(1);
     expect(messages()[0]).toContain('Merhaba &lt;Berlin&gt;');
     expect(messages()[0]).toContain('26 Aralık 2026 Cumartesi 11:00');
-    expect(messages()[0]).toContain('/karusel_onay_K05');
+    expect(messages()[0]).toContain('Yayınla: /ok05');
     expect(messages()[0]).toContain('11:00, 11:40, 12:40, 14:10');
     expect(instagram.publishCarousel).not.toHaveBeenCalled();
   });
@@ -150,7 +157,7 @@ describe('approval', () => {
 
   it('publishes after a yes, once', async () => {
     await prepareCarousel(load(), DAY_BEFORE);
-    say('/karusel_onay_K05');
+    say('/ok05');
     await publishApproved(load(), AT);
     await publishApproved(load(), AT);
     expect(instagram.publishCarousel).toHaveBeenCalledTimes(1);

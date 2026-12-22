@@ -52,7 +52,7 @@ import type { Sponsor } from './sponsor.ts';
  *   tsx src/cli.ts events-publish [--now] [--kind seri|pazartesi] [--date YYYY-MM-DD]
  *   tsx src/cli.ts events-preview [--sample] [--kind seri|pazartesi]  → ./out/etkinlik-*.jpg
  *   tsx src/cli.ts carousel-prepare --code K05 [--scheduled] [--force]  → a feed post from karuseller/ to Telegram for approval
- *   tsx src/cli.ts carousel-publish --code K05 [--scheduled]            → posts it if /karusel_onay_K05 came back
+ *   tsx src/cli.ts carousel-publish --code K05 [--scheduled]            → posts it if /ok05 came back
  *   tsx src/cli.ts sabah-preview [--sample] [--fake-voice]
  *                                            → the narrated morning video → ./out/sabah-sesli.mp4 (+ frame strip), nothing sent;
  *                                              without voice keys (or with --fake-voice) a silent stand-in voice
