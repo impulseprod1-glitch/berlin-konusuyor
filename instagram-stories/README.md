@@ -335,9 +335,16 @@ onay gerekir. Bağlantı yayın anında koparsa bot kendiliğinden tekrar deneme
   "saat": "11:00",
   "aciklama": "Açıklama metni ve #etiketler",
   "yorum": "Elle sabitlenecek yorum (isteğe bağlı)",
-  "kontrol": "Onaydan önce bakılacak şey (isteğe bağlı)"
+  "kontrol": "Onaydan önce bakılacak şey (isteğe bağlı)",
+  "muzik": { "parca": "syncopated-social", "kesimler": [2.22, 9.08, 15.93] }
 }
 ```
+
+**Müzik (isteğe bağlı):** API karusele şarkı ekleyemez, ama her kart video olabilir. `muzik` varsa her kart,
+parçanın kendi bölümünü çalan kısa bir videoya çevrilir. `kesimler` saniyedir ve kare sayısından bir fazladır:
+1. kart ilk iki kesimin arasını çalar, 2. kart kaldığı yerden sürer. Kesimler ölçü başına gelirse kart kendini
+tekrar ederken ritim bozulmaz. Her bölüm 3–60 saniye olmalı. Parçalar `assets/karusel-muzik/` ve `assets/muzik/`
+klasöründen gelir. ffmpeg yoksa ya da Instagram videoları kabul etmezse karusel resim olarak çıkar ve bot bunu yazar.
 
 Tek kare varsa normal fotoğraf gönderisi olur. `tarih` ve `saat` yoksa gönderi yalnızca elle çıkar:
 *Actions → Stories: carousel → prepare*, Telegram'da onay, sonra *publish*. Hatalı klasörü CI testi yakalar.

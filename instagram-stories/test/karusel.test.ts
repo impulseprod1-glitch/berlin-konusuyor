@@ -14,6 +14,7 @@ vi.mock('../src/storage.ts', () => ({
   loadJson: vi.fn(async (_d: string, name: string) => store.get(name) ?? null),
   saveJson: vi.fn(async (_d: string, name: string, data: unknown) => void store.set(name, data)),
   uploadImage: vi.fn(async (_d: string, name: string) => `https://storage/${name}.jpg`),
+  uploadVideo: vi.fn(async (_d: string, name: string) => `https://storage/${name}.mp4`),
 }));
 /** What the editor wrote, with the time it was sent. */
 let sent: { at: number; text: string }[] = [];
@@ -34,9 +35,13 @@ vi.mock('../src/instagram.ts', async (orig) => ({
   publishPhoto: vi.fn(async () => 'photo-1'),
 }));
 
+const cardVideos = vi.fn(async (images: string[]) => images.map(() => Buffer.from('mp4')));
+vi.mock('../src/karusel/muzik.ts', async (orig) => ({ ...(await orig<typeof import('../src/karusel/muzik.ts')>()), cardVideos: (images: string[]) => cardVideos(images) }));
+
 const telegram = await import('../src/telegram.ts');
 const instagram = await import('../src/instagram.ts');
 const { CAROUSEL_DIR, jpegSize, loadCarousels } = await import('../src/karusel/takvim.ts');
+const { gainFor } = await import('../src/karusel/muzik.ts');
 const { isDue, prepareCarousel, previewText, publishApproved } = await import('../src/karusel/yayin.ts');
 
 const dir = `${mkdtempSync(join(tmpdir(), 'karusel-'))}/`;
@@ -209,6 +214,73 @@ describe('approval', () => {
     await publishApproved(load(), AT);
     expect(instagram.publishPhoto).toHaveBeenCalledWith('https://storage/01.jpg', META.aciklama);
     expect(telegram.sendAlbum).not.toHaveBeenCalled();
+  });
+});
+
+describe('music', () => {
+  const MUSIC = { ...META, muzik: { parca: 'marka', kesimler: [0.4, 7, 13.5, 20] } };
+  const videos = ['01', '02', '03'].map((n) => `https://storage/${n}.mp4`);
+  const images = ['01', '02', '03'].map((n) => `https://storage/${n}.jpg`);
+  beforeEach(() => write('K05-deneme', MUSIC));
+
+  it('needs a known track and one cut more than cards, 3–60 s apart', () => {
+    expect(load().music).toMatchObject({ track: 'marka', cuts: MUSIC.muzik.kesimler });
+    write('K06-parca', { ...MUSIC, muzik: { ...MUSIC.muzik, parca: 'yok' } });
+    write('K07-eksik', { ...MUSIC, muzik: { parca: 'marka', kesimler: [0, 5] } });
+    write('K08-kisa', { ...MUSIC, muzik: { parca: 'marka', kesimler: [0, 2, 8, 14] } });
+    write('K09-tek', { ...MUSIC, muzik: { parca: 'marka', kesimler: [0, 5] } }, 1);
+    expect(loadCarousels(dir).problems).toHaveLength(4);
+  });
+
+  it('is brought to one loudness without clipping', () => {
+    const summary = (i: number, peak: number) => `t: 1 M: -20 S: -20 I: -30.0 LUFS\n  I:         ${i} LUFS\n  LRA low: -20 LUFS\n    Peak:       ${peak} dBFS`;
+    expect(gainFor(summary(-13.4, 0.1))).toBe(-2.6);
+    expect(gainFor(summary(-20, -10))).toBe(4);
+    expect(gainFor(summary(-20, -3))).toBe(1.5);
+    expect(() => gainFor('')).toThrow('ölçülemedi');
+  });
+
+  it('counts as an edit, so it needs a new approval', () => {
+    const before = load().hash;
+    write('K05-deneme');
+    expect(load().hash).not.toBe(before);
+  });
+
+  it('is heard in the preview and goes out as videos', async () => {
+    await prepareCarousel(load(), DAY_BEFORE);
+    expect(telegram.sendAlbum).toHaveBeenCalledExactlyOnceWith(videos, 'video');
+    expect(messages()[0]).toContain('Kartlar müzikli');
+    say('/karusel_onay_K05');
+    await publishApproved(load(), AT);
+    expect(instagram.publishCarousel).toHaveBeenCalledExactlyOnceWith(videos.map((video) => ({ video })), META.aciklama);
+    expect(messages().at(-1)).not.toContain('müziksiz');
+  });
+
+  it('falls back to images when the encode fails, and says so', async () => {
+    cardVideos.mockRejectedValueOnce(new Error('spawn ffmpeg ENOENT'));
+    await prepareCarousel(load(), DAY_BEFORE);
+    expect(telegram.sendAlbum).toHaveBeenCalledExactlyOnceWith(images);
+    expect(messages()[0]).toContain('Müzik eklenemedi');
+    say('/karusel_onay_K05');
+    await publishApproved(load(), AT);
+    expect(instagram.publishCarousel).toHaveBeenCalledExactlyOnceWith(images, META.aciklama);
+  });
+
+  it('posts the images when Instagram refuses the videos before publishing', async () => {
+    await prepareCarousel(load(), DAY_BEFORE);
+    say('/karusel_onay_K05');
+    vi.mocked(instagram.publishCarousel).mockRejectedValueOnce(new instagram.ContainerError('video not processed'));
+    await publishApproved(load(), AT);
+    expect(vi.mocked(instagram.publishCarousel).mock.calls.at(-1)![0]).toEqual(images);
+    expect(messages().at(-1)).toContain('müziksiz çıktı');
+  });
+
+  it('never posts a second time when the outcome is unclear', async () => {
+    await prepareCarousel(load(), DAY_BEFORE);
+    say('/karusel_onay_K05');
+    vi.mocked(instagram.publishCarousel).mockRejectedValueOnce(new TypeError('fetch failed'));
+    await expect(publishApproved(load(), AT)).rejects.toThrow('Profile bak');
+    expect(instagram.publishCarousel).toHaveBeenCalledTimes(1);
   });
 });
 

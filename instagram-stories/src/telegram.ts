@@ -121,12 +121,12 @@ async function upload(method: string, field: string, file: Blob, filename: strin
   if (!json.ok) throw new Error(`Telegram ${method} failed: ${json.description ?? `HTTP ${res.status}`}`);
 }
 
-export async function sendAlbum(imageUrls: string[]): Promise<void> {
+export async function sendAlbum(imageUrls: string[], type: 'photo' | 'video' = 'photo'): Promise<void> {
   // Telegram groups at most ten media per album.
   for (let i = 0; i < imageUrls.length; i += 10) {
     await call('sendMediaGroup', {
       chat_id: env('TELEGRAM_CHAT_ID'),
-      media: imageUrls.slice(i, i + 10).map((url) => ({ type: 'photo', media: url })),
+      media: imageUrls.slice(i, i + 10).map((url) => ({ type, media: url })),
     });
   }
 }

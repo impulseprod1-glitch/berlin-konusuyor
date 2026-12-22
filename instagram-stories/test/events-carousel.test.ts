@@ -95,6 +95,13 @@ describe('publishCarousel', () => {
     expect(posts.every((c) => c.body.access_token === 'token' && !('media_type' in c.body && c.body.media_type === 'STORIES'))).toBe(true);
   });
 
+  it('sends cards with music as videos', async () => {
+    await publishCarousel([{ video: 'https://s/a.mp4' }, { video: 'https://s/b.mp4' }], 'x');
+    const items = calls.filter((c) => c.method === 'POST').slice(0, 2);
+    for (const c of items) expect(c.body).toMatchObject({ media_type: 'VIDEO', is_carousel_item: 'true' });
+    expect(items.map((c) => c.body.video_url)).toEqual(['https://s/a.mp4', 'https://s/b.mp4']);
+  });
+
   it('refuses a carousel of one image before calling Instagram', async () => {
     await expect(publishCarousel(['https://s/a.jpg'], 'x')).rejects.toThrow('2–10 images');
     expect(calls).toHaveLength(0);
