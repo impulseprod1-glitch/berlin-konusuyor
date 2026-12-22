@@ -145,7 +145,7 @@ export const FRAMES = {
   feed: { width: 1080, height: 1350, safeTop: 0, safeBottom: 0 },
 } as const satisfies Record<string, Frame>;
 
-/** Outer radius of the ring at scale 1 (glass edge), and the free space kept around it. */
+/** Outer radius of the ring at scale 1 (furthest reach of the contours), and the free space kept around it. */
 export const RING_RADIUS = 162;
 export const RING_GAP = 40;
 export const RING_MIN_SCALE = 0.6;
@@ -189,19 +189,19 @@ export interface RingParts {
 }
 
 /**
- * Everything a page needs to draw the ring: CSS, two elements (frosted glass
- * and a canvas, both positioned absolutely in the page) and the drawing
+ * Everything a page needs to draw the ring: CSS, two elements (an empty box
+ * with the ring's bounds and a canvas, both positioned absolutely in the page) and the drawing
  * script. `data.lead` is the video second the voice starts at. `maxScale` is
  * the largest scale the caller will ask for (sizes the canvas); `id` lets two
  * rings share a page.
  */
 export function ringParts(data: RingData, o: { id?: string; maxScale?: number; zIndex?: number } = {}): RingParts {
   const id = o.id ?? 'halka';
-  const size = Math.ceil(2 * 144 * 2.45 * (o.maxScale ?? 1.2));
+  const size = Math.ceil(2 * RING_RADIUS * (o.maxScale ?? 1.2)) + 8;
   const z = o.zIndex ?? 40;
   const fn = `__${id.replace(/\W/g, '_')}`;
   const css = `
-#${id}-cam{position:absolute;box-sizing:border-box;z-index:${z};border-radius:50%;pointer-events:none;backdrop-filter:blur(26px) saturate(1.6) brightness(.62);-webkit-backdrop-filter:blur(26px) saturate(1.6) brightness(.62);background:rgba(14,10,18,.22);border:1.5px solid rgba(255,255,255,.16);box-shadow:0 24px 70px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+#${id}-cam{position:absolute;box-sizing:border-box;z-index:${z};border-radius:50%;pointer-events:none}
 #${id}{position:absolute;z-index:${z + 1};width:${size}px;height:${size}px;pointer-events:none}
 `;
   const html = `<div id="${id}-cam"></div><canvas id="${id}" width="${size}" height="${size}"></canvas>`;
@@ -212,74 +212,51 @@ export function ringParts(data: RingData, o: { id?: string; maxScale?: number; z
 /**
  * Drawing code, one ring per call of ringParts. DATA, SIZE, ID and NAME are
  * filled in there. place: {cx, cy, scale, alpha} in page pixels.
+ *
+ * One colour (the profile orange), no gloss: a flat core with five bars that
+ * speak, and fine strands weaving around it. Each strand is a circle bent by
+ * six sine waves, one per group of voice bands, so it stays smooth at any
+ * loudness and never leaves RING_RADIUS.
  */
 const DRAW = String.raw`{
 
 const RD=DATA,BOX=SIZE,HB=BOX/2,cv=document.getElementById(ID),g=cv.getContext('2d'),cam=document.getElementById(ID+'-cam');
-const off=document.createElement('canvas');off.width=BOX;off.height=BOX;const o=off.getContext('2d');
-const lerp=(a,b,k)=>a+(b-a)*k;
-// Colour loop: brand red through warm and cool tones and back.
-const PAL=['#D63F27','#F2783A','#F2B84B','#E8557A','#9B5CE0','#3E8EE8','#2BB5A8'].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
-const col=(p,a=1)=>{const n=PAL.length,x=((p%1)+1)%1*n,i=Math.floor(x),f=x-i,s=f*f*(3-2*f),A=PAL[i],B=PAL[(i+1)%n];return 'rgba('+A.map((v,j)=>Math.round(lerp(v,B[j],s))).join(',')+','+a+')';};
-// Fast attack, slow release: bars settle instead of flickering.
-const SM=[];{let prev=new Array(24).fill(0);for(const raw of RD.bands){prev=raw.map((v,q)=>v>prev[q]?lerp(prev[q],v,.65):prev[q]*.84+v*.16);SM.push(prev);}}
-// Colour phase drifts and speeds up with the voice; integrated, so it never jumps.
-const PH=[0];for(let i=1;i<RD.rms.length;i++)PH.push(PH[i-1]+(.012+RD.rms[i]*.05)/RD.fps*6);
-// Stressed syllables (loudness well above its slow average) send out ripples.
-const PEAKS=[];{let slow=0,last=-9;RD.rms.forEach((v,i)=>{slow=slow*.9+v*.1;const t=i/RD.fps;if(v-slow>.22&&t-last>.45){PEAKS.push(t);last=t;}});}
-const at=(arr,v)=>{const n=arr.length,p=v*RD.fps,i=Math.floor(p),k=p-i,a=arr[Math.max(0,Math.min(n-1,i))],b=arr[Math.max(0,Math.min(n-1,i+1))];return [a,b,k];};
-function state(v){
-  const on=v>=0&&v<RD.seconds;
-  const [a,b,k]=at(SM,v),bands=on?a.map((x,q)=>lerp(x,b[q],k)):new Array(24).fill(0);
-  const [ra,rb,rk]=at(RD.rms,v),rms=on?lerp(ra,rb,rk):0;
-  const [pa,pb,pk]=at(PH,Math.max(0,v));const ph=lerp(pa,pb,pk)+(v>RD.seconds?(v-RD.seconds)*.07:0);
-  return {bands,rms,ph};
-}
+const lerp=(a,b,k)=>a+(b-a)*k,OR='240,120,56',INK='#1C2024';
+// Six voice groups; fast attack, slow release, so shapes settle instead of flickering.
+const GR=[],LD=[];{let p=new Array(6).fill(0),l=0;RD.bands.forEach((raw,i)=>{p=p.map((x,q)=>{const v=(raw[q*4]+raw[q*4+1]+raw[q*4+2]+raw[q*4+3])/4;return v>x?lerp(x,v,.5):lerp(x,v,.14);});GR.push(p);const r=RD.rms[i];l=r>l?lerp(l,r,.45):lerp(l,r,.12);LD.push(l);});}
+const at=(arr,v,mix,zero)=>{if(v<0||v>=RD.seconds)return zero;const n=arr.length,p=v*RD.fps,i=Math.floor(p);return mix(arr[Math.min(n-1,i)],arr[Math.min(n-1,i+1)],p-i);};
 window[NAME]=(t,place)=>{
-  const cx=place.cx,cy=place.cy,sc=place.scale,alpha=place.alpha??1;
-  const v=t-RD.lead,s=state(v);
+  const cx=place.cx,cy=place.cy,sc=place.scale,alpha=place.alpha??1,v=t-RD.lead;
+  // Fades to stillness over the last moments of the voice instead of stopping dead.
+  const end=Math.max(0,Math.min(1,(RD.seconds-v)/.35));
+  const gr=at(GR,v,(a,b,k)=>a.map((x,q)=>lerp(x,b[q],k)*end),[0,0,0,0,0,0]),ld=at(LD,v,(a,b,k)=>lerp(a,b,k)*end,0);
   cv.style.left=(cx-HB)+'px';cv.style.top=(cy-HB)+'px';cv.style.opacity=alpha;
-  const r=58*sc,R0=r+16*sc,RG=R0+70*sc,gs=(RG+18*sc)*2;
-  Object.assign(cam.style,{width:gs+'px',height:gs+'px',left:(cx-gs/2)+'px',top:(cy-gs/2)+'px',opacity:alpha});
+  const gs=324*sc;Object.assign(cam.style,{width:gs+'px',height:gs+'px',left:(cx-gs/2)+'px',top:(cy-gs/2)+'px',opacity:alpha});
   g.clearRect(0,0,BOX,BOX);if(alpha<=0)return;
-  const x0=HB,y0=HB,bv=u=>{const p=Math.max(0,Math.min(1,u))*23,j=Math.floor(p);return lerp(s.bands[j],s.bands[Math.min(23,j+1)],p-j);};
-  const halo=g.createRadialGradient(x0,y0,r,x0,y0,RG*(1.9+s.rms*.5));
-  halo.addColorStop(0,col(s.ph+.15,.30+s.rms*.25));halo.addColorStop(1,col(s.ph+.35,0));
-  g.fillStyle=halo;g.fillRect(0,0,BOX,BOX);
-  // bars and ripples on their own layer: drawn blurred (glow), then sharp
-  o.clearRect(0,0,BOX,BOX);o.lineCap='round';o.lineWidth=7.5*sc;
-  const n=56;
-  for(let j=0;j<n;j++){
-    const a=j/n*Math.PI*2-Math.PI/2,u=1-Math.abs(j/n*2-1),len=(4+bv(u*.9+.05)*52)*sc;
-    const ax=x0+Math.cos(a)*R0,ay=y0+Math.sin(a)*R0,bx=x0+Math.cos(a)*(R0+len),by=y0+Math.sin(a)*(R0+len);
-    const lg=o.createLinearGradient(ax,ay,bx,by);lg.addColorStop(0,col(s.ph+u*.3,1));lg.addColorStop(1,col(s.ph+u*.3+.12,.55));
-    o.strokeStyle=lg;o.beginPath();o.moveTo(ax,ay);o.lineTo(bx,by);o.stroke();
-  }
-  for(const tp of PEAKS){const d=v-tp;if(d<0||d>1.3)continue;o.strokeStyle=col(s.ph+.2,Math.pow(1-d/1.3,2)*.55);o.lineWidth=2.5*sc;o.beginPath();o.arc(x0,y0,r+d*95*sc,0,7);o.stroke();}
-  g.save();g.globalCompositeOperation='lighter';g.filter='blur('+(12*sc)+'px)';g.globalAlpha=.75+s.rms*.25;g.drawImage(off,0,0);g.restore();
-  g.drawImage(off,0,0);
-  // progress of the bulletin
-  g.lineWidth=3*sc;g.lineCap='round';g.strokeStyle='rgba(255,255,255,.14)';g.beginPath();g.arc(x0,y0,RG,0,7);g.stroke();
-  const pr=Math.max(0,Math.min(1,v/RD.seconds));
-  if(pr>0){const cg=g.createConicGradient(-Math.PI/2,x0,y0);cg.addColorStop(0,col(s.ph));cg.addColorStop(.5,col(s.ph+.25));cg.addColorStop(1,col(s.ph+.5));
-    g.strokeStyle=cg;g.beginPath();g.arc(x0,y0,RG,-Math.PI/2,-Math.PI/2+pr*Math.PI*2);g.stroke();
-    const ea=-Math.PI/2+pr*Math.PI*2;g.fillStyle='#fff';g.beginPath();g.arc(x0+Math.cos(ea)*RG,y0+Math.sin(ea)*RG,4.5*sc,0,7);g.fill();}
-  // glossy disc
-  const rr=r*(1+s.rms*.035);
-  g.save();g.shadowColor=col(s.ph,.6);g.shadowBlur=30*sc;
-  const dg=g.createRadialGradient(x0-rr*.35,y0-rr*.4,rr*.1,x0,y0,rr);dg.addColorStop(0,col(s.ph+.06));dg.addColorStop(.55,col(s.ph+.14));dg.addColorStop(1,col(s.ph+.24));
-  g.beginPath();g.arc(x0,y0,rr,0,7);g.fillStyle=dg;g.fill();g.restore();
-  const sh=g.createRadialGradient(x0,y0,rr*.55,x0,y0,rr);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.28)');
-  g.fillStyle=sh;g.beginPath();g.arc(x0,y0,rr,0,7);g.fill();
-  const sp=g.createLinearGradient(x0,y0-rr,x0,y0);sp.addColorStop(0,'rgba(255,255,255,.42)');sp.addColorStop(1,'rgba(255,255,255,0)');
-  g.fillStyle=sp;g.beginPath();g.ellipse(x0,y0-rr*.45,rr*.68,rr*.42,0,0,7);g.fill();
-  g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1.5*sc;g.beginPath();g.arc(x0,y0,rr-.75*sc,0,7);g.stroke();
-  // microphone
-  g.save();g.shadowColor='rgba(0,0,0,.25)';g.shadowBlur=6*sc;g.shadowOffsetY=2*sc;g.fillStyle='#fff';
-  g.beginPath();g.roundRect(x0-11*sc,y0-30*sc,22*sc,37*sc,11*sc);g.fill();
-  g.strokeStyle='#fff';g.lineWidth=4.5*sc;g.lineCap='round';
-  g.beginPath();g.arc(x0,y0-5*sc,20*sc,.12*Math.PI,.88*Math.PI);g.stroke();
-  g.beginPath();g.moveTo(x0,y0+15*sc);g.lineTo(x0,y0+27*sc);g.moveTo(x0-9*sc,y0+27*sc);g.lineTo(x0+9*sc,y0+27*sc);g.stroke();
+  g.save();g.translate(HB,HB);g.scale(sc,sc);
+  const core=60+ld*3,breath=Math.sin(t*1.7)*1.5;
+  // One closed voice line: a circle of radius base bent by the six groups.
+  const line=(base,amp,ph,dir)=>{
+    g.beginPath();
+    for(let j=0;j<=240;j++){
+      const a=j/240*Math.PI*2;let w=0;
+      for(let m=0;m<6;m++)w+=gr[m]*[.55,.8,1,1,.85,.7][m]*Math.sin((m+3)*a+dir*t*(1.1+m*.3)*(m%2?-1:1)+ph*(m+1));
+      const r=Math.min(158,Math.max(core+2,base+amp*w));
+      j?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r);
+    }
+    g.closePath();
+  };
+  // soft body, then fine strands that weave through each other
+  const base=core+16+ld*17+breath;
+  g.fillStyle='rgba('+OR+',.20)';line(base+5,7,0,1);g.fill();
+  g.fillStyle='rgba('+OR+',.32)';line(base-5,5,.9,-1);g.fill();
+  g.lineJoin='round';
+  [[13,.8,1,1.6,.30],[11,1.7,-1,1.8,.45],[9,0,1,2.4,.85]].forEach(([amp,ph,dir,w,al],k)=>{line(base+9-k*2,amp,ph,dir);g.lineWidth=w;g.strokeStyle='rgba(243,243,241,'+al*(.35+.65*Math.min(1,ld*1.6))+')';g.stroke();});
+  // core
+  g.beginPath();g.arc(0,0,core,0,7);g.fillStyle='rgb('+OR+')';g.fill();
+  // five bars, tallest in the middle
+  g.fillStyle=INK;
+  [3,1,0,2,4].forEach((q,i)=>{const h=11+[24,42,60,42,24][i]*Math.min(1,gr[q]*1.25);g.beginPath();g.roundRect((i-2)*15-4.5,-h/2,9,h,4.5);g.fill();});
   g.restore();
 };
 }

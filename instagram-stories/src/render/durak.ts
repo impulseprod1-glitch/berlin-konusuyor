@@ -28,9 +28,9 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);color:
 .f{position:absolute;inset:-2px;background-size:cover;background-position:center}
 .g1{position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,32,36,.84) 0,rgba(28,32,36,.42) 26%,rgba(28,32,36,.12) 44%,rgba(28,32,36,.84) 70%,var(--bg) 90%)}
 .g2{position:absolute;inset:0;background:rgba(28,32,36,.9)}
-.ust{position:absolute;z-index:4;left:72px;top:256px;display:flex;align-items:center;gap:22px}
+.ust{position:absolute;z-index:4;left:72px;top:256px;max-width:790px;white-space:nowrap;display:flex;align-items:center;gap:22px}
 .ust b{font-family:'Montserrat';font-weight:700;font-size:27px;letter-spacing:.16em;text-shadow:0 0 16px rgba(0,0,0,.6)}
-.ust span{padding:9px 18px 10px;border-radius:7px;background:var(--or);color:var(--bg);font-weight:700;font-size:28px;line-height:1.1}
+.ust span{padding:9px 18px 10px;border-radius:7px;background:var(--or);color:var(--bg);font-weight:700;font-size:28px;line-height:1.1;overflow:hidden;text-overflow:ellipsis}.ust b{flex:none}
 .t{position:absolute;z-index:3;left:72px;right:72px;top:336px;font-family:'Montserrat';font-weight:800;font-size:84px;letter-spacing:-.034em;line-height:1.05;text-wrap:balance}
 .t span,.sz .t2 span{display:inline-block}
 .blok{position:absolute;z-index:3;left:72px;right:72px;bottom:580px}
@@ -177,8 +177,8 @@ window.render=t=>{
  q('span',ust).textContent=SC[ak].pill;q('.kay').textContent=SC[ak].kaynak;
  const go=SC[son].reklam?1-kis(x-son+1):1;alt.style.opacity=go;ust.style.opacity=go;
  pan.forEach((p,i)=>{const on=Math.abs(i-x)<1;p.style.visibility=on?'visible':'hidden';if(!on)return;const s=SC[i],u=t-s.a,f=q('.f',p),g=q('.g2',p);
-  if(f)f.style.transform='scale('+(1.04+.07*kis((u+.4)/(s.b-s.a+.8)))+') translateX('+(i%2?-1:1)*8*kis(u/(s.b-s.a))+'px)';
-  if(g)g.style.opacity=s.v?.10+.76*gc((u-.6)/.9):0;
+  if(f)f.style.transform='translateX('+(x-i)*300+'px) scale('+(1.05+.08*kis((u+.4)/(s.b-s.a+.8)))+')';
+  if(g)g.style.opacity=s.v?.10+.70*gc((u-.6)/.9):0;
   qa('.t span',p).forEach((e,j)=>giris(e,i===0&&t<.02?1:cik((u-(i?-.05:0)-.05*j)/.45)));
   if(s.derece!==undefined){const k=cik((u-.25)/1);q('.hv b',p).textContent=(s.derece<0?'−':'')+Math.round(Math.abs(s.derece)*k)+'°';giris(q('.hv',p),cik((u-.15)/.5));}
   const L=qa('.cap p',p);let c=-1;L.forEach((l,j)=>{if(t>=+l.dataset.a-.06&&t<+l.dataset.b+.1)c=j;});
@@ -188,10 +188,16 @@ window.render=t=>{
 };
 `;
 
-/** The ring sits above the text of photo scenes and leaves while a graphic is on. */
-const ringScript = (fn: string) => `{const FIT=${ringFitJs(FRAMES.story)};let yer=null;
-window.__yer=(t,x)=>{if(!yer)yer=pan.map((p,i)=>{const b=q('.blok',p);return b&&!SC[i].reklam?{...FIT(b.offsetTop,1.1),alpha:1}:null;});
- const i=Math.round(x),k=1-kis(Math.abs(x-i)*3),y=yer[i];window.${fn}(t,{cx:540,cy:y?y.cy:640,scale:y?y.scale:1,alpha:y?k:0});};}`;
+/**
+ * Large above the title on the opening and closing cards; during the stories
+ * it moves to the header corner, so the photo and the graphic stay free and
+ * the voice still has a face.
+ */
+const ringScript = (fn: string) => `{const FIT=${ringFitJs(FRAMES.story)},KOSE={cx:952,cy:281,scale:.46};let yer=null;
+const ara=(a,b,k)=>a+(b-a)*k;
+window.__yer=(t,x)=>{if(!yer)yer=pan.map((p,i)=>{const b=q('.blok',p);return SC[i].buyuk&&b?{cx:540,...FIT(b.offsetTop,1.25)}:KOSE;});
+ const i=Math.floor(x),k=x-i,a=yer[i],b=yer[Math.min(i+1,son)];
+ window.${fn}(t,{cx:ara(a.cx,b.cx,b===KOSE?1-(1-k)**2:k*k),cy:ara(a.cy,b.cy,b===KOSE?1-(1-k)**3:k**3),scale:ara(a.scale,b.scale,k),alpha:SC[son].reklam?1-kis(x-son+1):1});};}`;
 
 const titleSpans = (t: string) => t.split(/\s+/).map((w) => `<span>${esc(w)}</span>`).join(' ');
 
@@ -222,7 +228,7 @@ export function stationPage(o: { scenes: Scene[]; lines: Line[]; karaoke: boolea
       const wx = s.weather ? `<div class="hv"><b></b>${iconSvg(s.weather.icon, 170)}<p>${esc(s.weather.condition)}</p></div>` : '';
       return {
         html: pane(`${photo(s.image)}<div class="g1"></div><div class="blok"><h1 class="t">${titleSpans('Günaydın Berlin')}</h1><p class="gun">${esc(weekday)}, ${esc(date)}</p>${wx}</div>${caps}`),
-        data: { ...base, pill: 'Sabah bülteni', kaynak: isGenerated(s.image) ? 'Görsel: yapay zekâ' : '', ...(s.weather ? { derece: Math.round(s.weather.lead) } : {}) },
+        data: { ...base, buyuk: true, pill: 'Sabah bülteni', kaynak: isGenerated(s.image) ? 'Görsel: yapay zekâ' : '', ...(s.weather ? { derece: Math.round(s.weather.lead) } : {}) },
       };
     }
     if (s.kind === 'close') {
@@ -231,7 +237,7 @@ export function stationPage(o: { scenes: Scene[]; lines: Line[]; karaoke: boolea
       const image = cover?.kind === 'open' ? cover.image : undefined;
       return {
         html: pane(`${photo(image)}<div class="g1"></div><div class="blok"><h1 class="t">${titleSpans('İyi günler Berlin')}</h1><p class="gun">${esc(config.brand.handle)}</p></div>${caps}`),
-        data: { ...base, pill: 'Akşam 19.30’da', kaynak: isGenerated(image) ? 'Görsel: yapay zekâ' : '' },
+        data: { ...base, buyuk: true, pill: 'Akşam 19.30’da', kaynak: isGenerated(image) ? 'Görsel: yapay zekâ' : '' },
       };
     }
     const data = { ...base, pill: s.label, kaynak: storyCredit(s) };
@@ -243,7 +249,7 @@ export function stationPage(o: { scenes: Scene[]; lines: Line[]; karaoke: boolea
       data: { ...data, v: s.visual.tur, d: g.data, c: cues(s.visual, words, s.start, s.end) },
     };
   });
-  const ring = o.ring ? ringParts(o.ring, { maxScale: 1.1 }) : null;
+  const ring = o.ring ? ringParts(o.ring, { maxScale: 1.25 }) : null;
   const stops = o.scenes.slice(1).map((s) => `<i class="dur" style="left:${((s.start / total) * 1080).toFixed(1)}px"></i>`).join('');
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${CSS}${ring?.css ?? ''}</style></head><body><div class="kam">${parts.map((p) => p.html).join('')}</div>${ring?.html ?? ''}
 <div class="ust"><b>${esc(config.brand.wordmark.toLocaleUpperCase('tr-TR'))}</b><span></span></div><div class="alt"><div class="ray0"></div>${stops}<div class="ray"></div><i class="ist"></i><p class="kay"></p></div>
