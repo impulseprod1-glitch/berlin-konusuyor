@@ -44,7 +44,7 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
 
 - **Metin:** Bir sunucu sesi bülteni baştan sona tek seferde okur.
   „Günaydın Berlin! Bugün hava 3 derece, öğleden sonra yağmur bekleniyor,
-  şemsiyenizi unutmayın." Ardından 3 haber gelir, her biri 2–3 kısa cümle.
+  şemsiyenizi unutmayın." Ardından 4 haber gelir, her biri 2–3 kısa cümle.
   Kapanış: „İyi günler, akşam görüşürüz. Berlin Konuşuyor." Hedef 130–150
   kelime, sınır 155.
   - Haber cümlelerini Claude, haberi yazarken aynı çağrıda yazar
@@ -94,12 +94,15 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
 - **Altyazı zamanlaması:** ElevenLabs kelime zamanlarını verir; altyazı
   kelimesi kelimesine oturur. Gemini vermez; her cümle uzunluğuyla orantılı
   süre alır.
-- **Süre:** Okuma 58 saniyeyi aşarsa önce en fazla %10 hızlandırılır. Yine de
+- **Süre:** Okuma 58 saniyeyi aşarsa önce en fazla %6 hızlandırılır. Yine de
   sığmazsa son haber çıkarılır ve metin yeniden okunur (en az 2 haber kalır).
 - **Ses servisi:** `src/tts/` ortak arayüz: `synthesize(text)` → MP3 + kelime
   zamanları. Ana servis `src/config.ts` → `tts.primary` (`elevenlabs` ya da
   `gemini`). Ana servis hata verirse ya da anahtarı yoksa diğeri okur;
   Telegram önizlemesi bunu sebebiyle yazar.
+- **Okuma tarzı** (`src/tts/delivery.ts`, `config.narration.elevenlabs.delivery`): Uzun duraklamalar kısalır, okuma hedef
+  hıza (`pace`, saniyedeki karakter) çıkar, ses tonu biraz sertleşir; altyazı birlikte kayar. Farklı tarzları dinlemek için
+  *Actions → Stories: TTS compare → takes*.
 - **Telegram önizlemesi:** Video ve okunan metnin tamamı gelir. `/iptal` ve
   `/cikar N` aynen çalışır; `/cikar` sonrası metin ve ses yeniden üretilir.
 - **Ses yoksa:** Hiç anahtar yoksa, iki servis de hata verirse ya da Instagram

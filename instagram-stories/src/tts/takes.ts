@@ -7,28 +7,24 @@ import { deliver, pauses, type Delivery } from './delivery.ts';
 
 interface Take {
   name: string;
-  /** null = as the service returns it, for comparison. */
-  delivery: Delivery | null;
-  /** Reuse the plain read instead of paying for another one. */
+  delivery: Delivery;
+  /** Read without tag and settings: only pauses, pace and tone differ from the voice as it is. */
   plain?: boolean;
 }
 
 export function takes(base: Delivery = config.narration.elevenlabs.delivery): Take[] {
   return [
-    { name: '0 Şimdiki', delivery: null, plain: true },
-    { name: 'A Aynı okuma, hızlı ve net', delivery: base, plain: true },
-    { name: 'B Net haberci', delivery: base },
-    { name: 'C Daha sert haberci', delivery: { ...base, tag: '[firm, assertive, energetic news anchor]', settings: { stability: 0.35, clone_strength: 0 } } },
+    { name: '1 Bugünkü okuma, hızlandırılmış', delivery: base, plain: true },
+    { name: '2 Net haberci', delivery: base },
+    { name: '3 Sert haberci', delivery: { ...base, tag: '[firm, assertive, energetic news anchor]', settings: { stability: 0.35, clone_strength: 0 } } },
   ];
 }
 
 export async function sendTakes(text: string, send: (audio: Buffer, name: string, caption: string) => Promise<unknown>): Promise<void> {
   const words = text.trim().split(/\s+/).length;
-  let plain: Speech | null = null;
   for (const t of takes()) {
-    const raw: Speech = t.plain && plain ? plain : await speak(text, { provider: 'elevenlabs', delivery: t.plain ? null : t.delivery });
-    if (t.plain) plain = raw;
-    const out = t.delivery ? await deliver(raw, text, t.delivery) : { ...raw, tempo: 1 };
+    const raw: Speech = await speak(text, { provider: 'elevenlabs', delivery: t.plain ? null : t.delivery });
+    const out = await deliver(raw, text, t.delivery);
     const seconds = wavSeconds(out.wav);
     const long = pauses(raw.wav).filter(([a, b]) => b - a > 0.28).map(([a, b]) => (b - a).toFixed(2));
     const heard = raw.alignment?.characters.join('').trim().split(/\s+/).length;

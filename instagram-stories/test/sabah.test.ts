@@ -38,7 +38,7 @@ describe('narration length', () => {
   });
 
   it('drops the last stories when the script is over the word limit, never below the minimum', () => {
-    const long = [story(words(45)), story(words(45)), story(words(45)), story(words(45))];
+    const long = [story(words(35)), story(words(35)), story(words(35)), story(words(35))];
     const build = (s: Story[]) => morningScript({ stories: s, isoDate: '2026-12-17', weather: SAMPLE_WEATHER });
     const fitted = fitStories(long, build);
     expect(fitted.stories.length).toBe(3);

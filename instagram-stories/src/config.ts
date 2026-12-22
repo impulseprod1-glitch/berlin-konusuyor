@@ -75,7 +75,7 @@ export const config = {
    * story views drop off after about five frames a day, and sabah + öğle +
    * akşam already make three sets.
    */
-  storyCount: 3,
+  storyCount: 4,
   /** Fewer usable stories than this and the edition is not produced at all. */
   minStoryCount: 2,
   /** Default news window when no edition is given (tests, previews). */
@@ -170,8 +170,9 @@ export const config = {
       delivery: {
         tag: '[confident, crisp news anchor]',
         settings: { stability: 0.5, clone_strength: 0 },
-        maxPause: 0.28,
-        pace: 16,
+        maxPause: 0.24,
+        /** His own rate is about 15.5. */
+        pace: 18.2,
         maxTempo: 1.2,
         tone: 'highpass=f=75,equalizer=f=230:t=q:w=1:g=-2.5,equalizer=f=3300:t=q:w=1.1:g=3,acompressor=threshold=0.1:ratio=2.5:attack=8:release=120',
       } as Delivery,
@@ -184,9 +185,9 @@ export const config = {
     /** Instagram cuts story videos at 60 s. */
     maxSeconds: 58,
     /** Silence after each slide's voice before the cut: the anchor's breath between stories. */
-    tailSeconds: 0.9,
+    tailSeconds: 0.55,
     /** Silence between two clips on the same slide. */
-    clipGapSeconds: 0.4,
+    clipGapSeconds: 0.3,
     /** Cross-fade between slides. */
     crossfadeSeconds: 0.5,
     fps: 30,
@@ -201,17 +202,17 @@ export const config = {
   tts: {
     primary: 'elevenlabs' as 'elevenlabs' | 'gemini',
     /** Speaking rate assumed when a voice gives no word timings (subtitles, fake voice). */
-    wordsPerSecond: 2.6,
+    wordsPerSecond: 2.35,
   },
 
   /**
    * Sesli sabah bülteni: one script read in one take (greeting with the
-   * weather, three stories, closing), the slides change with the story being
+   * weather, four stories, closing), the slides change with the story being
    * read and the sentence runs as a subtitle. Evening keeps `narration`.
    */
   sabah: {
-    /** Whole script; the editor aims at 130–150 words. */
-    maxWords: 155,
+    /** Whole script; four stories of 18–28 words plus greeting and closing. */
+    maxWords: 138,
     /** One story's narration: 2–3 short sentences. */
     storyWords: { min: 10, max: 48 },
     /** On-screen headline in the video (`title`): longer ones show the card headline. */
@@ -223,7 +224,7 @@ export const config = {
     /** Instagram cuts story videos at 60 s; this leaves a safety margin. */
     maxSeconds: 58,
     /** The read may be sped up by at most this much to fit, before a story is dropped. */
-    maxSpeedUp: 1.1,
+    maxSpeedUp: 1.06,
     /** Silence before the voice starts and after it ends. */
     leadSeconds: 0.4,
     tailSeconds: 1.0,

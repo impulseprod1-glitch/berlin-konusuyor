@@ -8,7 +8,7 @@ import { estimateSeconds, wordCount, type Synthesized, type WordTiming } from '.
 import { spokenDegrees, type Icon, type Weather } from './weather.ts';
 
 /*
- * Sesli sabah bülteni. The whole script (greeting with the weather, three
+ * Sesli sabah bülteni. The whole script (greeting with the weather, four
  * stories, closing) is read in one take; the slides change with the part
  * being read (cover, weather, each story, sponsor or cover again) and the
  * sentence being read runs along the bottom as a subtitle, for the many who
