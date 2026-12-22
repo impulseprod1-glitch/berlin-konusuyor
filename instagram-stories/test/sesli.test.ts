@@ -96,6 +96,14 @@ describe('video font', () => {
 });
 
 describe('opening and closing cards', () => {
+  it('show in the evening the temperature that is read: tomorrow’s high', () => {
+    const weather = { ...SAMPLE_WEATHER, when: 'yarın' as const };
+    const own = SAMPLE_STORIES.slice(0, 2);
+    const sections = motionSections({ stories: own, isoDate: '2026-12-22', look: 'aksam', weather });
+    const { scenes } = motionScenes({ sections, speech: { seconds: 40, words: null }, stories: own, isoDate: '2026-12-22', look: 'aksam', weather });
+    expect(scenes[0]).toMatchObject({ title: 'İyi akşamlar Berlin', weather: { lead: weather.high, condition: 'Yarın yağmurlu' } });
+  });
+
   it('name the edition and when the next one comes', () => {
     expect(cardTexts('sabah', '2026-12-22')).toEqual({ open: { title: 'Günaydın Berlin', pill: 'Sabah bülteni' }, close: { title: 'İyi günler Berlin', pill: 'Akşam 19.30’da' } });
     expect(cardTexts('aksam', '2026-12-22').close.pill).toBe('Yarın 07.30’da');

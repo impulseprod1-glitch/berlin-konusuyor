@@ -50,7 +50,7 @@ export function weatherLine(w: Weather): string {
   const tomorrow = w.when === 'yarın';
   const dry = `gün boyu ${w.condition.toLocaleLowerCase('tr-TR')}`;
   const parts = tomorrow
-    ? [`Yarın ${wetHour ? 'hava' : `hava ${dry},`} en yüksek ${spokenDegrees(w.high)} derece`]
+    ? [`Yarın ${wetHour ? '' : `hava ${dry}, `}en yüksek sıcaklık ${spokenDegrees(w.high)} derece`]
     : [`Bugün hava ${spokenDegrees(w.lead)} derece`];
   if (wetHour) parts.push(`${dayPart(wetHour.hour)} ${WET[wetHour.icon]} bekleniyor`);
   else if (!tomorrow) parts.push(`${dry}, en yüksek ${spokenDegrees(w.high)} derece`);

@@ -55,9 +55,9 @@ describe('evening script', () => {
   it('greets for the evening, tells tomorrow’s weather and closes for the night', () => {
     const texts = editionScript({ stories: SAMPLE_STORIES.slice(0, 2), isoDate: '2026-12-22', look: 'aksam', weather: evening }).map((s) => s.text);
     expect(texts[0]).toBe('İyi akşamlar Berlin!');
-    expect(texts[1]).toBe('Yarın hava en yüksek 6 derece, öğleden sonra yağmur bekleniyor, şemsiyenizi unutmayın.');
+    expect(texts[1]).toBe('Yarın en yüksek sıcaklık 6 derece, öğleden sonra yağmur bekleniyor, şemsiyenizi unutmayın.');
     expect(texts.at(-1)).toMatch(/sabah/);
-    expect(weatherLine({ ...evening, condition: 'Kapalı', hours: evening.hours.map((h) => ({ ...h, icon: 'cloudy' as const })) })).toBe('Yarın hava gün boyu kapalı, en yüksek 6 derece.');
+    expect(weatherLine({ ...evening, condition: 'Kapalı', hours: evening.hours.map((h) => ({ ...h, icon: 'cloudy' as const })) })).toBe('Yarın hava gün boyu kapalı, en yüksek sıcaklık 6 derece.');
   });
 
   it('picks the closing by date, then weekday, then by turns', () => {

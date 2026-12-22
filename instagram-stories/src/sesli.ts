@@ -78,7 +78,7 @@ export function motionScenes(o: {
         ...cards.open,
         isoDate: o.isoDate,
         ...(o.coverImage ? { image: o.coverImage } : {}),
-        ...(o.weather ? { weather: { lead: o.weather.lead, icon: o.weather.icon, condition: o.weather.when === 'yarın' ? `Yarın ${o.weather.condition.toLocaleLowerCase('tr-TR')}` : o.weather.condition } } : {}),
+        ...(o.weather ? { weather: { lead: o.weather.when === 'yarın' ? o.weather.high : o.weather.lead, icon: o.weather.icon, condition: o.weather.when === 'yarın' ? `Yarın ${o.weather.condition.toLocaleLowerCase('tr-TR')}` : o.weather.condition } } : {}),
       };
     const story = o.stories[shot - 1];
     if (!story) return { kind: 'close', start, end, ...cards.close, ...(o.sponsorJpeg ? { jpeg: o.sponsorJpeg } : {}) };
