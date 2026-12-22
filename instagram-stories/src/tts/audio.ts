@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 /* ffmpeg helpers for the voices: WAV → MP3, silence, duration, tempo. */
 
-function run(cmd: string, args: string[]): Promise<string> {
+export function run(cmd: string, args: string[]): Promise<string> {
   return new Promise((resolve, reject) => {
     const p = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '';

@@ -8,6 +8,7 @@ import { findTrack, MUSIC_DIR, pickNarrationTrack } from './music.ts';
 import type { RenderedSlide } from './render/render.ts';
 import type { Sponsor } from './sponsor.ts';
 import { turkishDate } from './time.ts';
+import { deliver } from './tts/delivery.ts';
 import { speak, voiceLabel, wavSeconds, type Alignment, type Speech } from './tts.ts';
 
 /*
@@ -260,7 +261,7 @@ export async function narrate(o: {
   speakImpl?: (text: string, ctx: { previousText?: string; nextText?: string }) => Promise<Speech>;
 }): Promise<Narrated> {
   const n = config.narration;
-  const say = o.speakImpl ?? ((text, ctx) => speak(text, ctx));
+  const say = o.speakImpl ?? (async (text, ctx) => (n.provider === 'elevenlabs' ? deliver(await speak(text, ctx), text, n.elevenlabs.delivery) : speak(text, ctx)));
   const [cover, ...afterCover] = o.rendered;
   if (!cover) throw new Error('No slides to narrate');
   const weatherJpeg = o.weather ? afterCover[0] : undefined;

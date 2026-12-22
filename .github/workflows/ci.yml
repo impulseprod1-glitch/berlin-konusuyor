@@ -58,6 +58,8 @@ jobs:
           cache: npm
           cache-dependency-path: instagram-stories/package-lock.json
       - run: npm ci
+      # The voice and music tests run the real ffmpeg, like the publishing workflows.
+      - run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
       - run: npm run typecheck
       - run: npm test
       # Renders the sample edition with the runner's Chrome, so a broken

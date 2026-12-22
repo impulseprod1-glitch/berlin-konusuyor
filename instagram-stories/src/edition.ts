@@ -6,8 +6,8 @@ import { chooseStoryImages } from './storyImages.ts';
 import { ContainerError, GraphError, publishStory } from './instagram.ts';
 import { guideFor, loadGuides, nextGuide } from './amt.ts';
 import { ffmpegAvailable, findTrack, videosIfMusic, type StoryVideo } from './music.ts';
-import { narrate, type Look } from './narration.ts';
-import { narrateMorning } from './sesli.ts';
+import type { Look } from './narration.ts';
+import { narrateEdition } from './sesli.ts';
 import { providerKey } from './tts.ts';
 import { toBubbles, writeBubbles } from './ogle.ts';
 import { amtScenes } from './render/amt-rehberi.ts';
@@ -16,7 +16,7 @@ import { ogleScene } from './render/ogle-arasi.ts';
 import { renderSlides, type RenderedSlide } from './render/render.ts';
 import { editionSlides } from './render/templates.ts';
 import { weatherHtml } from './render/hava.ts';
-import { fetchWeather, weatherSpeech, type Weather } from './weather.ts';
+import { fetchWeather, type Weather } from './weather.ts';
 import * as storage from './storage.ts';
 import * as telegram from './telegram.ts';
 import { commandsBetween } from './commands.ts';
@@ -69,7 +69,7 @@ export interface NarrationInfo {
   script: string[];
   /** Stories left out of the video to stay under 60 s (they are still in `stories`). */
   dropped: number;
-  /** Morning: who read it, and the voices that failed before (the fallback's reason). */
+  /** Who read it, and the voices that failed before (the fallback's reason). */
   provider?: string;
   failed?: { provider: string; error: string }[];
 }
@@ -78,34 +78,28 @@ const escapeHtml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
 /** Morning and evening editions, when the key of the configured TTS provider is there. */
 export function wantsNarration(edition: Edition, env: Record<string, string | undefined> = process.env): boolean {
-  return config.narration.slots.includes(edition.slot) && !isAnimated(edition.slot) && Boolean(env[providerKey(config.narration.provider)]);
+  return isNarrated(edition) && Boolean(env[providerKey(config.narration.provider)]);
 }
 
-/** The morning edition is read as one script with subtitles (src/sabah.ts); the evening keeps the clip-per-slide read. */
-export const isMorning = (edition: Edition) => edition.slot === 'sabah' && !isWeeklyRecap(edition);
+/** Read as one script over one moving video (src/sesli.ts), each story on a full-screen photo. */
+const isNarrated = (edition: Edition) => config.narration.slots.includes(edition.slot) && !isAnimated(edition.slot);
 
-const lookOf = (edition: Edition): Look => (isWeeklyRecap(edition) ? 'hafta' : edition.slot === 'aksam' ? 'aksam' : 'sabah');
+export const lookOf = (edition: Edition): Look => (isWeeklyRecap(edition) ? 'hafta' : edition.slot === 'aksam' ? 'aksam' : 'sabah');
 
 /** Narrated video, uploaded. Never throws: a failure leaves the card edition and says why. */
-async function narrated(key: string, edition: Edition, rendered: RenderedSlide[], stories: Story[], sponsor?: Sponsor, weather?: Weather, coverImage?: string): Promise<{ info?: NarrationInfo; mp4?: Buffer; issue?: string }> {
+async function narrated(key: string, edition: Edition, rendered: RenderedSlide[], stories: Story[], sponsor?: Sponsor, weather?: Weather): Promise<{ info?: NarrationInfo; mp4?: Buffer; issue?: string }> {
   if (!wantsNarration(edition)) return {};
   try {
     if (!(await ffmpegAvailable())) throw new Error('ffmpeg bulunamadı');
-    if (isMorning(edition)) {
-      // One full-screen photo and short headline per story, the read sentence as subtitle; the sponsor's card slide closes it.
-      const sponsorJpeg = sponsor ? rendered.find((r) => r.name.endsWith('-sponsor'))?.jpeg : undefined;
-      const out = await narrateMorning({ stories, isoDate: edition.isoDate, slot: edition.slot, ...(sponsor ? { sponsor } : {}), ...(sponsorJpeg ? { sponsorJpeg } : {}), ...(weather ? { weather } : {}) });
-      const videoUrl = await storage.uploadVideo(key, 'sabah', out.mp4);
-      console.log(`Narrated morning: ${out.seconds.toFixed(1)} s, ${out.words} words, ${out.provider} (${out.voice})${out.dropped ? `, ${out.dropped} stories left out` : ''}`);
-      return {
-        info: { videoUrl, seconds: Math.round(out.seconds * 10) / 10, voice: `${out.provider} · ${out.voice}`, script: out.script, dropped: out.dropped, provider: out.provider, failed: out.failed },
-        mp4: out.mp4,
-      };
-    }
-    const out = await narrate({ rendered, stories, look: lookOf(edition), isoDate: edition.isoDate, slot: edition.slot, sponsor, ...(weather ? { weather: weatherSpeech(weather) } : {}) });
-    const videoUrl = await storage.uploadVideo(key, 'gundem', out.mp4);
-    console.log(`Narrated: ${out.seconds.toFixed(1)} s, voice ${out.voice}${out.dropped ? `, ${out.dropped} stories left out` : ''}`);
-    return { info: { videoUrl, seconds: Math.round(out.seconds * 10) / 10, voice: out.voice, script: out.script, dropped: out.dropped }, mp4: out.mp4 };
+    // One full-screen photo and short headline per story, the read sentence as subtitle; the sponsor's card slide closes it.
+    const sponsorJpeg = sponsor ? rendered.find((r) => r.name.endsWith('-sponsor'))?.jpeg : undefined;
+    const out = await narrateEdition({ stories, isoDate: edition.isoDate, slot: edition.slot, look: lookOf(edition), ...(sponsor ? { sponsor } : {}), ...(sponsorJpeg ? { sponsorJpeg } : {}), ...(weather ? { weather } : {}) });
+    const videoUrl = await storage.uploadVideo(key, edition.slot, out.mp4);
+    console.log(`Narrated ${edition.slot}: ${out.seconds.toFixed(1)} s, ${out.words} words, ${out.provider} (${out.voice})${out.dropped ? `, ${out.dropped} stories left out` : ''}`);
+    return {
+      info: { videoUrl, seconds: Math.round(out.seconds * 10) / 10, voice: `${out.provider} · ${out.voice}`, script: out.script, dropped: out.dropped, provider: out.provider, failed: out.failed },
+      mp4: out.mp4,
+    };
   } catch (err) {
     console.warn(`Narration skipped: ${(err as Error).message}`);
     return { issue: (err as Error).message.slice(0, 200) };
@@ -126,7 +120,7 @@ export interface Production {
   track?: string;
   amt?: { no: number; konu: string };
   weather?: Weather;
-  /** Morning: photos that could not be matched to their story. */
+  /** Narrated editions: photos that could not be matched to their story. */
   imageWarnings?: string[];
 }
 
@@ -297,10 +291,10 @@ export async function produce(edition: Edition, now: Date): Promise<Production> 
   const recent = previous.find((m) => m.recentImages)?.recentImages ?? [];
   const pool = loadPool();
   const seed = editionKey(edition);
-  // The morning video shows each story as one full-screen photo: tag, then Claude, then none (src/storyImages.ts).
+  // The narrated video shows each story as one full-screen photo: tag, then Claude, then none (src/storyImages.ts).
   let imageWarnings: string[] = [];
   let images: (string | undefined)[];
-  if (isMorning(edition)) {
+  if (isNarrated(edition)) {
     const chosen = await chooseStoryImages(written, { pool, recent, seed });
     images = chosen.choices.map((c) => c.image);
     imageWarnings = chosen.warnings;
@@ -358,7 +352,7 @@ export async function prepareEdition(edition: Edition, now: Date): Promise<Manif
   const key = editionKey(edition);
   const { stories, rendered, failedFeeds, recentImages, coverImage, sponsor, sponsorProblems, videos, track, amt, weather, imageWarnings } = await produce(edition, now);
   const { musicIssue, ...uploaded } = await uploadEdition(key, edition.slot, rendered, videos ? { videos, track } : undefined);
-  const voice = videos ? {} : await narrated(key, edition, rendered, stories, sponsor, weather, coverImage);
+  const voice = videos ? {} : await narrated(key, edition, rendered, stories, sponsor, weather);
   const manifest: Manifest = {
     isoDate: edition.isoDate,
     preparedAt: new Date().toISOString(),
@@ -375,7 +369,7 @@ export async function prepareEdition(edition: Edition, now: Date): Promise<Manif
   await storage.saveJson(key, 'manifest', manifest);
   if (voice.mp4 && voice.info) {
     await telegram
-      .sendVideoFile(voice.mp4, isMorning(edition) ? 'sabah.mp4' : 'gundem.mp4', `🎙️ ${isMorning(edition) ? 'Sesli sabah bülteni' : '60 saniyede gündem'} · ${voice.info.seconds} sn · ses: ${voice.info.voice}`)
+      .sendVideoFile(voice.mp4, `${edition.slot}.mp4`, `🎙️ ${{ sabah: 'Sesli sabah bülteni', aksam: 'Sesli akşam bülteni', hafta: 'Haftanın sesli özeti' }[lookOf(edition)]} · ${voice.info.seconds} sn · ses: ${voice.info.voice}`)
       .catch((err: Error) => console.warn(`Telegram video preview failed: ${err.message}`));
   }
 
@@ -477,7 +471,7 @@ export async function publishEdition(edition: Edition, opts: { immediate: boolea
       const rendered = await renderSlides(slides(kept, edition, manifest.coverImage, manifest.sponsor, manifest.weather));
       ({ imageUrls, videoUrls } = await uploadEdition(key, edition.slot, rendered));
       // The narration names the removed story too: read it again without it.
-      if (narration) narration = (await narrated(key, edition, rendered, kept, manifest.sponsor, manifest.weather, manifest.coverImage)).info;
+      if (narration) narration = (await narrated(key, edition, rendered, kept, manifest.sponsor, manifest.weather)).info;
     }
     console.log(`Re-rendered without stories ${decision.removed.join(', ')}`);
   }

@@ -9,7 +9,7 @@ import type { Line, Scene, SceneStory } from './sesli.ts';
 import { photoDataUri } from './templates.ts';
 
 /*
- * The morning video as a train ride: scenes stand side by side and the camera
+ * The narrated edition as a train ride: scenes stand side by side and the camera
  * rolls from stop to stop along one orange line, which is also the progress
  * bar. A story with a `visual` shows its photo first, then the photo dims and
  * the graphic builds up on the words being read; a story without one keeps
@@ -227,8 +227,8 @@ export function stationPage(o: { scenes: Scene[]; lines: Line[]; karaoke: boolea
       const { date, weekday } = turkishDate(s.isoDate);
       const wx = s.weather ? `<div class="hv"><b></b>${iconSvg(s.weather.icon, 170)}<p>${esc(s.weather.condition)}</p></div>` : '';
       return {
-        html: pane(`${photo(s.image)}<div class="g1"></div><div class="blok"><h1 class="t">${titleSpans('Günaydın Berlin')}</h1><p class="gun">${esc(weekday)}, ${esc(date)}</p>${wx}</div>${caps}`),
-        data: { ...base, buyuk: true, pill: 'Sabah bülteni', kaynak: isGenerated(s.image) ? 'Görsel: yapay zekâ' : '', ...(s.weather ? { derece: Math.round(s.weather.lead) } : {}) },
+        html: pane(`${photo(s.image)}<div class="g1"></div><div class="blok"><h1 class="t">${titleSpans(s.title)}</h1><p class="gun">${esc(weekday)}, ${esc(date)}</p>${wx}</div>${caps}`),
+        data: { ...base, buyuk: true, pill: s.pill, kaynak: isGenerated(s.image) ? 'Görsel: yapay zekâ' : '', ...(s.weather ? { derece: Math.round(s.weather.lead) } : {}) },
       };
     }
     if (s.kind === 'close') {
@@ -236,8 +236,8 @@ export function stationPage(o: { scenes: Scene[]; lines: Line[]; karaoke: boolea
       if (s.jpeg) return { html: pane(`<div class="reklam" style="position:absolute;inset:0;background-image:url('data:image/jpeg;base64,${s.jpeg.toString('base64')}')"></div>`), data: { ...base, pill: 'Reklam', kaynak: '', reklam: true } };
       const image = cover?.kind === 'open' ? cover.image : undefined;
       return {
-        html: pane(`${photo(image)}<div class="g1"></div><div class="blok"><h1 class="t">${titleSpans('İyi günler Berlin')}</h1><p class="gun">${esc(config.brand.handle)}</p></div>${caps}`),
-        data: { ...base, buyuk: true, pill: 'Akşam 19.30’da', kaynak: isGenerated(image) ? 'Görsel: yapay zekâ' : '' },
+        html: pane(`${photo(image)}<div class="g1"></div><div class="blok"><h1 class="t">${titleSpans(s.title)}</h1><p class="gun">${esc(config.brand.handle)}</p></div>${caps}`),
+        data: { ...base, buyuk: true, pill: s.pill, kaynak: isGenerated(image) ? 'Görsel: yapay zekâ' : '' },
       };
     }
     const data = { ...base, pill: s.label, kaynak: storyCredit(s) };

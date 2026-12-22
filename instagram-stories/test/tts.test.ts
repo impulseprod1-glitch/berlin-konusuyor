@@ -73,7 +73,7 @@ describe('speak · elevenlabs', () => {
   it('sends text, voice, model and neighbours, returns WAV and alignment', async () => {
     vi.stubEnv('ELEVENLABS_API_KEY', 'el-key');
     const fetchImpl = vi.fn(async () => reply(200, audio));
-    const out = await speak("Konuşuyor'da", { provider: 'elevenlabs', previousText: 'önce', nextText: 'sonra', fetchImpl });
+    const out = await speak("Konuşuyor'da", { provider: 'elevenlabs', previousText: 'önce', nextText: 'sonra', delivery: null, fetchImpl });
     expect(wavSeconds(out.wav)).toBeCloseTo(0.5, 3);
     expect(out.alignment).toEqual({ characters: ['a'], starts: [0], ends: [0.1] });
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];

@@ -1,3 +1,5 @@
+import type { Delivery } from './tts/delivery.ts';
+
 /**
  * Everything an editor may want to tune lives here. Secrets never do – they
  * come from the environment (see .env.example and env.ts).
@@ -73,7 +75,7 @@ export const config = {
    * story views drop off after about five frames a day, and sabah + öğle +
    * akşam already make three sets.
    */
-  storyCount: 3,
+  storyCount: 4,
   /** Fewer usable stories than this and the edition is not produced at all. */
   minStoryCount: 2,
   /** Default news window when no edition is given (tests, previews). */
@@ -160,7 +162,20 @@ export const config = {
      * it is retrained; his instant clone (unzv5KzHIscG8H1XEqfm) is the fallback.
      * Samples: `tsx src/cli.ts voices`.
      */
-    elevenlabs: { voice: 'kur12deh5PREZdEk716F', label: 'Ömer', model: 'eleven_v4' },
+    elevenlabs: {
+      voice: 'kur12deh5PREZdEk716F',
+      label: 'Ömer',
+      model: 'eleven_v4',
+      /** How he reads (src/tts/delivery.ts). Compare: `tsx src/cli.ts tts-compare --takes`. */
+      delivery: {
+        // No tag and no settings: the voice as it is, only quicker and crisper (chosen by ear, 22 Dec 2026).
+        maxPause: 0.24,
+        /** His own rate is about 15.5. */
+        pace: 18.2,
+        maxTempo: 1.2,
+        tone: 'highpass=f=75,equalizer=f=230:t=q:w=1:g=-2.5,equalizer=f=3300:t=q:w=1.1:g=3,acompressor=threshold=0.1:ratio=2.5:attack=8:release=120',
+      } as Delivery,
+    },
     gemini: {
       model: 'gemini-3.8-flash-tts',
       voice: 'Charon',
@@ -169,9 +184,9 @@ export const config = {
     /** Instagram cuts story videos at 60 s. */
     maxSeconds: 58,
     /** Silence after each slide's voice before the cut: the anchor's breath between stories. */
-    tailSeconds: 0.9,
+    tailSeconds: 0.55,
     /** Silence between two clips on the same slide. */
-    clipGapSeconds: 0.4,
+    clipGapSeconds: 0.3,
     /** Cross-fade between slides. */
     crossfadeSeconds: 0.5,
     fps: 30,
@@ -186,17 +201,17 @@ export const config = {
   tts: {
     primary: 'elevenlabs' as 'elevenlabs' | 'gemini',
     /** Speaking rate assumed when a voice gives no word timings (subtitles, fake voice). */
-    wordsPerSecond: 2.6,
+    wordsPerSecond: 2.35,
   },
 
   /**
    * Sesli sabah bülteni: one script read in one take (greeting with the
-   * weather, three stories, closing), the slides change with the story being
+   * weather, four stories, closing), the slides change with the story being
    * read and the sentence runs as a subtitle. Evening keeps `narration`.
    */
   sabah: {
-    /** Whole script; the editor aims at 130–150 words. */
-    maxWords: 155,
+    /** Whole script; four stories of 18–28 words plus greeting and closing. */
+    maxWords: 138,
     /** One story's narration: 2–3 short sentences. */
     storyWords: { min: 10, max: 48 },
     /** On-screen headline in the video (`title`): longer ones show the card headline. */
@@ -208,7 +223,7 @@ export const config = {
     /** Instagram cuts story videos at 60 s; this leaves a safety margin. */
     maxSeconds: 58,
     /** The read may be sped up by at most this much to fit, before a story is dropped. */
-    maxSpeedUp: 1.1,
+    maxSpeedUp: 1.06,
     /** Silence before the voice starts and after it ends. */
     leadSeconds: 0.4,
     tailSeconds: 1.0,
@@ -221,7 +236,42 @@ export const config = {
      * photo video of src/render/sesli.ts. A failed animated render falls back to it.
      */
     animated: true,
-    closing: 'İyi günler, akşam görüşürüz. Berlin Konuşuyor.',
+    /**
+     * Last sentences, by edition. `gunler` (0 = Sunday … 6 = Saturday) and
+     * `tarihler` (MM-DD) win over `her`, which takes turns day by day.
+     */
+    closings: {
+      sabah: {
+        her: [
+          'Şimdilik bu kadar. Güzel bir gün geçirin, akşam yine buradayız.',
+          'Sabahın gündemi böyle. Gününüz güzel geçsin, akşam görüşmek üzere.',
+          'Bu sabahlık bizden bu kadar. Hepinize iyi günler, akşam görüşürüz.',
+        ],
+        gunler: {
+          0: 'Şimdilik bu kadar. Güzel bir pazar geçirin, akşam haftanın özetinde görüşürüz.',
+          1: 'Şimdilik bu kadar. Hepinize güzel bir hafta, akşam görüşürüz.',
+          6: 'Şimdilik bu kadar. İyi hafta sonları, akşam görüşürüz.',
+        },
+        tarihler: {},
+      },
+      aksam: {
+        her: [
+          'Bugünlük bu kadar. İyi akşamlar, yarın sabah görüşmek üzere.',
+          'Günün özeti böyle. Güzel bir akşam geçirin, yarın sabah yine buradayız.',
+          'Bugün öne çıkanlar bunlardı. İyi akşamlar, sabah görüşürüz.',
+        ],
+        gunler: { 5: 'Bugünlük bu kadar. İyi hafta sonları, yarın sabah görüşürüz.' },
+        tarihler: { '12-31': 'Yılın son bülteni buydu. Mutlu yıllar, yeni yılda görüşmek üzere.' },
+      },
+      hafta: { her: ['Haftanın özeti böyle. İyi akşamlar, yarın sabah yeni haftada görüşürüz.'], gunler: {}, tarihler: {} },
+    } as Record<'sabah' | 'aksam' | 'hafta', { her: string[]; gunler: Record<number, string>; tarihler: Record<string, string> }>,
+    /** Opening photo of the evening video (Berlin after dark), one per day in turn; the morning takes the pool's "sabah" photos. */
+    eveningCovers: [
+      'berlin-genel/kurfürstendamm-rainy-night-neon.jpg',
+      'ekonomi-fiyatlar/spatkauf-sokagi-aksam.jpg',
+      'berlin-genel/sony-center-illuminated-tent-roof.jpg',
+      'ekonomi-fiyatlar/firin-kis-aksami.jpg',
+    ],
   },
 
   /** Story images are deleted from Firebase Storage after this many days. */

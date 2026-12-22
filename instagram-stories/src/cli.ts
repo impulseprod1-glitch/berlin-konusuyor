@@ -5,16 +5,17 @@ import { formatWeek, weekStats } from './weekly.ts';
 import { GraphError } from './instagram.ts';
 import { preparePoll } from './poll.ts';
 import { runConnectionCheck } from './check.ts';
-import { prepareEdition, previewAnimated, produce, publishEdition } from './edition.ts';
+import { prepareEdition, previewAnimated, produce, publishEdition, lookOf } from './edition.ts';
 import { requireEnv } from './env.ts';
 import { loadPool, pickImages } from './images.ts';
 import { renderSlides } from './render/render.ts';
 import { editionSlides } from './render/templates.ts';
 import { SAMPLE_STORIES, SAMPLE_WEATHER } from './sample.ts';
-import { morningScript, scriptText } from './sabah.ts';
-import { narrateMorning } from './sesli.ts';
+import { editionScript, scriptText } from './sabah.ts';
+import { narrateEdition } from './sesli.ts';
 import { chooseStoryImages } from './storyImages.ts';
 import { fakeVoice, voices as ttsVoices, wordCount } from './tts/index.ts';
+import { sendTakes } from './tts/takes.ts';
 import * as storage from './storage.ts';
 import { sendAudioFile, sendMessage, sendVideoFile } from './telegram.ts';
 import { providerKey, speak, voiceLabel } from './tts.ts';
@@ -53,8 +54,8 @@ import type { Sponsor } from './sponsor.ts';
  *   tsx src/cli.ts events-preview [--sample] [--kind seri|pazartesi]  → ./out/etkinlik-*.jpg
  *   tsx src/cli.ts carousel-prepare --code K05 [--scheduled] [--force]  → a feed post from karuseller/ to Telegram for approval
  *   tsx src/cli.ts carousel-publish --code K05 [--scheduled]            → posts it if /ok05 came back
- *   tsx src/cli.ts sabah-preview [--sample] [--fake-voice]
- *                                            → the narrated morning video → ./out/sabah-sesli.mp4 (+ frame strip), nothing sent;
+ *   tsx src/cli.ts sabah-preview [--sample] [--fake-voice] [--edition aksam]
+ *                                            → the narrated video → ./out/<edition>-sesli.mp4, nothing sent;
  *                                              without voice keys (or with --fake-voice) a silent stand-in voice
  *   tsx src/cli.ts tts-compare [--local]     → the same sample script read by ElevenLabs and Gemini → Telegram (or ./out with --local)
  *   tsx src/cli.ts weather                   → today's weather slide (+ any warning story) → ./out, nothing sent
@@ -314,8 +315,10 @@ async function main(): Promise<void> {
     }
 
     case 'sabah-preview': {
-      // The morning video locally; --sample needs no key, --fake-voice reads silently (word times estimated).
+      // The narrated video locally (--edition aksam for the evening); --sample needs no key, --fake-voice reads silently (word times estimated).
       const sample = flag('--sample');
+      const edition: Edition = { isoDate, slot: slotOption === 'aksam' ? 'aksam' : 'sabah' };
+      const file = `out/${edition.slot}-sesli`;
       let stories: Story[];
       let weather: Weather | undefined;
       let sponsor: Sponsor | undefined;
@@ -324,10 +327,10 @@ async function main(): Promise<void> {
         const chosen = await chooseStoryImages(SAMPLE_STORIES.slice(0, config.storyCount), { pool: loadPool(), recent: [], seed: isoDate, model: false });
         stories = SAMPLE_STORIES.slice(0, config.storyCount).map((st, i) => (chosen.choices[i]?.image ? { ...st, image: chosen.choices[i]!.image } : st));
         chosen.warnings.forEach((w) => console.warn(w));
-        weather = { ...SAMPLE_WEATHER, isoDate };
+        weather = { ...SAMPLE_WEATHER, isoDate, when: config.weather.slots[edition.slot] ?? 'bugün' };
       } else {
         requireEnv('ANTHROPIC_API_KEY');
-        const p = await produce({ isoDate, slot: 'sabah' }, now);
+        const p = await produce(edition, now);
         ({ stories, weather, sponsor } = p);
         sponsorJpeg = p.rendered.find((r) => r.name.endsWith('-sponsor'))?.jpeg;
         p.imageWarnings?.forEach((w) => console.warn(w));
@@ -335,26 +338,28 @@ async function main(): Promise<void> {
       const fake = flag('--fake-voice') || !ttsVoices().some((v) => v.available());
       if (fake) console.log('No voice key (or --fake-voice): silent stand-in voice, word times estimated');
       const started = Date.now();
-      const out = await narrateMorning({
+      const out = await narrateEdition({
         stories,
         isoDate,
-        slot: 'sabah',
+        slot: edition.slot,
+        look: lookOf(edition),
         ...(weather ? { weather } : {}),
         ...(sponsor ? { sponsor } : {}),
         ...(sponsorJpeg ? { sponsorJpeg } : {}),
         ...(fake ? { voices: [fakeVoice({ timed: true })] } : {}),
       });
       mkdirSync('out', { recursive: true });
-      writeFileSync('out/sabah-sesli.mp4', out.mp4);
-      writeFileSync('out/sabah-sesli.txt', `${out.script.join('\n')}\n\n${out.captions.map((c) => `${c.start.toFixed(2)}–${c.end.toFixed(2)}  ${c.text}`).join('\n')}\n`);
-      console.log(`out/sabah-sesli.mp4  ${out.seconds.toFixed(1)} s · ${out.words} words · ${out.provider} (${out.voice})${out.dropped ? ` · ${out.dropped} stories left out` : ''} · render ${((Date.now() - started) / 1000).toFixed(0)} s`);
+      writeFileSync(`${file}.mp4`, out.mp4);
+      writeFileSync(`${file}.txt`, `${out.script.join('\n')}\n\n${out.captions.map((c) => `${c.start.toFixed(2)}–${c.end.toFixed(2)}  ${c.text}`).join('\n')}\n`);
+      console.log(`${file}.mp4  ${out.seconds.toFixed(1)} s · ${out.words} words · ${out.provider} (${out.voice})${out.dropped ? ` · ${out.dropped} stories left out` : ''} · render ${((Date.now() - started) / 1000).toFixed(0)} s`);
       return;
     }
 
     case 'tts-compare': {
+      if (flag('--takes')) return sendTakes(option('--text') ?? scriptText(editionScript({ stories: SAMPLE_STORIES.slice(0, 4), isoDate, weather: SAMPLE_WEATHER })), sendAudioFile);
       // The same sample script through both voices, so the editor can pick config.tts.primary by ear.
       const local = flag('--local') || !process.env.TELEGRAM_BOT_TOKEN || !process.env.TELEGRAM_CHAT_ID;
-      const text = option('--text') ?? scriptText(morningScript({ stories: SAMPLE_STORIES.slice(0, config.storyCount), isoDate, weather: SAMPLE_WEATHER }));
+      const text = option('--text') ?? scriptText(editionScript({ stories: SAMPLE_STORIES.slice(0, config.storyCount), isoDate, weather: SAMPLE_WEATHER }));
       const lines: string[] = [`🎧 <b>Ses karşılaştırması</b> · ${wordCount(text)} kelime, ${text.length} karakter · ana servis şu an: <b>${config.tts.primary}</b>`];
       if (local) mkdirSync('out', { recursive: true });
       for (const voice of ttsVoices()) {

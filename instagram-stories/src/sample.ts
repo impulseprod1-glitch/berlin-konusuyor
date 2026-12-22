@@ -52,6 +52,7 @@ export const SAMPLE_STORIES: Story[] = [
     headline: 'Avrupa Birliği ülkeleri yeni iklim hedefi üzerinde uzlaşmaya çok yakın, son karar haftaya',
     summary:
       'Örnek metin: Üye ülkelerin çevre bakanları, 2040 için belirlenecek emisyon hedefi konusunda Brüksel’de bir araya geldi. Uzlaşma sağlanırsa hedef, sanayiden ulaşıma kadar pek çok alanda yeni kuralların temelini oluşturacak.',
+    narration: 'Avrupa Birliği’nde gözler yeni iklim hedefinde. Çevre bakanları uzlaşmaya çok yakın, son kararın haftaya çıkması bekleniyor. Sonuç, sanayiden ulaşıma pek çok alanı etkileyecek.',
     sources: ['BBC News', 'DW Türkçe'],
     links: [],
   },
