@@ -1,6 +1,8 @@
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { audienceReport } from './audience.ts';
-import { formatReport, storyInsights } from './insights.ts';
+import { formatReport, permissionReport, storyInsights } from './insights.ts';
+import { formatWeek, weekStats } from './weekly.ts';
+import { GraphError } from './instagram.ts';
 import { preparePoll } from './poll.ts';
 import { runConnectionCheck } from './check.ts';
 import { prepareEdition, previewAnimated, produce, publishEdition } from './edition.ts';
@@ -43,6 +45,7 @@ import type { Sponsor } from './sponsor.ts';
  *   tsx src/cli.ts audience                  → when followers are online, where they live
  *   tsx src/cli.ts poll                      → the week's poll slide and sticker text, sent to Telegram
  *   tsx src/cli.ts insights                  → reach and exits of live stories, sent to Telegram
+ *   tsx src/cli.ts weekly                    → the week on the feed: reach, new people, best posts, sent to Telegram
  *   tsx src/cli.ts events-prepare [--now] [--force] [--kind seri|pazartesi] [--date YYYY-MM-DD]
  *   tsx src/cli.ts events-publish [--now] [--kind seri|pazartesi] [--date YYYY-MM-DD]
  *   tsx src/cli.ts events-preview [--sample] [--kind seri|pazartesi]  → ./out/etkinlik-*.jpg
@@ -67,6 +70,20 @@ const option = (name: string) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : undefined;
 };
+
+/** Sends a measurement report, or what to do about it when the token may not read insights. */
+async function sendReport(build: () => Promise<string>): Promise<void> {
+  let report: string;
+  try {
+    report = await build();
+  } catch (err) {
+    if (!(err instanceof GraphError) || !err.isPermission) throw err;
+    console.warn(err.message);
+    report = permissionReport();
+  }
+  console.log(report);
+  await sendMessage(report);
+}
 
 const now = new Date();
 const isoDate = option('--date') ?? localParts(now).isoDate;
@@ -220,9 +237,13 @@ async function main(): Promise<void> {
 
     case 'insights': {
       requireEnv('IG_USER_ID', 'IG_ACCESS_TOKEN', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID');
-      const report = formatReport(await storyInsights());
-      console.log(report);
-      await sendMessage(report);
+      await sendReport(async () => formatReport(await storyInsights()));
+      return;
+    }
+
+    case 'weekly': {
+      requireEnv('IG_USER_ID', 'IG_ACCESS_TOKEN', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID');
+      await sendReport(async () => formatWeek(await weekStats(now)));
       return;
     }
 
@@ -367,7 +388,7 @@ async function main(): Promise<void> {
     }
 
     default:
-      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|sabah-preview|tts-compare|events-prepare|events-publish|events-preview|check|audience|insights|poll|voices|weather|weather-alert|scheduler> [--now] [--force] [--sample] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]');
+      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|sabah-preview|tts-compare|events-prepare|events-publish|events-preview|check|audience|insights|weekly|poll|voices|weather|weather-alert|scheduler> [--now] [--force] [--sample] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]');
       process.exitCode = command === 'help' ? 0 : 1;
   }
 }

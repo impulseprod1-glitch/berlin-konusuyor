@@ -1,0 +1,39 @@
+name: 'Stories: weekly report'
+
+# The week on the feed: reach, new people and the posts that were saved and
+# shared most, sent to Telegram on Monday morning. Stories are reported daily
+# (stories-insights.yml) because their numbers disappear after 24 hours.
+on:
+  schedule:
+    - cron: '17 7 * * 1' # Monday 08:17 CET / 09:17 CEST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stories-weekly
+  cancel-in-progress: false
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: instagram-stories
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: instagram-stories/package-lock.json
+      - run: npm ci
+      - run: npx tsx src/cli.ts weekly
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_BASE: ${{ vars.IG_GRAPH_BASE }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

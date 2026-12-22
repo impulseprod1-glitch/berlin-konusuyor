@@ -1,5 +1,6 @@
 import { appendFileSync } from 'node:fs';
 import { config } from './config.ts';
+import { insightsPermission } from './insights.ts';
 import { graph, GraphError, usesInstagramLogin } from './instagram.ts';
 import { loadSponsors, type SponsorBookings } from './sponsor.ts';
 import { bucketReachable } from './storage.ts';
@@ -44,6 +45,21 @@ export function instagramCandidates(pages: PageAccount[]): { page: string; id: s
 export function missingPermissions(granted: { permission: string; status: string }[]): string[] {
   const have = new Set(granted.filter((p) => p.status === 'granted').map((p) => p.permission));
   return REQUIRED_PERMISSIONS.filter((p) => !have.has(p));
+}
+
+/** Reads one account number the way the reports do. Never a fail: publishing works without it. */
+async function insightsRow(igUser: string): Promise<Row> {
+  const item = 'Ölçüm izni';
+  try {
+    await graph('GET', `/${igUser}/insights`, { metric: 'reach', period: 'day', metric_type: 'total_value' });
+    return { status: 'ok', item, detail: 'Erişim sayıları okunabiliyor.' };
+  } catch (err) {
+    const detail =
+      err instanceof GraphError && err.isPermission
+        ? `Token'da \`${insightsPermission()}\` yok; günlük ve haftalık ölçüm raporları boş kalır. Token'ı bu izinle yeniden oluştur.`
+        : `Ölçüm okunamadı: ${(err as Error).message}`;
+    return { status: 'warn', item, detail };
+  }
 }
 
 async function checkInstagram(rows: Row[]): Promise<void> {
@@ -118,7 +134,9 @@ async function checkInstagram(rows: Row[]): Promise<void> {
     });
   } catch (err) {
     rows.push({ status: 'fail', item: 'Yayın yetkisi', detail: `\`IG_USER_ID\` ile paylaşım kontrolü başarısız: ${(err as Error).message}` });
+    return;
   }
+  rows.push(await insightsRow(configured));
 }
 
 async function checkTelegram(rows: Row[]): Promise<void> {

@@ -70,6 +70,26 @@ describe('runConnectionCheck', () => {
   });
 });
 
+describe('the insights permission', () => {
+  it('is a warning, not a failure: publishing works without it', async () => {
+    vi.stubEnv('IG_ACCESS_TOKEN', 't');
+    vi.stubEnv('IG_USER_ID', '1');
+    vi.stubEnv('IG_GRAPH_BASE', '');
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.stubGlobal('fetch', vi.fn(async (url: URL) =>
+      new URL(url).pathname.endsWith('/1/insights')
+        ? new Response(JSON.stringify({ error: { message: '(#10) Application does not have permission for this action', code: 10 } }), { status: 400 })
+        : new Response(JSON.stringify({ data: [], username: 'berlin.konusuyor' }), { status: 200 }),
+    ));
+    await runConnectionCheck();
+    const output = vi.mocked(console.log).mock.calls.flat().join('\n');
+    expect(output).toMatch(/⚠️ \| Ölçüm izni \| .*instagram_manage_insights/);
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+});
+
 describe('narrationRow', () => {
   const reply = (status: number, body: unknown) => async () => new Response(JSON.stringify(body), { status });
 

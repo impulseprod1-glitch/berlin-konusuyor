@@ -22,6 +22,22 @@ export class GraphError extends Error {
     return this.code === 190;
   }
 
+  /**
+   * Error 10 has two meanings on the insights endpoints: a story with fewer
+   * than 5 viewers ("Not enough viewers …") and a token without the insights
+   * permission ("Application does not have permission …"). Only the text tells
+   * them apart, and only the second one needs a human.
+   */
+  get isTooFewViewers(): boolean {
+    return this.code === 10 && /not enough viewers/i.test(this.message);
+  }
+
+  /** The token lacks a permission: 10 (see above) and the 200–299 range. */
+  get isPermission(): boolean {
+    const code = this.code ?? -1;
+    return (code === 10 && !this.isTooFewViewers) || (code >= 200 && code <= 299);
+  }
+
   /** Rate limits and transient faults: nothing was published, trying again is safe. */
   get isRetryable(): boolean {
     return [1, 2, 4, 17, 32, 613].includes(this.code ?? -1);

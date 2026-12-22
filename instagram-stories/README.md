@@ -24,6 +24,19 @@ Saatler `src/config.ts` → `editions` içinde. Takipçilerin hangi saatlerde
 çevrimiçi olduğunu görmek için *Actions* → „Stories: audience report" çalıştır;
 saatleri ara ara bu veriye göre güncelle.
 
+## Ölçüm
+
+| Rapor | Ne zaman | İş akışı |
+|---|---|---|
+| Story'ler: erişim, çıkış, en çok terk edilen kart | her sabah | `stories-insights.yml` |
+| Hafta: erişim, takipçi olmayanlar, en çok kaydedilen ve paylaşılan gönderi | pazartesi sabahı | `stories-weekly.yml` |
+| Takipçiler: çevrimiçi saatler, şehir, yaş | elle | `stories-audience.yml` |
+
+Üçü de token'da **`instagram_manage_insights`** izni ister (Instagram Login
+token'larında `instagram_business_manage_insights`). İzin yoksa rapor yerine
+Telegram'a ne yapılacağını söyleyen tek bir mesaj gelir; paylaşımlar etkilenmez.
+*Stories: connection check* bunu „Ölçüm izni" satırında gösterir.
+
 ## Sesli sabah bülteni
 
 Sabah bülteni (07:30, hafta sonu 09:30), kart story'lerin yerine **tek bir
