@@ -34,6 +34,7 @@ async function demographic(breakdown: string): Promise<{ label: string; value: n
   const res = await graph<InsightsResponse>('GET', `/${env('IG_USER_ID')}/insights`, {
     metric: 'follower_demographics',
     period: 'lifetime',
+    timeframe: 'this_month',
     metric_type: 'total_value',
     breakdown,
   });

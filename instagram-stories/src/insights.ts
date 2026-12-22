@@ -1,5 +1,5 @@
 import { env } from './env.ts';
-import { graph, GraphError } from './instagram.ts';
+import { graph, GraphError, usesInstagramLogin } from './instagram.ts';
 import { localParts } from './time.ts';
 
 /*
@@ -50,8 +50,20 @@ const empty = (id: string, timestamp: string): StoryStats => ({
   nextAccount: null,
 });
 
-/** Error 10 means fewer than 5 viewers: no numbers yet, not a failure. */
-const tooFewViewers = (err: unknown) => err instanceof GraphError && err.code === 10;
+const tooFewViewers = (err: unknown) => err instanceof GraphError && err.isTooFewViewers;
+const noPermission = (err: unknown) => err instanceof GraphError && err.isPermission;
+
+/** The permission behind every number in the reports; the two login types name it differently. */
+export const insightsPermission = () => (usesInstagramLogin() ? 'instagram_business_manage_insights' : 'instagram_manage_insights');
+
+/** Sent instead of a report full of dashes when the token may not read insights. */
+export const permissionReport = () =>
+  [
+    '📊 <b>Ölçüm kapalı</b>',
+    '',
+    `Instagram sayıları vermiyor: token'da <code>${insightsPermission()}</code> izni yok.`,
+    'Meta Business ayarlarında aynı sistem kullanıcısı için bu izni de seçerek yeni token oluştur ve GitHub\'da <code>IG_ACCESS_TOKEN</code> secret\'ını güncelle. Paylaşımlar bundan etkilenmiyor.',
+  ].join('\n');
 
 async function storyStats(id: string, timestamp: string): Promise<StoryStats> {
   const stats = empty(id, timestamp);
@@ -70,6 +82,7 @@ async function storyStats(id: string, timestamp: string): Promise<StoryStats> {
       stats[key] = res.data[0] ? value(res.data[0]) : null;
     } catch (err) {
       if (tooFewViewers(err)) return stats;
+      if (noPermission(err)) throw err;
       console.warn(`Story ${id} ${metric}: ${(err as Error).message}`);
     }
   }
