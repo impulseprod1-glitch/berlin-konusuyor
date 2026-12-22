@@ -13,6 +13,7 @@ export const SAMPLE_STORIES: Story[] = [
     topic: 'ulasim',
     headline: 'Ring hattında hafta sonu bakım: S-Bahn seferleri kısmen duruyor',
     title: 'Ring hattında hafta sonu S-Bahn yok',
+    visual: { tur: 'takvim', satirlar: [{ zaman: 'Cumartesi', olay: 'Ring kısmen kapalı' }, { zaman: 'Pazar', olay: 'Yedek otobüs' }] },
     narration: 'Hafta sonu yola çıkacaklar dikkat: Ring hattında bakım çalışması var. Cumartesi ve pazar trenler hattın bir bölümünde çalışmayacak. Yerine otobüs seferleri planlanıyor, çıkmadan önce BVG uygulamasına bakmakta fayda var.',
     summary:
       'Örnek metin: Cumartesi ve pazar günleri Ring hattının bir bölümünde trenler çalışmayacak. Yolcular için yedek otobüs seferleri planlanıyor; sefer bilgisi için BVG uygulamasını kontrol edin.',
@@ -25,6 +26,7 @@ export const SAMPLE_STORIES: Story[] = [
     topic: 'konut-kira',
     headline: 'Kira artışlarına yeni sınır tartışılıyor',
     title: 'Kira freni uzayabilir',
+    visual: { tur: 'soz', kim: 'Federal hükümet', soz: 'Kira freninin süresini uzatmak görüşülüyor' },
     narration: 'Kiracılar için önemli bir gelişme: kira freninin süresi uzayabilir. Federal hükümet düzenlemeyi şu sıralar görüşüyor. Karar Berlin’de milyonlarca kiracıyı doğrudan ilgilendiriyor.',
     summary:
       'Örnek metin: Federal hükümet, büyük şehirlerde kira freninin (Mietpreisbremse) süresini uzatmayı görüşüyor. Düzenleme Berlin’de kiracı olarak yaşayan milyonlarca kişiyi doğrudan ilgilendiriyor.',
