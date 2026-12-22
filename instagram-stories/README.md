@@ -308,6 +308,41 @@ Telegram her mesajı bir kez verdiği için okunan komutlar Storage'da
 `out/etkinlik-NN-*.jpg`, karusel kareleri `out/etkinlik-kNN-*.jpg`, açıklama `out/etkinlik-karusel-aciklama.txt`.
 Maliyet: haftada bir seçim, bir kısa açıklama çağrısı ve en fazla 12 web araması, tahminen hafta başına 0,3–0,7 $.
 
+## Karusel takvimi
+
+Hazır profil gönderileri `karuseller/` klasöründen, **yalnızca Telegram onayıyla** çıkar.
+Bültenlerin tersine burada sessizlik „hayır" demektir. Kod: `src/karusel/`.
+
+| Ne zaman | Ne olur |
+| --- | --- |
+| Paylaşımdan 24 saat önce | Kareler, açıklama ve varsa kontrol notu Telegram'a gelir. |
+| Paylaşım saatinde, sonra 40, 100 ve 190 dakika sonra | Bot onaya bakar. Onay varsa yayınlar, yoksa bir kez hatırlatır. |
+
+| Komut | Etkisi |
+| --- | --- |
+| `/karusel_onay_K05` | K05 yayınlanır. |
+| `/karusel_iptal_K05` | K05 yayınlanmaz. Son yazılan komut geçerlidir. |
+
+Onay yalnızca görülen sürüm için geçerlidir: gönderi sonradan değişirse önizleme yeniden gelir ve yeniden
+onay gerekir. Bağlantı yayın anında koparsa bot kendiliğinden tekrar denemez, profile bakmanı ister.
+
+**Gönderi eklemek:** `karuseller/K05-kisa-ad/` klasörü; içinde `01.jpg` … en fazla `10.jpg` (1080×1350) ve `karusel.json`:
+
+```json
+{
+  "baslik": "Etkinlik düellosu",
+  "tarih": "2026-12-26",
+  "saat": "11:00",
+  "aciklama": "Açıklama metni ve #etiketler",
+  "yorum": "Elle sabitlenecek yorum (isteğe bağlı)",
+  "kontrol": "Onaydan önce bakılacak şey (isteğe bağlı)"
+}
+```
+
+Tek kare varsa normal fotoğraf gönderisi olur. `tarih` ve `saat` yoksa gönderi yalnızca elle çıkar:
+*Actions → Stories: carousel → prepare*, Telegram'da onay, sonra *publish*. Hatalı klasörü CI testi yakalar.
+Depo herkese açık: buraya eklenen kareler paylaşım gününden önce de GitHub'da görülebilir.
+
 ## Kurulum (bir kerelik)
 
 ### 1. Instagram ve Meta

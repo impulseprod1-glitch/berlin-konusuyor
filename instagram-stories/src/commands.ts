@@ -22,8 +22,11 @@ export function mergeLog(log: telegram.TimedCommand[], fresh: telegram.TimedComm
 }
 
 async function syncLog(): Promise<telegram.TimedCommand[]> {
-  const log = (await storage.loadJson<telegram.TimedCommand[]>(KEY, NAME)) ?? [];
+  // Read before the queue is acknowledged, so an unreachable Storage costs no command.
+  let log = (await storage.loadJson<telegram.TimedCommand[]>(KEY, NAME)) ?? [];
   const fresh = await telegram.fetchCommands();
+  // Another run may have appended meanwhile; saving over that would lose its commands.
+  if (fresh.length > 0) log = (await storage.loadJson<telegram.TimedCommand[]>(KEY, NAME).catch(() => null)) ?? log;
   const merged = mergeLog(log, fresh, Date.now());
   // Saved before anything else happens: the queue is already acknowledged.
   if (fresh.length > 0 || merged.length !== log.length) await storage.saveJson(KEY, NAME, merged);

@@ -15,7 +15,9 @@ export type Veto = ({ type: 'cancel' } | { type: 'remove'; stories: number[] } |
 export type AddLink = { type: 'add'; url: string; note?: string };
 /** "/uyari_iptal": stops a weather warning story, never an edition. */
 export type AlertCancel = { type: 'alert-cancel' };
-export type Command = Veto | AddLink | AlertCancel;
+/** "/karusel_onay_K05", "/karusel_iptal_K05": the yes or no to one feed post. */
+export type CarouselVerdict = { type: 'carousel'; action: 'approve' | 'cancel'; code: string };
+export type Command = Veto | AddLink | AlertCancel | CarouselVerdict;
 
 export interface Decision {
   cancelled: boolean;
@@ -171,6 +173,9 @@ export function parseCommand(text: string): Command | null {
     .replace(/^\//, '')
     .replace(/@\w+/, '')
     .trim();
+  // Tappable in the preview (underscores) or typed with spaces; without a code it approves nothing.
+  const carousel = normalized.match(/^karusel[_\s]+(onay|iptal)[_\s]+(k\d{2,3})$/);
+  if (carousel) return { type: 'carousel', action: carousel[1] === 'onay' ? 'approve' : 'cancel', code: carousel[2]!.toUpperCase() };
   const [first, ...words] = normalized.split(/[\s,]+/);
   // Weather warning stories have their own stop word, so it never stops an edition.
   if (first === 'uyari_iptal' || first === 'uyariiptal' || (first === 'uyari' && words[0] === 'iptal')) return { type: 'alert-cancel' };
@@ -191,7 +196,7 @@ export function applyCommands(commands: Command[], storyCount: number, scope?: '
   let cancelled = false;
   const removed = new Set<number>();
   for (const cmd of commands) {
-    if (cmd.type === 'add' || cmd.type === 'alert-cancel' || cmd.scope !== scope) continue;
+    if (cmd.type === 'add' || cmd.type === 'alert-cancel' || cmd.type === 'carousel' || cmd.scope !== scope) continue;
     if (cmd.type === 'cancel') cancelled = true;
     else if (cmd.type === 'reset') {
       cancelled = false;

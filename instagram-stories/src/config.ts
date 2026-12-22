@@ -232,6 +232,14 @@ export const config = {
    * cover, five events and a closing slide; Monday evening: one slide with the
    * rest of the week. Nightlife never makes it in (see assets/etkinlik/kara-liste.json).
    */
+  /**
+   * Finished feed posts (karuseller/): shown on Telegram this long before
+   * their time, then posted only if approved. Minutes after the publish time
+   * at which the approval is looked for; uneven, so these runs do not read
+   * Telegram at the same moment as an edition.
+   */
+  carousel: { previewLeadMinutes: 24 * 60, attemptMinutes: [0, 40, 100, 190] },
+
   events: {
     /** Day of week as in Date.getUTCDay(): 0 = Sunday, 1 = Monday, 4 = Thursday. */
     seri: { weekday: 4, hour: 20, minute: 0, prepareLeadMinutes: 180 },
