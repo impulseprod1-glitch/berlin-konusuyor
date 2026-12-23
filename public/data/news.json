@@ -1,7 +1,52 @@
 {
-  "lastUpdated": "2026-12-22T21:29:31.538Z",
-  "count": 13,
+  "lastUpdated": "2026-12-23T02:23:02.230Z",
+  "count": 11,
   "articles": [
+    {
+      "title": "Israels neuer Regierungschef Eisenkot von Trump in Florida empfangen",
+      "description": "US-Präsident Trump hat Israels neuen Premier Eisenkot auf seinem Anwesen in Florida empfangen. Nach dem Gespräch sagte er, dass es keine unmittelbaren Pläne für einen weiteren Angriff gegen Iran gebe.",
+      "url": "https://www.tagesschau.de/ausland/amerika/usa-trump-eisenkot-100.html",
+      "image": "",
+      "date": "2026-12-23T01:22:53.000Z",
+      "source": "tagesschau",
+      "lang": "de",
+      "category": "politics",
+      "type": "rss",
+      "title_tr": "Trump, İsrail'in yeni Başbakanı Eisenkot'u Florida'da ağırladı",
+      "summary_tr": "ABD Başkanı Trump, İsrail'in yeni başbakanı Eisenkot'u Florida'daki malikanesinde kabul etti. Trump görüşmenin ardından İran'a yönelik yeni bir saldırı için yakın bir plan olmadığını söyledi.",
+      "importance": 6,
+      "relevant": true,
+      "scope": "dunya",
+      "incident": false
+    },
+    {
+      "title": "Zahlreiche Raketeneinschläge in Kiew gemeldet - Tote in Saporischschja",
+      "description": "Russland hat am Dienstagabend die ukrainische Hauptstadt Kiew mit ballistischen Raketen angegriffen. In Saporischschja starben sechs Menschen während eines fast dreistündigen Beschusses.",
+      "url": "https://www.tagesschau.de/ausland/europa/kiew-massiv-angegriffen-100.html",
+      "image": "",
+      "date": "2026-12-23T00:44:05.000Z",
+      "source": "tagesschau",
+      "lang": "de",
+      "category": "politics",
+      "type": "rss",
+      "title_tr": "Rusya Kiev'e balistik füzelerle saldırdı, Zaporijya'da 6 kişi öldü",
+      "summary_tr": "Rusya salı akşamı Ukrayna'nın başkenti Kiev'i balistik füzelerle vurdu. Zaporijya'da yaklaşık üç saat süren bombardımanda altı kişi hayatını kaybetti.",
+      "importance": 6,
+      "relevant": true,
+      "scope": "dunya",
+      "incident": false
+    },
+    {
+      "title": "Trump, İsrail’in yeni başbakanı Eisenkot ile ilk kez bir araya geldi",
+      "description": "ABD Başkanı Donald Trump, İsrail'in yeni başbakanı Gadi Eisenkot ile Miami'deki malikanesinde ilk kez bir araya geldi.",
+      "url": "https://www.aa.com.tr/tr/dunya/trump-israil-in-yeni-basbakani-eisenkot-ile-ilk-kez-bir-araya-geldi/4167936",
+      "image": "",
+      "date": "2026-12-22T23:39:07.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
     {
       "title": "BCL: Alba gewinnt letztes Gruppenspiel, muss aber in die Play-Ins",
       "description": "",
@@ -34,74 +79,6 @@
       "importance": 3,
       "relevant": true,
       "scope": "berlin",
-      "incident": false
-    },
-    {
-      "title": "İran ordusu: Hürmüz Boğazı'nda mayına çarpan 2 petrol tankeri alev aldı",
-      "description": "İran Ordusu Deniz Kuvvetleri, Hürmüz Boğazı'nın doğusundaki yasaklı bölgeye izinsiz giren 2 petrol tankerinin deniz mayınlarına çarparak alev aldığını ve seyrine devam edemediğini bildirdi.",
-      "url": "https://www.aa.com.tr/tr/dunya/iran-ordusu-hurmuz-bogazinda-mayina-carpan-2-petrol-tankeri-alev-aldi/4167854",
-      "image": "",
-      "date": "2026-12-22T20:55:24.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "gundem",
-      "type": "rss",
-      "title_tr": "İran: Hürmüz Boğazı'nda mayına çarpan 2 petrol tankeri alev aldı",
-      "summary_tr": "İran Deniz Kuvvetleri, yasaklı bölgeye izinsiz giren 2 petrol tankerinin mayınlara çarparak alev aldığını bildirdi. Tankerlerin seyrine devam edemediği açıklandı.",
-      "importance": 7,
-      "relevant": true,
-      "scope": "dunya",
-      "incident": false
-    },
-    {
-      "title": "TRT ortak yapımı \"Rafadan Tayfa Gordion\" filminin galası İstanbul'da yapıldı",
-      "description": "TRT ve ISF Studios ortak yapımı \"Rafadan Tayfa: Gordion\" animasyon filmi, 25 Aralık'ta sinemaseverlerle buluşacak.",
-      "url": "https://www.aa.com.tr/tr/kultur/trt-ortak-yapimi-rafadan-tayfa-gordion-filminin-galasi-istanbulda-yapildi/4167850",
-      "image": "",
-      "date": "2026-12-22T20:51:42.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "culture",
-      "type": "rss",
-      "title_tr": "\"Rafadan Tayfa: Gordion\" filminin galası İstanbul'da yapıldı",
-      "summary_tr": "TRT ve ISF Studios ortak yapımı animasyon filminin galası İstanbul'da gerçekleşti. Film 25 Aralık'ta vizyona girecek.",
-      "importance": 3,
-      "relevant": true,
-      "scope": "turkiye",
-      "incident": false
-    },
-    {
-      "title": " Gazzeli ressamlar, Galata Köprüsü’ndeki Gazze yürüyüşü için Türkiye’ye çizimleriyle teşekkür etti",
-      "description": "Gazze Şeridi’nde bir grup Filistinli ressam, Türk halkının Filistin’le dayanışmasına teşekkür etmek için İsrail’in Nusayrat bölgesinde yıktığı bir binanın enkazına Türk bayrağı çizdi.",
-      "url": "https://www.aa.com.tr/tr/dunya/-gazzeli-ressamlar-galata-koprusu-ndeki-gazze-yuruyusu-icin-turkiye-ye-cizimleriyle-tesekkur-etti/4167831",
-      "image": "",
-      "date": "2026-12-22T20:36:47.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "culture",
-      "type": "rss",
-      "title_tr": "Gazzeli ressamlar Galata Köprüsü yürüyüşü için Türkiye'ye teşekkür etti",
-      "summary_tr": "Gazze'deki Filistinli ressamlar, Nusayrat'ta yıkılmış bir binanın enkazına Türk bayrağı çizdi. Ressamlar böylece Türk halkının dayanışmasına teşekkür etti.",
-      "importance": 4,
-      "relevant": true,
-      "scope": "turkiye",
-      "incident": false
-    },
-    {
-      "title": "Katar, LNG tankerinin Basra Körfezi'nde vurulduğunu açıkladı",
-      "description": "Katar Gaz Taşımacılık Şirketi Nakilat ortak mülkiyetindeki Al Shamal isimli sıvılaştırılmış doğal gaz (LNG) tankerine Basra Körfezi'nde kimliği belirsiz bir cismin isabet ettiğini duyurdu.",
-      "url": "https://www.aa.com.tr/tr/dunya/katar-lng-tankerinin-basra-korfezinde-vuruldugunu-acikladi/4167815",
-      "image": "",
-      "date": "2026-12-22T20:18:08.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "economy",
-      "type": "rss",
-      "title_tr": "Katar: LNG tankeri Basra Körfezi'nde vuruldu",
-      "summary_tr": "Nakilat ortak mülkiyetindeki Al Shamal adlı LNG tankerine Basra Körfezi'nde kimliği belirsiz bir cisim isabet etti. Açıklamayı Katar Gaz Taşımacılık Şirketi yaptı.",
-      "importance": 7,
-      "relevant": true,
-      "scope": "dunya",
       "incident": false
     },
     {
@@ -173,23 +150,6 @@
       "incident": false
     },
     {
-      "title": "Besuch in Mar-a-Lago: Israels neuer Premier Eisenkot trifft Trump",
-      "description": "Israels neuer Premier Eisenkot trifft US-Präsident Trump zu einem ersten persönlichen Gespräch. Nach turbulenten Jahren in den US-israelischen Beziehungen steht eine Neujustierung an. Eisenkot selbst dämpfte die Erwartungen. Von Julio Segador.",
-      "url": "https://www.tagesschau.de/ausland/amerika/eisenkot-antrittsbesuch-bei-trump-100.html",
-      "image": "",
-      "date": "2026-12-22T11:47:00.000Z",
-      "source": "tagesschau",
-      "lang": "de",
-      "category": "politics",
-      "type": "rss",
-      "title_tr": "İsrail'in yeni Başbakanı Eisenkot, Trump ile Mar-a-Lago'da görüştü",
-      "summary_tr": "İsrail'in yeni Başbakanı Eisenkot, ABD Başkanı Trump ile ilk yüz yüze görüşmesini yaptı. Eisenkot, ilişkilerde yeniden düzenleme beklentilerini düşürdü.",
-      "importance": 6,
-      "relevant": true,
-      "scope": "dunya",
-      "incident": false
-    },
-    {
       "title": "EU-Asylpolitik: Italien nimmt Asylbewerber zurück - und dann?",
       "description": "Nach vier Jahren nimmt Italien offenbar wieder Asylbewerber aus Deutschland zurück - sogenannte Dublin-Fälle. Doch der Fall eines Syrers zeigt, dass dies der Anfang einer Odyssee durch das Land sein kann. Von Lisa Weiß.",
       "url": "https://www.tagesschau.de/ausland/europa/italien-ruecknahme-asylbewerber-odyssee-100.html",
@@ -226,6 +186,6 @@
   ],
   "insights": {
     "weatherAdvice": "Berlin'de güzel bir gün dileriz!",
-    "newsBrief": "Körfez'de gerilim tırmanıyor: İran'a göre Hürmüz Boğazı'nda iki petrol tankeri mayına çarparak alev aldı, Katar ise bir LNG tankerinin vurulduğunu açıkladı. Berlin'de Zander ailesi yine yaklaşık 2.500 ihtiyaç sahibini Noel yemeğine ağırlıyor."
+    "newsBrief": "Trump, İsrail'in yeni Başbakanı Eisenkot'la görüştü ve İran'a yakın vadede yeni saldırı planı olmadığını söyledi; Rusya ise Kiev'i füzelerle vurdu, Zaporijya'da 6 kişi öldü."
   }
 }
