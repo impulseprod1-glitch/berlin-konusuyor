@@ -108,9 +108,19 @@ export function wordRows<T extends { text: string }>(ws: T[], target = 11): T[][
   return rows;
 }
 
+const hasNumber = (l: Line) => l.words.some((w) => numbersOf(w.text).length > 0);
+
+/** Line from which the accent colour fills the screen, once per edition: the first number, else the story's last sentence. */
+export function accentLine(own: Line[]): number {
+  const number = own.findIndex(hasNumber);
+  if (number >= 0) return number;
+  let i = own.length - 1;
+  while (i > 0 && !/[.!?…]$/.test(own[i - 1]!.words.at(-1)?.text ?? '')) i--;
+  return i;
+}
+
 function wordScene(s: SceneStory, own: Line[], accent: boolean): { html: string; data: object } {
-  // From its first number on, the ring's colour fills the screen: the one accent of the edition.
-  const key = !accent ? -1 : own.findIndex((l) => l.words.some((w) => numbersOf(w.text).length > 0));
+  const key = accent ? accentLine(own) : -1;
   return {
     html: `<div class="zm">${photo(s.image)}<div class="kg"></div></div><i class="kt"></i><div class="ic">${own
       .map((l, i) => `<div class="sb${key >= 0 && i >= key ? ' an' : ''}" data-a="${l.start.toFixed(3)}">${wordRows(l.words).map((r) => `<div><span>${words(r)}</span></div>`).join('')}</div>`)
@@ -193,9 +203,10 @@ export function bulletinPage(o: { look: BulletinLook; scenes: Scene[]; lines: Li
   const flying = o.look === 'maket';
   const cover = o.scenes.find((s) => s.kind === 'open');
   const stories = o.scenes.filter((s) => s.kind === 'story');
-  const accent = stories.find((s) => s.visual?.tur === 'sayi') ?? stories.find((s) => /\d/.test(s.title));
+  const read = (s: Scene) => o.lines.filter((l) => l.start >= s.start - 0.01 && l.start < s.end - 0.01);
+  const accent = stories.find((s) => s.visual?.tur === 'sayi' && read(s).some(hasNumber)) ?? stories.find((s) => read(s).some(hasNumber)) ?? stories.find((s) => s.visual?.tur === 'sayi') ?? stories[0];
   const parts = o.scenes.map((s) => {
-    const own = o.lines.filter((l) => l.start >= s.start - 0.01 && l.start < s.end - 0.01);
+    const own = read(s);
     const caps = captionHtml(own);
     if (s.kind !== 'story') {
       if (!flying || (s.kind === 'close' && s.jpeg)) return cardScene(s, caps, cover?.kind === 'open' ? cover.image : undefined);

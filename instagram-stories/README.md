@@ -57,7 +57,8 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
   `src/render/bulten.ts`): Bir bülten baştan sona tek görünümde kalır; izleyici
   hangi bülten olduğunu ilk saniyede tanır.
   - Sabah `kelime`: okunan kelimeler ekranı doldurur, sessiz de izlenir. Haberin
-    sayısı rakamla okunuyorsa vurgu rengi, bültende bir kez, ekranı kaplar.
+    sayısı okunurken (yoksa bir haberin son cümlesinde) vurgu rengi, bültende bir
+    kez, ekranı kaplar.
   - Akşam `maket`: alacakaranlıkta Berlin maketi üzerinde kesintisiz tek uçuş,
     her haberde bir durak (`src/render/maket.ts`, three.js). Fotoğraf yok;
     grafiğin değerleri durağın üstünde tabela olur. Maket izlenimdir, ölçekli

@@ -242,7 +242,7 @@ export const config = {
      */
     looks: { sabah: 'kelime', aksam: 'maket', hafta: 'balon' } as Record<Look, VideoLook>,
     /** Colours of the video, by edition (src/render/renk.ts → PALETTES). */
-    colors: { sabah: 'gece-mavisi', aksam: 'gece-mavisi', hafta: 'gece-mavisi' } as Record<Look, PaletteName>,
+    colors: { sabah: 'yosun', aksam: 'lavanta', hafta: 'lavanta' } as Record<Look, PaletteName>,
     /**
      * Last sentences, by edition. `gunler` (0 = Sunday … 6 = Saturday) and
      * `tarihler` (MM-DD) win over `her`, which takes turns day by day.

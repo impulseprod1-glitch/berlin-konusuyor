@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Visual } from '../src/animasyon.ts';
 import { config } from '../src/config.ts';
 import { flightStops, type BulletinLook } from '../src/gorunum.ts';
-import { bubbles, bulletinPage, signs, wordRows } from '../src/render/bulten.ts';
+import { accentLine, bubbles, bulletinPage, signs, wordRows } from '../src/render/bulten.ts';
 import { launchBrowser } from '../src/render/render.ts';
 import { BASE, paint, PALETTES } from '../src/render/renk.ts';
 import type { Line, Scene } from '../src/render/sesli.ts';
@@ -41,6 +41,14 @@ describe('bubbles', () => {
   });
   it('splits a very long sentence where a line ends', () => {
     expect(bubbles([line('a b c d e f g'), line('h i j k l m n', 3), line('o p q.', 6)]).map((b) => b.length)).toEqual([14, 3]);
+  });
+});
+
+describe('accentLine', () => {
+  it('waits for the number, else for the last sentence', () => {
+    expect(accentLine([line('Bilet'), line('66,80 euro oluyor.'), line('Dikkat.')])).toBe(1);
+    expect(accentLine([line('Süre uzuyor.'), line('Belgeleri eksiksiz'), line('vermek gerek.')])).toBe(1);
+    expect(accentLine([line('Tek cümle.')])).toBe(0);
   });
 });
 
