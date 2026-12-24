@@ -38,7 +38,7 @@ let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;
 const RX=11,RZ=8.4,TAU=Math.PI*2,halka=a=>[Math.cos(a)*RX,Math.sin(a)*RZ],nehir=x=>1.6*Math.sin(x*.33+.6)+.4;
 {const sh=new T.Shape();for(let x=-60;x<=60;x++)sh[x===-60?'moveTo':'lineTo'](x,-nehir(x)-.55);for(let x=60;x>=-60;x--)sh.lineTo(x,-nehir(x)+.55);const o=ekle(new T.ShapeGeometry(sh),M('#4C5B67',{roughness:.35}),0,.012,0);o.rotation.x=-Math.PI/2;o.castShadow=false;}
 const AMT=[4.2,-4.6],EV=[-5.2,-4.4],TX=-.6;
-const dolu=(x,z)=>(Math.abs(x-AMT[0])<2.3&&z>AMT[1]-1.6&&z<AMT[1]+4.6)||(Math.abs(x-AMT[0])<2.1&&z>-1&&z<6.5)||(Math.abs(x-EV[0])<1.9&&z>EV[1]-1.5&&z<EV[1]+3.4)||(z>8&&z<11.2&&Math.abs(x)<7)||(Math.abs(x-TX)<2.5&&z>0&&z<5.4);
+const dolu=(x,z)=>(x-AMT[0]>-2.3&&x-AMT[0]<3.6&&z>AMT[1]-1.6&&z<AMT[1]+4.6)||(Math.abs(x-AMT[0])<2.1&&z>-1&&z<6.5)||(Math.abs(x-EV[0])<1.9&&z>EV[1]-1.5&&z<EV[1]+3.4)||(z>8&&z<11.2&&Math.abs(x)<7)||(Math.abs(x-TX)<2.5&&z>0&&z<5.4);
 for(let i=-13;i<=13;i++)for(let j=-13;j<=13;j++){const x=i*1.75+(j%2)*.25,z=j*1.75,e=Math.hypot(x/RX,z/RZ);if(Math.abs(z-nehir(x))<1.35||Math.abs(e-1)<.15||Math.hypot(x,z+1.9)<1.3||dolu(x,z)||(e>1.05&&r()<.22))continue;
  const h=(e<.5?1:e<1?.8:.55)+r()*.55,w=1.36,k=.36,m=r()<.5?ak:ak2;if(r()<.12&&e<1){ev(.8,h*1.9,.8,m,x,h*.95,z);continue;}
  ev(w,h,k,m,x,h/2,z-w/2+k/2);const h2=h*(.8+r()*.3);ev(w,h2,k,m,x,h2/2,z+w/2-k/2);ev(k,h,w-2*k,m,x-w/2+k/2,h/2,z);if(r()<.8)ev(k,h,w-2*k,m,x+w/2-k/2,h/2,z);
