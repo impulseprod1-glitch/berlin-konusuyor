@@ -41,7 +41,7 @@ const { dueReel, latestReel, reelCode, reelKind, showsGerman } = await import('.
 const { buildCalendar, dateLabel } = await import('../src/reels/takvim.ts');
 const { trackFor } = await import('../src/reels/video.ts');
 const { reelCaption, soundsGeneric } = await import('../src/reels/aciklama.ts');
-const { prepareReel, publishDueReel } = await import('../src/reels/yayin.ts');
+const { prepareReel, publishDueReel, reelPreviewText } = await import('../src/reels/yayin.ts');
 
 const { checkDraft, newsCaption, openedPages, outlet, SAMPLE_NEWS } = await import('../src/reels/haber.ts');
 const { timedScenes } = await import('../src/reels/haberVideo.ts');
@@ -285,8 +285,10 @@ describe('publishing', () => {
   });
 
   it('waits for a yes while a check is open, and says so once', async () => {
-    await prepareReel(JAN4, NOON);
-    expect(messages()[0]).toContain('onayını bekliyor: /okR0104');
+    const { makeReel } = await import('../src/reels/uret.ts');
+    const reel = await makeReel(JAN4, NOON);
+    expect(reelPreviewText(JAN4, { ...reel, hold: 'Fiyat' }, NOON)).toContain('onayını bekliyor: /okR0104');
+    store.set('reels-2027-01-04/manifest', { preparedAt: new Date(Math.floor(Date.now() / 1000) * 1000).toISOString(), videoUrl: 'https://storage/reels.mp4', coverUrl: 'https://storage/kapak.jpg', caption: reel.caption, keys: [], hold: 'Fiyat' });
     await publishDueReel(JAN4, EVENING);
     await publishDueReel(JAN4, EVENING);
     expect(instagram.publishReel).not.toHaveBeenCalled();
