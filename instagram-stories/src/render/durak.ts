@@ -16,10 +16,33 @@ import { photoDataUri } from './templates.ts';
  * the full photo. Like videoPage in sesli.ts, the page exposes window.render(t).
  */
 
-const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const json = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c');
+export const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const json = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c');
 
-const CSS = `
+/** Styles of the graphics below; bulten.ts draws them inside its speech bubbles. */
+export const GRAPHIC_CSS = `
+.gv{position:absolute;z-index:2;left:0;right:0;top:560px;height:780px;overflow:hidden}
+.et{position:absolute;left:72px;right:72px;font-weight:600;font-size:52px;line-height:1.2}
+.es{position:absolute;left:72px;top:170px;font-family:'Montserrat';font-weight:700;font-size:92px;line-height:1.1;letter-spacing:-.03em;color:var(--soft);white-space:nowrap}
+.es i{position:absolute;left:-8px;top:52%;width:calc(100% + 16px);height:9px;background:var(--or);transform-origin:left}
+.ye{position:absolute;left:66px;top:290px;font-family:'Montserrat';font-weight:800;line-height:1.02;letter-spacing:-.05em;white-space:nowrap}
+.dk i{position:absolute;left:0;top:0;width:36px;height:36px;border-radius:9px;background:var(--fg)}
+.kb{position:absolute;left:72px;right:72px;top:0;bottom:0;display:flex;gap:40px;align-items:flex-end}
+.kb div{flex:1;max-width:340px;text-align:center}.kb i{display:block;border-radius:10px 10px 0 0;background:var(--soft)}.kb div:first-child i{background:var(--or)}
+.kb b{display:block;margin-bottom:14px;font-family:'Montserrat';font-weight:800;font-size:62px;letter-spacing:-.04em;white-space:nowrap}.kb span{display:block;height:64px;margin-top:16px;font-weight:600;font-size:38px;white-space:nowrap}
+.hr{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 90%,transparent)}
+.hr b{position:absolute;left:0;top:0;font-family:'Montserrat';font-weight:800;font-size:48px;letter-spacing:-.02em;white-space:nowrap;text-shadow:0 0 14px var(--bg),0 0 14px var(--bg),0 0 6px var(--bg)}
+.li{position:absolute;left:72px;right:72px;top:16px;display:flex;flex-direction:column;gap:20px}
+.li div{display:flex;align-items:center;gap:30px;min-height:160px;padding:18px 38px;border-radius:14px;background:var(--fg);color:var(--bg)}
+.li b{flex:none;width:330px;font-family:'Montserrat';font-weight:800;font-size:46px;line-height:1.08;letter-spacing:-.03em}
+.li span{font-weight:600;font-size:42px;line-height:1.24}
+.li em{flex:none;width:44px;height:44px;border:10px solid var(--or);border-radius:50%}
+.sz{padding:10px 72px}.sk{position:relative}.sz .cz{width:9px;position:absolute;left:0;top:10px;bottom:4px;background:var(--or);transform-origin:top}
+.sz .t2{margin-left:56px;font-family:'Montserrat';font-weight:700;font-size:70px;line-height:1.16;letter-spacing:-.025em}.sz .kim{margin:40px 0 0 56px;font-weight:600;font-size:42px;color:var(--soft)}
+`;
+
+/** Shared by bulten.ts: palette, opening and closing cards, captions, header. */
+export const STATION_CSS = `
 *{margin:0;box-sizing:border-box}
 :root{--bg:#1C2024;--card:#343B42;--fg:#F3F3F1;--soft:#CDD1D4;--or:#F07838}
 html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);color:var(--fg);font-family:'Inter',sans-serif;font-variant-numeric:lining-nums tabular-nums}
@@ -48,25 +71,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);color:
 .ist{position:absolute;top:1524px;width:41px;height:41px;margin-left:-20px;border:9px solid var(--fg);border-radius:50%;background:var(--bg)}
 .kay{position:absolute;left:72px;right:72px;top:1578px;font-weight:500;font-size:24px;color:var(--soft)}
 .reklam{background-size:cover;background-position:center}
-.gv{position:absolute;z-index:2;left:0;right:0;top:560px;height:780px;overflow:hidden}
-.et{position:absolute;left:72px;right:72px;font-weight:600;font-size:52px;line-height:1.2}
-.es{position:absolute;left:72px;top:170px;font-family:'Montserrat';font-weight:700;font-size:92px;line-height:1.1;letter-spacing:-.03em;color:var(--soft);white-space:nowrap}
-.es i{position:absolute;left:-8px;top:52%;width:calc(100% + 16px);height:9px;background:var(--or);transform-origin:left}
-.ye{position:absolute;left:66px;top:290px;font-family:'Montserrat';font-weight:800;line-height:1.02;letter-spacing:-.05em;white-space:nowrap}
-.dk i{position:absolute;left:0;top:0;width:36px;height:36px;border-radius:9px;background:var(--fg)}
-.kb{position:absolute;left:72px;right:72px;top:0;bottom:0;display:flex;gap:40px;align-items:flex-end}
-.kb div{flex:1;max-width:340px;text-align:center}.kb i{display:block;border-radius:10px 10px 0 0;background:var(--soft)}.kb div:first-child i{background:var(--or)}
-.kb b{display:block;margin-bottom:14px;font-family:'Montserrat';font-weight:800;font-size:62px;letter-spacing:-.04em;white-space:nowrap}.kb span{display:block;height:64px;margin-top:16px;font-weight:600;font-size:38px;white-space:nowrap}
-.hr{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 90%,transparent)}
-.hr b{position:absolute;left:0;top:0;font-family:'Montserrat';font-weight:800;font-size:48px;letter-spacing:-.02em;white-space:nowrap;text-shadow:0 0 14px var(--bg),0 0 14px var(--bg),0 0 6px var(--bg)}
-.li{position:absolute;left:72px;right:72px;top:16px;display:flex;flex-direction:column;gap:20px}
-.li div{display:flex;align-items:center;gap:30px;min-height:160px;padding:18px 38px;border-radius:14px;background:var(--fg);color:var(--bg)}
-.li b{flex:none;width:330px;font-family:'Montserrat';font-weight:800;font-size:46px;line-height:1.08;letter-spacing:-.03em}
-.li span{font-weight:600;font-size:42px;line-height:1.24}
-.li em{flex:none;width:44px;height:44px;border:10px solid var(--or);border-radius:50%}
-.sz{padding:10px 72px}.sk{position:relative}.sz .cz{width:9px;position:absolute;left:0;top:10px;bottom:4px;background:var(--or);transform-origin:top}
-.sz .t2{margin-left:56px;font-family:'Montserrat';font-weight:700;font-size:70px;line-height:1.16;letter-spacing:-.025em}.sz .kim{margin:40px 0 0 56px;font-weight:600;font-size:42px;color:var(--soft)}
-`;
+${GRAPHIC_CSS}`;
 
 /* ---------- map ---------- */
 
@@ -109,7 +114,7 @@ function mapHtml(v: Extract<Visual, { tur: 'harita' }>): { html: string; data: o
 /** Dots instead of a bare count: only small whole numbers can be counted by eye. */
 export const countable = (a: number, b: number) => Number.isInteger(a) && Number.isInteger(b) && Math.max(a, b) <= 200 && Math.min(a, b) >= 1 && Math.max(a, b) >= 12 && Math.abs(a - b) / Math.max(a, b) >= 0.1;
 
-function graphic(v: Visual): { html: string; data: object } {
+export function graphic(v: Visual): { html: string; data: object } {
   switch (v.tur) {
     case 'sayi': {
       const now = splitValue(v.yeni)!;
@@ -142,10 +147,14 @@ function graphic(v: Visual): { html: string; data: object } {
 
 /* ---------- page ---------- */
 
-const SCRIPT = `
+/** Easing and DOM helpers of the page scripts. */
+export const HELPERS = `
 const kis=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),cik=x=>1-Math.pow(1-kis(x),3),gc=x=>{x=kis(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
 const q=(s,r=document)=>r.querySelector(s),qa=(s,r=document)=>[...r.querySelectorAll(s)];
-const pan=qa('.pa'),kam=q('.kam'),alt=q('.alt'),ust=q('.ust'),son=SC.length-1;
+`;
+
+/** Draws one graphic: CIZ[tur](panel, data, cues, t, scene start). */
+export const DRAW_GRAPHICS = `
 const yaz=(v,k)=>v.pre+(v.digits?k.toFixed(v.digits).replace('.',','):Math.round(k).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g,'.'))+v.post;
 const giris=(e,k,y=46)=>{e.style.opacity=k;e.style.transform='translateY('+y*(1-k)+'px)';};
 const CIZ={
@@ -167,8 +176,22 @@ const CIZ={
  liste(p,d,c,t){qa('.li div',p).forEach((e,i)=>{giris(e,cik((t-c[i]+.25)/.45),70);q('em',e).style.background=t>c[i]+.35?'#F07838':'transparent';});},
  soz(p,d,c,t,a){q('.cz',p).style.transform='scaleY('+gc((t-c[0]+.4)/.8)+')';const w=qa('.t2 span',p);w.forEach((e,i)=>giris(e,cik((t-c[0]+.2-i*.07)/.4),30));giris(q('.kim',p),cik((t-c[0]-.2-w.length*.07)/.4),20);}
 };
+`;
+
+/** Title fitting, opening/closing card and captions; needs SC-style scene data and KAR. */
+export const DRAW_CARDS = `
+function basliklar(){for(const e of qa('.t')){const max=e.closest('.blok')?480:190;let s=parseFloat(getComputedStyle(e).fontSize);while((e.offsetHeight>max||e.scrollWidth>e.clientWidth+1)&&s>44){s-=2;e.style.fontSize=s+'px';}}}
+function kart(p,s,i,t){const u=t-s.a;
+ qa('.t span',p).forEach((e,j)=>giris(e,i===0&&t<.02?1:cik((u-(i?-.05:0)-.05*j)/.45)));
+ if(s.derece!==undefined){const k=cik((u-.25)/1);q('.hv b',p).textContent=(s.derece<0?'−':'')+Math.round(Math.abs(s.derece)*k)+'°';giris(q('.hv',p),cik((u-.15)/.5));}}
+function altyazi(p,t){const L=qa('.cap p',p);let c=-1;L.forEach((l,j)=>{if(t>=+l.dataset.a-.06&&t<+l.dataset.b+.1)c=j;});
+ L.forEach((l,j)=>{l.style.visibility=j===c?'inherit':'hidden';if(j===c)for(const e of l.children)e.style.color=KAR?'rgba(243,243,241,'+(.45+.55*kis((t-+e.dataset.a+.03)/.12))+')':'';});}
+`;
+
+const SCRIPT = `${HELPERS}${DRAW_GRAPHICS}${DRAW_CARDS}
+const pan=qa('.pa'),kam=q('.kam'),alt=q('.alt'),ust=q('.ust'),son=SC.length-1;
 let hazir=false;
-function kur(){hazir=true;for(const e of qa('.t')){const max=e.closest('.blok')?480:190;let s=parseFloat(getComputedStyle(e).fontSize);while((e.offsetHeight>max||e.scrollWidth>e.clientWidth+1)&&s>44){s-=2;e.style.fontSize=s+'px';}}}
+function kur(){hazir=true;basliklar();}
 window.render=t=>{
  if(!hazir)kur();
  let x=0,ak=0;SC.forEach((s,i)=>{if(i){x+=gc((t-s.a+.1)/.6);if(t>=s.a+.2)ak=i;}});
@@ -179,10 +202,7 @@ window.render=t=>{
  pan.forEach((p,i)=>{const on=Math.abs(i-x)<1;p.style.visibility=on?'visible':'hidden';if(!on)return;const s=SC[i],u=t-s.a,f=q('.f',p),g=q('.g2',p);
   if(f)f.style.transform='translateX('+(x-i)*300+'px) scale('+(1.05+.08*kis((u+.4)/(s.b-s.a+.8)))+')';
   if(g)g.style.opacity=s.v?.10+.70*gc((u-.6)/.9):0;
-  qa('.t span',p).forEach((e,j)=>giris(e,i===0&&t<.02?1:cik((u-(i?-.05:0)-.05*j)/.45)));
-  if(s.derece!==undefined){const k=cik((u-.25)/1);q('.hv b',p).textContent=(s.derece<0?'−':'')+Math.round(Math.abs(s.derece)*k)+'°';giris(q('.hv',p),cik((u-.15)/.5));}
-  const L=qa('.cap p',p);let c=-1;L.forEach((l,j)=>{if(t>=+l.dataset.a-.06&&t<+l.dataset.b+.1)c=j;});
-  L.forEach((l,j)=>{l.style.visibility=j===c?'inherit':'hidden';if(j===c)for(const e of l.children)e.style.color=KAR?'rgba(243,243,241,'+(.45+.55*kis((t-+e.dataset.a+.03)/.12))+')':'';});
+  kart(p,s,i,t);altyazi(p,t);
   if(s.v)CIZ[s.v](p,s.d,s.c,t,s.a);});
  if(window.__yer)window.__yer(t,x);
 };
@@ -199,20 +219,39 @@ window.__yer=(t,x)=>{if(!yer)yer=pan.map((p,i)=>{const b=q('.blok',p);return SC[
  const i=Math.floor(x),k=x-i,a=yer[i],b=yer[Math.min(i+1,son)];
  window.${fn}(t,{cx:ara(a.cx,b.cx,b===KOSE?1-(1-k)**2:k*k),cy:ara(a.cy,b.cy,b===KOSE?1-(1-k)**3:k**3),scale:ara(a.scale,b.scale,k),alpha:SC[son].reklam?1-kis(x-son+1):1});};}`;
 
-const titleSpans = (t: string) => t.split(/\s+/).map((w) => `<span>${esc(w)}</span>`).join(' ');
+export const titleSpans = (t: string) => t.split(/\s+/).map((w) => `<span>${esc(w)}</span>`).join(' ');
 
-function captionHtml(lines: Line[]): string {
+export function captionHtml(lines: Line[]): string {
   return `<div class="cap">${lines
     .map((l) => `<p data-a="${l.start.toFixed(3)}" data-b="${l.end.toFixed(3)}">${l.words.map((w) => `<i data-a="${w.start.toFixed(3)}">${esc(w.text)}</i>`).join('')}</p>`)
     .join('')}</div>`;
 }
 
-const photo = (image?: string) => (image ? `<div class="f" style="background-image:url('${photoDataUri(image)}')"></div>` : '');
+export const photo = (image?: string) => (image ? `<div class="f" style="background-image:url('${photoDataUri(image)}')"></div>` : '');
 /** Pool photos named `.foto.` are real; the others are generated and say so. */
 export const isGenerated = (image?: string) => Boolean(image) && !/\.foto\./.test(image!);
 
-function storyCredit(s: SceneStory): string {
+export function storyCredit(s: SceneStory): string {
   return [`Kaynak: ${s.sources.join(', ')}`, isGenerated(s.image) ? 'Görsel: yapay zekâ' : ''].filter(Boolean).join('. ');
+}
+
+/** Opening card (greeting, date, weather) or closing card: inner markup and scene data. */
+export function cardScene(s: Exclude<Scene, SceneStory>, caps: string, coverImage?: string): { html: string; data: Record<string, unknown> } {
+  const base = { a: s.start, b: s.end };
+  if (s.kind === 'open') {
+    const { date, weekday } = turkishDate(s.isoDate);
+    const wx = s.weather ? `<div class="hv"><b></b>${iconSvg(s.weather.icon, 170)}<p>${esc(s.weather.condition)}</p></div>` : '';
+    return {
+      html: `${photo(s.image)}<div class="g1"></div><div class="blok"><h1 class="t">${titleSpans(s.title)}</h1><p class="gun">${esc(weekday)}, ${esc(date)}</p>${wx}</div>${caps}`,
+      data: { ...base, buyuk: true, pill: s.pill, kaynak: isGenerated(s.image) ? 'Görsel: yapay zekâ' : '', ...(s.weather ? { derece: Math.round(s.weather.lead) } : {}) },
+    };
+  }
+  // The sponsor's slide carries its own text and label: nothing is laid over it.
+  if (s.jpeg) return { html: `<div class="reklam" style="position:absolute;inset:0;background-image:url('data:image/jpeg;base64,${s.jpeg.toString('base64')}')"></div>`, data: { ...base, pill: 'Reklam', kaynak: '', reklam: true } };
+  return {
+    html: `${photo(coverImage)}<div class="g1"></div><div class="blok"><h1 class="t">${titleSpans(s.title)}</h1><p class="gun">${esc(config.brand.handle)}</p></div>${caps}`,
+    data: { ...base, buyuk: true, pill: s.pill, kaynak: isGenerated(coverImage) ? 'Görsel: yapay zekâ' : '' },
+  };
 }
 
 export function stationPage(o: { scenes: Scene[]; lines: Line[]; karaoke: boolean; ring?: RingData }): string {
@@ -223,22 +262,9 @@ export function stationPage(o: { scenes: Scene[]; lines: Line[]; karaoke: boolea
     const caps = captionHtml(own);
     const base = { a: s.start, b: s.end };
     const pane = (inner: string, cls = '') => `<section class="pa${cls}" style="left:${i * 1080}px">${inner}</section>`;
-    if (s.kind === 'open') {
-      const { date, weekday } = turkishDate(s.isoDate);
-      const wx = s.weather ? `<div class="hv"><b></b>${iconSvg(s.weather.icon, 170)}<p>${esc(s.weather.condition)}</p></div>` : '';
-      return {
-        html: pane(`${photo(s.image)}<div class="g1"></div><div class="blok"><h1 class="t">${titleSpans(s.title)}</h1><p class="gun">${esc(weekday)}, ${esc(date)}</p>${wx}</div>${caps}`),
-        data: { ...base, buyuk: true, pill: s.pill, kaynak: isGenerated(s.image) ? 'Görsel: yapay zekâ' : '', ...(s.weather ? { derece: Math.round(s.weather.lead) } : {}) },
-      };
-    }
-    if (s.kind === 'close') {
-      // The sponsor's slide carries its own text and label: nothing is laid over it.
-      if (s.jpeg) return { html: pane(`<div class="reklam" style="position:absolute;inset:0;background-image:url('data:image/jpeg;base64,${s.jpeg.toString('base64')}')"></div>`), data: { ...base, pill: 'Reklam', kaynak: '', reklam: true } };
-      const image = cover?.kind === 'open' ? cover.image : undefined;
-      return {
-        html: pane(`${photo(image)}<div class="g1"></div><div class="blok"><h1 class="t">${titleSpans(s.title)}</h1><p class="gun">${esc(config.brand.handle)}</p></div>${caps}`),
-        data: { ...base, buyuk: true, pill: s.pill, kaynak: isGenerated(image) ? 'Görsel: yapay zekâ' : '' },
-      };
+    if (s.kind !== 'story') {
+      const card = cardScene(s, caps, cover?.kind === 'open' ? cover.image : undefined);
+      return { html: pane(card.html), data: card.data };
     }
     const data = { ...base, pill: s.label, kaynak: storyCredit(s) };
     if (!s.visual) return { html: pane(`${photo(s.image)}<div class="g1"></div><div class="blok"><h1 class="t">${titleSpans(s.title)}</h1></div>${caps}`), data };
@@ -251,7 +277,7 @@ export function stationPage(o: { scenes: Scene[]; lines: Line[]; karaoke: boolea
   });
   const ring = o.ring ? ringParts(o.ring, { maxScale: 1.25 }) : null;
   const stops = o.scenes.slice(1).map((s) => `<i class="dur" style="left:${((s.start / total) * 1080).toFixed(1)}px"></i>`).join('');
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${CSS}${ring?.css ?? ''}</style></head><body><div class="kam">${parts.map((p) => p.html).join('')}</div>${ring?.html ?? ''}
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${STATION_CSS}${ring?.css ?? ''}</style></head><body><div class="kam">${parts.map((p) => p.html).join('')}</div>${ring?.html ?? ''}
 <div class="ust"><b>${esc(config.brand.wordmark.toLocaleUpperCase('tr-TR'))}</b><span></span></div><div class="alt"><div class="ray0"></div>${stops}<div class="ray"></div><i class="ist"></i><p class="kay"></p></div>
 <script>const SC=${json(parts.map((p) => p.data))},TOP=${total},KAR=${o.karaoke};${SCRIPT}${ring ? ring.script + ringScript(ring.fn) : ''}</script></body></html>`;
 }

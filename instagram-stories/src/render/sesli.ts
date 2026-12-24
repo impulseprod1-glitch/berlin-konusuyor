@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import type { Visual } from '../animasyon.ts';
 import { config } from '../config.ts';
 import { turkishDate } from '../time.ts';
+import type { Place } from '../gorunum.ts';
 import type { Icon } from '../weather.ts';
 import { fontFaceCss } from './fonts.ts';
 import { FRAMES, ringFitJs, ringParts, type RingData } from './halka.ts';
@@ -48,8 +49,10 @@ export interface SceneStory {
   index: number;
   total: number;
   sources: string[];
-  /** Animated graphic; only the animated video (durak.ts) draws it. */
+  /** Animated graphic; only the animated videos (bulten.ts, durak.ts) draw it. */
   visual?: Visual;
+  /** Stop of the evening flight over the city model (bulten.ts). */
+  place?: Place;
 }
 export interface SceneClose extends CardText {
   kind: 'close';
