@@ -1,19 +1,17 @@
 import { commandsBetween } from '../commands.ts';
 import { config } from '../config.ts';
-import { DEFAULT_HASHTAGS } from '../events/caption.ts';
 import { ContainerError, GraphError, publishReel } from '../instagram.ts';
 import * as storage from '../storage.ts';
 import * as telegram from '../telegram.ts';
 import { localParts, turkishDate } from '../time.ts';
-import { reelContent, type ReelContent } from './icerik.ts';
 import { reelCode, reelKey, reelPublishAt, type ReelEdition } from './plan.ts';
-import { buildCalendar, dateLabel } from './takvim.ts';
-import { reelVideo } from './video.ts';
+import { makeReel, type FinishedReel } from './uret.ts';
 
 /*
- * The Monday Reel in two steps, with the rules of the feed calendar
- * (../karusel/yayin.ts): prepare makes the video and sends it to Telegram;
- * publish posts it only if /okR0104 came back. Silence means no.
+ * A Reel in two steps, with the veto of the news editions: prepare makes the
+ * video and sends it to Telegram; publish posts it unless /noR0108 came back.
+ * Only a Reel with an open check ("hold") or an unclear earlier attempt waits
+ * for a yes.
  */
 
 interface ReelManifest {
@@ -21,8 +19,9 @@ interface ReelManifest {
   videoUrl: string;
   coverUrl: string;
   caption: string;
-  /** Shown events, so the next Reels leave them out. */
   keys: string[];
+  /** Open check: without a yes it is not posted. */
+  hold?: string;
 }
 
 const PENDING = 'state-pending';
@@ -40,40 +39,27 @@ const attemptsAfter = (e: ReelEdition, now: Date) =>
     .filter((t) => t > now)
     .map(clock);
 
-/** The same informing tone as the video: what is on, when and where. */
-export function reelCaption(content: ReelContent, isoDate: string): string {
-  const { headline } = buildCalendar(content.events, isoDate);
-  return [
-    headline.join(' '),
-    '',
-    ...content.events.map((e) => {
-      const d = dateLabel(e);
-      return `${d.days} ${d.month}: ${e.title}, ${e.place}`;
-    }),
-    '',
-    'Saat ve fiyatlar değişebilir.',
-    '',
-    DEFAULT_HASHTAGS.join(' '),
-  ].join('\n');
-}
-
-export function reelPreviewText(edition: ReelEdition, content: ReelContent, caption: string, now: Date): string {
+export function reelPreviewText(edition: ReelEdition, reel: Pick<FinishedReel, 'title' | 'links' | 'warnings' | 'caption' | 'hold'>, now: Date): string {
   const code = reelCode(edition);
   const { date, weekday } = turkishDate(edition.isoDate);
-  const times = attemptsAfter(edition, now);
-  const links = content.events.map((e, i) => `${i + 1}. ${esc(e.title)}${e.url ? ` <a href="${esc(e.url)}">link</a>` : ''}`);
+  const at = clock(reelPublishAt(edition));
+  const next = attemptsAfter(edition, new Date(now.getTime() + config.reels.vetoMinutes * 60_000))[0];
+  const stop = telegram.verdictCommand('cancel', code);
+  const go = telegram.verdictCommand('approve', code);
+  const end = reel.hold
+    ? [`⚠️ Önce kontrol: ${esc(reel.hold)}`, `Bu yüzden onayını bekliyor: ${go}`, `Vazgeç: ${stop}`]
+    : next
+      ? [`<b>${next}’da kendiliğinden yayınlanır.</b>`, `Durdur: ${stop}`]
+      : [`Bugünün yayın saatleri geçti. Çıksın dersen: ${go} yaz, sonra Actions → Stories: reels → publish.`];
   return [
-    `<b>Reels ${code} · Takvim</b>`,
-    `Planlanan: <b>${esc(date)} ${esc(weekday)} ${clock(reelPublishAt(edition))}</b>`,
-    ...(content.warnings.length > 0 ? ['', ...content.warnings.map((w) => `⚠️ ${esc(w)}`)] : []),
+    `<b>Reels ${code} · ${esc(reel.title)}</b>`,
+    `${esc(date)} ${esc(weekday)} ${at}`,
+    ...(reel.warnings.length > 0 ? ['', ...reel.warnings.map((w) => `⚠️ ${esc(w)}`)] : []),
+    ...(reel.links.length > 0 ? ['', reel.links.map((l) => (l.url ? `<a href="${esc(l.url)}">${esc(l.text)}</a>` : esc(l.text))).join(' · ')] : []),
     '',
-    ...links,
+    esc(reel.caption),
     '',
-    esc(caption),
-    '',
-    `Yayınla: ${telegram.verdictCommand('approve', code)}`,
-    `Vazgeç: ${telegram.verdictCommand('cancel', code)}`,
-    `<b>Onay vermezsen yayınlanmaz.</b>${times.length > 0 ? ` Bot onaya şu saatlerde bakar: ${times.join(', ')}.` : ''}`,
+    ...end,
   ].join('\n');
 }
 
@@ -85,20 +71,19 @@ export async function prepareReel(edition: ReelEdition, now: Date, opts: { force
   }
   const previous = await storage.exists(key, 'manifest');
   if (previous && !opts.force) {
-    console.log(`${key} was already sent for approval – skipping (use --force to redo)`);
+    console.log(`${key} is already on Telegram – skipping (use --force to redo)`);
     return;
   }
-  const content = await reelContent(edition, now);
-  const caption = reelCaption(content, edition.isoDate);
-  const { mp4, cover } = await reelVideo(content.events, edition.isoDate, content.checkedOn);
-  const [videoUrl, coverUrl] = await Promise.all([storage.uploadVideo(key, 'takvim', mp4), storage.uploadImage(key, 'kapak', cover)]);
-  await telegram.sendVideoFile(mp4, `${reelCode(edition)}.mp4`);
+  const started = Date.now();
+  const reel = await makeReel(edition, now);
+  const [videoUrl, coverUrl] = await Promise.all([storage.uploadVideo(key, 'reels', reel.mp4), storage.uploadImage(key, 'kapak', reel.cover)]);
+  await telegram.sendVideoFile(reel.mp4, `${reelCode(edition)}.mp4`);
   // Taken before the text with the commands goes out, whole seconds like Telegram's own clock.
-  const preparedAt = new Date(Math.floor(Date.now() / 1000) * 1000).toISOString();
-  await telegram.sendMessage(`${previous ? '🔄 Reels yenilendi, önceki onay geçersiz.\n' : ''}${reelPreviewText(edition, content, caption, now)}`);
+  const preparedAt = new Date(Math.floor(Date.now() / 1000) * 1000);
+  await telegram.sendMessage(`${previous ? '🔄 Reels yenilendi, önceki kararın geçersiz.\n' : ''}${reelPreviewText(edition, reel, new Date(now.getTime() + Date.now() - started))}`);
   // Saved last: if Telegram failed, the next run sends the preview again.
-  await storage.saveJson(key, 'manifest', { preparedAt, videoUrl, coverUrl, caption, keys: content.keys } satisfies ReelManifest);
-  console.log(`Sent ${key} for approval`);
+  await storage.saveJson(key, 'manifest', { preparedAt: preparedAt.toISOString(), videoUrl, coverUrl, caption: reel.caption, keys: reel.keys, ...(reel.hold ? { hold: reel.hold } : {}) } satisfies ReelManifest);
+  console.log(`Sent ${key} to Telegram`);
 }
 
 async function verdict(edition: ReelEdition, since: Date): Promise<'approve' | 'cancel' | null> {
@@ -107,7 +92,7 @@ async function verdict(edition: ReelEdition, since: Date): Promise<'approve' | '
   return last?.type === 'carousel' ? last.action : null;
 }
 
-export async function publishReelIfApproved(edition: ReelEdition, now: Date): Promise<void> {
+export async function publishDueReel(edition: ReelEdition, now: Date): Promise<void> {
   const key = reelKey(edition);
   const code = reelCode(edition);
   if (await storage.exists(key, DONE)) {
@@ -116,15 +101,20 @@ export async function publishReelIfApproved(edition: ReelEdition, now: Date): Pr
   }
   const manifest = await storage.loadJson<ReelManifest>(key, 'manifest');
   if (!manifest) {
-    // Never shown: the editor has to see it first, a later look may post it.
+    // Never shown: the editor has to be able to see and stop it first, a later attempt may post it.
     await prepareReel(edition, now);
     return;
   }
   // After an unclear attempt only a fresh yes counts (the editor looked at the profile first).
   const unclear = await storage.loadJson<{ at: string }>(key, UNCLEAR);
   const answer = await verdict(edition, new Date(unclear?.at ?? manifest.preparedAt));
-  if (answer !== 'approve') {
+  const needsYes = Boolean(manifest.hold) || unclear !== null;
+  if (answer === 'cancel' || (needsYes && answer !== 'approve')) {
     await reportPending(edition, answer, now);
+    return;
+  }
+  if (answer === null && now.getTime() - Date.parse(manifest.preparedAt) < config.reels.vetoMinutes * 60_000) {
+    console.log(`${key}: the preview is too fresh to post without a yes – next attempt`);
     return;
   }
   let mediaId: string;
@@ -144,7 +134,7 @@ export async function publishReelIfApproved(edition: ReelEdition, now: Date): Pr
 }
 
 /** Says once that nothing went out and why, and once more when the last attempt passed. */
-async function reportPending(edition: ReelEdition, answer: 'cancel' | null, now: Date): Promise<void> {
+async function reportPending(edition: ReelEdition, answer: 'approve' | 'cancel' | null, now: Date): Promise<void> {
   const key = reelKey(edition);
   const code = reelCode(edition);
   const times = attemptsAfter(edition, now);

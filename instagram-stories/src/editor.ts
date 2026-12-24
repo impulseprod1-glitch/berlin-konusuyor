@@ -280,7 +280,7 @@ export function hookChecks(text: string, cited: NewsItem[]): boolean {
   return n >= min && n <= max && !/[?!]|[.…:]\s/.test(text) && numbersInSources(text, cited) && !offLimits(text);
 }
 
-function numbersInSources(text: string, cited: NewsItem[]): boolean {
+export function numbersInSources(text: string, cited: Pick<NewsItem, 'title' | 'summary'>[]): boolean {
   const numbers = (t: string) => (t.match(/\d[\d.,]*\d|\d/g) ?? []).map((n) => n.replace(/[.,]/g, ''));
   const found = new Set(cited.flatMap((c) => numbers(`${c.title} ${c.summary}`)));
   return numbers(text).every((n) => found.has(n));

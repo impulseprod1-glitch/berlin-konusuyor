@@ -1,3 +1,4 @@
+import { showsGerman } from '../reels/plan.ts';
 import type { ReelEvent } from '../reels/icerik.ts';
 import { buildCalendar, dateLabel } from '../reels/takvim.ts';
 import { turkishDate } from '../time.ts';
@@ -58,7 +59,7 @@ export function takvimReelHtml(events: ReelEvent[], isoDate: string, checkedOn: 
       const single = d.days.length <= 2;
       return `<div class="z" style="background:${COLORS[i]}"></div><div class="k"><div class="f" style="background:url(${photoDataUri(e.image)}) ${escapeHtml(e.focus ?? '50% 50%')}/cover"></div>
 <div class="gun${single ? ' tek' : ''}"><span class="fit" data-w="${single ? 420 : 820}">${d.days}</span></div><div class="${single ? 'ay' : 'ay ust'}">${escapeHtml(d.month)}</div>
-<div class="baslik s"><p data-h="104">${escapeHtml(e.title)}</p></div><div class="cumle s"><span class="fit" data-w="806">${escapeHtml(e.line)}</span><span class="fit" data-w="806">${escapeHtml(e.place)}</span></div></div><div class="de">${escapeHtml(e.de)}</div>`;
+<div class="baslik s"><p data-h="104">${escapeHtml(e.title)}</p></div><div class="cumle s"><span class="fit" data-w="806">${escapeHtml(e.line)}</span><span class="fit" data-w="806">${escapeHtml(e.place)}</span></div></div><div class="de">${showsGerman(isoDate) ? escapeHtml(e.de) : ''}</div>`;
     })
     .join('');
   const credit = `Tarihler: ${turkishDate(checkedOn).date}.${events.some((e) => isGenerated(e.image)) ? ' Görsel: yapay zekâ' : ''}`;

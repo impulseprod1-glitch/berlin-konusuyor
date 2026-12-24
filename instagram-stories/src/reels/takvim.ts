@@ -30,6 +30,9 @@ export interface Calendar {
   closing: [string, string];
 }
 
+/** Every event starts by this week's Sunday. */
+export const isThisWeek = (events: ReelEvent[], isoDate: string) => events.every((e) => e.from <= addDays(isoDate, 6 - column(isoDate)));
+
 const COUNT = ['', 'Bir', 'İki', 'Üç'];
 
 /** The month of the edition, or five weeks from the edition's Monday when an event reaches into the next month. */
@@ -59,9 +62,8 @@ export function buildCalendar(events: ReelEvent[], isoDate: string): Calendar {
   });
   const n = events.length;
   const monthName = fmt(isoDate, { month: 'long' });
-  const thisWeek = events.every((e) => e.from <= addDays(isoDate, 6 - column(isoDate)));
   const headline: [string, string] =
-    wholeMonth && taken.length >= 8 ? [`${monthName} ayının`, `${taken.length} günü dolu.`] : thisWeek ? ['Bu haftanın', `${n} etkinliği.`] : ['Berlin’de', `sıradaki ${n} etkinlik.`];
+    wholeMonth && taken.length >= 8 ? [`${monthName} ayının`, `${taken.length} günü dolu.`] : isThisWeek(events, isoDate) ? ['Bu haftanın', `${n} etkinliği.`] : ['Berlin’de', `sıradaki ${n} etkinlik.`];
   return {
     cells,
     rows: cells.at(-1)!.row + 1,

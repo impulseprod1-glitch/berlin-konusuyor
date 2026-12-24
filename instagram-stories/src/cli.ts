@@ -33,9 +33,9 @@ import { carouselSlides, eventsSlides, weekListHtml } from './render/etkinlik.ts
 import { loadCarousels } from './karusel/takvim.ts';
 import { isDue, prepareCarousel, publishApproved } from './karusel/yayin.ts';
 import { dueReel, latestReel, reelCode } from './reels/plan.ts';
-import { reelCaption, prepareReel, publishReelIfApproved } from './reels/yayin.ts';
-import { reelContent } from './reels/icerik.ts';
-import { reelVideo } from './reels/video.ts';
+import { prepareReel, publishDueReel } from './reels/yayin.ts';
+import { SAMPLE_NEWS } from './reels/haber.ts';
+import { finishNews, makeReel } from './reels/uret.ts';
 import { runWeatherAlerts } from './alerts.ts';
 import { alertStoryHtml, weatherHtml } from './render/hava.ts';
 import { fetchAlerts, fetchWeather, relevantAlerts, type Weather } from './weather.ts';
@@ -58,9 +58,9 @@ import type { Sponsor } from './sponsor.ts';
  *   tsx src/cli.ts events-preview [--sample] [--kind seri|pazartesi]  → ./out/etkinlik-*.jpg
  *   tsx src/cli.ts carousel-prepare --code K05 [--scheduled] [--force]  → a feed post from karuseller/ to Telegram for approval
  *   tsx src/cli.ts carousel-publish --code K05 [--scheduled]            → posts it if /ok05 came back
- *   tsx src/cli.ts reels-prepare [--scheduled] [--force] [--date YYYY-MM-DD]  → the Monday calendar Reel to Telegram for approval
- *   tsx src/cli.ts reels-publish [--scheduled] [--date YYYY-MM-DD]            → posts it if /okR0104 came back
- *   tsx src/cli.ts reels-preview [--date YYYY-MM-DD]                          → ./out/reels-R0104.mp4, nothing sent
+ *   tsx src/cli.ts reels-prepare [--scheduled] [--force] [--date YYYY-MM-DD]  → the Reel of the day (Mon events, Fri news) to Telegram
+ *   tsx src/cli.ts reels-publish [--scheduled] [--date YYYY-MM-DD]            → posts it unless /noR0104 came back
+ *   tsx src/cli.ts reels-preview [--date YYYY-MM-DD] [--sample]               → ./out/reels-R0104.mp4, nothing sent
  *   tsx src/cli.ts sabah-preview [--sample] [--fake-voice] [--edition aksam]
  *                                            → the narrated video → ./out/<edition>-sesli.mp4, nothing sent;
  *                                              without voice keys (or with --fake-voice) a silent stand-in voice
@@ -183,20 +183,21 @@ async function main(): Promise<void> {
         return;
       }
       if (step === 'prepare') await prepareReel(edition, now, { force: flag('--force') });
-      else await publishReelIfApproved(edition, now);
+      else await publishDueReel(edition, now);
       return;
     }
 
     case 'reels-preview': {
       const edition = latestReel(isoDate);
-      const content = await reelContent(edition, now);
-      const { mp4, cover } = await reelVideo(content.events, edition.isoDate, content.checkedOn);
+      if (!edition) throw new Error('Bu tarihte Reels yok');
+      // --sample: the news layout with an invented story and no voice, no API call.
+      const reel = flag('--sample') ? await finishNews(SAMPLE_NEWS, edition.isoDate, [fakeVoice({ timed: true })]) : await makeReel(edition, now);
       const file = `out/reels-${reelCode(edition)}`;
       mkdirSync('out', { recursive: true });
-      writeFileSync(`${file}.mp4`, mp4);
-      writeFileSync(`${file}.jpg`, cover);
-      writeFileSync(`${file}.txt`, reelCaption(content, edition.isoDate));
-      content.warnings.forEach((w) => console.warn(`⚠ ${w}`));
+      writeFileSync(`${file}.mp4`, reel.mp4);
+      writeFileSync(`${file}.jpg`, reel.cover);
+      writeFileSync(`${file}.txt`, reel.caption);
+      [...reel.warnings, ...(reel.hold ? [reel.hold] : [])].forEach((w) => console.warn(`⚠ ${w}`));
       console.log(`${file}.mp4`);
       return;
     }
