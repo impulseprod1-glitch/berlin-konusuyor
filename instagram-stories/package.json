@@ -28,9 +28,11 @@
     "@fontsource-variable/inter-tight": "^5.3.1",
     "@fontsource-variable/montserrat": "^5.3.1",
     "@fontsource/anton": "^5.3.1",
+    "esbuild": "0.28.2",
     "firebase-admin": "^13.10.0",
     "playwright-core": "^1.63.0",
     "rss-parser": "^3.13.0",
+    "three": "0.188.0",
     "zod": "^4.6.5"
   },
   "devDependencies": {

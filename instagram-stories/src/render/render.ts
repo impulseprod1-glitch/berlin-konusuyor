@@ -14,7 +14,9 @@ export interface RenderedSlide {
  */
 export function launchBrowser(): Promise<Browser> {
   const executablePath = process.env.CHROME_PATH;
-  return chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' });
+  // The city model (maket.ts) draws WebGL without a graphics card; Chrome wants to be asked for that.
+  const args = ['--enable-unsafe-swiftshader'];
+  return chromium.launch(executablePath ? { executablePath, args } : { channel: 'chrome', args });
 }
 
 export async function renderSlides(slides: SlideSource[]): Promise<RenderedSlide[]> {

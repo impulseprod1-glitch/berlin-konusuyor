@@ -53,7 +53,26 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
     yerine başlık ve özet okunur.
   - Hava cümlesini model yazmaz. DWD sayılarından kurallarla kurulur
     (`src/sabah.ts` → `weatherLine`).
-- **Animasyonlu görüntü** (`config.sabah.animated`, `src/render/durak.ts`):
+- **Her bültenin kendi görünümü** (`config.sabah.looks`, `src/gorunum.ts`,
+  `src/render/bulten.ts`): Bir bülten baştan sona tek görünümde kalır; izleyici
+  hangi bülten olduğunu ilk saniyede tanır.
+  - Sabah `kelime`: okunan kelimeler ekranı doldurur, sessiz de izlenir. Haberin
+    sayısı okunurken (yoksa bir haberin son cümlesinde) vurgu rengi, bültende bir
+    kez, ekranı kaplar. Satırdaki sayı ya da tek kelimelik ad vurgu şeridi alır.
+  - Akşam `maket`: alacakaranlıkta Berlin maketi üzerinde kesintisiz tek uçuş,
+    her haberde bir durak (`src/render/maket.ts`, sahne `src/render/sahne.js`,
+    three.js). Bülten boyunca hava kararır, pencereler yanar; her durakta bir
+    hareket vardır (tren istasyona girer, kuyruk ilerler, tekne geçer). Fotoğraf yok;
+    grafiğin değerleri durağın üstünde tabela olur. Maket izlenimdir, ölçekli
+    harita değildir. En uzun render budur.
+  - Pazar özeti `balon`: üç noktalı küçük balon cümleye açılır ve yükselir, haberin
+    grafiği kendi balonunda canlanır.
+  - Sert kesme yok: sahneler yaklaşık bir saniyede birbirine erir, eski metin
+    gitmeden yenisi gelmez, ses halkası hep ekranda kalır.
+  - Renkler: `config.sabah.colors`, bülten başına bir palet (`src/render/renk.ts`).
+  - Değiştirmek için `looks` satırına `kelime`, `balon`, `maket`, `durak` ya da
+    `foto` yaz. Üretilemeyen görünümün yerine önce `durak`, sonra `foto` geçer.
+- **Tren yolculuğu görünümü, birinci yedek** (`durak`, `src/render/durak.ts`):
   Sahneler yan yana durur, kamera turuncu hat boyunca duraktan durağa kayar;
   hat aynı zamanda ilerleme çubuğudur. Haberin grafiği varsa önce fotoğraf
   görünür, sonra kararır ve grafik okunan kelimeyle birlikte canlanır.
@@ -70,8 +89,7 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
   - Harita yerel dosyadan çizilir (`assets/harita/avrupa.json`, Natural Earth,
     kamu malı); yeni şehir `PLACES` listesine koordinatıyla eklenir.
   - Animasyon render edilemezse video aşağıdaki sade düzende üretilir.
-    Tamamen kapatmak için `animated: false`.
-- **Sade görüntü, yedek** (`src/sesli.ts`, `src/render/sesli.ts`): Ekranda yalnız
+- **Sade görüntü, ikinci yedek** (`foto`, `src/sesli.ts`, `src/render/sesli.ts`): Ekranda yalnız
   görsel, kısa başlık ve altyazı var; ayrıntıyı ses anlatır.
   - Açılış: „Günaydın Berlin" kartı. Sabah fotoğraflarından biri, gün ve
     tarih, büyük sıcaklık ve hava ikonu; sunucu bu sırada havayı okur.

@@ -1,10 +1,11 @@
 import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Visual } from '../animasyon.ts';
 import { config } from '../config.ts';
 import { turkishDate } from '../time.ts';
+import type { Place } from '../gorunum.ts';
 import type { Icon } from '../weather.ts';
 import { fontFaceCss } from './fonts.ts';
 import { FRAMES, ringFitJs, ringParts, type RingData } from './halka.ts';
@@ -48,8 +49,10 @@ export interface SceneStory {
   index: number;
   total: number;
   sources: string[];
-  /** Animated graphic; only the animated video (durak.ts) draws it. */
+  /** Animated graphic; only the animated videos (bulten.ts, durak.ts) draw it. */
   visual?: Visual;
+  /** Stop of the evening flight over the city model (bulten.ts). */
+  place?: Place;
 }
 export interface SceneClose extends CardText {
   kind: 'close';
@@ -241,11 +244,17 @@ export function videoPage(o: { scenes: Scene[]; lines: Line[]; karaoke: boolean;
 
 /** Every frame of the page → silent H.264. */
 export async function renderPage(html: string, seconds: number, out: string, fps = config.narration.fps): Promise<void> {
-  const browser = await launchBrowser();
+  // Drawing keeps one core busy per browser, so several take turns, frame by frame; one core stays for ffmpeg.
+  const browsers = await Promise.all(Array.from({ length: Math.min(4, Math.max(1, availableParallelism() - 1)) }, launchBrowser));
   try {
-    const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
-    await page.setContent(html, { waitUntil: 'load' });
-    await page.evaluate('document.fonts.ready');
+    const pages = await Promise.all(
+      browsers.map(async (browser) => {
+        const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+        await page.setContent(html, { waitUntil: 'load' });
+        await page.evaluate('document.fonts.ready');
+        return page;
+      }),
+    );
     const ff = spawn(
       'ffmpeg',
       ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', String(fps), out],
@@ -258,15 +267,19 @@ export async function renderPage(html: string, seconds: number, out: string, fps
       ff.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`ffmpeg exited ${code}: ${err.slice(-300)}`))));
     });
     const frames = Math.round(fps * seconds);
-    for (let f = 0; f < frames; f++) {
-      await page.evaluate(`window.render(${f / fps})`);
-      const jpeg = await page.screenshot({ type: 'jpeg', quality: 90 });
-      if (!ff.stdin.write(jpeg)) await new Promise((r) => ff.stdin.once('drain', r));
+    for (let f = 0; f < frames; f += pages.length) {
+      const jpegs = await Promise.all(
+        pages.slice(0, frames - f).map(async (page, k) => {
+          await page.evaluate(`window.render(${(f + k) / fps})`);
+          return page.screenshot({ type: 'jpeg', quality: 90 });
+        }),
+      );
+      for (const jpeg of jpegs) if (!ff.stdin.write(jpeg)) await new Promise((r) => ff.stdin.once('drain', r));
     }
     ff.stdin.end();
     await done;
   } finally {
-    await browser.close();
+    await Promise.all(browsers.map((b) => b.close()));
   }
 }
 

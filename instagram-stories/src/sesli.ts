@@ -3,10 +3,13 @@ import { join } from 'node:path';
 import { sceneVisual } from './animasyon.ts';
 import { config } from './config.ts';
 import type { Story } from './editor.ts';
+import { flightStops, type VideoLook } from './gorunum.ts';
 import { loadPool } from './images.ts';
 import { ffmpeg, narrationTrack, type Look } from './narration.ts';
 import { decodePcm, voiceBands } from './render/halka.ts';
 import { stationPage } from './render/durak.ts';
+import { bulletinPage } from './render/bulten.ts';
+import { paint, PALETTES } from './render/renk.ts';
 import { mixArgs, readFile, renderPage, tmpDir, videoPage, type CardText, type Line, type Scene } from './render/sesli.ts';
 import { captions, editionScript, fitSpeech, fitStories, ofTheDay, scriptText, scriptWords, sentenceTimes, timeline, type MorningVideo, type Section } from './sabah.ts';
 import { timeLabel } from './schedule.ts';
@@ -67,6 +70,7 @@ export function motionScenes(o: {
   const cards = cardTexts(o.look ?? 'sabah', o.isoDate);
   const sentences = sentenceTimes(o.sections, o.speech.seconds, o.speech.words);
   const t = timeline(o.sections, sentences, o.speech.seconds);
+  const stops = flightStops(o.stories);
   const scenes: Scene[] = t.shots.map((shot, i) => {
     const start = t.starts[i]!;
     const end = t.starts[i + 1] ?? t.total;
@@ -94,6 +98,7 @@ export function motionScenes(o: {
       total: o.stories.length,
       sources: story.sources,
       ...(visual ? { visual } : {}),
+      place: stops[shot - 1]!,
     };
   });
   const lines = captions(sentences).map((c) => ({
@@ -127,15 +132,19 @@ export async function renderMotion(o: {
     const voice = join(dir, 'ses.mp3');
     const out = join(dir, 'bulten.mp4');
     await writeFile(voice, o.speech.mp3);
-    if (config.sabah.animated) {
+    // The voice is already paid for: if a look fails to render, keep the edition in a plainer one.
+    const first = config.sabah.looks[o.look ?? 'sabah'];
+    const tries = [first, 'durak', 'foto'].slice(first === 'foto' ? 2 : 0).filter((l, k, all) => all.indexOf(l) === k) as VideoLook[];
+    for (const [i, look] of tries.entries()) {
       try {
-        await renderPage(stationPage(pageInput), total, silent);
+        const page = look === 'foto' ? videoPage(pageInput) : look === 'durak' ? stationPage(pageInput) : bulletinPage({ ...pageInput, look });
+        await renderPage(paint(page, PALETTES[config.sabah.colors[o.look ?? 'sabah']]), total, silent);
+        break;
       } catch (err) {
-        // The voice is already paid for: keep the edition, in the plain look.
-        console.warn(`Animated video failed, plain photo video instead: ${(err as Error).message}`);
-        await renderPage(videoPage(pageInput), total, silent);
+        if (i === tries.length - 1) throw err;
+        console.warn(`Look "${look}" failed, trying "${tries[i + 1]}": ${(err as Error).message}`);
       }
-    } else await renderPage(videoPage(pageInput), total, silent);
+    }
     await ffmpeg(mixArgs({ video: silent, voice, lead: config.sabah.leadSeconds, track, total, out }));
     return { mp4: await readFile(out), seconds: total, lines };
   });
