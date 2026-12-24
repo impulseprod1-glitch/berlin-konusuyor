@@ -304,6 +304,30 @@ export const config = {
    */
   carousel: { previewLeadMinutes: 24 * 60, attemptMinutes: [0, 40, 100, 190] },
 
+  /**
+   * The Monday calendar Reel (src/reels/): prepared at noon, shown on Telegram,
+   * posted at 18:30 only if approved. `from` is the first Monday.
+   */
+  reels: {
+    from: '2027-01-04',
+    weekday: 1,
+    hour: 18,
+    minute: 30,
+    prepareLeadMinutes: 390,
+    attemptMinutes: [0, 40, 100, 190],
+    count: 3,
+    minEvents: 2,
+    /** How far ahead missing events are searched for. */
+    windowDays: 21,
+    /** Longer events would colour the whole calendar; windowDays + maxDays must fit its five weeks. */
+    maxDays: 14,
+    /** Tracks of assets/karusel-muzik/ taking turns; bars of 2.4 s fit the 24 s video. */
+    tracks: [
+      { parca: 'vibrafon', ilkVurus: 0.28 },
+      { parca: 'islik-piyano', ilkVurus: 9.88 },
+    ],
+  },
+
   events: {
     /** Day of week as in Date.getUTCDay(): 0 = Sunday, 1 = Monday, 4 = Thursday. */
     seri: { weekday: 4, hour: 20, minute: 0, prepareLeadMinutes: 180 },

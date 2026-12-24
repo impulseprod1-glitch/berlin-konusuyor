@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { config } from '../src/config.ts';
 import { buildCaption, CAPTION_MAX_CHARS, captionProblems, cleanHashtags, hashtagCount, LINK_NOTE, NO_SITE_NOTE } from '../src/events/caption.ts';
 import { sampleEventPicks } from '../src/events/sample.ts';
-import { publishCarousel } from '../src/instagram.ts';
+import { publishCarousel, publishReel } from '../src/instagram.ts';
 
 const from = '2026-12-17';
 
@@ -93,6 +93,13 @@ describe('publishCarousel', () => {
     expect(posts[3]!.body).toMatchObject({ media_type: 'CAROUSEL', children: 'c1,c2,c3', caption: 'Açıklama' });
     expect(posts[4]!.body.creation_id).toBe('c4');
     expect(posts.every((c) => c.body.access_token === 'token' && !('media_type' in c.body && c.body.media_type === 'STORIES'))).toBe(true);
+  });
+
+  it('publishes a Reel with cover and caption, also in the feed', async () => {
+    expect(await publishReel('https://s/r.mp4', 'Açıklama', 'https://s/k.jpg')).toBe('post-1');
+    const posts = calls.filter((c) => c.method === 'POST');
+    expect(posts.map((c) => c.path)).toEqual(['/42/media', '/42/media_publish']);
+    expect(posts[0]!.body).toMatchObject({ media_type: 'REELS', video_url: 'https://s/r.mp4', cover_url: 'https://s/k.jpg', caption: 'Açıklama', share_to_feed: 'true' });
   });
 
   it('sends cards with music as videos', async () => {

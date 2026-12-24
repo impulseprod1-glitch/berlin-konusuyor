@@ -3,6 +3,7 @@ import { config } from './config.ts';
 import { carouselKey } from './karusel/yayin.ts';
 import { loadCarousels, type CarouselPost } from './karusel/takvim.ts';
 import { eventsKey, eventsPublishAt, kindOn, type EventsEdition } from './events/schedule.ts';
+import { isReelDay, reelKey, reelPublishAt, type ReelEdition } from './reels/plan.ts';
 import { publishAt, SLOTS, editionKey, type Edition } from './schedule.ts';
 import { addDays, localParts, sleep } from './time.ts';
 
@@ -15,11 +16,11 @@ import { addDays, localParts, sleep } from './time.ts';
  * few hours; the workflow then starts its successor.
  */
 
-export type Workflow = 'stories-prepare.yml' | 'stories-publish.yml' | 'events.yml' | 'stories-carousel.yml';
+export type Workflow = 'stories-prepare.yml' | 'stories-publish.yml' | 'events.yml' | 'stories-carousel.yml' | 'stories-reels.yml';
 
 export interface Step {
   at: Date;
-  edition: Edition | EventsEdition | CarouselPost;
+  edition: Edition | EventsEdition | CarouselPost | ReelEdition;
   name: string;
   workflow: Workflow;
   inputs: Record<string, string>;
@@ -53,6 +54,12 @@ const CAROUSEL_PLAN = [
   ...config.carousel.attemptMinutes.map((offset) => ({ name: 'carousel publish', offset, step: 'publish' })),
 ];
 
+/** The Monday Reel: made at noon, then each look for the editor's approval. */
+const REELS_PLAN = [
+  { name: 'reels prepare', offset: -config.reels.prepareLeadMinutes, step: 'prepare' },
+  ...config.reels.attemptMinutes.map((offset) => ({ name: 'reels publish', offset, step: 'publish' })),
+];
+
 /** Steps with from < at <= until, in time order. */
 export function stepsBetween(from: Date, until: Date, carousels: CarouselPost[] = []): Step[] {
   const first = localParts(from).isoDate;
@@ -73,6 +80,13 @@ export function stepsBetween(from: Date, until: Date, carousels: CarouselPost[] 
       for (const p of EVENTS_PLAN(edition)) {
         const at = new Date(eventsPublishAt(edition).getTime() + p.offset * 60_000);
         if (at > from && at <= until) steps.push({ at, edition, name: p.name, workflow: 'events.yml', inputs: p.inputs });
+      }
+    }
+    if (isReelDay(isoDate)) {
+      const edition: ReelEdition = { isoDate };
+      for (const p of REELS_PLAN) {
+        const at = new Date(reelPublishAt(edition).getTime() + p.offset * 60_000);
+        if (at > from && at <= until) steps.push({ at, edition, name: p.name, workflow: 'stories-reels.yml', inputs: { step: p.step, scheduled: 'true' } });
       }
     }
   }
@@ -167,4 +181,4 @@ function berlin(d: Date): string {
   return `${p.isoDate} ${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
 }
 
-const stepKey = (e: Step['edition']) => ('code' in e ? carouselKey(e) : 'kind' in e ? eventsKey(e) : editionKey(e));
+const stepKey = (e: Step['edition']) => ('code' in e ? carouselKey(e) : 'kind' in e ? eventsKey(e) : 'slot' in e ? editionKey(e) : reelKey(e));

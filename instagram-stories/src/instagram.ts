@@ -164,3 +164,16 @@ export async function publishCarousel(cards: (string | StoryMedia)[], caption: s
   );
   return published.id;
 }
+
+/**
+ * Publishes a Reel that also appears in the feed. Everything before the last
+ * step throws ContainerError, i.e. nothing went out.
+ */
+export async function publishReel(videoUrl: string, caption: string, coverUrl: string): Promise<string> {
+  const igUser = env('IG_USER_ID');
+  const creationId = await container(igUser, 'reel', { media_type: 'REELS', video_url: videoUrl, cover_url: coverUrl, caption, share_to_feed: 'true' }, true);
+  const published = await retrying('Publish reel', () =>
+    graph<{ id: string }>('POST', `/${igUser}/media_publish`, { creation_id: creationId }),
+  );
+  return published.id;
+}

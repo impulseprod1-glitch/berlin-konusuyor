@@ -32,6 +32,10 @@ import { buildCaption, fallbackDraft } from './events/caption.ts';
 import { carouselSlides, eventsSlides, weekListHtml } from './render/etkinlik.ts';
 import { loadCarousels } from './karusel/takvim.ts';
 import { isDue, prepareCarousel, publishApproved } from './karusel/yayin.ts';
+import { dueReel, latestReel, reelCode } from './reels/plan.ts';
+import { reelCaption, prepareReel, publishReelIfApproved } from './reels/yayin.ts';
+import { reelContent } from './reels/icerik.ts';
+import { reelVideo } from './reels/video.ts';
 import { runWeatherAlerts } from './alerts.ts';
 import { alertStoryHtml, weatherHtml } from './render/hava.ts';
 import { fetchAlerts, fetchWeather, relevantAlerts, type Weather } from './weather.ts';
@@ -54,6 +58,9 @@ import type { Sponsor } from './sponsor.ts';
  *   tsx src/cli.ts events-preview [--sample] [--kind seri|pazartesi]  → ./out/etkinlik-*.jpg
  *   tsx src/cli.ts carousel-prepare --code K05 [--scheduled] [--force]  → a feed post from karuseller/ to Telegram for approval
  *   tsx src/cli.ts carousel-publish --code K05 [--scheduled]            → posts it if /ok05 came back
+ *   tsx src/cli.ts reels-prepare [--scheduled] [--force] [--date YYYY-MM-DD]  → the Monday calendar Reel to Telegram for approval
+ *   tsx src/cli.ts reels-publish [--scheduled] [--date YYYY-MM-DD]            → posts it if /okR0104 came back
+ *   tsx src/cli.ts reels-preview [--date YYYY-MM-DD]                          → ./out/reels-R0104.mp4, nothing sent
  *   tsx src/cli.ts sabah-preview [--sample] [--fake-voice] [--edition aksam]
  *                                            → the narrated video → ./out/<edition>-sesli.mp4, nothing sent;
  *                                              without voice keys (or with --fake-voice) a silent stand-in voice
@@ -163,6 +170,34 @@ async function main(): Promise<void> {
         return;
       }
       await publishEvents(edition, { immediate });
+      return;
+    }
+
+    case 'reels-prepare':
+    case 'reels-publish': {
+      requireEnv(...ALL_SECRETS);
+      const step = command === 'reels-prepare' ? 'prepare' : 'publish';
+      const edition = flag('--scheduled') ? dueReel(step, now) : latestReel(isoDate);
+      if (!edition) {
+        console.log(`No Reel due for ${step} now – skipping`);
+        return;
+      }
+      if (step === 'prepare') await prepareReel(edition, now, { force: flag('--force') });
+      else await publishReelIfApproved(edition, now);
+      return;
+    }
+
+    case 'reels-preview': {
+      const edition = latestReel(isoDate);
+      const content = await reelContent(edition, now);
+      const { mp4, cover } = await reelVideo(content.events, edition.isoDate, content.checkedOn);
+      const file = `out/reels-${reelCode(edition)}`;
+      mkdirSync('out', { recursive: true });
+      writeFileSync(`${file}.mp4`, mp4);
+      writeFileSync(`${file}.jpg`, cover);
+      writeFileSync(`${file}.txt`, reelCaption(content, edition.isoDate));
+      content.warnings.forEach((w) => console.warn(`⚠ ${w}`));
+      console.log(`${file}.mp4`);
       return;
     }
 
@@ -415,7 +450,7 @@ async function main(): Promise<void> {
     }
 
     default:
-      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|sabah-preview|tts-compare|events-prepare|events-publish|events-preview|carousel-prepare|carousel-publish|check|audience|insights|weekly|poll|voices|weather|weather-alert|scheduler> [--now] [--force] [--sample] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]');
+      console.log('Usage: tsx src/cli.ts <prepare|publish|preview|sabah-preview|tts-compare|events-prepare|events-publish|events-preview|carousel-prepare|carousel-publish|reels-prepare|reels-publish|reels-preview|check|audience|insights|weekly|poll|voices|weather|weather-alert|scheduler> [--now] [--force] [--sample] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]');
       process.exitCode = command === 'help' ? 0 : 1;
   }
 }
@@ -424,7 +459,7 @@ main().catch(async (err: Error) => {
   console.error(err);
   process.exitCode = 1;
   // The editor should hear about a failed morning from Telegram, not from silence.
-  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID && command !== 'preview' && command !== 'events-preview' && command !== 'voices' && command !== 'tts-compare' && command !== 'sabah-preview' && command !== 'check' && command !== 'audience') {
+  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID && command !== 'preview' && command !== 'events-preview' && command !== 'reels-preview' && command !== 'voices' && command !== 'tts-compare' && command !== 'sabah-preview' && command !== 'check' && command !== 'audience') {
     await sendMessage(`❌ <b>${command}</b> başarısız (${isoDate}):\n${escapeText(err.message)}`).catch(() => {});
   }
 });
