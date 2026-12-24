@@ -1,19 +1,20 @@
 name: 'Stories: reels'
 
-# The Monday calendar Reel (instagram-stories/src/reels/). Prepare makes the
-# video at noon and sends it to Telegram; publish posts it at 18:30 only if
-# /okR<month><day> came back. Started on time by "Stories: scheduler". By hand
-# (a late approval): approve on Telegram, then run "publish".
+# Reels (instagram-stories/src/reels/): Mondays the event calendar, Fridays one
+# story of the day, researched that afternoon. Prepare makes the video and
+# sends it to Telegram; publish posts it at 18:30 unless /noR<month><day> came
+# back. Started on time by "Stories: scheduler". By hand: "publish" posts a
+# Reel that was held back and has its /okR<month><day> by now.
 on:
   workflow_dispatch:
     inputs:
       step:
-        description: 'prepare = make the Reel and send it to Telegram; publish = post it if approved'
+        description: 'prepare = make the Reel and send it to Telegram; publish = post it unless stopped'
         type: choice
         options: [prepare, publish]
         default: prepare
       force:
-        description: 'prepare: make it again (an earlier approval no longer counts)'
+        description: 'prepare: make it again (an earlier answer no longer counts)'
         type: boolean
         default: false
       scheduled:
@@ -54,6 +55,8 @@ jobs:
         env:
           STEP: ${{ inputs.step }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }} # Friday's voice; without it music and text only
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }} # fallback voice
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

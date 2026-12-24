@@ -371,23 +371,36 @@ Tek kare varsa normal fotoğraf gönderisi olur. `tarih` ve `saat` yoksa gönder
 *Actions → Stories: carousel → prepare*, Telegram'da onay, sonra *publish*. Hatalı klasörü CI testi yakalar.
 Depo herkese açık: buraya eklenen kareler paylaşım gününden önce de GitHub'da görülebilir.
 
-## Pazartesi Reels'i (takvim)
+## Reels: pazartesi takvim, cuma haber
 
-4 Ocak 2027'den itibaren her pazartesi bir takvim videosu: etkinlik günleri renklenir, her biri karta dönüşür,
-sonda hepsi listelenir. **Yalnızca Telegram onayıyla** çıkar. Kod: `src/reels/`, çizim: `src/render/takvimReel.ts`.
+4 Ocak 2027'den itibaren haftada iki Reels, ikisi de yayın gününde ve kendiliğinden hazırlanır. Kod: `src/reels/`.
+**Durdurulmazsa yayınlanır**; Telegram'a gelen ön izlemede saat ve durdurma komutu yazar.
 
-| Ne zaman | Ne olur |
-| --- | --- |
-| Pazartesi 12:00 | Video, açıklama ve kaynak linkleri Telegram'a gelir. |
-| 18:30, sonra 40, 100 ve 190 dakika sonra | Bot onaya bakar. Onay varsa yayınlar, yoksa bir kez hatırlatır. |
+| Gün | Hazırlık | Ne |
+| --- | --- | --- |
+| Pazartesi | 12:00 | Etkinlik takvimi (`src/render/takvimReel.ts`) |
+| Cuma | 16:00 | Günün haberi, aynı gün araştırılır (`src/render/haberReel.ts`) |
 
-`/okR0104` 4 Ocak'ın Reels'ini yayınlar, `/noR0104` vazgeçer. Etkinlikler perşembe seçkisinden kalanlardır; iki haftadan uzun
-sürenler alınmaz. Üçten azsa önümüzdeki 21 gün için bir kez arama yapılır, ikiden azsa o hafta Reels yoktur ve bot bunu yazar. Kart cümleleri
-bilgi verir, davet etmez; bu kurala uymayan cümlenin yerine düz bir ifade gelir.
+Yayın 18:30'da; olmazsa 40, 100 ve 190 dakika sonra yeniden denenir. `/noR0108` 8 Ocak'ın Reels'ini durdurur. Ön izleme en az
+20 dakika Telegram'da durmadan yayın yapılmaz. İki durumda bot `/okR…` bekler: elle yazılan haftada `kontrol` notu varsa ya da
+Instagram bağlantısı yarıda koptuysa.
+
+**Cuma haberi:** Claude son 24 saatin haber kaynaklarından bir haber seçer, web'de araştırır ve 4–5 sahnelik metni yazar. Kod şunları
+denetler: en az iki yayın organı, her sayının kaynakta ya da açılan sayfadaki birebir alıntıda bulunması, dil ve seçim kuralları.
+Geçmeyen taslak iki kez düzeltilir; yine olmazsa o deneme biter, bot nedenini yazar ve yayın saatlerinde yeniden dener. Bültenin sesi okur;
+ses servisi çalışmazsa video müzik ve yazıyla çıkar. Seçim arada bir isabetsiz olabilir: ön izlemeye bakmakta yarar var.
+
+**Pazartesi takvimi:** Etkinlikler perşembe seçkisinden kalanlardır; iki haftadan uzun sürenler alınmaz. Üçten azsa önümüzdeki
+21 gün için bir kez arama yapılır, ikiden azsa o hafta Reels yoktur ve bot bunu yazar. Kart cümleleri bilgi verir, davet etmez.
+
+**Açıklama metni:** İlk satır insanların aradığı kelimeleri taşır ("Berlin'de Ocak 2027 etkinlikleri: …"), devamı düz ve somut
+cümlelerdir. Kalıp cümleler ("unutulmaz", "sizi bekliyor" gibi) koddan geçmez. Kurallar: `src/reels/aciklama.ts`.
+**Almanca altyazı** deneme için iki haftada bir görünür (`showsGerman`, ilk hafta açık).
 
 **Bir haftayı elle yazmak:** `assets/etkinlik/reels/2027-01-04.json` (o pazartesinin tarihi) seçimin yerine geçer.
-**Deneme:** `npx tsx src/cli.ts reels-preview --date 2027-01-04` → `out/reels-R0104.mp4`, hiçbir yere gönderilmez.
-**Yeniden hazırlamak:** *Actions → Stories: reels → prepare*, `force` işaretli; önceki onay geçersiz olur.
+**Deneme:** `npx tsx src/cli.ts reels-preview --date 2027-01-04` → `out/reels-R0104.mp4`, hiçbir yere gönderilmez. Cuma düzenine
+anahtarsız bakmak için `--date 2027-01-08 --sample`.
+**Yeniden hazırlamak:** *Actions → Stories: reels → prepare*, `force` işaretli; önceki karar geçersiz olur.
 
 ## Kurulum (bir kerelik)
 

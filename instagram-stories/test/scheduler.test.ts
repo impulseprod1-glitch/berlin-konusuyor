@@ -77,7 +77,8 @@ describe('Monday Reel steps', () => {
 
   it('starts on 4 January and stays on Mondays', () => {
     expect(reels('2026-12-20T00:00:00Z', '2027-01-04T00:00:00Z')).toEqual([]);
-    expect(reels('2027-01-05T00:00:00Z', '2027-01-11T00:00:00Z')).toEqual([]);
+    expect(reels('2027-01-05T00:00:00Z', '2027-01-08T00:00:00Z')).toEqual([]);
+    expect(reels('2027-01-08T00:00:00Z', '2027-01-08T17:31:00Z')).toEqual(['2027-01-08T15:00 reels prepare reels stories-reels.yml', '2027-01-08T17:30 reels publish reels stories-reels.yml']);
   });
 });
 

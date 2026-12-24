@@ -305,15 +305,31 @@ export const config = {
   carousel: { previewLeadMinutes: 24 * 60, attemptMinutes: [0, 40, 100, 190] },
 
   /**
-   * The Monday calendar Reel (src/reels/): prepared at noon, shown on Telegram,
-   * posted at 18:30 only if approved. `from` is the first Monday.
+   * Reels (src/reels/), made on the day they are published: Mondays the event
+   * calendar, Fridays one story of the day. Shown on Telegram first and posted
+   * at 18:30 unless stopped there. `from` is the first day.
    */
   reels: {
     from: '2027-01-04',
-    weekday: 1,
     hour: 18,
     minute: 30,
-    prepareLeadMinutes: 390,
+    kinds: {
+      takvim: { weekday: 1, prepareLeadMinutes: 390 },
+      /** Late enough for the day's news, early enough to be seen before it goes out. */
+      haber: { weekday: 5, prepareLeadMinutes: 150 },
+    },
+    /** A Reel goes out only after the preview has been on Telegram for this long. */
+    vetoMinutes: 20,
+    newsMaxAgeHours: 24,
+    /** Different outlets that must carry the story. */
+    minOutlets: 2,
+    newsScenes: { min: 4, max: 5 },
+    maxSearches: 6,
+    maxFetches: 8,
+    /** How often a draft that failed its checks goes back to Claude. */
+    maxCorrections: 2,
+    maxSeconds: 58,
+    newsHashtags: ['#berlinhaberleri', '#almanyahaberleri', '#berlintürk'],
     attemptMinutes: [0, 40, 100, 190],
     count: 3,
     minEvents: 2,
