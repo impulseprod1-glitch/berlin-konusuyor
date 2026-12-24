@@ -1,0 +1,38 @@
+{
+  "etkinlikler": [
+    {
+      "baslangic": "2027-01-15",
+      "bitis": "2027-01-24",
+      "baslik": "Grüne Woche",
+      "cumle": "On gün boyunca dünya mutfağı.",
+      "almanca": "Zehn Tage Küche aus aller Welt.",
+      "yer": "Messe Berlin, 10.00–18.00",
+      "gorsel": "ekonomi-fiyatlar/croissants-and-pretzels-behind-c.jpg",
+      "odak": "50% 92%",
+      "link": "https://www.gruenewoche.de/"
+    },
+    {
+      "baslangic": "2027-01-27",
+      "bitis": "2027-01-27",
+      "baslik": "André Rieu",
+      "cumle": "Vals ve dev bir orkestra.",
+      "almanca": "Walzer mit großem Orchester.",
+      "yer": "Uber Arena, 19.30",
+      "gorsel": "berlin-genel/modern-architecture-in-berlin.jpg",
+      "odak": "100% 38%",
+      "link": "https://www.uber-arena.de/"
+    },
+    {
+      "baslangic": "2027-01-29",
+      "bitis": "2027-01-30",
+      "baslik": "Sixdays Berlin",
+      "cumle": "İki gün pist bisikleti.",
+      "almanca": "Zwei Tage Bahnradsport.",
+      "yer": "Velodrom, 31 €’dan",
+      "gorsel": "spor/velodrom-berlin-indoor-cycling-t@velodrom.jpg",
+      "odak": "80% 88%"
+    }
+  ],
+  "tarihKontrolu": "2026-12-24",
+  "kontrol": "Grüne Woche fotoğrafı geçici (fırın tezgâhı). Sixdays bilet fiyatına bir kez daha bak."
+}

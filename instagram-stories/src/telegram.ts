@@ -15,7 +15,7 @@ export type Veto = ({ type: 'cancel' } | { type: 'remove'; stories: number[] } |
 export type AddLink = { type: 'add'; url: string; note?: string };
 /** "/uyari_iptal": stops a weather warning story, never an edition. */
 export type AlertCancel = { type: 'alert-cancel' };
-/** "/ok05", "/no05" (or the older "/karusel_onay_K05", "/karusel_iptal_K05"): the yes or no to one feed post. */
+/** "/ok05", "/no05" (or the older "/karusel_onay_K05", "/karusel_iptal_K05"): the yes or no to one feed post; "/okR0104" to a Reel. */
 export type CarouselVerdict = { type: 'carousel'; action: 'approve' | 'cancel'; code: string };
 export type Command = Veto | AddLink | AlertCancel | CarouselVerdict;
 
@@ -176,6 +176,9 @@ export function parseCommand(text: string): Command | null {
   // Tappable in the preview or typed with a space; without a number it approves nothing.
   const short = normalized.match(/^(ok|no)[_\s]*k?(\d{1,3})$/);
   if (short) return { type: 'carousel', action: short[1] === 'ok' ? 'approve' : 'cancel', code: `K${short[2]!.padStart(2, '0')}` };
+  // The Monday Reel carries its date: /okR0104.
+  const reel = normalized.match(/^(ok|no)[_\s]*(r\d{4})$/);
+  if (reel) return { type: 'carousel', action: reel[1] === 'ok' ? 'approve' : 'cancel', code: reel[2]!.toUpperCase() };
   const carousel = normalized.match(/^karusel[_\s]+(onay|iptal)[_\s]+(k\d{2,3})$/);
   if (carousel) return { type: 'carousel', action: carousel[1] === 'onay' ? 'approve' : 'cancel', code: carousel[2]!.toUpperCase() };
   const [first, ...words] = normalized.split(/[\s,]+/);
@@ -193,7 +196,7 @@ export function parseCommand(text: string): Command | null {
   return null;
 }
 
-/** What the editor taps for one feed post: "/ok05" or "/no05" for K05. */
+/** What the editor taps for one feed post: "/ok05" or "/no05" for K05, "/okR0104" for a Reel. */
 export function verdictCommand(action: CarouselVerdict['action'], code: string): string {
   return `/${action === 'approve' ? 'ok' : 'no'}${code.replace(/^K/, '')}`;
 }

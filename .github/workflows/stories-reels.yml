@@ -1,0 +1,62 @@
+name: 'Stories: reels'
+
+# The Monday calendar Reel (instagram-stories/src/reels/). Prepare makes the
+# video at noon and sends it to Telegram; publish posts it at 18:30 only if
+# /okR<month><day> came back. Started on time by "Stories: scheduler". By hand
+# (a late approval): approve on Telegram, then run "publish".
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: 'prepare = make the Reel and send it to Telegram; publish = post it if approved'
+        type: choice
+        options: [prepare, publish]
+        default: prepare
+      force:
+        description: 'prepare: make it again (an earlier approval no longer counts)'
+        type: boolean
+        default: false
+      scheduled:
+        description: 'Sent by the scheduler: run only if the Reel is due now'
+        type: boolean
+        default: false
+
+# One at a time, so a Reel never goes out twice.
+concurrency:
+  group: stories-reels
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  reels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: instagram-stories
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: instagram-stories/package-lock.json
+      - run: npm ci
+      - name: ffmpeg
+        run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
+      - name: Run the reels step
+        run: >-
+          npx tsx src/cli.ts "reels-$STEP"
+          ${{ inputs.scheduled && '--scheduled' || '' }}
+          ${{ inputs.force && '--force' || '' }}
+        env:
+          STEP: ${{ inputs.step }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_BASE: ${{ vars.IG_GRAPH_BASE }}

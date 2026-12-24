@@ -3,7 +3,7 @@ import { startFrom, stepsBetween } from '../src/scheduler.ts';
 
 const at = (iso: string) => new Date(iso);
 const brief = (from: string, until: string) =>
-  stepsBetween(at(from), at(until)).map((s) => `${s.at.toISOString().slice(0, 16)} ${s.name} ${'slot' in s.edition ? s.edition.slot : 'kind' in s.edition ? s.edition.kind : s.edition.code} ${s.workflow}`);
+  stepsBetween(at(from), at(until)).map((s) => `${s.at.toISOString().slice(0, 16)} ${s.name} ${'slot' in s.edition ? s.edition.slot : 'kind' in s.edition ? s.edition.kind : 'code' in s.edition ? s.edition.code : 'reels'} ${s.workflow}`);
 
 describe('scheduler steps', () => {
   it('starts a winter evening edition on time (19:30 CET = 18:30 UTC)', () => {
@@ -59,6 +59,25 @@ describe('weekly events steps', () => {
 
   it('has no events steps on other days', () => {
     expect(brief('2026-12-15T00:00:00Z', '2026-12-16T23:00:00Z').filter((s) => s.includes('events.yml'))).toEqual([]);
+  });
+});
+
+describe('Monday Reel steps', () => {
+  const reels = (from: string, until: string) => brief(from, until).filter((s) => s.includes('stories-reels.yml'));
+
+  it('makes it at noon and looks for the approval four times from 18:30 CET', () => {
+    expect(reels('2027-01-04T00:00:00Z', '2027-01-05T00:00:00Z')).toEqual([
+      '2027-01-04T11:00 reels prepare reels stories-reels.yml',
+      '2027-01-04T17:30 reels publish reels stories-reels.yml',
+      '2027-01-04T18:10 reels publish reels stories-reels.yml',
+      '2027-01-04T19:10 reels publish reels stories-reels.yml',
+      '2027-01-04T20:40 reels publish reels stories-reels.yml',
+    ]);
+  });
+
+  it('starts on 4 January and stays on Mondays', () => {
+    expect(reels('2026-12-20T00:00:00Z', '2027-01-04T00:00:00Z')).toEqual([]);
+    expect(reels('2027-01-05T00:00:00Z', '2027-01-11T00:00:00Z')).toEqual([]);
   });
 });
 

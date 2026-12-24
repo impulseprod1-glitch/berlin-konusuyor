@@ -371,6 +371,24 @@ Tek kare varsa normal fotoğraf gönderisi olur. `tarih` ve `saat` yoksa gönder
 *Actions → Stories: carousel → prepare*, Telegram'da onay, sonra *publish*. Hatalı klasörü CI testi yakalar.
 Depo herkese açık: buraya eklenen kareler paylaşım gününden önce de GitHub'da görülebilir.
 
+## Pazartesi Reels'i (takvim)
+
+4 Ocak 2027'den itibaren her pazartesi bir takvim videosu: etkinlik günleri renklenir, her biri karta dönüşür,
+sonda hepsi listelenir. **Yalnızca Telegram onayıyla** çıkar. Kod: `src/reels/`, çizim: `src/render/takvimReel.ts`.
+
+| Ne zaman | Ne olur |
+| --- | --- |
+| Pazartesi 12:00 | Video, açıklama ve kaynak linkleri Telegram'a gelir. |
+| 18:30, sonra 40, 100 ve 190 dakika sonra | Bot onaya bakar. Onay varsa yayınlar, yoksa bir kez hatırlatır. |
+
+`/okR0104` 4 Ocak'ın Reels'ini yayınlar, `/noR0104` vazgeçer. Etkinlikler perşembe seçkisinden kalanlardır; iki haftadan uzun
+sürenler alınmaz. Üçten azsa önümüzdeki 21 gün için bir kez arama yapılır, ikiden azsa o hafta Reels yoktur ve bot bunu yazar. Kart cümleleri
+bilgi verir, davet etmez; bu kurala uymayan cümlenin yerine düz bir ifade gelir.
+
+**Bir haftayı elle yazmak:** `assets/etkinlik/reels/2027-01-04.json` (o pazartesinin tarihi) seçimin yerine geçer.
+**Deneme:** `npx tsx src/cli.ts reels-preview --date 2027-01-04` → `out/reels-R0104.mp4`, hiçbir yere gönderilmez.
+**Yeniden hazırlamak:** *Actions → Stories: reels → prepare*, `force` işaretli; önceki onay geçersiz olur.
+
 ## Kurulum (bir kerelik)
 
 ### 1. Instagram ve Meta
