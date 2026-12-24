@@ -24,7 +24,7 @@ export const PALETTES = {
   turkuaz: { accent: '#3FCBB8', dark: '#10222A', model: { haze: '#254650', sun: '#cdeeea', sky: '#8fc3c8', ground: '#8aa3a8', water: '#25606b' } },
   yosun: { accent: '#8FCB7A', dark: '#17231D', model: { haze: '#304739', sun: '#e0f0d6', sky: '#a3c4aa', ground: '#94a598', water: '#355c4c' } },
   sari: { accent: '#FFD23F', dark: '#1B1D21', model: { haze: '#3B414B', sun: '#f1f0ea', sky: '#a9b4c2', ground: '#9aa0a8', water: '#4a5668' } },
-  lavanta: { accent: '#B9A2FF', dark: '#1D1930', model: { haze: '#3E3860', sun: '#e2dafc', sky: '#a99fd8', ground: '#9a94b3', water: '#4a4482' } },
+  lavanta: { accent: '#B9A2FF', dark: '#1D1930', model: { haze: '#3E3860', sun: '#ffc6bd', sky: '#b0a4e4', ground: '#9a94b3', water: '#4a4482' } },
 } as const satisfies Record<string, Palette>;
 export type PaletteName = keyof typeof PALETTES;
 

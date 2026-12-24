@@ -27,21 +27,26 @@ const CSS = `
 .pa .f{inset:-2px}
 .ust{z-index:20}.kay{z-index:20}
 .bg1{position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,32,36,.72) 0,rgba(28,32,36,.14) 24%,rgba(28,32,36,.1) 52%,rgba(28,32,36,.82) 86%)}
-.bn{position:absolute;left:72px;top:0;max-width:880px;padding:36px 46px 42px;border-radius:50px 50px 50px 12px;background:var(--fg);color:var(--bg);font-family:'Montserrat';font-weight:700;font-size:58px;line-height:1.16;letter-spacing:-.03em;transform-origin:0 100%;box-shadow:0 14px 40px rgba(0,0,0,.24)}
+.bn{position:absolute;left:72px;top:0;max-width:880px;padding:36px 46px 42px;border-radius:50px 50px 50px 12px;background:var(--fg);color:var(--bg);font-family:'Montserrat';font-weight:700;font-size:58px;line-height:1.16;letter-spacing:-.03em;transform-origin:0 100%}
 .bn i{font-style:normal}
+.bn .nk{position:absolute;left:0;bottom:0;width:176px;height:96px;display:flex;align-items:center;justify-content:center;gap:16px}
+.nk i{width:18px;height:18px;border-radius:50%;background:var(--bg)}
 .gb{position:absolute;left:72px;top:352px;width:880px;overflow:hidden;border-radius:50px;background:var(--bg);box-shadow:0 14px 40px rgba(0,0,0,.24);transform-origin:0 100%}
 .gb .gv{top:0;left:0;right:auto;width:1080px;transform:scale(.8148);transform-origin:0 0}
 .gb .li{top:34px}
 .kg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,32,36,.66) 0,rgba(28,32,36,.56) 30%,rgba(28,32,36,.6) 66%,rgba(28,32,36,.88) 88%)}
 .kt{position:absolute;left:0;top:0;width:200px;height:200px;margin:-100px;border-radius:50%;background:var(--or)}
 .sb{position:absolute;left:72px;right:72px;top:380px;height:1130px;display:flex;flex-direction:column;justify-content:center;gap:8px}
-.sb div{white-space:nowrap;text-shadow:0 4px 34px rgba(28,32,36,.45)}
-.sb.an div{text-shadow:none}
-.sb span{display:inline-block;padding-right:.05em;font-family:'Montserrat';font-weight:800;font-size:100px;line-height:1.04;letter-spacing:-.05em}
-.sb i{display:inline-block;font-style:normal}
+.sb div{white-space:nowrap}
+.sb span{display:inline-block;clip-path:inset(-7% -30% -15% -30%);padding-right:.05em;font-family:'Montserrat';font-weight:800;font-size:100px;line-height:1.04;letter-spacing:-.05em}
+.sb i{display:inline-block;font-style:normal;will-change:transform}
+.sb .vu{padding:0 .13em;margin:0 -.04em 0 -.02em;border-radius:.14em;background:linear-gradient(var(--or),var(--or)) no-repeat 0 60%/0 86%}
+.sb.an .vu{background-image:linear-gradient(var(--bg),var(--bg))}
 .sb.an{color:var(--bg)}
-.mk{position:absolute;inset:0;width:1080px;height:1920px}
-.mg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,32,36,.8) 0,rgba(28,32,36,.62) 24%,rgba(28,32,36,0) 40%,rgba(28,32,36,0) 58%,rgba(28,32,36,.86) 78%)}
+.mk,.mf,.mi{position:absolute;inset:0;width:1080px;height:1920px}
+.mf{mask-image:linear-gradient(180deg,#000 0,#000 16%,transparent 34%,transparent 60%,#000 82%)}
+.mi{mix-blend-mode:screen;opacity:.6}
+.mg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,32,36,.72) 0,rgba(28,32,36,.52) 22%,rgba(28,32,36,0) 37%,rgba(28,32,36,0) 60%,rgba(28,32,36,.84) 77%)}
 .mb{position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,32,36,.6) 0,rgba(28,32,36,.05) 26%,rgba(28,32,36,.1) 36%,rgba(28,32,36,.88) 74%)}
 .pl{position:absolute;left:0;top:0;max-width:800px;padding:20px 34px 25px;border-radius:22px;background:var(--fg);color:var(--bg);font-family:'Montserrat';font-weight:800;font-size:54px;line-height:1.08;letter-spacing:-.035em;text-align:center;transform-origin:50% 100%}
 .pl::after{content:'';position:absolute;left:50%;bottom:-17px;margin-left:-18px;border:18px solid transparent;border-bottom:0;border-top-color:var(--fg)}
@@ -51,7 +56,7 @@ const CSS = `
 
 /* ---------- speech bubbles ---------- */
 
-const words = (ws: Line['words']) => ws.map((w) => `<i data-a="${w.start.toFixed(3)}">${esc(w.text)}</i>`).join(' ');
+const words = (ws: Line['words'], stress?: Line['words'][number]) => ws.map((w) => `<i${w === stress ? ' class="vu"' : ''} data-a="${w.start.toFixed(3)}">${esc(w.text)}</i>`).join(' ');
 
 /** Subtitle lines joined back into sentences, one bubble each; a long one is split where a line ends. */
 export function bubbles(lines: Line[], maxWords = 15): Line['words'][] {
@@ -82,7 +87,7 @@ function bubbleScene(s: SceneStory, own: Line[]): { html: string; data: object }
   const g = v ? graphic(v) : undefined;
   const h = v && g ? graphicHeight(v, Boolean((g.data as { dots?: number }).dots)) : 0;
   return {
-    html: `<div class="zm">${photo(s.image)}<div class="bg1"></div></div><div class="ic">${bubbles(own).map((ws) => `<p class="bn" data-a="${ws[0]!.start.toFixed(3)}">${words(ws)}</p>`).join('')}${g ? `<div class="gb" style="height:${Math.round(h * 0.8148)}px">${g.html}</div>` : ''}</div>`,
+    html: `<div class="zm">${photo(s.image)}<div class="bg1"></div></div><div class="ic">${bubbles(own).map((ws) => `<p class="bn" data-a="${ws[0]!.start.toFixed(3)}"><span class="mt">${words(ws)}</span><span class="nk"><i></i><i></i><i></i></span></p>`).join('')}${g ? `<div class="gb" style="height:${Math.round(h * 0.8148)}px">${g.html}</div>` : ''}</div>`,
     data: v && g ? { v: v.tur, d: g.data, c: cues(v, own.flatMap((l) => l.words), s.start, s.end) } : {},
   };
 }
@@ -108,6 +113,13 @@ export function wordRows<T extends { text: string }>(ws: T[], target = 11): T[][
   return rows;
 }
 
+const NAME = /^\p{Lu}/u;
+
+/** The one word of a line worth a marker: its first number, else a one-word name inside the sentence. */
+export function stressed(ws: Line['words']): Line['words'][number] | undefined {
+  return ws.find((w) => /\d/.test(w.text)) ?? ws.find((w, i) => i > 0 && NAME.test(w.text) && !NAME.test(ws[i - 1]!.text) && !NAME.test(ws[i + 1]?.text ?? '') && !/[.!?…:]$/.test(ws[i - 1]!.text));
+}
+
 const hasNumber = (l: Line) => l.words.some((w) => numbersOf(w.text).length > 0);
 
 /** Line from which the accent colour fills the screen, once per edition: the first number, else the story's last sentence. */
@@ -123,7 +135,7 @@ function wordScene(s: SceneStory, own: Line[], accent: boolean): { html: string;
   const key = accent ? accentLine(own) : -1;
   return {
     html: `<div class="zm">${photo(s.image)}<div class="kg"></div></div><i class="kt"></i><div class="ic">${own
-      .map((l, i) => `<div class="sb${key >= 0 && i >= key ? ' an' : ''}" data-a="${l.start.toFixed(3)}">${wordRows(l.words).map((r) => `<div><span>${words(r)}</span></div>`).join('')}</div>`)
+      .map((l, i) => `<div class="sb${key >= 0 && i >= key ? ' an' : ''}" data-a="${l.start.toFixed(3)}">${wordRows(l.words).map((r) => `<div><span>${words(r, stressed(l.words))}</span></div>`).join('')}</div>`)
       .join('')}</div>`,
     data: key >= 0 ? { tur: own[key]!.start } : {},
   };
@@ -164,17 +176,24 @@ function kur(){hazir=true;basliklar();
 }
 const okunan=(p,t,az)=>qa('i[data-a]',p).forEach(e=>e.style.opacity=az+(1-az)*yum((t-+e.dataset.a+.1)/.22));
 const GOR={
- balon(p,s,t){const B=qa('.bn',p),A=B.map(e=>+e.dataset.a-.12),g=q('.gb',p),k=g?yum((t-s.c[0]+.75)/.8):0,tavan=352+k*(s.gh+24);
-  B.forEach((e,i)=>{const o=cik((t-A[i])/.5);let y=0;
+ balon(p,s,t){const B=qa('.bn',p),A=B.map(e=>+e.dataset.a-.1),g=q('.gb',p),k=g?yum((t-s.c[0]+.75)/.8):0,tavan=352+k*(s.gh+24);
+  B.forEach((e,i)=>{const nokta=i||A[0]-s.a>.7,pk=nokta?cik((t-A[i]+.62)/.34):1,o=yum((t-A[i]+.06)/.5);let y=0;
    // The older ones make room before the new one appears.
-   for(let j=i+1;j<B.length;j++)y+=yum((t-A[j]+.5)/.62)*(s.bh[j]+24);const top=1370-y-s.bh[i];
-   e.style.opacity=kis(o*1.4)*yum((top-tavan+70)/70);e.style.transform='translateY('+(top+26*(1-o))+'px) scale('+(.94+.06*o)+')';});
+   for(let j=i+1;j<B.length;j++)y+=yum((t-A[j]+1.05)/.75)*(s.bh[j]+24);const top=1370-y-s.bh[i];
+   e.style.opacity=(nokta?kis(pk*2):o)*yum((top-tavan+70)/70);e.style.transform='translateY('+top+'px) scale('+(nokta?.5+.5*pk:.94+.06*o)+')';
+   // It starts as a small bubble with three waiting dots and opens to the size of the sentence.
+   const w=e.offsetWidth,h=s.bh[i];e.style.clipPath=o<1&&nokta?'inset('+(h-96)*(1-o)+'px '+(w-176)*(1-o)+'px 0 0 round 50px 50px 50px 12px)':'';
+   q('.mt',e).style.opacity=nokta?yum((o-.35)/.5):1;const n=q('.nk',e);n.style.opacity=nokta?1-yum(o/.35):0;
+   if(o<1)qa('i',n).forEach((d,j)=>d.style.transform='translateY('+-7*Math.max(0,Math.sin((t-A[i])*9-j*.8))+'px)');});
   if(KAR)okunan(p,t,.38);
   if(g){g.style.opacity=k;g.style.transform='translateY('+50*(1-k)+'px)';CIZ[s.v](p,s.d,s.c,t,s.a);}},
  kelime(p,s,t){const S=qa('.sb',p),A=S.map(e=>+e.dataset.a),d=q('.kt',p),k=s.tur?gc((t-s.tur+.55)/1):0;s.acik=k;
   d.style.transform='translate(952px,281px) scale('+20*k+')';d.style.opacity=k>0?1:0;
-  S.forEach((e,i)=>{const n=A[i+1]??1e9,x=yum((t-n+.34)/.3),on=t>A[i]-.4&&x<1;e.style.visibility=on?'inherit':'hidden';if(!on)return;e.style.opacity=1-x;e.style.transform='translateY('+(-46*x)+'px) scale('+(1+.02*kis((t-A[i])/3))+')';
-   qa('i',e).forEach(w=>{const o=cik((t-+w.dataset.a+.05)/.32);w.style.opacity=o;w.style.transform='translateY('+.18*(1-o)+'em)';});});},
+  S.forEach((e,i)=>{const n=A[i+1]??1e9,on=t>A[i]-.4&&t<n+.02;e.style.visibility=on?'inherit':'hidden';if(!on)return;e.style.transform='scale('+(1+.025*kis((t-A[i])/3))+')';
+   // Each row leaves upwards behind its own edge, the first one first.
+   const D=qa('span',e),x0=t-n+.42;D.forEach((r,j)=>{const c=yum((x0-j*.035)/.3);qa('i',r).forEach(w=>w.dataset.c=c);});
+   qa('i',e).forEach(w=>{const a=+w.dataset.a,o=cik((t-a+.1)/.42),c=+w.dataset.c;w.style.opacity=kis(o*2.5)*kis(2.4*(1-c));w.style.transform='translateY('+(1.08*(1-o)-1.05*c)+'em) rotate('+3.5*(1-o)+'deg)';
+    if(w.classList.contains('vu')){const m=gc((t-a-.12)/.5);w.style.backgroundSize=100*m+'% 86%';w.style.color=renk(e.classList.contains('an')?1-yum((m-.2)/.5):yum((m-.2)/.5));}});});},
  maket(p,s,t,i){kart(p,s,1,t);altyazi(p,t);const n=window.__maket.yer(i);
   qa('.pl',p).forEach((e,i)=>{const o=yum((t-s.c[i]+.15)/.45)*(1-yum((t-(s.c[i+1]??1e9)+.4)/.3)),w=e.offsetWidth/2,X=kis(n.x,w+72,1008-w),Y=kis(n.y-e.offsetHeight-26,570,1330-e.offsetHeight);
    e.style.opacity=o;e.style.transform='translate('+(X-w)+'px,'+(Y+24*(1-o))+'px)';});}
@@ -186,8 +205,10 @@ window.render=t=>{
  let x=0,ak=0;K.forEach((k,i)=>{if(i){x+=k;if(k>=.5)ak=i;}});
  pan.forEach((p,i)=>{const s=SC[i],n=i<son?K[i+1]:0,on=K[i]>0&&n<1;p.style.visibility=on?'visible':'hidden';if(!on)return;
   p.style.opacity=K[i];
+  // A new picture is uncovered by a wide soft edge: upwards for the words, from the side for the bubbles.
+  if(s.gor==='kelime'||s.gor==='balon'){const m=K[i]<1?'linear-gradient('+(s.gor==='kelime'?0:270)+'deg,#000 '+(-45+145*K[i])+'%,transparent '+145*K[i]+'%)':'none';p.style.opacity=kis(K[i]*2.5);p.style.maskImage=m;}
   // The picture never stops drifting forward, also through the change of scene.
-  const z=1.02+.06*kis((t-s.a+.7)/(s.b-s.a+1))+.05*n;for(const e of qa('.zm,.f',p))if(!e.closest('.zm .f'))e.style.transform='scale('+z+')';
+  const u=kis((t-s.a+.7)/(s.b-s.a+1)),z=(s.gor?1.1:1.02)+.07*u+.05*n;for(const e of qa('.zm,.f',p))if(!e.closest('.zm .f'))e.style.transform='scale('+z+')'+(s.gor?' translate('+(i%2?-1:1)*(3.2*u-1.6)+'%,'+(1.4-2.8*u)+'%)':'');
   const yazi=1-yum(n/.45);
   for(const e of qa('.ic,.blok,.cap',p))if(!e.parentElement.closest('.ic'))e.style.opacity=yazi;
   if(s.gor)GOR[s.gor](p,s,t,i);else{kart(p,s,i,t);altyazi(p,t);}});
@@ -220,8 +241,8 @@ export function bulletinPage(o: { look: BulletinLook; scenes: Scene[]; lines: Li
   });
   const ring = o.ring ? ringParts(o.ring, { maxScale: 1.25 }) : null;
   const glide = ring ? `window.__yer=(t,k,a,b,go)=>window.${ring.fn}(t,{cx:ara(a.cx,b.cx,k),cy:ara(a.cy,b.cy,k),scale:ara(a.scale,b.scale,k),alpha:go});` : '';
-  const flight = flying ? modelScript(o.scenes.map((s) => ({ start: s.start, end: s.end, ...(s.kind === 'story' ? { place: s.place ?? 'kule' } : {}) }))) : '';
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${STATION_CSS}${CSS}${ring?.css ?? ''}</style></head><body>${flying ? '<canvas class="mk" width="1080" height="1920"></canvas>' : ''}${parts.map((p) => `<section class="pa">${p.html}</section>`).join('')}${ring?.html ?? ''}
+  const flight = flying ? modelScript(o.scenes.map((s) => ({ start: s.start, end: s.end, ...(s.kind === 'story' ? { place: s.place ?? 'kule' } : {}) })), cover?.kind === 'open' ? cover.weather?.icon : undefined) : '';
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${STATION_CSS}${CSS}${ring?.css ?? ''}</style></head><body>${flying ? '<canvas class="mk" width="1080" height="1920"></canvas><canvas class="mf" width="540" height="960"></canvas><canvas class="mi" width="270" height="480"></canvas>' : ''}${parts.map((p) => `<section class="pa">${p.html}</section>`).join('')}${ring?.html ?? ''}
 <div class="ust"><b>${esc(config.brand.wordmark.toLocaleUpperCase('tr-TR'))}</b><span></span></div><p class="kay"></p>
 <script>const SC=${json(parts.map((p) => p.data))},KAR=${o.karaoke},FIT=${ringFitJs(FRAMES.story)};${SCRIPT}${ring ? ring.script + glide : ''}</script>${flight ? `<script>${flight}</script>` : ''}</body></html>`;
 }

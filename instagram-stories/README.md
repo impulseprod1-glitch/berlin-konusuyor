@@ -58,12 +58,14 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
   hangi bülten olduğunu ilk saniyede tanır.
   - Sabah `kelime`: okunan kelimeler ekranı doldurur, sessiz de izlenir. Haberin
     sayısı okunurken (yoksa bir haberin son cümlesinde) vurgu rengi, bültende bir
-    kez, ekranı kaplar.
+    kez, ekranı kaplar. Satırdaki sayı ya da tek kelimelik ad vurgu şeridi alır.
   - Akşam `maket`: alacakaranlıkta Berlin maketi üzerinde kesintisiz tek uçuş,
-    her haberde bir durak (`src/render/maket.ts`, three.js). Fotoğraf yok;
+    her haberde bir durak (`src/render/maket.ts`, sahne `src/render/sahne.js`,
+    three.js). Bülten boyunca hava kararır, pencereler yanar; her durakta bir
+    hareket vardır (tren istasyona girer, kuyruk ilerler, tekne geçer). Fotoğraf yok;
     grafiğin değerleri durağın üstünde tabela olur. Maket izlenimdir, ölçekli
     harita değildir. En uzun render budur.
-  - Pazar özeti `balon`: cümleler konuşma balonu olarak yükselir, haberin
+  - Pazar özeti `balon`: üç noktalı küçük balon cümleye açılır ve yükselir, haberin
     grafiği kendi balonunda canlanır.
   - Sert kesme yok: sahneler yaklaşık bir saniyede birbirine erir, eski metin
     gitmeden yenisi gelmez, ses halkası hep ekranda kalır.

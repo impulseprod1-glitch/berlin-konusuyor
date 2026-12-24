@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Visual } from '../src/animasyon.ts';
 import { config } from '../src/config.ts';
 import { flightStops, type BulletinLook } from '../src/gorunum.ts';
-import { accentLine, bubbles, bulletinPage, signs, wordRows } from '../src/render/bulten.ts';
+import { accentLine, bubbles, bulletinPage, signs, stressed, wordRows } from '../src/render/bulten.ts';
 import { launchBrowser } from '../src/render/render.ts';
 import { BASE, paint, PALETTES } from '../src/render/renk.ts';
 import type { Line, Scene } from '../src/render/sesli.ts';
@@ -49,6 +49,17 @@ describe('accentLine', () => {
     expect(accentLine([line('Bilet'), line('66,80 euro oluyor.'), line('Dikkat.')])).toBe(1);
     expect(accentLine([line('Süre uzuyor.'), line('Belgeleri eksiksiz'), line('vermek gerek.')])).toBe(1);
     expect(accentLine([line('Tek cümle.')])).toBe(0);
+  });
+});
+
+describe('stressed', () => {
+  const of = (text: string) => stressed(line(text).words)?.text;
+  it('marks the number, else a name inside the sentence, else nothing', () => {
+    expect(of('Bilet Berlin’de 66,80 euro')).toBe('66,80');
+    expect(of('çıkmadan önce BVG uygulamasına')).toBe('BVG');
+    expect(of('gözler Avrupa Birliği’nde')).toBeUndefined();
+    expect(of('uzuyor. Karar bahara kalıyor')).toBeUndefined();
+    expect(of('Kiracılar için önemli')).toBeUndefined();
   });
 });
 
