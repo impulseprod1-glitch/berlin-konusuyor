@@ -56,7 +56,9 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
 - **Her bültenin kendi görünümü** (`config.sabah.looks`, `src/gorunum.ts`,
   `src/render/bulten.ts`): Bir bülten baştan sona tek görünümde kalır; izleyici
   hangi bülten olduğunu ilk saniyede tanır.
-  - Sabah `kelime`: okunan kelimeler ekranı doldurur, sessiz de izlenir. Haberin
+  - Sabah `kelime`: okunan satır ekranı doldurur, sessiz de izlenir. Satır soluk
+    gelir, kelimeler okundukça parlar; biten satır küçülüp bir satır boyu üstte
+    kalır. Haberin
     sayısı okunurken (yoksa bir haberin son cümlesinde) vurgu rengi, bültende bir
     kez, ekranı kaplar. Satırdaki sayı ya da tek kelimelik ad vurgu şeridi alır.
   - Akşam `maket`: alacakaranlıkta Berlin maketi üzerinde kesintisiz tek uçuş,
