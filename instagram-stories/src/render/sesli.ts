@@ -51,6 +51,8 @@ export interface SceneStory {
   sources: string[];
   /** Animated graphic; only the animated videos (bulten.ts, durak.ts) draw it. */
   visual?: Visual;
+  /** The lead story's one line before the greeting. */
+  hook?: boolean;
   /** Stop of the evening flight over the city model (bulten.ts). */
   place?: Place;
 }

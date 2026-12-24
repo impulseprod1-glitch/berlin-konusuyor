@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { loadedTerms, STANCE_RULE, WORDING_RULE } from './wording.ts';
+import { loadedTerms, SELECTION_RULE, STANCE_RULE, WORDING_RULE } from './wording.ts';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { visualProblem, visualText, VISUAL_RULE, VisualSchema, type Visual } from './animasyon.ts';
@@ -33,6 +33,8 @@ export interface Story {
   narration?: string;
   /** Short on-screen headline for the narrated video (at most 8 words). */
   title?: string;
+  /** One spoken line that opens the morning video when this story leads; numbers checked against the sources. */
+  hook?: string;
   /** Animated graphic for the morning video; numbers checked against the sources (animasyon.ts). */
   visual?: Visual;
 }
@@ -62,12 +64,14 @@ const StoryDraft = z.object({
     .describe('The key number of the story, only if it appears in the source text; otherwise null'),
   narration: z.string().describe('Spoken version for the narrated morning video: 2–3 short Turkish sentences, 18–28 words'),
   title: z.string().describe('Short on-screen headline for the narrated video: 3–8 Turkish words'),
+  hook: z.string().nullable().describe('One spoken Turkish sentence (4–8 words) that opens the bulletin if this story leads; null for deaths, violence and disasters'),
   visual: VisualSchema.nullable().describe('Animated graphic for the video, only when it makes the story clearer; otherwise null'),
 });
 export const DraftSchema = z.object({ stories: z.array(StoryDraft) });
 /** The same without the graphic: used when the API does not accept the full schema. */
 export const PlainDraftSchema = z.object({ stories: z.array(StoryDraft.omit({ visual: true })) });
-export type Draft = z.infer<typeof DraftSchema>;
+type StoryDraftIn = z.infer<typeof StoryDraft>;
+export type Draft = { stories: (Omit<StoryDraftIn, 'hook'> & Partial<Pick<StoryDraftIn, 'hook'>>)[] };
 
 /*
  * The system prompt carries the editorial standards; it stays identical every
@@ -83,10 +87,11 @@ Seçim:
 - Öncelik okurun hayatına dokunan haberlerde: yasalar ve yönetmelikler, fiyatlar ve vergiler, kira ve konut, ulaşım ve grevler, sağlık, eğitim, göç ve oturum hakkı, hava uyarıları, Berlin siyaseti.
 - Uluslararası gelişmeleri Almanya, Avrupa ve özellikle Türkiye açısından tart. Türk bakanların ve devlet adamlarının Almanya ve AB ziyaretleri (örneğin Dışişleri Bakanı'nın Berlin ziyareti), Türkiye–AB ve Türkiye–Almanya ilişkileri, vize, göç ve ticaret anlaşmaları, Avrupa'yı etkileyen AB kararları öne çıkar. Türkiye'nin ve Almanya'daki Türklerin başarılarını (bilim, spor, kültür, ekonomi) haber değeri taşıyorsa değerlendir.
 - Türkiye aleyhindeki haberlerde özellikle dikkatli ol: yalnızca yorum, iddia ya da tek kaynağın nitelemesine dayananı seçme; okuru doğrudan etkileyen, doğrulanmış önemli bir gelişmeyse seç ve dengeli yaz.
+${SELECTION_RULE}
 - Bireysel olayları seçme: tek bir trafik kazası, iş kazası, tekil suç, ev yangını, kayıp vakası. Böyle bir olay ancak toplumsal sonucu büyükse girer: çok sayıda ölü ya da yaralı, şehri veya ülkeyi etkileyen bir olay, yasa ya da politika değişikliğine yol açan bir olay.
 - Spor sonuçları, ünlü haberleri ve yerel küçük olaylar ancak gerçekten olağanüstüyse girer.
 - Aynı olayı anlatan birden fazla kaynak varsa tek haberde birleştir ve hepsinin id'sini sourceIds'e yaz.
-- Önceki bültenlerde yer alan konuları, önemli yeni bir gelişme yoksa tekrar etme.
+- Son bir haftanın bültenlerinde yer alan konuları, önemli yeni bir gelişme yoksa tekrar etme; başka açıdan yazılmış aynı konu da tekrardır.
 
 Doğruluk (en önemli kural):
 - Yalnızca verilen kaynak metinlerinde açıkça yazan bilgileri kullan. Sayı, isim, tarih, alıntı ya da neden-sonuç ilişkisi uydurma veya tahmin etme.
@@ -116,6 +121,7 @@ Biçim:
 - figure: haberin özü tek bir sayıysa (fiyat, oran, süre, kişi sayısı, tarih) value'ya o sayıyı birimiyle kısa yaz ("49 €", "%3,2", "48 saat", "1.200 kişi"), label'a 2–5 kelimelik açıklama yaz ("yeni aylık bilet fiyatı"). Sayı kaynak metinde aynen geçmeli; hesaplama, yuvarlama ya da tahmin yapma. Böyle bir sayı yoksa ya da haber sayıyla anlatılmıyorsa null ver. Her habere sayı koymaya çalışma.
 - narration: haberin sesli bültende bir haber spikerinin okuyacağı hali; dinleyici yalnızca sesle takip ediyor. Aşağıdaki "Sunucu üslubu" kurallarına uy; ajans ya da akademik dil kullanma. headline ve summary'deki bilgileri 2–3 kısa, net cümlede anlat (toplam 18–28 kelime); yeni bilgi ekleme. Girişte lafı dolandırma, doğrudan habere gir. İlk cümle haberin özünü versin (kim, ne yaptı ya da ne oluyor); sonraki cümle dinleyiciyi neden ilgilendirdiğini söylesin. Cümle başına en fazla 16 kelime. Nefes alınacak yerlere virgül koy. Selamlama ve kapanış yazma, onlar ayrıca ekleniyor. Parantez, eğik çizgi, tırnak ve iki nokta kullanma; Almanca bir terim gerekiyorsa "yani" ile açıkla. "Habere göre", "bildirildiğine göre" gibi dolgu kalıplar kullanma. Yazıldığı gibi okunacak: kısaltma ve sembol kullanma ("€" yerine "euro", "%" yerine "yüzde", "BVG" gibi kısaltmaları bir kez açıkla ya da kullanma). Sayıları rakamla yaz. "Bugün", "dün" gibi göreli zaman ifadelerini yalnızca kaynakta açıkça geçiyorsa kullan.
 - title: sesli sabah videosunda haberin fotoğrafı üstünde büyük harflerle duracak kısa başlık. 3–8 kelime, en fazla 45 karakter; haberin özünü bir bakışta söylesin ("Ring hattında hafta sonu S-Bahn yok"). Ayrıntı yazma, onları ses okuyor. Sonuna nokta koyma, iki nokta ve tırnak kullanma. Sayı ancak kaynakta aynen geçiyorsa.
+- hook: haber bültenin ilk sırasındaysa, selamdan önce okunup ekranı dolduracak tek cümle. 4–8 kelime, sonunda nokta. Haberin okuru en çok etkileyen somut sonucunu söylesin ("Hafta sonu Ring hattında S-Bahn yok."). Merak uyandırmak için bilgi saklama, soru sorma, abartma; tık tuzağı kuralı burada da geçerli. narration tek başına da anlaşılsın ama bu cümleyi tekrarlamasın: aynı bilgiyi başka sözlerle, yeni bir ayrıntıyla versin. Ölüm, şiddet, felaket ve hastalık haberlerinde null ver: ardından neşeli bir "Günaydın" geliyor.
 ${VISUAL_RULE}
 - category: Berlin ve Brandenburg için BERLİN, Almanya'nın geri kalanı ve federal siyaset için ALMANYA, Almanya dışı için DÜNYA.
 - topic: arka plan fotoğrafının konusu. Haberin asıl konusuna en uygun olanı seç: ulasim (BVG, S-Bahn, Deutsche Bahn, grev, trafik, havalimanı), konut-kira, ekonomi-fiyatlar (enflasyon, vergi, enerji, emeklilik), is-calisma (iş piyasası, maaş, Bürgergeld), goc-oturum (göç, oturum, vatandaşlık), saglik, egitim, siyaset-almanya (federal hükümet, Bundestag, seçimler), siyaset-berlin (Senato, belediyeler), polis-guvenlik (polis, yangın, mahkeme), hava-cevre (hava durumu, iklim), kultur-yasam, spor, dunya (Almanya dışı gelişmeler), turkiye (Türkiye siyaseti, ekonomisi ve Türkiye–Almanya ilişkileri), berlin-genel ve almanya-genel (hiçbiri uymuyorsa).`;
@@ -144,7 +150,7 @@ export async function writeStories(
     ...(options.brief ? [`Bülten: ${options.brief}`] : []),
     `Hazırlanacak haber sayısı: ${count}`,
     '',
-    'Önceki bültenlerin başlıkları:',
+    'Son bir haftanın bültenlerindeki başlıklar (yeniden eskiye):',
     ...(options.previousHeadlines.length > 0 ? options.previousHeadlines.map((h) => `- ${h}`) : ['- (yok)']),
     '',
     'Son saatlerin haber kaynakları (her satır bir JSON nesnesi):',
@@ -194,7 +200,7 @@ export function resolveDraft(draft: Draft, items: NewsItem[], count: number): St
       console.warn(`Dropping story without valid sources: ${s.headline}`);
       continue;
     }
-    const terms = loadedTerms([s.kicker, s.headline, s.summary, s.narration ?? '', s.title ?? '', s.figure?.label ?? ''].join(' '));
+    const terms = loadedTerms([s.kicker, s.headline, s.summary, s.narration ?? '', s.title ?? '', s.hook ?? '', s.figure?.label ?? ''].join(' '));
     if (terms.length > 0) {
       console.warn(`Dropping story with a forbidden term (${terms.join(', ')}): ${s.headline}`);
       continue;
@@ -211,6 +217,7 @@ export function resolveDraft(draft: Draft, items: NewsItem[], count: number): St
       ...(s.figure && figureInSources(s.figure.value, cited) ? { figure: { value: tidy(s.figure.value), label: tidy(s.figure.label) } } : {}),
       ...(s.narration && narrationChecks(s.narration, cited) ? { narration: tidy(s.narration) } : {}),
       ...(s.title && titleChecks(tidy(s.title), cited) ? { title: tidy(s.title).replace(/\.$/, '') } : {}),
+      ...(s.hook && hookChecks(tidy(s.hook), cited) ? { hook: tidy(s.hook).replace(/[.…]*$/, '.') } : {}),
       ...(visual ? { visual } : {}),
     });
   }
@@ -264,6 +271,13 @@ export function offLimits(text: string): boolean {
 export function titleChecks(text: string, cited: NewsItem[]): boolean {
   const n = wordsIn(text);
   return n >= 2 && n <= config.sabah.titleWords && numbersInSources(text, cited);
+}
+
+/** The opening line: one short statement, no question or exclamation, numbers from the sources. Else the greeting opens. */
+export function hookChecks(text: string, cited: NewsItem[]): boolean {
+  const n = wordsIn(text);
+  const { min, max } = config.sabah.hookWords;
+  return n >= min && n <= max && !/[?!]|[.…:]\s/.test(text) && numbersInSources(text, cited) && !offLimits(text);
 }
 
 function numbersInSources(text: string, cited: NewsItem[]): boolean {

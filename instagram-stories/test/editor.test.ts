@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { figureInSources, narrationChecks, offLimits, resolveDraft, titleChecks } from '../src/editor.ts';
+import { config } from '../src/config.ts';
+import { storyCountOf } from '../src/edition.ts';
+import { figureInSources, hookChecks, narrationChecks, offLimits, resolveDraft, titleChecks } from '../src/editor.ts';
 import type { NewsItem } from '../src/feeds.ts';
 
 const item = (id: string, source: string): NewsItem => ({
@@ -120,5 +122,26 @@ describe('visual', () => {
     const [story] = resolveDraft(draft('67 €'), [src], 3);
     expect(story).toBeDefined();
     expect(story!.visual).toBeUndefined();
+  });
+});
+
+describe('opening line', () => {
+  const src = { ...item('n1', 'rbb24'), title: 'Deutschlandticket kostet ab Januar 63 Euro', summary: '' };
+
+  it('takes one short statement whose numbers the sources wrote', () => {
+    expect(hookChecks('Deutschlandticket ocaktan itibaren 63 euro.', [src])).toBe(true);
+    expect(hookChecks('Deutschlandticket ocaktan itibaren 65 euro.', [src])).toBe(false);
+  });
+
+  it('refuses questions, exclamations, two sentences and long lines', () => {
+    for (const t of ['Bilet fiyatları ne oldu?', 'Bilet fiyatı uçtu gitti!', 'Bilet pahalandı. Herkes şaşkın.', 'Bilet zamlandı.', 'Bu bilet ocaktan itibaren bütün yolcular için çok daha pahalı olacak.'])
+      expect(hookChecks(t, [src]), t).toBe(false);
+  });
+});
+
+describe('stories per edition', () => {
+  it('gives the morning three, the evening the usual number', () => {
+    expect(storyCountOf('sabah')).toBe(3);
+    expect(storyCountOf('aksam')).toBe(config.storyCount);
   });
 });

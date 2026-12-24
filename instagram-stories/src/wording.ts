@@ -34,6 +34,12 @@ export const STANCE_RULE = `- Tarafsız ol: hiçbir parti, hükümet, lider ya d
 - Türkiye'ye saygılı ve yapıcı bir dil kullan. Türkiye'yi, Türk milletini ve Almanya'daki Türkleri küçülten, suçlayan ya da genelleyen ifadeler yazma; kaynağın Türkiye hakkındaki olumsuz sıfatını ya da yorumunu aktarma. "Erdoğan rejimi", "Türk rejimi" gibi ifadeler yerine "Türkiye hükümeti" ya da kurumun adını yaz.
 - Türkiye'ye yönelik bir eleştiri haberin konusuysa kimin eleştirdiğini söyle ve Türkiye'nin yanıtı kaynakta varsa mutlaka yaz. Olguları değiştirme, eksik bırakarak yanlış izlenim verme.`;
 
+/** Which stories are worth a place: no stock news, one find where the sources have it, transport only when it matters. */
+export const SELECTION_RULE = `- Klişe haberden uzak dur. Şu kalıpları seçme: siyasetçi demeci, uyarısı ya da çağrısı; sonuç çıkmayan görüşme; anket ve tahmin; "fiyatlar artıyor", "havalar soğuyor", "mağazalar doldu" gibi her yıl aynı gelen haber; rutin bakım ve kısa gecikme. Böyle bir konu ancak bugün yeni bir karar, kesin bir rakam ya da tarih getiriyorsa girer.
+- Kaynaklarda varsa bir haberi "bunu bilmiyordum" dedirten türden seç: az bilinen bir hak ya da para konusu, şaşırtan bir araştırma ya da buluş, şehirde bir ilk, dikkat çekici bir başarı, büyük bir değişimin ilk işareti. Şaşırtıcı ama önemsiz olanı, magazini ve tek kişinin başına geleni alma. Uygun haber yoksa zorlama, abartarak ilginç hale getirme.
+- Trafik ve ulaşım haberini çok kişinin gününü değiştiriyorsa seç: grev, hat ya da önemli yol kapanması, bilet fiyatı ya da kural değişikliği, havalimanında büyük aksama.
+- Aynı bültende birbirine benzeyen iki konu olmasın.`;
+
 function fold(text: string): string {
   return text.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i').replace(/’/g, "'");
 }

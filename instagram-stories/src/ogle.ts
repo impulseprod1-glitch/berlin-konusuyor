@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { loadedTerms, STANCE_RULE, WORDING_RULE } from './wording.ts';
+import { loadedTerms, SELECTION_RULE, STANCE_RULE, WORDING_RULE } from './wording.ts';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { config } from './config.ts';
@@ -41,7 +41,8 @@ Seçim:
 - Yalnızca Berlin'de (gerekirse Brandenburg'un Berlin'e komşu bölgelerinde) olan ve Berlin'de yaşayanları ilgilendiren haberler: ulaşım, kira ve konut, okullar, belediye hizmetleri, güvenlik, hava, şehir hayatı, etkinlikler.
 - Mümkünse farklı semtlerden haberler seç. Bir semt bilgisi kaynakta yoksa district "Berlin" olsun; semt uydurma.
 - Ölüm, kaza, ağır suç ve felaket haberlerini bu hafif formatta kullanma.
-- Önceki bültenlerde aynı haber verildiyse ancak yeni bir gelişme varsa seç.
+${SELECTION_RULE}
+- Son bir haftada aynı haber verildiyse ancak yeni bir gelişme varsa seç.
 - En ilginç not ilk sırada.
 
 Doğruluk:
@@ -63,7 +64,7 @@ export async function writeBubbles(
     `Bugün: ${date} ${weekday}`,
     'Hazırlanacak not sayısı: 3',
     '',
-    'Önceki bültenlerin başlıkları:',
+    'Son bir haftanın bültenlerindeki başlıklar (yeniden eskiye):',
     ...(options.previousHeadlines.length > 0 ? options.previousHeadlines.map((h) => `- ${h}`) : ['- (yok)']),
     '',
     'Haber kaynakları (her satır bir JSON nesnesi):',

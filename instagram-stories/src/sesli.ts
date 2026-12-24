@@ -51,9 +51,14 @@ export function cardTexts(look: Look, isoDate: string): { open: CardText; close:
   };
 }
 
-/** Sections with a shot each: opening (greeting + weather), one per story, then the closing card. */
+/** Shot of the opening line: after the closing card's number, so that the stories keep theirs. */
+const hookShot = (stories: Story[]) => stories.length + 2;
+
+/** Sections with a shot each: the lead story's opening line (morning), opening (greeting + weather), one per story, then the closing card. */
 export function motionSections(o: { stories: Story[]; isoDate: string; look?: Look; weather?: Weather; sponsor?: Sponsor }): Section[] {
-  return editionScript({ ...o, hasWeatherSlide: false }).map((s) => (s.kind === 'closing' ? { ...s, slide: o.stories.length + 1 } : s));
+  const sections = editionScript({ ...o, hasWeatherSlide: false }).map((s) => (s.kind === 'closing' ? { ...s, slide: o.stories.length + 1 } : s));
+  const hook = config.sabah.hookLooks.includes(o.look ?? 'sabah') ? o.stories[0]?.hook : undefined;
+  return hook ? [{ kind: 'hook', text: hook, slide: hookShot(o.stories) }, ...sections] : sections;
 }
 
 export function motionScenes(o: {
@@ -84,6 +89,10 @@ export function motionScenes(o: {
         ...(o.coverImage ? { image: o.coverImage } : {}),
         ...(o.weather ? { weather: { lead: o.weather.when === 'yarın' ? o.weather.high : o.weather.lead, icon: o.weather.icon, condition: o.weather.when === 'yarın' ? `Yarın ${o.weather.condition.toLocaleLowerCase('tr-TR')}` : o.weather.condition } } : {}),
       };
+    if (shot === hookShot(o.stories)) {
+      const lead = o.stories[0]!;
+      return { kind: 'story', hook: true, start, end, ...(lead.image ? { image: lead.image } : {}), title: screenTitle(lead), label: 'Günün haberi', index: 0, total: o.stories.length, sources: lead.sources, place: stops[0]! };
+    }
     const story = o.stories[shot - 1];
     if (!story) return { kind: 'close', start, end, ...cards.close, ...(o.sponsorJpeg ? { jpeg: o.sponsorJpeg } : {}) };
     const visual = sceneVisual(story);
@@ -101,7 +110,11 @@ export function motionScenes(o: {
       place: stops[shot - 1]!,
     };
   });
-  const lines = captions(sentences).map((c) => ({
+  // The opening line stays in one piece: it fills the screen by itself.
+  const cut = captions(sentences);
+  const opening = cut.filter((c) => o.sections[c.section]!.kind === 'hook');
+  const whole = opening.length > 1 ? [{ ...opening[0]!, end: opening.at(-1)!.end, words: opening.flatMap((c) => c.words) }, ...cut.slice(opening.length)] : cut;
+  const lines = whole.map((c) => ({
     start: lead + c.start,
     end: lead + c.end,
     words: c.words.map((w) => ({ text: w.text, start: lead + w.start, end: lead + w.end })),

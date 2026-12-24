@@ -20,7 +20,7 @@ import { spokenDegrees, type Icon, type Weather } from './weather.ts';
  * written by a model.
  */
 
-export type SectionKind = 'greeting' | 'weather' | 'story' | 'closing';
+export type SectionKind = 'hook' | 'greeting' | 'weather' | 'story' | 'closing';
 
 export interface Section {
   kind: SectionKind;
