@@ -3,5 +3,6 @@
   "tarih": "2027-01-03",
   "saat": "18:30",
   "aciklama": "Kura çekildi: Berlin’in vazgeçilmezi hangisi?\n\nDöner–Baklava, Simit–Brezel, Çay–Kahve, Spätkauf–Pazar.\n\nOylama hikâyede. Çeyrek finaller 4 ve 5 Ocak, yarı finaller 7 Ocak, final 10 Ocak.\n\nKupayı kim alır? Tahminini şimdi yaz, 10 Ocak’ta bakarız.\n\n#berlin #berlinkonusuyor #döner #simit #berlinkupası",
-  "kontrol": "Oylamalar hikâyede anket çıkartmasıyla elle yapılıyor (3–10 Ocak). Anketleri açmayacaksan onaylama."
+  "kontrol": "Oylamalar hikâyede anket çıkartmasıyla elle yapılıyor (3–10 Ocak). Anketleri açmayacaksan onaylama.",
+  "muzik": { "parca": "hafif-disko", "kesimler": [0, 4.26, 8.55, 12.83, 17.12, 21.4, 25.69, 29.97, 34.26] }
 }

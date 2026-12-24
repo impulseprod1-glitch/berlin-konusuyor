@@ -2,5 +2,6 @@
   "baslik": "Vatandaşlık testi",
   "tarih": "2027-01-05",
   "saat": "18:30",
-  "aciklama": "Vatandaşlık testini geçer miydin?\n\nResmî soru kataloğundan 5 soru. Almancası sınavdaki gibi, altında Türkçesi. Cevap anahtarı soruların hemen arkasında.\n\nGerçek sınavda 33 sorudan 17’si yetiyor. Beşte kaç yaptın? “Devam” yazarsan 5 soru daha hazırlarız.\n\n#berlin #berlinkonusuyor #vatandaşlık #einbürgerungstest #almanyadayasam"
+  "aciklama": "Vatandaşlık testini geçer miydin?\n\nResmî soru kataloğundan 5 soru. Almancası sınavdaki gibi, altında Türkçesi. Cevap anahtarı soruların hemen arkasında.\n\nGerçek sınavda 33 sorudan 17’si yetiyor. Beşte kaç yaptın? “Devam” yazarsan 5 soru daha hazırlarız.\n\n#berlin #berlinkonusuyor #vatandaşlık #einbürgerungstest #almanyadayasam",
+  "muzik": { "parca": "pizzicato", "kesimler": [0, 4.29, 8.57, 12.86, 17.14, 21.43, 25.71, 30, 34.29, 42.86] }
 }
