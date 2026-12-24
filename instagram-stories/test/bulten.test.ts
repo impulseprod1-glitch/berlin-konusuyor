@@ -142,6 +142,27 @@ describe('in the browser', () => {
     }
   }, 90_000);
 
+  it('kelime: a line stays readable until the line after it has been read', async () => {
+    const own = [line('Yerine otobüs seferleri', 0.4), line('çıkmadan önce BVG uygulamasına', 1.6), line('bakmakta fayda var.', 2.9)];
+    const story = (a: number, i: number): Scene => ({ kind: 'story', start: a, end: a + 4.2, title: 'Başlık', label: 'Berlin', index: i, total: 2, sources: ['rbb24'] });
+    const html = bulletinPage({ look: 'kelime', scenes: [story(0, 0), story(4.2, 1)], lines: [...own, line('Sonraki haber.', 4.25)], karaoke: true });
+    const browser = await launchBrowser();
+    try {
+      const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+      await page.setContent(html, { waitUntil: 'load' });
+      const seen = (t: number) =>
+        page.evaluate(`(()=>{window.render(${t});const gor=e=>{let o=1;for(let x=e;x&&x!==document.body;x=x.parentElement){const c=getComputedStyle(x);if(c.visibility==='hidden')return 0;o*=+c.opacity;}return o;};
+          const R=[...document.querySelectorAll('.sb')].filter(e=>gor(e.querySelector('i:last-child'))>.5&&gor(e)>.5).map(e=>({y:e.textContent,r:e.getBoundingClientRect()}));
+          return {metin:R.map(x=>x.y),ustuste:R.some((a,i)=>R.some((b,j)=>j>i&&a.r.top<b.r.bottom&&b.r.top<a.r.bottom))};})()`) as Promise<{ metin: string[]; ustuste: boolean }>;
+      const settled = await seen(own[2]!.start - 0.4);
+      expect(settled.metin).toHaveLength(2);
+      expect((await seen(own[2]!.end)).metin).toHaveLength(2);
+      for (let t = 0.4; t < 5; t += 0.1) expect((await seen(t)).ustuste, `overlap at ${t.toFixed(1)} s`).toBe(false);
+    } finally {
+      await browser.close();
+    }
+  }, 60_000);
+
   it('signs carry the graphic’s own values', () => {
     expect(signs(visuals[0]).map((s) => s.text)).toEqual(['63 €', '66,80 €']);
     expect(signs(visuals[5])).toEqual([]);
