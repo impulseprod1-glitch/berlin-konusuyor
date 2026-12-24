@@ -22,11 +22,26 @@ function scenesFor(o: { sponsorJpeg?: Buffer; words?: boolean } = {}) {
 }
 
 describe('motion video', () => {
-  it('opens with the weather card, shows one scene per story and closes on the brand card', () => {
+  it('opens on the lead story’s line, then the weather card, one scene per story and the brand card', () => {
     const { scenes, total } = scenesFor();
-    expect(scenes.map((s) => s.kind)).toEqual(['open', 'story', 'story', 'story', 'close']);
+    expect(scenes.map((s) => s.kind)).toEqual(['story', 'open', 'story', 'story', 'story', 'close']);
+    expect(scenes[0]).toMatchObject({ hook: true, start: 0, title: screenTitle(stories[0]!) });
+    expect(scenes.filter((s) => s.kind === 'story' && s.hook)).toHaveLength(1);
     expect(total).toBeLessThanOrEqual(config.sabah.maxSeconds);
     scenes.slice(1).forEach((s, i) => expect(s.start).toBeGreaterThan(scenes[i]!.start));
+  });
+
+  it('greets first in the evening and when the lead story has no opening line', () => {
+    expect(motionSections({ stories, isoDate, weather, look: 'aksam' })[0]!.kind).toBe('greeting');
+    expect(motionSections({ stories: [{ ...stories[0]!, hook: undefined }, ...stories.slice(1)], isoDate, weather })[0]!.kind).toBe('greeting');
+  });
+
+  it('keeps a longer opening line in one piece', () => {
+    const led = [{ ...stories[0]!, hook: 'Ocaktan itibaren kiracılar bu masrafı artık ev sahibine ödetecek.' }, ...stories.slice(1)];
+    const sections = motionSections({ stories: led, isoDate, weather });
+    const { scenes, lines } = motionScenes({ sections, speech: { seconds: 45, words: null }, stories: led, isoDate, weather });
+    expect(lines.filter((l) => l.start < scenes[1]!.start)).toHaveLength(1);
+    expect(lines[0]!.words).toHaveLength(9);
   });
 
   it('puts the short title on screen and never the summary', () => {

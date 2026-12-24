@@ -191,10 +191,10 @@ const GOR={
   d.style.transform='translate(952px,281px) scale('+20*k+')';d.style.opacity=k>0?1:0;
   // A read line is not taken away: it shrinks to the top and stays there until the next one is read too.
   const ust=i=>380+(i?(1130-s.sh[i-1]*KUCUK-44-s.sh[i])/2+s.sh[i-1]*KUCUK+44:(1130-s.sh[i])/2);
-  S.forEach((e,i)=>{const n=A[i+1]??1e9,n2=A[i+2]??1e9,bas=i?A[i]+.02:A[i]+.1,on=t>bas-.02&&t<n2-.02;e.style.visibility=on?'inherit':'hidden';if(!on)return;
+  S.forEach((e,i)=>{const n=A[i+1]??1e9,n2=A[i+2]??1e9,bas=i?A[i]+.02:s.a?A[i]+.1:-1,on=t>bas-.02&&t<n2-.02;e.style.visibility=on?'inherit':'hidden';if(!on)return;
    const m=gc((t-n+.36)/.44),x=yum((t-n2+.36)/.3),y=ara(ust(i),i+1<S.length?ust(i+1)-44-s.sh[i]*KUCUK:0,m)-50*x;
    e.style.transform='translateY('+y+'px) scale('+ara(1,KUCUK,m)+')';e.style.opacity=ara(1,.62,m)*(1-x);e.style.color=renk(k);
-   // The whole line rises at once, still dim; each word lights up as it is spoken.
+   // The whole line rises at once, still dim (the opening line stands from the first frame); each word lights up as it is spoken.
    qa('i',e).forEach((w,j)=>{const a=+w.dataset.a,o=cik((t-bas-j*.045)/.42),l=KAR?yum((t-a+.12)/.2):1;w.style.opacity=kis(o*2.5)*(.4+.6*l);w.style.transform='translateY('+1.08*(1-o)+'em) rotate('+3.5*(1-o)+'deg)';
     if(w.classList.contains('vu')){const v=gc((t-Math.max(a,bas+.2)-.02)/.45);w.style.backgroundSize=100*v+'% 86%';w.style.color=renk(e.classList.contains('an')?1-yum((v-.2)/.5):Math.max(k,yum((v-.2)/.5)));}});});},
  maket(p,s,t,i){kart(p,s,1,t);altyazi(p,t);const n=window.__maket.yer(i);
@@ -227,7 +227,7 @@ window.render=t=>{
 export function bulletinPage(o: { look: BulletinLook; scenes: Scene[]; lines: Line[]; karaoke: boolean; ring?: RingData }): string {
   const flying = o.look === 'maket';
   const cover = o.scenes.find((s) => s.kind === 'open');
-  const stories = o.scenes.filter((s) => s.kind === 'story');
+  const stories = o.scenes.filter((s) => s.kind === 'story' && !s.hook) as SceneStory[];
   const read = (s: Scene) => o.lines.filter((l) => l.start >= s.start - 0.01 && l.start < s.end - 0.01);
   const accent = stories.find((s) => s.visual?.tur === 'sayi' && read(s).some(hasNumber)) ?? stories.find((s) => read(s).some(hasNumber)) ?? stories.find((s) => s.visual?.tur === 'sayi') ?? stories[0];
   const parts = o.scenes.map((s) => {

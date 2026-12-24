@@ -13,8 +13,9 @@ export const SAMPLE_STORIES: Story[] = [
     topic: 'ulasim',
     headline: 'Ring hattında hafta sonu bakım: S-Bahn seferleri kısmen duruyor',
     title: 'Ring hattında hafta sonu S-Bahn yok',
+    hook: 'Hafta sonu Ring hattında S-Bahn yok.',
     visual: { tur: 'takvim', satirlar: [{ zaman: 'Cumartesi', olay: 'Ring kısmen kapalı' }, { zaman: 'Pazar', olay: 'Yedek otobüs' }] },
-    narration: 'Hafta sonu yola çıkacaklar dikkat: Ring hattında bakım çalışması var. Cumartesi ve pazar trenler hattın bir bölümünde çalışmayacak. Yerine otobüs seferleri planlanıyor, çıkmadan önce BVG uygulamasına bakmakta fayda var.',
+    narration: 'Cumartesi ve pazar trenler Ring hattının bir bölümünde çalışmayacak, sebebi bakım çalışması. Yerine otobüs seferleri planlanıyor. Yola çıkmadan önce BVG uygulamasına bakın, yolculuğa biraz daha zaman ayırın.',
     summary:
       'Örnek metin: Cumartesi ve pazar günleri Ring hattının bir bölümünde trenler çalışmayacak. Yolcular için yedek otobüs seferleri planlanıyor; sefer bilgisi için BVG uygulamasını kontrol edin.',
     sources: ['rbb24'],

@@ -5,7 +5,7 @@ import { formatWeek, weekStats } from './weekly.ts';
 import { GraphError } from './instagram.ts';
 import { preparePoll } from './poll.ts';
 import { runConnectionCheck } from './check.ts';
-import { prepareEdition, previewAnimated, produce, publishEdition, lookOf } from './edition.ts';
+import { prepareEdition, previewAnimated, produce, publishEdition, lookOf, storyCountOf } from './edition.ts';
 import { requireEnv } from './env.ts';
 import { loadPool, pickImages } from './images.ts';
 import { renderSlides } from './render/render.ts';
@@ -324,8 +324,9 @@ async function main(): Promise<void> {
       let sponsor: Sponsor | undefined;
       let sponsorJpeg: Buffer | undefined;
       if (sample) {
-        const chosen = await chooseStoryImages(SAMPLE_STORIES.slice(0, config.storyCount), { pool: loadPool(), recent: [], seed: isoDate, model: false });
-        stories = SAMPLE_STORIES.slice(0, config.storyCount).map((st, i) => (chosen.choices[i]?.image ? { ...st, image: chosen.choices[i]!.image } : st));
+        const samples = SAMPLE_STORIES.slice(0, storyCountOf(edition.slot));
+        const chosen = await chooseStoryImages(samples, { pool: loadPool(), recent: [], seed: isoDate, model: false });
+        stories = samples.map((st, i) => (chosen.choices[i]?.image ? { ...st, image: chosen.choices[i]!.image } : st));
         chosen.warnings.forEach((w) => console.warn(w));
         weather = { ...SAMPLE_WEATHER, isoDate, when: config.weather.slots[edition.slot] ?? 'bugün' };
       } else {

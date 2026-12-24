@@ -21,7 +21,7 @@ import * as storage from './storage.ts';
 import * as telegram from './telegram.ts';
 import { commandsBetween } from './commands.ts';
 import { loadSponsors, sponsorFor, type Sponsor } from './sponsor.ts';
-import { editionKey, isAnimated, previousEdition, publishAt, timeLabel, type Edition } from './schedule.ts';
+import { editionKey, isAnimated, previousEdition, publishAt, SLOTS, timeLabel, type Edition } from './schedule.ts';
 import { addDays, localParts, sleep, turkishDate } from './time.ts';
 import { isWeeklyRecap, storiesAsItems, weekStories } from './week.ts';
 
@@ -84,6 +84,12 @@ export function wantsNarration(edition: Edition, env: Record<string, string | un
 /** Read as one script over one moving video (src/sesli.ts), each story on a full-screen photo. */
 const isNarrated = (edition: Edition) => config.narration.slots.includes(edition.slot) && !isAnimated(edition.slot);
 
+/** News stories in an edition: its own number, else the usual one. */
+export function storyCountOf(slot: Edition['slot']): number {
+  const e = config.editions[slot];
+  return 'storyCount' in e ? e.storyCount : config.storyCount;
+}
+
 export const lookOf = (edition: Edition): Look => (isWeeklyRecap(edition) ? 'hafta' : edition.slot === 'aksam' ? 'aksam' : 'sabah');
 
 /** Narrated video, uploaded. Never throws: a failure leaves the card edition and says why. */
@@ -129,12 +135,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
 /** The cover always shows a general Berlin view. */
 const COVER_PICK = { category: 'BERLİN', topic: 'berlin-genel', kicker: '', headline: '', summary: '' } as const;
 
-/** The two editions before this one (about a day of news), newest first. */
+/** The editions of the week before this one, newest first, so that a topic does not come back every other day. */
 async function previousManifests(edition: Edition): Promise<Manifest[]> {
   if (!process.env.FIREBASE_SERVICE_ACCOUNT) return [];
-  const one = previousEdition(edition);
-  const two = previousEdition(one);
-  const found = await Promise.all([one, two].map((e) => storage.loadJson<Manifest>(editionKey(e), 'manifest')));
+  const before: Edition[] = [];
+  for (let e = previousEdition(edition); before.length < 7 * SLOTS.length; e = previousEdition(e)) before.push(e);
+  const found = await Promise.all(before.map((e) => storage.loadJson<Manifest>(editionKey(e), 'manifest').catch(() => null)));
   return found.filter((m): m is Manifest => m !== null);
 }
 
@@ -281,6 +287,7 @@ export async function produce(edition: Edition, now: Date): Promise<Production> 
   const written = await writeStories(items, {
     isoDate,
     brief: `${brief} Yayın saati: ${timeLabel(edition)}.`,
+    count: storyCountOf(edition.slot),
     // The recap repeats the week on purpose.
     previousHeadlines: weekly ? [] : previous.flatMap((m) => m.stories.map((s) => s.headline)),
   });

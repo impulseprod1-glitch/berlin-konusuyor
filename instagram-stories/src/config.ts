@@ -36,7 +36,10 @@ export const config = {
       weekend: { hour: 9, minute: 30 },
       /** Covers the evening before and the night. */
       maxItemAgeHours: 20,
-      brief: 'Sabah bülteni: gece ve sabah saatlerindeki gelişmeleri ve günün gündemini ver.',
+      brief:
+        'Sabah bülteni: gece ve sabah saatlerindeki gelişmeleri ve günün gündemini ver. Yalnız 3 haber var; ilk sıraya okurun günündeki en çarpıcı olanı koy, bülten onun hook cümlesiyle açılıyor. Bu bültende narration haber başına 22–32 kelime olsun: fazladan yer, haberin okur için ne anlama geldiğine ayrılsın.',
+      /** Fewer stories than `storyCount`: each stays on screen longer, and none is dropped for time. */
+      storyCount: 3,
     },
     ogle: {
       label: 'Öğle arası Berlin',
@@ -217,6 +220,10 @@ export const config = {
     maxWords: 138,
     /** One story's narration: 2–3 short sentences. */
     storyWords: { min: 10, max: 48 },
+    /** Editions that open on the lead story's one-line `hook`, before the greeting. */
+    hookLooks: ['sabah'] as Look[],
+    /** Length of that line; outside it the edition opens with the greeting. */
+    hookWords: { min: 3, max: 9 },
     /** On-screen headline in the video (`title`): longer ones show the card headline. */
     titleWords: 8,
     /** Short, plain cross-fade between scenes. */

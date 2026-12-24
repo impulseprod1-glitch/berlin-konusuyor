@@ -42,15 +42,21 @@ Telegram'a ne yapılacağını söyleyen tek bir mesaj gelir; paylaşımlar etki
 Sabah bülteni (07:30, hafta sonu 09:30), kart story'lerin yerine **tek bir
 sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
 
-- **Metin:** Bir sunucu sesi bülteni baştan sona tek seferde okur.
-  „Günaydın Berlin! Bugün hava 3 derece, öğleden sonra yağmur bekleniyor,
-  şemsiyenizi unutmayın." Ardından 4 haber gelir, her biri 2–3 kısa cümle.
+- **Metin:** Bir sunucu sesi bülteni baştan sona tek seferde okur. Önce günün
+  en çarpıcı haberi tek cümleyle ekranı doldurur (`hook`, 3–9 kelime; sayıları
+  kaynakla karşılaştırılır; ölüm, şiddet ve felaket haberinde ya da kontrolden
+  geçmezse bülten selamla açılır). Sonra selam ve hava: „Günaydın Berlin! Bugün hava 3 derece, öğleden sonra yağmur bekleniyor,
+  şemsiyenizi unutmayın." Ardından sabah 3
+  (`config.editions.sabah.storyCount`), akşam 4 haber gelir, her biri 2–3 kısa cümle.
   Kapanış: „İyi günler, akşam görüşürüz. Berlin Konuşuyor." Hedef 130–150
   kelime, sınır 155.
   - Haber cümlelerini Claude, haberi yazarken aynı çağrıda yazar
     (`narration`, 10–48 kelime, zod ile doğrulanır). Metindeki her sayı
     kaynakta geçmek zorunda. Geçmeyen ya da sınır dışı kalan metin atılır,
     yerine başlık ve özet okunur.
+  - Haber seçimi (`SELECTION_RULE`, `src/wording.ts`): klişe haber yok, varsa
+    bir „bunu bilmiyordum" haberi, trafik yalnız çok kişiyi etkiliyorsa. Motor
+    son bir haftanın başlıklarını görür ve konuyu tekrarlamaz.
   - Hava cümlesini model yazmaz. DWD sayılarından kurallarla kurulur
     (`src/sabah.ts` → `weatherLine`).
 - **Her bültenin kendi görünümü** (`config.sabah.looks`, `src/gorunum.ts`,
