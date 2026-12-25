@@ -1,13 +1,101 @@
 {
-  "lastUpdated": "2026-12-24T22:56:37.978Z",
+  "lastUpdated": "2026-12-25T06:01:07.898Z",
   "count": 20,
   "articles": [
     {
-      "title": "Modern pentatlonda \"bol madalyalı 2026\"",
-      "description": "Türkiye Modern Pentatlon Federasyonu Başkanı Serhat Aydın, 2026 yılının \"bol başarılı, bol madalyalı\" geçtiğini söyledi.",
-      "url": "https://www.aa.com.tr/tr/spor/modern-pentatlonda-bol-madalyali-2026/4170511",
+      "title": "İçişleri Bakanlığından bazı iller için \"sarı\" kodlu meteorolojik uyarı",
+      "description": "İçişleri Bakanlığı, bazı illerde beklenen kuvvetli yağış ve fırtına dolayısıyla \"sarı\" kodlu meteorolojik uyarıda bulundu.",
+      "url": "https://www.aa.com.tr/tr/gundem/icisleri-bakanligindan-bazi-iller-icin-sari-kodlu-meteorolojik-uyari/4170537",
       "image": "",
-      "date": "2026-12-24T22:10:41.000Z",
+      "date": "2026-12-25T04:13:33.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "Krieg gegen die Ukraine: Waffenruhe weiterhin größtenteils intakt",
+      "description": "An der Frontlinie scheint es sporadisch zu Kampfhandlungen zu kommen - sowohl Selenskyj als auch Kremlchef Putin beschuldigten sich gegenseitig. In der Nacht gab es zudem vereinzelt Luftalarm.",
+      "url": "https://www.tagesschau.de/ausland/russland-ukraine-waffenruhe-116.html",
+      "image": "",
+      "date": "2026-12-25T04:05:58.000Z",
+      "source": "tagesschau",
+      "lang": "de",
+      "category": "gundem",
+      "type": "rss"
+    },
+    {
+      "title": "Asgari ücret kararına ilişkin tebliğ Resmi Gazete'de",
+      "description": "Asgari Ücret Tespit Komisyonu Kararına ilişkin tebliğ Resmi Gazete'de yayımlandı.",
+      "url": "https://www.aa.com.tr/tr/gundem/asgari-ucret-kararina-iliskin-teblig-resmi-gazetede/4170524",
+      "image": "",
+      "date": "2026-12-25T01:21:48.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "Papst Leo XIV. ruft bei Christmette zu Frieden in der Welt auf ",
+      "description": "Am späten Abend hat Papst Leo XIV im Petersdom die Christmette gefeiert. In seiner Predigt formulierte er keine direkten politischen Apelle, zog aber Parallelen zur Gegenwart. Von A. Giordano.",
+      "url": "https://www.tagesschau.de/ausland/europa/papst-christmette-136.html",
+      "image": "",
+      "date": "2026-12-25T01:00:15.000Z",
+      "source": "tagesschau",
+      "lang": "de",
+      "category": "gundem",
+      "type": "rss"
+    },
+    {
+      "title": "Folgen von El Niño: Südamerika erwartet weitere Überschwemmungen",
+      "description": "Steigende Pegelstände, überflutete Straßen: In mehreren Ländern Südamerikas kämpfen die Menschen mit den Folgen verheerender Überschwemmungen. Es gibt zahlreiche Tote. In Paraguay wurde der Notstand ausgerufen.",
+      "url": "https://www.tagesschau.de/ausland/amerika/unwetter-suedamerika-el-nino-100.html",
+      "image": "",
+      "date": "2026-12-25T00:40:22.000Z",
+      "source": "tagesschau",
+      "lang": "de",
+      "category": "gundem",
+      "type": "rss"
+    },
+    {
+      "title": "ABD Başkanı Trump: İlerleyen zamanda Küba'ya ne olacağını göreceğiz",
+      "description": "ABD Başkanı Donald Trump, Küba'nın kendilerine tehdit oluşturacak bir orduya veya silahlara sahip olmasını istemediklerini söyleyerek, \"Bu yüzden ilerleyen zamanda Küba'ya ne olacağını göreceğiz.\" dedi.",
+      "url": "https://www.aa.com.tr/tr/dunya/abd-baskani-trump-ilerleyen-zamanda-kubaya-ne-olacagini-gorecegiz/4170520",
+      "image": "",
+      "date": "2026-12-24T23:41:39.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "Batı Şeria'da Filistin topraklarını gasbeden İsrailliler, Filistinli bir ailenin aracını kundakladı",
+      "description": "Filistin topraklarını gasbeden İsrailliler, işgal altındaki Batı Şeria'nın Nablus kentinde Filistinli bir aileye ait aracı ateşe verdi.",
+      "url": "https://www.aa.com.tr/tr/dunya/bati-seriada-filistin-topraklarini-gasbeden-israilliler-filistinli-bir-ailenin-aracini-kundakladi/4170519",
+      "image": "",
+      "date": "2026-12-24T22:59:21.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "Atama ve görevden alma kararları Resmi Gazete'de",
+      "description": "Mülki idare amirlikleri, İçişleri Bakanlığı merkez birimleri ve Afet ve Acil Durum Yönetimi Başkanlığına (AFAD) ilişkin atama ve görevden alma kararları Resmi Gazete'de yayımlandı.",
+      "url": "https://www.aa.com.tr/tr/gundem/atama-ve-gorevden-alma-kararlari-resmi-gazetede/4170518",
+      "image": "",
+      "date": "2026-12-24T22:57:44.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "Beytüllahim'de Noel, İsrail saldırılarının gölgesinde barış mesajlarıyla kutlanıyor",
+      "description": "İşgal altındaki Batı Şeria'nın güneyinde bulunan ve Hazreti İsa'nın doğduğu yer olduğuna inanılan Beytüllahim'de Noel, İsrail'in devam eden saldırılarının gölgesinde barış mesajlarıyla kutlanıyor.",
+      "url": "https://www.aa.com.tr/tr/dunya/beytullahimde-noel-israil-saldirilarinin-golgesinde-baris-mesajlariyla-kutlaniyor/4170512",
+      "image": "",
+      "date": "2026-12-24T22:11:16.000Z",
       "source": "Anadolu Ajansı",
       "lang": "tr",
       "category": "almanya",
@@ -19,17 +107,6 @@
       "url": "https://www.aa.com.tr/tr/gundem/erzurumda-bu-sene-sonbahar-yagislari-18-yillik-ortalamanin-yaklasik-1-8-katina-cikti/4170510",
       "image": "",
       "date": "2026-12-24T22:10:33.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
-      "title": "Trendyol 1. Lig'de ilk devrede 13 takım teknik direktör değiştirdi",
-      "description": "Trendyol 1. Lig'in 19 haftalık ilk devresinde 13 takımda 18 teknik direktör ayrılığı yaşandı.",
-      "url": "https://www.aa.com.tr/tr/spor/trendyol-1-ligde-ilk-devrede-13-takim-teknik-direktor-degistirdi/4170509",
-      "image": "",
-      "date": "2026-12-24T22:10:23.000Z",
       "source": "Anadolu Ajansı",
       "lang": "tr",
       "category": "almanya",
@@ -69,50 +146,6 @@
       "type": "rss"
     },
     {
-      "title": "İsrail'de çeşitli kentlerde gösteriler düzenleyen hükümet karşıtları \"Araplara ölüm\" sloganları attı",
-      "description": "İsrail'de Gadi Eisenkot liderliğindeki hükümete karşı çeşitli kentlerde gösteriler düzenleyen aşırı sağcılar, \"Araplara ölüm\" sloganları attı.",
-      "url": "https://www.aa.com.tr/tr/dunya/israilde-cesitli-kentlerde-gosteriler-duzenleyen-hukumet-karsitlari-araplara-olum-sloganlari-atti/4170478",
-      "image": "",
-      "date": "2026-12-24T21:06:14.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
-      "title": "Belçika'nın en büyük telekomünikasyon şirketi siber saldırıya uğradı",
-      "description": "Belçika merkezli en büyük telekomünikasyon şirketi Proximus, internet sitesinin siber saldırının hedefi olduğunu, müşterilerin kişisel bilgilerini içeren bazı dosyalara yetkisiz erişim sağlandığını duyurdu.",
-      "url": "https://www.aa.com.tr/tr/dunya/belcikanin-en-buyuk-telekomunikasyon-sirketi-siber-saldiriya-ugradi/4170470",
-      "image": "",
-      "date": "2026-12-24T20:54:52.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
-      "title": "İletişim Başkanı Duran'dan Pakistan'daki terör saldırısında hayatını kaybedenler için taziye mesajı",
-      "description": "Cumhurbaşkanlığı İletişim Başkanı Burhanettin Duran, Pakistan'ın Hayber Pahtunhva eyaletinde bir cenaze namazı sırasında gerçekleştirilen terör saldırısında hayatını kaybedenler için taziye mesajı yayımladı.",
-      "url": "https://www.aa.com.tr/tr/gundem/iletisim-baskani-durandan-pakistandaki-teror-saldirisinda-hayatini-kaybedenler-icin-taziye-mesaji/4170463",
-      "image": "",
-      "date": "2026-12-24T20:47:57.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
-      "title": "İran: İran-ABD Tahkim Divanı ABD'yi, 200 milyon dolardan fazla tazminat ödemeye mahkum etti",
-      "description": "İran Cumhurbaşkanı Yardımcısı Mecid Ensari, Lahey merkezli İran-ABD Tahkim Divanının, Washington yönetiminin Tahran'a 228 milyon 518 bin 967 dolar ödemesine hükmettiğini bildirdi.",
-      "url": "https://www.aa.com.tr/tr/dunya/iran-iran-abd-tahkim-divani-abdyi-200-milyon-dolardan-fazla-tazminat-odemeye-mahkum-etti/4170452",
-      "image": "",
-      "date": "2026-12-24T20:33:18.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
       "title": "DR Kongo: Mindestens 115 Tote nach schwerem Regen in Kinshasa",
       "description": "Mindestens 115 Menschen sind in den vergangenen Tagen in Kinshasa nach heftigen Regenfällen gestorben. Neben Angst vor neuen Unwettern wächst in der Hauptstadt der Demokratischen Republik Kongo die Sorge vor Krankheiten.",
       "url": "https://www.tagesschau.de/ausland/afrika/kongo-unwetter-regen-tote-100.html",
@@ -121,6 +154,17 @@
       "source": "tagesschau",
       "lang": "de",
       "category": "gundem",
+      "type": "rss"
+    },
+    {
+      "title": "Erzbischof Koch wirbt zu Weihnachten für \"Zeichen der Gemeinsamkeit\"",
+      "description": "",
+      "url": "https://www.rbb24.de/panorama/beitrag/2026/12/berlin-brandenburg-erzbischof-koch-bischof-staeblein.html",
+      "image": "",
+      "date": "2026-12-24T19:28:39.000Z",
+      "source": "RBB24 Berlin",
+      "lang": "de",
+      "category": "berlin",
       "type": "rss"
     },
     {
@@ -135,47 +179,25 @@
       "type": "rss"
     },
     {
-      "title": "Waffenruhe im Ukraine-Krieg scheint weitgehend zu halten",
-      "description": "Die Waffenruhe zwischen Russland und der Ukraine wird offenbar weitgehend eingehalten, auch wenn beide Seiten Verstöße melden. Zwei Tage lang sollen die Kämpfe ruhen. Mehrere EU-Regierungschef fordern eine Verlängerung.",
-      "url": "https://www.tagesschau.de/ausland/europa/ukraine-russland-waffenruhe-eu-102.html",
+      "title": "Bildergalerie: Zwischen den Jahren - Was hinter den Rauhnächten steckt",
+      "description": "Die Rauhnächte sind ein alter Brauch, der seit einigen Jahren eine Renaissance erfährt. Wir erklären, warum man in dieser Zeit keine Wäsche wäscht und was die Rauhnächte mit Bleigießen zu tun haben.",
+      "url": "https://www.rbb24.de/panorama/beitrag/2026/12/bilder-was-hinter-den-rauhnaechten-steckt.html",
       "image": "",
-      "date": "2026-12-24T16:31:03.000Z",
-      "source": "tagesschau",
+      "date": "2026-12-24T15:05:00.000Z",
+      "source": "RBB24 Berlin",
       "lang": "de",
-      "category": "gundem",
+      "category": "berlin",
       "type": "rss"
     },
     {
-      "title": "Folgen von El Niño: Südamerika erwartet weitere Überschwemmungen",
-      "description": "Steigende Pegelstände, überflutete Straßen: In mehreren Ländern Südamerikas kämpfen die Menschen mit den Folgen verheerender Überschwemmungen. Es gibt zahlreiche Tote. In Paraguay wurde der Notstand ausgerufen.",
-      "url": "https://www.tagesschau.de/ausland/amerika/unwetter-suedamerika-el-nino-100.html",
+      "title": "Berliner Arche und \"Hofbräu\" laden Bedürftige zum Weihnachtsessen ein",
+      "description": "",
+      "url": "https://www.rbb24.de/panorama/beitrag/2026/12/beduerftige-familien-weihnachtsessen-arche-hofbraeu.html",
       "image": "",
-      "date": "2026-12-24T16:17:52.000Z",
-      "source": "tagesschau",
+      "date": "2026-12-24T14:54:48.000Z",
+      "source": "RBB24 Berlin",
       "lang": "de",
-      "category": "gundem",
-      "type": "rss"
-    },
-    {
-      "title": "Gericht verbietet Verkauf von Meta-Brillen in den Niederlanden",
-      "description": "Ein Gericht in Amsterdam hat dem US-Konzern Meta den Verkauf sogenannter Smart Glasses in den Niederlanden verboten. Die mit Kamera und Mikrofon ausgestatteten Brillen seien eine Gefahr für die Privatsphäre von Menschen.",
-      "url": "https://www.tagesschau.de/ausland/europa/niederlande-meta-glasses-100.html",
-      "image": "",
-      "date": "2026-12-24T14:16:26.000Z",
-      "source": "tagesschau",
-      "lang": "de",
-      "category": "gundem",
-      "type": "rss"
-    },
-    {
-      "title": "Italien: Das Krippenspiel in der Höhlenstadt",
-      "description": "Matera in Süditalien ist bekannt für seine Höhlen, die noch in den 1950er-Jahren bewohnt waren. Heute ist die Stadt Touristenziel und Filmkulisse - zur Weihnachtszeit wird sie zu einem großen Krippenspiel. Von T. Kleinjung.",
-      "url": "https://www.tagesschau.de/ausland/europa/italien-matera-krippe-100.html",
-      "image": "",
-      "date": "2026-12-24T09:56:52.000Z",
-      "source": "tagesschau",
-      "lang": "de",
-      "category": "gundem",
+      "category": "berlin",
       "type": "rss"
     },
     {
@@ -211,28 +233,6 @@
       "relevant": true,
       "scope": "dunya",
       "incident": false
-    },
-    {
-      "title": "Ungarn erhält neun Milliarden Euro eingefrorene EU-Gelder",
-      "description": "Unter Orban waren EU-Gelder eingefroren worden, nach dem Regierungswechsel fließen sie wieder: Ungarn hat rund neun Milliarden Euro aus Brüssel erhalten. Einen Teil hält die Kommission aber weiterhin zurück.",
-      "url": "https://www.tagesschau.de/ausland/europa/eu-wiederaufbaufond-ungarn-100.html",
-      "image": "",
-      "date": "2026-12-23T13:49:48.000Z",
-      "source": "tagesschau",
-      "lang": "de",
-      "category": "gundem",
-      "type": "rss"
-    },
-    {
-      "title": "Serbiens Studentenliste nominiert Wirtschaftsprofessor als Premier",
-      "description": "Serbien bekommt einen neuen Regierungschef. Vertreter der Studentenbewegung einigten sich auf den früheren Notenbankchef Soskic als künftigen Premier. Doch der 59-Jährige ist unter den Studenten nicht unumstritten. Von Oliver Soos.",
-      "url": "https://www.tagesschau.de/ausland/europa/soskic-neuer-premier-in-serbien-100.html",
-      "image": "",
-      "date": "2026-12-23T11:58:32.000Z",
-      "source": "tagesschau",
-      "lang": "de",
-      "category": "gundem",
-      "type": "rss"
     }
   ],
   "insights": {
