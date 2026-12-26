@@ -18,7 +18,11 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check": "tsx src/cli.ts check",
-    "scheduler": "tsx src/cli.ts scheduler"
+    "scheduler": "tsx src/cli.ts scheduler",
+    "abonelik:liste": "tsx src/cli.ts abonelik-liste",
+    "abonelik:al": "tsx src/cli.ts abonelik-al",
+    "abonelik:kontrol": "tsx src/cli.ts abonelik-kontrol",
+    "abonelik:gonder": "tsx src/cli.ts abonelik-gonder"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.131.0",

@@ -11,6 +11,7 @@ describe('scheduler steps', () => {
     expect(brief('2026-12-07T13:00:00Z', '2026-12-07T18:15:00Z')).toEqual([
       '2026-12-07T16:30 events prepare pazartesi events.yml',
       '2026-12-07T16:40 events publish pazartesi events.yml',
+      '2026-12-07T16:50 news list aksam stories-liste.yml',
       '2026-12-07T17:30 events publish retry pazartesi events.yml',
       '2026-12-07T17:35 prepare aksam stories-prepare.yml',
       '2026-12-07T18:10 publish aksam stories-publish.yml',
@@ -20,6 +21,7 @@ describe('scheduler steps', () => {
   it('covers the morning, the weekend hour and summer time', () => {
     // Saturday 09:30 CET
     expect(brief('2026-12-05T06:00:00Z', '2026-12-05T11:00:00Z')).toEqual([
+      '2026-12-05T06:50 news list sabah stories-liste.yml',
       '2026-12-05T07:35 prepare sabah stories-prepare.yml',
       '2026-12-05T08:10 publish sabah stories-publish.yml',
       '2026-12-05T09:00 publish retry sabah stories-publish.yml',
@@ -33,15 +35,15 @@ describe('scheduler steps', () => {
 
   it('lists every step of a day exactly once across midnight', () => {
     const steps = stepsBetween(at('2026-12-07T12:00:00Z'), at('2026-12-08T12:00:00Z')).filter((s) => s.workflow !== 'events.yml');
-    expect(steps).toHaveLength(6);
-    expect(new Set(steps.map((s) => s.at.getTime())).size).toBe(6);
-    expect(steps.map((s) => ('slot' in s.edition ? s.edition.slot : '')).join(' ')).toBe('aksam aksam aksam sabah sabah sabah');
+    expect(steps).toHaveLength(8);
+    expect(new Set(steps.map((s) => s.at.getTime())).size).toBe(8);
+    expect(steps.map((s) => ('slot' in s.edition ? s.edition.slot : '')).join(' ')).toBe('aksam aksam aksam aksam sabah sabah sabah sabah');
   });
 
   it('lets consecutive runs hand over without gaps or repeats', () => {
     const a = stepsBetween(at('2026-12-07T15:00:00Z'), at('2026-12-07T18:10:00Z'));
     const b = stepsBetween(at('2026-12-07T18:10:00Z'), at('2026-12-07T23:00:00Z'));
-    expect(a.map((s) => s.name)).toEqual(['events prepare', 'events publish', 'events publish retry', 'prepare', 'publish']);
+    expect(a.map((s) => s.name)).toEqual(['events prepare', 'events publish', 'news list', 'events publish retry', 'prepare', 'publish']);
     expect(b.map((s) => s.name)).toEqual(['publish retry']);
   });
 });

@@ -2,7 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { config } from './config.ts';
-import { NO_IMAGE, resolveImageDraft } from './events/images.ts';
+import { NO_IMAGE, resolveImageDraft, type ImageDraft } from './events/images.ts';
 import { FALLBACK, fold, pickImages, type Pickable, type PoolImage, type Topic } from './images.ts';
 
 /*
@@ -53,25 +53,34 @@ export interface StoryImageChoice {
   note: string;
 }
 
-export async function chooseStoryImages(
-  stories: Pickable[],
-  o: { pool: PoolImage[]; recent: string[]; seed: string; client?: Anthropic; model?: boolean },
-): Promise<{ choices: StoryImageChoice[]; warnings: string[] }> {
+type Pending = { index: number; candidates: string[] }[];
+
+/** Step 1 for every story, and what is left to choose for the others. */
+export function imageTasks(stories: Pickable[], pool: PoolImage[]): { chosen: Map<number, StoryImageChoice>; taken: Set<string>; pending: Pending } {
   const taken = new Set<string>();
   const chosen = new Map<number, StoryImageChoice>();
   stories.forEach((s, i) => {
-    const hit = tagImage(s, o.pool, taken);
+    const hit = tagImage(s, pool, taken);
     if (hit) {
       taken.add(hit.path);
       chosen.set(i, { image: hit.path, note: `etiket eşleşti (@${hit.tags.join(' @')})` });
     }
   });
-  const pending = stories.map((s, i) => ({ index: i, candidates: chosen.has(i) ? [] : storyCandidates(s, o.pool, taken) })).filter((x) => !chosen.has(x.index));
+  const pending = stories.map((s, i) => ({ index: i, candidates: chosen.has(i) ? [] : storyCandidates(s, pool, taken) })).filter((x) => !chosen.has(x.index));
+  return { chosen, taken, pending };
+}
+
+export async function chooseStoryImages(
+  stories: Pickable[],
+  /** `draft`: choices already made with the text (abonelik.ts), so no API call. */
+  o: { pool: PoolImage[]; recent: string[]; seed: string; client?: Anthropic; model?: boolean; draft?: ImageDraft },
+): Promise<{ choices: StoryImageChoice[]; warnings: string[] }> {
+  const { chosen, taken, pending } = imageTasks(stories, o.pool);
   const warnings: string[] = [];
   if (pending.length > 0) {
-    let resolved: Map<number, StoryImageChoice> | null = null;
+    let resolved: Map<number, StoryImageChoice> | null = o.draft ? resolveImageDraft(o.draft, pending, taken) : null;
     const all = [...new Set(pending.flatMap((x) => x.candidates))];
-    if (o.model !== false && all.length > 0 && process.env.ANTHROPIC_API_KEY) {
+    if (!resolved && o.model !== false && all.length > 0 && process.env.ANTHROPIC_API_KEY) {
       try {
         resolved = await askModel(stories, pending, all, o.recent, taken, o.client);
       } catch (err) {
@@ -92,9 +101,20 @@ export async function chooseStoryImages(
   return { choices, warnings };
 }
 
+export function imagePrompt(stories: Pickable[], pending: Pending, recent: string[]): { system: string; user: string } {
+  const user = pending
+    .map(({ index, candidates }) => {
+      const s = stories[index]!;
+      const lines = candidates.map((c) => `   - ${c}${recent.includes(c) ? ' (yakında kullanıldı)' : ''}`);
+      return [`${index + 1}. [${s.category}${s.kicker ? ` · ${s.kicker}` : ''}] ${s.headline}. ${s.summary}`, '   Adaylar:', ...(lines.length > 0 ? lines : ['   (aday yok → YOK)'])].join('\n');
+    })
+    .join('\n\n');
+  return { system: SYSTEM, user };
+}
+
 async function askModel(
   stories: Pickable[],
-  pending: { index: number; candidates: string[] }[],
+  pending: Pending,
   all: string[],
   recent: string[],
   taken: Set<string>,
@@ -109,17 +129,11 @@ async function askModel(
       }),
     ),
   });
-  const user = pending
-    .map(({ index, candidates }) => {
-      const s = stories[index]!;
-      const lines = candidates.map((c) => `   - ${c}${recent.includes(c) ? ' (yakında kullanıldı)' : ''}`);
-      return [`${index + 1}. [${s.category}${s.kicker ? ` · ${s.kicker}` : ''}] ${s.headline}. ${s.summary}`, '   Adaylar:', ...(lines.length > 0 ? lines : ['   (aday yok → YOK)'])].join('\n');
-    })
-    .join('\n\n');
+  const { system, user } = imagePrompt(stories, pending, recent);
   const response = await client.beta.messages.parse({
     model: config.model,
     max_tokens: 2000,
-    system: SYSTEM,
+    system,
     messages: [{ role: 'user', content: user }],
     output_config: { effort: 'low', format: betaZodOutputFormat(Draft) },
   });

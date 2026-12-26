@@ -1,0 +1,52 @@
+name: 'Stories: haber listesi'
+
+# Collects the news of the next bulletin and puts them on the branch
+# bulten-girdi, where the Claude scheduled task reads them and writes the
+# texts on the subscription (instagram-stories/ABONELIK.md). Started by
+# "Stories: scheduler" 100 minutes before the publish time. If this run fails
+# or no text comes back, "Stories: prepare" writes the bulletin with the API.
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: 'Which edition (otomatik = the one closest to now)'
+        type: choice
+        options: [otomatik, sabah, aksam]
+        default: otomatik
+      scheduled:
+        description: 'Sent by the scheduler: only the edition that is due now'
+        type: boolean
+        default: false
+
+concurrency:
+  group: stories-liste
+  cancel-in-progress: false
+
+permissions:
+  contents: write # pushes the list to bulten-girdi and removes old claude/bulten-* branches
+
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: instagram-stories
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: instagram-stories/package-lock.json
+      - run: npm ci
+      - name: Collect the news and push the list
+        run: npm run abonelik:liste -- ${MODE:+"$MODE"} ${EDITION:+--edition "$EDITION"}
+        env:
+          MODE: ${{ !inputs.scheduled && '--now' || '' }}
+          EDITION: ${{ inputs.edition != 'otomatik' && inputs.edition || '' }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: github-actions[bot]@users.noreply.github.com

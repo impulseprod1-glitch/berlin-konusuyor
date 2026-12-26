@@ -57,8 +57,8 @@ const todays = (now: Date): Edition[] => ACTIVE_SLOTS.map((slot) => ({ isoDate: 
 const minutesFrom = (e: Edition, now: Date) => (now.getTime() - publishAt(e).getTime()) / 60_000;
 
 /** The edition a scheduled prepare run should produce now, if any. */
-export function duePrepare(now: Date): Edition | null {
-  return todays(now).find((e) => minutesFrom(e, now) < 0 && minutesFrom(e, now) >= -config.prepareLeadMinutes) ?? null;
+export function duePrepare(now: Date, leadMinutes: number = config.prepareLeadMinutes): Edition | null {
+  return todays(now).find((e) => minutesFrom(e, now) < 0 && minutesFrom(e, now) >= -leadMinutes) ?? null;
 }
 
 /**

@@ -1,3 +1,4 @@
+import { checkTask, fetchTask, sendTask, usesSubscription, waitUntil } from './abonelik.ts';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { audienceReport } from './audience.ts';
 import { formatReport, permissionReport, storyInsights } from './insights.ts';
@@ -5,7 +6,7 @@ import { formatWeek, weekStats } from './weekly.ts';
 import { GraphError } from './instagram.ts';
 import { preparePoll } from './poll.ts';
 import { runConnectionCheck } from './check.ts';
-import { prepareEdition, previewAnimated, produce, publishEdition, lookOf, storyCountOf } from './edition.ts';
+import { prepareEdition, previewAnimated, produce, publishEdition, publishNewsList, lookOf, storyCountOf } from './edition.ts';
 import { requireEnv } from './env.ts';
 import { loadPool, pickImages } from './images.ts';
 import { renderSlides } from './render/render.ts';
@@ -47,6 +48,8 @@ import type { Sponsor } from './sponsor.ts';
  * Usage:
  *   tsx src/cli.ts prepare [--now] [--force] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]
  *   tsx src/cli.ts publish [--now] [--edition sabah|ogle|aksam] [--date YYYY-MM-DD]
+ *   tsx src/cli.ts abonelik-liste [--now] [--edition sabah|aksam]  → the news list for the scheduled task (ABONELIK.md)
+ *   tsx src/cli.ts abonelik-al | abonelik-kontrol | abonelik-gonder  → the task's own steps: fetch, check, send
  *   tsx src/cli.ts preview [--sample]        → ./out/*.jpg, nothing uploaded
  *   tsx src/cli.ts check                     → connection check, finds IG_USER_ID
  *   tsx src/cli.ts audience                  → when followers are online, where they live
@@ -132,9 +135,36 @@ async function main(): Promise<void> {
         console.log(`Edition ${editionKey(edition)} is already prepared – skipping (use --force to redo)`);
         return;
       }
-      await prepareEdition(edition, now);
+      await prepareEdition(edition, now, immediate ? undefined : waitUntil(edition));
       return;
     }
+
+    case 'abonelik-liste': {
+      requireEnv('FIREBASE_SERVICE_ACCOUNT');
+      const edition = immediate ? manual() : duePrepare(now, config.abonelik.listLeadMinutes + 15);
+      if (!edition || !usesSubscription(edition)) {
+        console.log('No edition due for a news list now – skipping');
+        return;
+      }
+      if (await storage.exists(editionKey(edition), 'manifest')) {
+        console.log(`Edition ${editionKey(edition)} is already prepared – no list needed`);
+        return;
+      }
+      await publishNewsList(edition, now);
+      return;
+    }
+
+    case 'abonelik-al':
+      await fetchTask();
+      return;
+
+    case 'abonelik-kontrol':
+      if (!checkTask()) process.exitCode = 1;
+      return;
+
+    case 'abonelik-gonder':
+      await sendTask();
+      return;
 
     case 'publish': {
       requireEnv(...ALL_SECRETS);
