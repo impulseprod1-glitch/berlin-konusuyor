@@ -15,6 +15,7 @@ import admin from 'firebase-admin';
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
+import { editorialFields, loadCache, reuse, saveCache, updateCache } from './haber-onbellek.mjs';
 import { hasLoadedTerm, selectNews, STANCE_RULE, withoutLoadedTerms, WORDING_RULE } from './haber-suzgeci.mjs';
 
 dotenv.config();
@@ -22,6 +23,8 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const DATA_PATH = join(__dirname, '..', 'public', 'data', 'news.json');
+// Every translation of the last days, also of items the page does not show.
+const CACHE_PATH = join(__dirname, 'data', 'ceviri-onbellegi.json');
 const WIDGETS_PATH = join(__dirname, '..', 'public', 'data', 'widgets.json');
 const SITEMAP_PATH = join(__dirname, '..', 'public', 'sitemap.xml');
 const RSS_PATH = join(__dirname, '..', 'public', 'rss.xml');
@@ -167,7 +170,8 @@ async function fetchNewsAPI() {
 // The feeds are mostly German. Every new item gets a Turkish headline and
 // summary, a category the site's filters understand and a relevance flag for
 // a Turkish-speaking audience in Berlin. Items translated in an earlier run
-// keep their text (matched by URL), so each run only pays for new items.
+// keep their text (matched by URL, from the page and from CACHE_PATH, which also
+// holds the items that were not selected), so each run only pays for new items.
 const EditorialSchema = z.object({
   items: z.array(
     z.object({
@@ -199,11 +203,8 @@ ${WORDING_RULE}
 ${STANCE_RULE}`;
 
 async function editWithClaude(articles, oldArticles, oldInsights) {
-  const cached = new Map(oldArticles.filter((a) => a.title_tr).map((a) => [a.url, a]));
-  for (const a of articles) {
-    const old = cached.get(a.url);
-    if (old) Object.assign(a, pick(old, ['title_tr', 'summary_tr', 'category', 'importance', 'relevant', 'scope', 'incident']));
-  }
+  const cache = loadCache(CACHE_PATH);
+  reuse(articles, oldArticles, cache);
 
   const fresh = articles.filter((a) => !a.title_tr);
   if (!process.env.ANTHROPIC_API_KEY) {
@@ -220,7 +221,7 @@ async function editWithClaude(articles, oldArticles, oldInsights) {
     const client = new Anthropic();
     const input = fresh.map((a, id) => JSON.stringify({ id, source: a.source, title: a.title, text: (a.description || '').slice(0, 600) }));
     const response = await client.beta.messages.parse({
-      model: 'claude-opus-5-5',
+      model: 'claude-sonnet-5-5',
       max_tokens: 16000,
       system: EDITOR_SYSTEM,
       messages: [{ role: 'user', content: `Haberler (her satır bir JSON nesnesi):\n${input.join('\n')}` }],
@@ -234,18 +235,15 @@ async function editWithClaude(articles, oldArticles, oldInsights) {
     }
     for (const item of response.parsed_output.items) {
       const a = fresh[item.id];
-      if (a) Object.assign(a, pick(item, ['title_tr', 'summary_tr', 'category', 'importance', 'relevant', 'scope', 'incident']));
+      if (a) Object.assign(a, editorialFields(item));
     }
+    saveCache(CACHE_PATH, updateCache(cache, articles));
     console.log(`    ✅ ${response.parsed_output.items.length} haber çevrildi`);
     return { articles: articles, brief: response.parsed_output.brief };
   } catch (err) {
     console.log(`    ⚠️  Claude hatası: ${err.message}`);
     return { articles, brief: oldInsights?.newsBrief };
   }
-}
-
-function pick(obj, keys) {
-  return Object.fromEntries(keys.filter((k) => obj[k] !== undefined).map((k) => [k, obj[k]]));
 }
 
 // ── Katman 3: Gemini AI Özetleme ────────────

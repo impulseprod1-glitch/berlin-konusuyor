@@ -4,7 +4,7 @@ import { carouselKey } from './karusel/yayin.ts';
 import { loadCarousels, type CarouselPost } from './karusel/takvim.ts';
 import { eventsKey, eventsPublishAt, kindOn, type EventsEdition } from './events/schedule.ts';
 import { reelKey, reelKind, reelPublishAt, type ReelEdition, type ReelKind } from './reels/plan.ts';
-import { publishAt, SLOTS, editionKey, type Edition } from './schedule.ts';
+import { ACTIVE_SLOTS, publishAt, editionKey, type Edition } from './schedule.ts';
 import { addDays, localParts, sleep } from './time.ts';
 
 /*
@@ -66,7 +66,7 @@ export function stepsBetween(from: Date, until: Date, carousels: CarouselPost[] 
   const days = Math.ceil((until.getTime() - from.getTime()) / 86_400_000) + 1;
   const steps: Step[] = [];
   for (let d = -1; d <= days; d++) {
-    for (const slot of SLOTS) {
+    for (const slot of ACTIVE_SLOTS) {
       const edition = { isoDate: addDays(first, d), slot };
       for (const p of PLAN) {
         const at = new Date(publishAt(edition).getTime() + p.offset * 60_000);

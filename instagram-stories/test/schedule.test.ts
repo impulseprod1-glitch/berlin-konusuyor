@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { duePrepare, duePublish, editionKey, isAnimated, nearestEdition, previousEdition, timeLabel } from '../src/schedule.ts';
+import { ACTIVE_SLOTS, duePrepare, duePublish, editionKey, isAnimated, isSlot, nearestEdition, previousEdition, timeLabel } from '../src/schedule.ts';
 
 const at = (iso: string) => new Date(iso);
 
@@ -32,18 +32,22 @@ describe('edition schedule', () => {
     expect(duePublish(at('2026-12-07T16:30:00Z'))).toBeNull();
   });
 
-  it('adds an animated lunch edition at 12:30 every day', () => {
+  it('keeps the animated lunch edition for manual runs but never starts it on schedule', () => {
     expect(timeLabel({ isoDate: '2026-12-05', slot: 'ogle' })).toBe('12:30');
     expect(isAnimated('ogle')).toBe(true);
     expect(isAnimated('sabah')).toBe(false);
-    expect(duePrepare(at('2026-12-07T10:35:00Z'))).toEqual({ isoDate: '2026-12-07', slot: 'ogle' }); // 11:35 CET
-    expect(duePublish(at('2026-12-07T11:10:00Z'))).toEqual({ isoDate: '2026-12-07', slot: 'ogle' });
+    expect(isSlot('ogle')).toBe(true);
+    expect(ACTIVE_SLOTS).toEqual(['sabah', 'aksam']);
+    expect(duePrepare(at('2026-12-07T10:35:00Z'))).toBeNull(); // 11:35 CET
+    expect(duePublish(at('2026-12-07T11:10:00Z'))).toBeNull();
+    expect(nearestEdition(at('2026-12-07T11:30:00Z')).slot).not.toBe('ogle');
     expect(editionKey({ isoDate: '2026-12-07', slot: 'ogle' })).toBe('2026-12-07-ogle');
   });
 
-  it('gives an overlapping publish window to the newer edition (weekend morning vs lunch)', () => {
+  it('keeps the weekend morning window open until 12:30', () => {
     // Saturday 12:10 CET: the 09:30 morning window is still open until 12:30.
-    expect(duePublish(at('2026-12-05T11:10:00Z'))).toEqual({ isoDate: '2026-12-05', slot: 'ogle' });
+    expect(duePublish(at('2026-12-05T11:10:00Z'))).toEqual({ isoDate: '2026-12-05', slot: 'sabah' });
+    expect(duePublish(at('2026-12-05T11:40:00Z'))).toBeNull();
     expect(duePublish(at('2026-12-05T09:00:00Z'))).toEqual({ isoDate: '2026-12-05', slot: 'sabah' });
   });
 

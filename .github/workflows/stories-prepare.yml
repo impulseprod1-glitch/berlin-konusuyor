@@ -1,8 +1,8 @@
 name: 'Stories: prepare'
 
 # 50 minutes before each edition (Berlin): weekdays 06:40 for 07:30,
-# weekends 08:40 for 09:30, every day 11:40 for the animated 12:30 lunch
-# edition, every evening 18:40 for 19:30. GitHub cron is UTC
+# weekends 08:40 for 09:30, every evening 18:40 for 19:30. The 12:30 lunch
+# edition is paused (config.ts). GitHub cron is UTC
 # and has no time zone, so both offsets are scheduled; the script works out
 # from the Berlin clock which edition is due and skips the other slot.
 # GitHub starts scheduled runs hours late, so "Stories: scheduler" starts
@@ -13,8 +13,6 @@ on:
     - cron: '40 5 * * 1-5' # morning, weekdays, CET (winter)
     - cron: '40 6 * * 0,6' # morning, weekends, CEST
     - cron: '40 7 * * 0,6' # morning, weekends, CET
-    - cron: '40 9 * * *' # lunch, CEST
-    - cron: '40 10 * * *' # lunch, CET
     - cron: '40 16 * * *' # evening, CEST
     - cron: '40 17 * * *' # evening, CET
   workflow_dispatch:
