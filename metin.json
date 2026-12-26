@@ -1,0 +1,99 @@
+{
+ "id": "bbfda390e0c94175",
+ "draft": {
+  "stories": [
+   {
+    "sourceIds": [
+     "n16"
+    ],
+    "category": "BERLİN",
+    "topic": "ulasim",
+    "kicker": "Bisiklet",
+    "headline": "Berlin'de 2026'da yalnızca 16 kilometre bisiklet yolu yapıldı",
+    "summary": "Berlin'de bisiklet yolu yapımı 2026'da yılların en yavaş seviyesinde kaldı. Görevi bırakmaya hazırlanan Senato, öncekinden daha fazla kilometre yapmayı hedefliyordu.",
+    "figure": {
+     "value": "16 kilometre",
+     "label": "2026'da yapılan bisiklet yolu"
+    },
+    "narration": "Berlin 2026'da yalnızca 16 kilometre bisiklet yolu yaptı, hedefin çok gerisinde kaldı. Bu, yılların en yavaş ilerlemesi oldu. Bisikletle gidip gelenler için yeni yollar henüz yolda değil.",
+    "title": "Berlin'de bisiklet yolu hedefi tutmadı",
+    "hook": "Berlin bisiklet yolu hedefini kaçırdı.",
+    "visual": null
+   },
+   {
+    "sourceIds": [
+     "n3"
+    ],
+    "category": "ALMANYA",
+    "topic": "saglik",
+    "kicker": "Sağlık sigortası",
+    "headline": "2027'de yasal sağlık sigortalılarını değişiklikler bekliyor",
+    "summary": "Yasal sağlık sigortalılarını 2027'de ilaçtan hastane yatışına kadar çeşitli değişiklikler bekliyor. Tagesschau, ek ödemeleri de kapsayan bir özet yayımladı.",
+    "figure": null,
+    "narration": "Yasal sağlık sigortası olanlar için yeni yılda ilaçtan hastane yatışına kadar değişiklikler var. Cebimizden ne kadar ödeyeceğimiz de bu değişikliklerin konusu.",
+    "title": "2027'de sağlık sigortasında değişiklikler",
+    "hook": null,
+    "visual": null
+   },
+   {
+    "sourceIds": [
+     "n58"
+    ],
+    "category": "DÜNYA",
+    "topic": "dunya",
+    "kicker": "Gizlilik",
+    "headline": "Hollanda'da mahkeme Meta akıllı gözlüklerinin satışını yasakladı",
+    "summary": "Hollanda'da bir mahkeme, artan gizlilik endişeleri nedeniyle Meta'nın akıllı gözlüklerinin satışını yasakladı. Ülkede mağazalarda boş raflar görüldü.",
+    "figure": null,
+    "narration": "Hollanda'da bir mahkeme, Meta'nın akıllı gözlüklerinin satışını yasakladı. Karar, büyüyen gizlilik endişeleri sırasında geldi. Mağazalarda raflar boş kaldı.",
+    "title": "Hollanda'da Meta gözlüklerine satış yasağı",
+    "hook": null,
+    "visual": null
+   },
+   {
+    "sourceIds": [
+     "n38",
+     "n42",
+     "n24"
+    ],
+    "category": "DÜNYA",
+    "topic": "saglik",
+    "kicker": "Ebola",
+    "headline": "Kongo'da Ebola salgınında ölü sayısı 7.000'i aştı",
+    "summary": "Kongo Demokratik Cumhuriyeti'nde Ebola nedeniyle ölenlerin sayısı 7.000'i aştı, doğrulanan vaka sayısı yaklaşık 14.000. Bu virüs türü için henüz aşı bulunmuyor.",
+    "figure": {
+     "value": "7.000",
+     "label": "Ebola'dan ölenlerin sayısı"
+    },
+    "narration": "Kongo Demokratik Cumhuriyeti'nde Ebola salgınında ölenlerin sayısı 7.000'i aştı. Doğrulanan vaka sayısı yaklaşık 14.000. Bu virüs türü için henüz aşı yok.",
+    "title": "Kongo'da Ebola ölümleri 7.000'i aştı",
+    "hook": null,
+    "visual": null
+   }
+  ]
+ },
+ "images": {
+  "choices": [
+   {
+    "id": 1,
+    "image": "ulasim/cyclists-on-wet-berlin-street.jpg",
+    "reason": "Haber Berlin'de bisiklet yolları hakkında; fotoğraf Berlin sokağında bisikletlileri gösteriyor."
+   },
+   {
+    "id": 2,
+    "image": "saglik/berlin-pharmacy-storefront-with.jpg",
+    "reason": "Haber ilaç ve sağlık sigortası ek ödemeleriyle ilgili; eczane cephesi konuya uyuyor."
+   },
+   {
+    "id": 3,
+    "image": "YOK",
+    "reason": "Adaylar arasında akıllı gözlük ya da mahkeme kararını gösteren uygun fotoğraf yok."
+   },
+   {
+    "id": 4,
+    "image": "saglik/hospital-facade-with-ambulance-e.jpg",
+    "reason": "Haber salgın hastalık ve ölümlerle ilgili; hastane cephesi konuyu en yakın gösteren fotoğraf."
+   }
+  ]
+ }
+}
