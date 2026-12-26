@@ -1,0 +1,77 @@
+{
+ "id": "bdd3486b30d39991",
+ "draft": {
+  "stories": [
+   {
+    "sourceIds": [
+     "n46",
+     "n30",
+     "n42",
+     "n38"
+    ],
+    "category": "DÜNYA",
+    "topic": "dunya",
+    "kicker": "Finlandiya",
+    "headline": "Finlandiya'da düşürülen cisim büyük olasılıkla Rus füzesi",
+    "summary": "Cumhurbaşkanı Stubb, düşürülen cismin büyük olasılıkla patlayıcı yüklü bir Rus füzesi olduğunu söyledi. Rusya'nın büyükelçisi çağrıldı.",
+    "figure": null,
+    "narration": "Finlandiya'da düşürülen uçan cisim, büyük olasılıkla patlayıcı yüklü bir Rus füzesi. Cumhurbaşkanı Stubb açıkladı, Rusya'nın büyükelçisi de çağrıldı. Ülkenin kasıtlı hedef alındığına dair kanıt yok, ancak olay çok ciddi.",
+    "title": "Finlandiya'da büyük olasılıkla Rus füzesi",
+    "hook": "Finlandiya'da düşürülen cisim büyük olasılıkla Rus füzesi.",
+    "visual": null
+   },
+   {
+    "sourceIds": [
+     "n56"
+    ],
+    "category": "ALMANYA",
+    "topic": "saglik",
+    "kicker": "Hastaneler",
+    "headline": "Alman hastanelerinde 80'den fazla yangın, yaklaşık 200 yaralı",
+    "summary": "Hasta hakları savunucuları alarm verdi: Almanya'daki hastanelerde son aylarda 80'den fazla yangın çıktı. Yaklaşık 200 kişi yaralandı, ölenler de oldu.",
+    "figure": {
+     "value": "80'den fazla",
+     "label": "hastane yangını"
+    },
+    "narration": "Almanya'daki hastanelerde son aylarda 80'den fazla yangın çıktı. Yaklaşık 200 kişi yaralandı, ölenler de oldu. Hasta hakları savunucuları alarm verdi, uzmanlar hastaların zarar görmemesi için önlem istiyor.",
+    "title": "Alman hastanelerinde yangın alarmı",
+    "hook": null,
+    "visual": null
+   },
+   {
+    "sourceIds": [
+     "n45"
+    ],
+    "category": "BERLİN",
+    "topic": "kultur-yasam",
+    "kicker": "Şehir hayatı",
+    "headline": "Berlin ve Brandenburg'da Noel'de soğuk suya girenler oldu",
+    "summary": "Berlin'de Orankesee'de, Brandenburg'da Senftenberg Gölü'nde yüzmeseverler Noel'de soğuk suya girdi.",
+    "figure": null,
+    "narration": "Noel'de Berlin'deki Orankesee'de kışın ortasında soğuk suya girenler oldu. Brandenburg'da da Senftenberg Gölü'nde aynı cesareti gösterenler vardı. Biz kalın montlarla üşürken, onlar buz gibi suya daldı.",
+    "title": "Noel'de Orankesee'de kış yüzücüleri",
+    "hook": null,
+    "visual": null
+   }
+  ]
+ },
+ "images": {
+  "choices": [
+   {
+    "id": 1,
+    "image": "dunya/press-gathered-outside-foreign-o.jpg",
+    "reason": "Büyükelçinin çağrılması diplomatik bir adım; dışişleri binası önündeki basın en yakın görüntü."
+   },
+   {
+    "id": 2,
+    "image": "saglik/hospital-facade-with-ambulance-e.jpg",
+    "reason": "Haber hastanelerle ilgili; hastane cephesi konuyu doğrudan gösteriyor."
+   },
+   {
+    "id": 3,
+    "image": "YOK",
+    "reason": "Göl ya da kış yüzücüsü gösteren aday yok; yanlış fotoğraf yerine YOK."
+   }
+  ]
+ }
+}
