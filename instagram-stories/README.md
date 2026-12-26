@@ -2,13 +2,13 @@
 
 Günde iki kez (sabah ve akşam) Almanya, Berlin ve dünya haberlerinden 5 tanesini
 seçer, Türkçe yazar, story görselleri üretir ve Instagram'da onaysız yayınlar.
-Öğlen 12:30'da da animasyonlu bir video story yayınlanır (aşağıda).
+Öğlen 12:30'daki animasyonlu bülten API maliyeti için duraklatıldı (aşağıda).
 Yayından önce bülten Telegram'a gelir; istemediğin şeyi tek mesajla durdurursun.
 
 | Bülten | Hafta içi | Hafta sonu |
 | --- | --- | --- |
 | Sabah („Günün özeti") | 07:30 | 09:30 |
-| Öğle arası Berlin (animasyon) | 12:30 | 12:30 |
+| Öğle arası Berlin (animasyon) | duraklatıldı | duraklatıldı |
 | Akşam („Akşam özeti") | 19:30 | 19:30 |
 
 ```
@@ -189,7 +189,11 @@ Veri: Deutscher Wetterdienst, [Bright Sky](https://brightsky.dev) üzerinden (ü
 - Fotoğraflar `assets/arkaplan/hava-cevre/` klasöründen havaya göre seçilir (kar, yağmur, sis…). Sıcak günler için kışsız fotoğraf yoksa koyu degrade zemin kullanılır; yaz fotoğrafı eklemek yeterli.
 - Ayarlar: `config.weather` (konum, hangi bülten, uyarı eşiği, veto süresi).
 
-## Öğlen: animasyonlu story
+## Öğlen: animasyonlu story (duraklatıldı)
+
+Geri açmak için `src/config.ts` → `editions.ogle` içindeki `paused: true` satırını
+sil; zamanlayıcı 12:30'u kendisi başlatır. Duraklatılmışken de *Actions* üzerinden
+elle (`ogle`) çalışır. Amt Rehberi de bu saatte yayınlandığı için durur.
 
 - **Öğle arası Berlin** (her gün 12:30): Claude Berlin haberlerinden 3 kısa not
   seçer, her biri semt adıyla konuşma balonunda belirir; altta TV kulesiyle
@@ -505,7 +509,7 @@ olarak kök dizindeki `.github/workflows/stories-prepare.yml` ve
 
 | Kalem | Tahmini |
 | --- | --- |
-| Claude API (günde 3 çağrı) | ~0,10–0,20 $/gün |
+| Claude API (Sonnet 5.5, günde 2 bülten) | gerçek tutar: Claude Console → Usage |
 | Sesli sabah bülteni | aşağıda |
 | ElevenLabs akşam bülteni (~600 kredi/bülten) | ~18 bin kredi/ay |
 | GitHub Actions | public repoda ücretsiz |

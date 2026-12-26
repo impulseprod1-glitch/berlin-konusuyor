@@ -21,9 +21,9 @@ export const config = {
   timeZone: 'Europe/Berlin',
 
   /**
-   * Three editions a day: the commute before work, the lunch break and the
-   * evening after work. Weekends start later. Morning and evening are photo
-   * slides; the lunch edition is animated (see `format`). Each edition
+   * Two editions a day: the commute before work and the evening after work.
+   * Weekends start later. The animated lunch edition (see `format`) is paused
+   * to save API cost; it can still be started by hand. Each edition
    * is published without approval; the Telegram preview can still stop it.
    * Once the account has 100+ followers, Instagram reports when followers
    * are online – check these times against that data.
@@ -46,6 +46,8 @@ export const config = {
       title: 'Öğle arası Berlin',
       weekday: { hour: 12, minute: 30 },
       weekend: { hour: 12, minute: 30 },
+      /** Not run on schedule. Remove this line to bring the lunch edition back. */
+      paused: true,
       maxItemAgeHours: 18,
       brief: 'Öğle arası: yalnızca Berlin haberleri, semt semt kısa notlar.',
       /**
@@ -78,8 +80,8 @@ export const config = {
 
   /**
    * News slides per edition, plus one cover. Kept short on purpose: Instagram
-   * story views drop off after about five frames a day, and sabah + öğle +
-   * akşam already make three sets.
+   * story views drop off after about five frames a day, and sabah +
+   * akşam already make two sets.
    */
   storyCount: 4,
   /** Fewer usable stories than this and the edition is not produced at all. */
@@ -94,7 +96,8 @@ export const config = {
     handle: process.env.BRAND_HANDLE || '@berlin.konusuyor',
   },
 
-  model: 'claude-opus-5-5',
+  /** Half the token price of the Opus models. */
+  model: 'claude-sonnet-5-5',
   /**
    * Selecting five stories from ~100 headlines and writing them in Turkish is
    * a routine editorial task; medium keeps the daily cost at a few cents.

@@ -2,14 +2,17 @@ import { config } from './config.ts';
 import { addDays, localParts, zonedTime } from './time.ts';
 
 /*
- * Three editions per Berlin day: "sabah", "ogle" and "aksam". This file answers which
+ * The editions of a Berlin day: "sabah", "ogle" (paused, see config) and "aksam". This file answers which
  * edition a cron run is for, when it goes live and where its files live.
  * The cron fires for both UTC offsets and sometimes runs late; the windows
  * below pick the right edition from the Berlin clock alone.
  */
 
 export type Slot = keyof typeof config.editions;
+/** Every edition, paused ones included: their published stories still count as history. */
 export const SLOTS = Object.keys(config.editions) as Slot[];
+/** The editions that run on schedule. */
+export const ACTIVE_SLOTS = SLOTS.filter((slot) => !('paused' in config.editions[slot]));
 
 export interface Edition {
   isoDate: string;
@@ -50,7 +53,7 @@ export function timeLabel(e: Edition): string {
   return `${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
 }
 
-const todays = (now: Date): Edition[] => SLOTS.map((slot) => ({ isoDate: localParts(now).isoDate, slot }));
+const todays = (now: Date): Edition[] => ACTIVE_SLOTS.map((slot) => ({ isoDate: localParts(now).isoDate, slot }));
 const minutesFrom = (e: Edition, now: Date) => (now.getTime() - publishAt(e).getTime()) / 60_000;
 
 /** The edition a scheduled prepare run should produce now, if any. */
@@ -65,7 +68,7 @@ export function duePrepare(now: Date): Edition | null {
  */
 export function duePublish(now: Date): Edition | null {
   const open = todays(now).filter((e) => minutesFrom(e, now) >= -40 && minutesFrom(e, now) <= config.maxPublishDelayHours * 60);
-  // Windows can overlap (weekend morning 09:30 runs until 12:30, lunch opens 11:50): the newer edition wins.
+  // If windows overlap, the newer edition wins.
   return open[open.length - 1] ?? null;
 }
 
