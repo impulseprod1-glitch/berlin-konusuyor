@@ -1,13 +1,134 @@
 {
-  "lastUpdated": "2026-12-25T19:50:59.488Z",
+  "lastUpdated": "2026-12-26T00:00:17.785Z",
   "count": 20,
   "articles": [
     {
-      "title": "Fenerbahçe Tarfin, Halkbank Kadınlar Türkiye Kupası'nda finale yükseldi",
-      "description": "Halkbank Kadınlar Basketbol Türkiye Kupası yarı finalinde Fenerbahçe Tarfin, Nesibe Aydın Okulları'nı 88-55 yenerek finalde Galatasaray Çağdaş Faktoring'in rakibi oldu.",
-      "url": "https://www.aa.com.tr/tr/spor/fenerbahce-tarfin-halkbank-kadinlar-turkiye-kupasinda-finale-yukseldi/4171356",
+      "title": "Österreich: Schneefall sorgt für Lawinengefahr und abgeschnittene Orte",
+      "description": "Bis zu einem Meter Neuschnee, dazu eine hohe Lawinengefahr - in Österreich sind deswegen einige Orte nicht mehr mit dem Auto zu erreichen. Am Dachstein wurden zwei Skifahrer verschüttet, konnten aber gerettet werden.",
+      "url": "https://www.tagesschau.de/ausland/europa/oesterreich-lawinen-schnee-100.html",
       "image": "",
-      "date": "2026-12-25T19:39:03.000Z",
+      "date": "2026-12-25T23:53:00.000Z",
+      "source": "tagesschau",
+      "lang": "de",
+      "category": "gundem",
+      "type": "rss"
+    },
+    {
+      "title": "Lübnan'da Noel arasının ardından Hükümet Sarayı çevresinde yeniden olaylar çıktı",
+      "description": "Lübnan'da hükümetin Hizbullah'a ait patlayıcılara ilişkin dosyayı Adalet Konseyine sevk etme kararına karşı başlatılan gösterilerde, 2 günlük Noel arasının ardından başkent Beyrut'taki Hükümet Sarayı çevresinde yeniden olaylar çıktı.",
+      "url": "https://www.aa.com.tr/tr/dunya/lubnanda-noel-arasinin-ardindan-hukumet-sarayi-cevresinde-yeniden-olaylar-cikti/4171460",
+      "image": "",
+      "date": "2026-12-25T23:34:19.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "Nijerya'nın Kano eyaletinde difteri nedeniyle 118 kişi hayatını kaybetti",
+      "description": "Nijerya'nın kuzeyindeki Kano eyaletinde, difteri nedeniyle 118 kişinin hayatını kaybettiği bildirildi.",
+      "url": "https://www.aa.com.tr/tr/dunya/nijeryanin-kano-eyaletinde-difteri-nedeniyle-118-kisi-hayatini-kaybetti/4171457",
+      "image": "",
+      "date": "2026-12-25T22:46:54.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "İsrail'in Hamas'ın silahsızlandırılması için 15 Nisan 2027'ye kadar süre verdiği iddiası",
+      "description": "İsrail'in Kanal 13 televizyonu, İsrail Başbakanı Gadi Eisenkot ve Savunma Bakanı Avigdor Lieberman'ın Gazze Şeridi'nde Hamas'ın silahsızlandırılması için 15 Nisan 2027'yi son tarih olarak belirlediğini öne sürdü.",
+      "url": "https://www.aa.com.tr/tr/dunya/israilin-hamasin-silahsizlandirilmasi-icin-15-nisan-2027ye-kadar-sure-verdigi-iddiasi/4171456",
+      "image": "",
+      "date": "2026-12-25T22:46:42.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "Weihnachts-Waffenruhe im Ukraine-Krieg offiziell zu Ende",
+      "description": "Im Krieg gegen die Ukraine ist die befristete Weihnachts-Waffenruhe am Abend ausgelaufen. Die Feuerpause brachte dem Hinterland der Ukraine weitgehende Ruhe. Viele erlebten ein Weihnachtsfest ohne Angst vor Luftangriffen.",
+      "url": "https://www.tagesschau.de/ausland/europa/ukraine-russland-waffenruhe-104.html",
+      "image": "",
+      "date": "2026-12-25T21:40:36.000Z",
+      "source": "tagesschau",
+      "lang": "de",
+      "category": "gundem",
+      "type": "rss"
+    },
+    {
+      "title": "Sivil Havacılık Genel Müdürlüğüne Cengiz Paşaoğlu atandı",
+      "description": "Ulaştırma ve Altyapı Bakanlığı Sivil Havacılık Genel Müdürlüğüne (SHGM) Cengiz Paşaoğlu getirildi.",
+      "url": "https://www.aa.com.tr/tr/gundem/sivil-havacilik-genel-mudurlugune-cengiz-pasaoglu-atandi/4171448",
+      "image": "",
+      "date": "2026-12-25T21:37:49.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "Peru'da toprak kayması sonucu ölenlerin sayısı 73'e yükseldi",
+      "description": "Peru'nun güneyinde 23 Aralık'ta meydana gelen toprak kaymasında nehir yakınındaki otobüs ve otomobillerin sürüklenmesi sonucu hayatını kaybedenlerin sayısı 73'e, kayıp sayısı ise 60'a çıktı.",
+      "url": "https://www.aa.com.tr/tr/dunya/peruda-toprak-kaymasi-sonucu-olenlerin-sayisi-73e-yukseldi/4171445",
+      "image": "",
+      "date": "2026-12-25T21:28:41.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "Rusya ile Ukrayna arasında Noel nedeniyle ilan edilen geçici ateşkes sona erdi",
+      "description": "Rusya ile Ukrayna arasında Katoliklerin Noel tatili dolayısıyla ilan edilen 48 saatlik geçici ateşkes sona erdi.",
+      "url": "https://www.aa.com.tr/tr/dunya/rusya-ile-ukrayna-arasinda-noel-nedeniyle-ilan-edilen-gecici-ateskes-sona-erdi/4171442",
+      "image": "",
+      "date": "2026-12-25T21:19:43.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "Yeni nesil suç örgütlerine yönelik Ankara merkezli operasyonda 24 şüpheli tutuklandı",
+      "description": "Ankara merkezli 11 ilde yeni nesil suç örgütlerine yönelik düzenlenen operasyonda 24 şüpheli tutuklandı.",
+      "url": "https://www.aa.com.tr/tr/gundem/yeni-nesil-suc-orgutlerine-yonelik-ankara-merkezli-operasyonda-24-supheli-tutuklandi/4171440",
+      "image": "",
+      "date": "2026-12-25T21:16:11.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "Piyanonun çocuk yetenekleri ilk kez katıldıkları uluslararası yarışmada başarıya ulaştı",
+      "description": "Sakarya'dan 5 çocuk, \"Golden Time Talent Uluslararası Piyano Yarışması\"ndaki başarılarıyla Londra'da düzenlenecek gala konserinde sahne alarak dünyaya seslerini duyuracak.",
+      "url": "https://www.aa.com.tr/tr/kultur/piyanonun-cocuk-yetenekleri-ilk-kez-katildiklari-uluslararasi-yarismada-basariya-ulasti/4171436",
+      "image": "",
+      "date": "2026-12-25T21:08:39.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "Minik kayakla atlamacılar şampiyonluk yolunda yükseklik korkularını aşıyor",
+      "description": "Türkiye'de yalnızca Erzurum'da yapılan kayakla atlama branşında yetişen minik sporcular, geleceğin şampiyonları olma hedefiyle yükseklik korkularını aşarak rampalardan atlıyor.",
+      "url": "https://www.aa.com.tr/tr/spor/minik-kayakla-atlamacilar-sampiyonluk-yolunda-yukseklik-korkularini-asiyor/4171434",
+      "image": "",
+      "date": "2026-12-25T21:07:57.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "Samsunlu para milli sporcu, kendisine ait Avrupa rekorunu kırmak istiyor",
+      "description": "Türkiye Özel Sporcular Spor Federasyonu (TÖSSFED) bünyesinde mücadele eden Samsunlu milli para atletizm sporcusu Edanur Akın, 2024 VIRTUS Avrupa Atletizm Şampiyonası'nda 3000 metre su engelli yarışında kırdığı Avrupa rekorunu geliştirmek istiyor.",
+      "url": "https://www.aa.com.tr/tr/spor/samsunlu-para-milli-sporcu-kendisine-ait-avrupa-rekorunu-kirmak-istiyor/4171433",
+      "image": "",
+      "date": "2026-12-25T21:07:35.000Z",
       "source": "Anadolu Ajansı",
       "lang": "tr",
       "category": "almanya",
@@ -25,50 +146,6 @@
       "type": "rss"
     },
     {
-      "title": "Mersin'de 4 kişilik aile evde ölü bulundu ",
-      "description": "Mersin'in Çamlıyayla ilçesinde sobadan sızan karbonmonoksit gazından zehirlendikleri değerlendirilen çift ve 2 çocuğu hayatını kaybetti.",
-      "url": "https://www.aa.com.tr/tr/gundem/mersinde-4-kisilik-aile-evde-olu-bulundu-/4171351",
-      "image": "",
-      "date": "2026-12-25T19:15:27.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
-      "title": "\"Alihan Kuriş çıkar amaçlı suç örgütü\" soruşturmasında 14 şüpheli tutuklandı",
-      "description": "Ankara Cumhuriyet Başsavcılığı, \"Alihan Kuriş çıkar amaçlı suç örgütü\" soruşturması kapsamında gözaltına alınan 26 şüpheliden 14'ünün tutuklandığını bildirdi.",
-      "url": "https://www.aa.com.tr/tr/gundem/alihan-kuris-cikar-amacli-suc-orgutu-sorusturmasinda-14-supheli-tutuklandi/4171349",
-      "image": "",
-      "date": "2026-12-25T19:10:56.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
-      "title": "Yazar Ümit Meriç, AA Akademi'de babası Cemil Meriç'in düşünce mirasını anlattı",
-      "description": "Anadolu Ajansı (AA) Akademi tarafından düzenlenen Kitap Kulübü etkinliğinde, yazar, mütercim ve düşünür Cemil Meriç'in \"Bu Ülke\" adlı eseri, kızı yazar ve sosyolog Prof. Dr. Ümit Meriç'in katılımıyla ele alındı.",
-      "url": "https://www.aa.com.tr/tr/kultur/yazar-umit-meric-aa-akademide-babasi-cemil-mericin-dusunce-mirasini-anlatti/4171343",
-      "image": "",
-      "date": "2026-12-25T18:54:31.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
-      "title": "DENEYAP Kış Okulu'na başvurular 4 Ocak 2027'ye kadar yapılabilecek",
-      "description": "Sanayi ve Teknoloji Bakanlığı, DENEYAP Kış Okulu'na başvurular için son tarihin 4 Ocak 2027 olduğunu bildirdi.",
-      "url": "https://www.aa.com.tr/tr/bilim-teknoloji/deneyap-kis-okuluna-basvurular-4-ocak-2027ye-kadar-yapilabilecek/4171336",
-      "image": "",
-      "date": "2026-12-25T18:47:13.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
       "title": "Charles' Weihnachtsansprache: Das Verbindende nicht aus den Augen verlieren",
       "description": "Bei seiner fünften Weihnachtsansprache sprach König Charles III. über KI, über Menschlichkeit - und über Entfremdung. Auffallend: In den begleitenden Videoschnipseln von Familienmitgliedern kam Prinz Harry nicht vor. Von F. Hoppen.",
       "url": "https://www.tagesschau.de/ausland/europa/charles-ansprache-106.html",
@@ -77,50 +154,6 @@
       "source": "tagesschau",
       "lang": "de",
       "category": "gundem",
-      "type": "rss"
-    },
-    {
-      "title": "İngilizlerin yüzde 60'ı akıllı gözlük kullanımından rahatsız oluyor",
-      "description": "İngiltere'de halkın yüzde 60'ı akıllı gözlük kullanımından rahatsız olduğunu belirtti.",
-      "url": "https://www.aa.com.tr/tr/bilim-teknoloji/ingilizlerin-yuzde-60i-akilli-gozluk-kullanimindan-rahatsiz-oluyor/4171325",
-      "image": "",
-      "date": "2026-12-25T18:27:32.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
-      "title": "Filistin topraklarını gasbeden İsrailliler Batı Şeria'da Filistinlilere saldırdı",
-      "description": "Filistin topraklarını gasbeden İsrailliler, işgal altındaki Batı Şeria'nın El Halil kentinde Filistinli çiftçilere saldırdı, 63 yaşındaki bir Filistinliyi darbetti.",
-      "url": "https://www.aa.com.tr/tr/dunya/filistin-topraklarini-gasbeden-israilliler-bati-seriada-filistinlilere-saldirdi/4171323",
-      "image": "",
-      "date": "2026-12-25T18:25:01.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
-      "title": "Filistin'den İsrail'i savunan Arjantin Devlet Başkanı Milei'ye tepki",
-      "description": "Filistin Dışişleri Bakanlığı, Arjantin Devlet Başkanı Javier Milei'nin, Gazze'de devam eden saldırılara ilişkin İsrail'i savunan açıklamalarına, \"İsrail'in yanında yer almak soykırım suçuna ortak olmaktır.\" ifadeleriyle tepki gösterdi.",
-      "url": "https://www.aa.com.tr/tr/dunya/filistinden-israili-savunan-arjantin-devlet-baskani-mileiye-tepki/4171316",
-      "image": "",
-      "date": "2026-12-25T18:20:22.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
-      "title": "KAAN'ın yeni uçuşundaki özel anlar videoya yansıdı",
-      "description": "Milli muharip uçak KAAN'ın seri üretime esas teşkil edecek ilk prototipinin ilk uçuşu ona eşlik eden insansız hava aracı AKSUNGUR ve F-16'dan görüntülendi.",
-      "url": "https://www.aa.com.tr/tr/bilim-teknoloji/kaanin-yeni-ucusundaki-ozel-anlar-videoya-yansidi/4171309",
-      "image": "",
-      "date": "2026-12-25T18:14:18.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
       "type": "rss"
     },
     {
@@ -146,28 +179,6 @@
       "type": "rss"
     },
     {
-      "title": "Galata Köprüsü'ndeki yürüyüş için hazırlanan \"Gazze'de Bir Çiçek\" şarkısı yayımlandı",
-      "description": "Şarkıcı Semicenk'in 1 Ocak 2027'de Galata Köprüsü'nde düzenlenecek Gazze yürüyüşü kapsamında bölgede yaşanan insanlık dramına dikkati çekmek amacıyla hazırladığı \"Gazze'de Bir Çiçek\" adlı eseri yayımlandı.",
-      "url": "https://www.aa.com.tr/tr/gundem/galata-koprusundeki-yuruyus-icin-hazirlanan-gazzede-bir-cicek-sarkisi-yayimlandi/4171171",
-      "image": "",
-      "date": "2026-12-25T15:12:02.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
-      "title": "Weihnachten: Papst Leo XIV. mahnt zu Menschlichkeit und Frieden",
-      "description": "Am Weihnachtstag spendet Papst Leo XIV. den Segen \"Urbi et Orbi\". In seiner Ansprache erinnert er an das Leid von Kindern, die in Konflikten aufwachsen - und erklärt, was es aus seiner Sicht für Frieden braucht. Von Anna Giordano.",
-      "url": "https://www.tagesschau.de/ausland/europa/vatikan-papst-weihnachtspredigt-100.html",
-      "image": "",
-      "date": "2026-12-25T14:57:35.000Z",
-      "source": "tagesschau",
-      "lang": "de",
-      "category": "gundem",
-      "type": "rss"
-    },
-    {
       "title": "Weihnachtsliches Eisbaden in Senftenberg und am Orankesee",
       "description": "Kaltes Wasser, kalte Luft und alle anderen tragen lange Unterwäsche: In Berlin und Brandenburg haben sich Badefreunde mit viel nackter Haut ins Freiwasser getraut. In Berlin wurde im Orankesee geplanscht, in Brandenburg im Senftenberger See.",
       "url": "https://www.rbb24.de/panorama/beitrag/2026/12/weihnachtsbaden-senftenberger-see.html",
@@ -187,17 +198,6 @@
       "source": "tagesschau",
       "lang": "de",
       "category": "gundem",
-      "type": "rss"
-    },
-    {
-      "title": "So öffnen Supermärkte, Drogerien und Apotheken über die Feiertage",
-      "description": "Erster Weihnachtstag, große Menüpläne und eine wichtige Zutat fehlt? In dieser Übersicht finden Sie die Supermärkte, die auch an den Feiertagen geöffnet haben.",
-      "url": "https://www.rbb24.de/panorama/beitrag/2026/12/berlin-brandenburg-einkaufen-supermaerkte-feiertage.html",
-      "image": "",
-      "date": "2026-12-25T14:08:19.000Z",
-      "source": "RBB24 Berlin",
-      "lang": "de",
-      "category": "berlin",
       "type": "rss"
     },
     {
