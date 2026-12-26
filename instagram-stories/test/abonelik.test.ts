@@ -128,6 +128,12 @@ describe('the way over git', () => {
     // A new list replaces the old one, and the text for the old one no longer counts.
     await publishInput(buildInput(edition, news, new Date(now.getTime() + 1000)));
     expect(await subscriptionText(edition)).toBeNull();
+    // The task can still answer the new list, on top of the old answer.
+    log.mockClear();
+    await fetchTask(now);
+    expect(log.mock.calls.flat().join()).toContain('HAZIR');
+    await sendTask();
+    expect((await subscriptionText(edition))?.text.stories).toHaveLength(3);
     vi.restoreAllMocks();
   });
 });
