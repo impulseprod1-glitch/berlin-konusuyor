@@ -1,54 +1,56 @@
 {
- "id": "e444cd94765db73a",
+ "id": "688a0b3164d1c9de",
  "draft": {
   "stories": [
    {
     "sourceIds": [
-     "n1",
-     "n2",
-     "n14"
+     "n21",
+     "n43",
+     "n54",
+     "n49"
+    ],
+    "category": "DÜNYA",
+    "topic": "dunya",
+    "kicker": "Finlandiya",
+    "headline": "Finlandiya, Rus uçağının hava sahasına girdiğini bildirdi",
+    "summary": "Finlandiya Dışişleri Bakanlığı, bir Rus uçağının hava sahasını ihlal ettiğini açıkladı; olay inceleniyor. Daha önce düşürülen cismin Rus seyir füzesi olduğu bildirilmişti.",
+    "figure": null,
+    "narration": "Finlandiya Dışişleri Bakanlığı, Rus uçağının hava sahasına girişini inceliyor. Birkaç gün önce düşürülen cismin Rus seyir füzesi olduğu açıklanmıştı. Almanya Dışişleri Bakanı Wadephul da Finlandiya'ya tam dayanışma sözü verdi.",
+    "title": "Rus uçağı Finlandiya hava sahasında",
+    "hook": "Rus uçağı Finlandiya hava sahasına girdi.",
+    "visual": null
+   },
+   {
+    "sourceIds": [
+     "n22",
+     "n26",
+     "n19",
+     "n11",
+     "n36"
     ],
     "category": "DÜNYA",
     "topic": "dunya",
     "kicker": "Ukrayna",
-    "headline": "Rusya, ateşkes bitince Kiev'e füze saldırısı düzenledi",
-    "summary": "Noel ateşkesinin sona ermesinin ardından Kiev'de patlamalar oldu. Belediye Başkanı Klitschko, bir altyapı tesisinin vurulduğunu bildirdi.",
+    "headline": "Ateşkes biter bitmez Rus füzeleri yeniden Kiev'i vurdu",
+    "summary": "48 saatlik Noel ateşkesi sona erdi ve Kiev yeniden füze saldırısına uğradı. Belediye başkanı Klitschko altyapı tesisinin vurulduğunu söyledi; BBC'ye göre en az 11 kişi yaralandı.",
     "figure": null,
-    "narration": "Noel ateşkesi sona erdikten sonra Rusya, Kiev'e füze saldırısı düzenledi. Belediye Başkanı Klitschko, şehirde patlamalar olduğunu ve bir altyapı tesisinin vurulduğunu söyleyip halkı sığınmaya çağırdı. Ateşkesin sağladığı sakinlik kısa sürdü.",
-    "title": "Ateşkes bitti, Kiev'e füze saldırısı",
+    "narration": "Noel ateşkesi sona erdi, Rus füzeleri yeniden Kiev'i vurdu. Belediye başkanına göre kentin doğusunda su kesildi, ayrıca en az 11 kişinin yaralandığı bildirildi. Kısa ateşkes Ukrayna'nın birçok bölgesinde sakin bir Noel yaşattı.",
+    "title": "Ateşkes bitti, Kiev yeniden vuruldu",
     "hook": null,
     "visual": null
    },
    {
     "sourceIds": [
-     "n56"
-    ],
-    "category": "ALMANYA",
-    "topic": "saglik",
-    "kicker": "Sağlık",
-    "headline": "Alman hastanelerinde 80'den fazla yangın çıktı",
-    "summary": "Son aylarda hastane yangınlarında yaklaşık 200 kişi yaralandı, ölümler de oldu. Hasta hakları savunucuları alarm veriyor.",
-    "figure": {
-     "value": "80'den fazla",
-     "label": "hastane yangını"
-    },
-    "narration": "Almanya'da hastanelerde son aylarda 80'den fazla yangın çıktı, yaklaşık 200 kişi yaralandı. Can kayıpları da yaşandı. Hasta hakları örgütleri alarm veriyor, uzmanlar hastaların zarar görmemesi için önlem talep ediyor.",
-    "title": "Hastane yangınları alarm veriyor",
-    "hook": null,
-    "visual": null
-   },
-   {
-    "sourceIds": [
-     "n45"
+     "n60"
     ],
     "category": "BERLİN",
     "topic": "kultur-yasam",
-    "kicker": "Kış yüzmesi",
-    "headline": "Berlin'de Noel'de Oranke Gölü'nde kış yüzmesi",
-    "summary": "Berlin ve Brandenburg'da yüzme meraklıları Noel'de soğuk suya girdi. Berlin'de Oranke Gölü'nde, Brandenburg'da Senftenberg Gölü'nde yüzüldü.",
+    "kicker": "Sergi",
+    "headline": "Berlin ve Brandenburg'da tatil için beş sergi önerisi",
+    "summary": "rbb24, Berlin ve Brandenburg'da tatil günlerinde ve sonrasında gezilebilecek beş sanat sergisini derledi.",
     "figure": null,
-    "narration": "Berlin ve Brandenburg'da yüzme meraklıları Noel'de soğuk suya girdi. Berlin'de Oranke Gölü'nde, Brandenburg'da ise Senftenberg Gölü'nde suya daldılar. Biz battaniyenin altında kalmayı seçerken, onlar soğuğa meydan okudu.",
-    "title": "Noel'de Oranke Gölü'nde kış yüzmesi",
+    "narration": "Tatilde evden çıkıp bir sergi gezmek isteyenlere bir yerel yayıncı beş öneri derledi. Öneriler Berlin ve Brandenburg'u kapsıyor ve hem tatil günlerini hem sonrasını içeriyor.",
+    "title": "Tatilde gezilecek beş sergi",
     "hook": null,
     "visual": null
    }
@@ -59,17 +61,17 @@
    {
     "id": 1,
     "image": "YOK",
-    "reason": "Adaylar genel haber ve zirve görselleri; Kiev saldırısını gösteren uygun fotoğraf yok."
+    "reason": "Aday fotoğraflar Rus uçağı, hava sahası ihlali ya da füze haberini göstermiyor."
    },
    {
     "id": 2,
-    "image": "saglik/hospital-facade-with-ambulance-e.jpg",
-    "reason": "Hastane cephesi ve ambulans, hastane yangını haberini konu olarak karşılıyor."
+    "image": "YOK",
+    "reason": "Aday fotoğraflar Kiev'e füze saldırısı haberini göstermiyor."
    },
    {
     "id": 3,
-    "image": "YOK",
-    "reason": "Adaylar kitapçı, konser ve müze görselleri; göl ya da kış yüzmesi gösteren fotoğraf yok."
+    "image": "kultur-yasam/visitors-admiring-contemporary-a.jpg",
+    "reason": "Çağdaş sanat eserlerine bakan ziyaretçiler sergi haberini gösteriyor."
    }
   ]
  }
