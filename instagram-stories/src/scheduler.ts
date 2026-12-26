@@ -1,4 +1,5 @@
 import { writeFileSync } from 'node:fs';
+import { usesSubscription } from './abonelik.ts';
 import { config } from './config.ts';
 import { carouselKey } from './karusel/yayin.ts';
 import { loadCarousels, type CarouselPost } from './karusel/takvim.ts';
@@ -16,7 +17,7 @@ import { addDays, localParts, sleep } from './time.ts';
  * few hours; the workflow then starts its successor.
  */
 
-export type Workflow = 'stories-prepare.yml' | 'stories-publish.yml' | 'events.yml' | 'stories-carousel.yml' | 'stories-reels.yml';
+export type Workflow = 'stories-liste.yml' | 'stories-prepare.yml' | 'stories-publish.yml' | 'events.yml' | 'stories-carousel.yml' | 'stories-reels.yml';
 
 export interface Step {
   at: Date;
@@ -32,11 +33,21 @@ export interface Step {
  * prepares the edition itself if prepare failed. The retry is a no-op once the
  * edition is out – markers in Firebase Storage prevent double posts.
  */
-const PLAN: { name: string; offset: number; workflow: Workflow; inputs: Record<string, string> }[] = [
+interface PlanStep {
+  name: string;
+  offset: number;
+  workflow: Workflow;
+  inputs: Record<string, string>;
+}
+
+const PLAN: PlanStep[] = [
   { name: 'prepare', offset: -55, workflow: 'stories-prepare.yml', inputs: { scheduled: 'true' } },
   { name: 'publish', offset: -20, workflow: 'stories-publish.yml', inputs: {} },
   { name: 'publish retry', offset: 30, workflow: 'stories-publish.yml', inputs: {} },
 ];
+
+/** The news list for the scheduled task that writes the bulletin (abonelik.ts). */
+const LIST_STEP: PlanStep = { name: 'news list', offset: -config.abonelik.listLeadMinutes, workflow: 'stories-liste.yml', inputs: { scheduled: 'true' } };
 
 /**
  * The weekly events slots (Thursday series, Monday list): prepare a few hours
@@ -68,7 +79,7 @@ export function stepsBetween(from: Date, until: Date, carousels: CarouselPost[] 
   for (let d = -1; d <= days; d++) {
     for (const slot of ACTIVE_SLOTS) {
       const edition = { isoDate: addDays(first, d), slot };
-      for (const p of PLAN) {
+      for (const p of usesSubscription(edition) ? [LIST_STEP, ...PLAN] : PLAN) {
         const at = new Date(publishAt(edition).getTime() + p.offset * 60_000);
         if (at > from && at <= until) steps.push({ at, edition, name: p.name, workflow: p.workflow, inputs: p.inputs });
       }

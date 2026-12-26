@@ -13,7 +13,7 @@ Yayından önce bülten Telegram'a gelir; istemediğin şeyi tek mesajla durduru
 
 ```
 Yayından ~50 dk önce  Haberler toplanır (tagesschau, rbb24, DW Türkçe, BBC)
-                      → Claude 5 haber seçer, önceki iki bülteni tekrar etmez
+                      → Claude (abonelikteki zamanlanmış görev) haberleri seçer, önceki iki bülteni tekrar etmez
                       → kapak + 5 story görseli (1080×1920) üretilir
                       → Telegram'a önizleme gelir
 Kontrol penceresi     /iptal · /cikar 2 · /devam
@@ -509,7 +509,8 @@ olarak kök dizindeki `.github/workflows/stories-prepare.yml` ve
 
 | Kalem | Tahmini |
 | --- | --- |
-| Claude API (Sonnet 5.5, günde 2 bülten) | gerçek tutar: Claude Console → Usage |
+| Sabah ve akşam bülteninin metni | Claude aboneliğinin kullanım hakkı ([ABONELIK.md](ABONELIK.md)); API yalnız yedek |
+| Claude API (Sonnet 5.5: etkinlik, Reels, site haberleri, yedek) | gerçek tutar: Claude Console → Usage |
 | Sesli sabah bülteni | aşağıda |
 | ElevenLabs akşam bülteni (~600 kredi/bülten) | ~18 bin kredi/ay |
 | GitHub Actions | public repoda ücretsiz |

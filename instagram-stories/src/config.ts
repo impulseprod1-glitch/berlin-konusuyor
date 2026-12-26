@@ -98,6 +98,25 @@ export const config = {
 
   /** Half the token price of the Opus models. */
   model: 'claude-sonnet-5-5',
+
+  /**
+   * Bulletins written by a Claude Code scheduled task on the subscription
+   * (src/abonelik.ts, ABONELIK.md). Without its text the API writes as before.
+   * Minutes count back from the publish time.
+   */
+  abonelik: {
+    enabled: true,
+    slots: ['sabah', 'aksam'],
+    inputBranch: 'bulten-girdi',
+    /** The news list is made this early; the task starts about 18 minutes later. */
+    listLeadMinutes: 100,
+    /** Prepare looks for the text until then, and then asks the API. */
+    waitUntilMinutes: 38,
+    /** The task waits this long for a list and ignores one older than that. */
+    inputWaitMinutes: 8,
+    maxInputAgeMinutes: 75,
+  },
+
   /**
    * Selecting five stories from ~100 headlines and writing them in Turkish is
    * a routine editorial task; medium keeps the daily cost at a few cents.

@@ -126,12 +126,16 @@ ${VISUAL_RULE}
 - category: Berlin ve Brandenburg için BERLİN, Almanya'nın geri kalanı ve federal siyaset için ALMANYA, Almanya dışı için DÜNYA.
 - topic: arka plan fotoğrafının konusu. Haberin asıl konusuna en uygun olanı seç: ulasim (BVG, S-Bahn, Deutsche Bahn, grev, trafik, havalimanı), konut-kira, ekonomi-fiyatlar (enflasyon, vergi, enerji, emeklilik), is-calisma (iş piyasası, maaş, Bürgergeld), goc-oturum (göç, oturum, vatandaşlık), saglik, egitim, siyaset-almanya (federal hükümet, Bundestag, seçimler), siyaset-berlin (Senato, belediyeler), polis-guvenlik (polis, yangın, mahkeme), hava-cevre (hava durumu, iklim), kultur-yasam, spor, dunya (Almanya dışı gelişmeler), turkiye (Türkiye siyaseti, ekonomisi ve Türkiye–Almanya ilişkileri), berlin-genel ve almanya-genel (hiçbiri uymuyorsa).`;
 
-export async function writeStories(
-  items: NewsItem[],
-  options: { isoDate: string; previousHeadlines: string[]; brief?: string; count?: number; client?: Anthropic },
-): Promise<Story[]> {
+export interface EditorOptions {
+  isoDate: string;
+  previousHeadlines: string[];
+  brief?: string;
+  count?: number;
+}
+
+/** The rules and the news of one edition, for the API call and for the scheduled task (abonelik.ts). */
+export function editorPrompt(items: NewsItem[], options: EditorOptions): { system: string; user: string } {
   const count = options.count ?? config.storyCount;
-  const client = options.client ?? new Anthropic();
   const { date, weekday } = turkishDate(options.isoDate);
 
   const lines = items.map((item) =>
@@ -156,11 +160,18 @@ export async function writeStories(
     'Son saatlerin haber kaynakları (her satır bir JSON nesnesi):',
     ...lines,
   ].join('\n');
+  return { system: SYSTEM, user };
+}
+
+export async function writeStories(items: NewsItem[], options: EditorOptions & { client?: Anthropic }): Promise<Story[]> {
+  const count = options.count ?? config.storyCount;
+  const client = options.client ?? new Anthropic();
+  const { system, user } = editorPrompt(items, options);
 
   const ask = (schema: typeof DraftSchema | typeof PlainDraftSchema) => client.beta.messages.parse({
     model: config.model,
     max_tokens: 16000,
-    system: SYSTEM,
+    system,
     messages: [{ role: 'user', content: user }],
     output_config: { effort: config.effort, format: betaZodOutputFormat(schema) },
     // On a policy decline the API reruns the request on a fallback model

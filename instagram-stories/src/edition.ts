@@ -1,3 +1,4 @@
+import { buildInput, publishInput, subscriptionText, usesSubscription, type EditionInput } from './abonelik.ts';
 import { config } from './config.ts';
 import { writeStories, type Story } from './editor.ts';
 import { fetchFeeds, type NewsItem } from './feeds.ts';
@@ -60,7 +61,11 @@ export interface Manifest {
   narration?: NarrationInfo;
   /** DWD forecast behind the weather slide, kept so a re-render shows the same numbers. */
   weather?: Weather;
+  /** Who wrote the texts: the scheduled task on the subscription, or the paid API. */
+  writer?: Writer;
 }
+
+export type Writer = 'abonelik' | 'api';
 
 export interface NarrationInfo {
   videoUrl: string;
@@ -128,6 +133,7 @@ export interface Production {
   weather?: Weather;
   /** Narrated editions: photos that could not be matched to their story. */
   imageWarnings?: string[];
+  writer?: Writer;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -272,25 +278,43 @@ export async function previewAnimated(edition: Edition): Promise<{ rendered: Ren
   );
 }
 
-/** News in, rendered slides out. No side effects besides API calls. */
-export async function produce(edition: Edition, now: Date): Promise<Production> {
-  const { isoDate } = edition;
-  const look = config.editions[edition.slot];
-  const previous = await previousManifests(edition);
-  if (isAnimated(edition.slot)) return produceAnimated(edition, now, previous);
-  const { items, failed, brief, weekly } = await editionInput(edition, now, look.maxItemAgeHours);
+/** The news an edition is written from, with what the writer must know about the days before. */
+async function gatherNews(edition: Edition, now: Date, previous: Manifest[]): Promise<Omit<EditionInput, 'id' | 'key' | 'isoDate' | 'createdAt'>> {
+  const { items, failed, brief, weekly } = await editionInput(edition, now, config.editions[edition.slot].maxItemAgeHours);
   console.log(`${items.length} ${weekly ? 'stories of the week' : 'fresh items'}, ${failed.length} feeds failed`);
   if (items.length < config.minStoryCount) {
     throw new Error(`Only ${items.length} fresh news items – feeds may be down (${failed.join(', ') || 'none failed'})`);
   }
 
-  const written = await writeStories(items, {
-    isoDate,
+  return {
+    items,
+    failed,
+    weekly,
     brief: `${brief} Yayın saati: ${timeLabel(edition)}.`,
     count: storyCountOf(edition.slot),
     // The recap repeats the week on purpose.
     previousHeadlines: weekly ? [] : previous.flatMap((m) => m.stories.map((s) => s.headline)),
-  });
+    recent: previous.find((m) => m.recentImages)?.recentImages ?? [],
+  };
+}
+
+/** Collects the news of an edition for the scheduled task that writes it (abonelik.ts). */
+export async function publishNewsList(edition: Edition, now: Date): Promise<void> {
+  await publishInput(buildInput(edition, await gatherNews(edition, now, await previousManifests(edition)), now));
+}
+
+/**
+ * News in, rendered slides out. No side effects besides API calls.
+ * `subscription`: take the text of the scheduled task if it is there, waiting
+ * for it until the given time; otherwise the API writes.
+ */
+export async function produce(edition: Edition, now: Date, subscription?: { until?: Date }): Promise<Production> {
+  const previous = await previousManifests(edition);
+  if (isAnimated(edition.slot)) return produceAnimated(edition, now, previous);
+  const ready = subscription && usesSubscription(edition) ? await subscriptionText(edition, subscription.until) : null;
+  const news = ready?.input ?? (await gatherNews(edition, now, previous));
+  const { failed } = news;
+  const written = ready?.text.stories ?? (await writeStories(news.items, { ...news, isoDate: edition.isoDate }));
   if (written.length < config.minStoryCount) {
     throw new Error(`Only ${written.length} usable stories – not enough for an edition`);
   }
@@ -302,7 +326,7 @@ export async function produce(edition: Edition, now: Date): Promise<Production> 
   let imageWarnings: string[] = [];
   let images: (string | undefined)[];
   if (isNarrated(edition)) {
-    const chosen = await chooseStoryImages(written, { pool, recent, seed });
+    const chosen = await chooseStoryImages(written, { pool, recent, seed, ...(ready ? { draft: ready.text.images } : {}) });
     images = chosen.choices.map((c) => c.image);
     imageWarnings = chosen.warnings;
   } else images = pickImages(written, pool, recent, seed);
@@ -319,7 +343,7 @@ export async function produce(edition: Edition, now: Date): Promise<Production> 
 
   const weather = await editionWeather(edition);
   const rendered = await renderSlides(slides(stories, edition, coverImage, sponsor, weather));
-  return { stories, rendered, failedFeeds: failed, recentImages, coverImage, sponsor, sponsorProblems: bookings.problems, ...(weather ? { weather } : {}), ...(imageWarnings.length ? { imageWarnings } : {}) };
+  return { stories, rendered, failedFeeds: failed, recentImages, coverImage, sponsor, sponsorProblems: bookings.problems, writer: ready ? 'abonelik' : 'api', ...(weather ? { weather } : {}), ...(imageWarnings.length ? { imageWarnings } : {}) };
 }
 
 async function uploadAll(key: string, rendered: RenderedSlide[]): Promise<string[]> {
@@ -355,9 +379,9 @@ async function uploadEdition(key: string, slot: string, rendered: RenderedSlide[
   return { imageUrls, videoUrls, music: track };
 }
 
-export async function prepareEdition(edition: Edition, now: Date): Promise<Manifest> {
+export async function prepareEdition(edition: Edition, now: Date, waitForText?: Date): Promise<Manifest> {
   const key = editionKey(edition);
-  const { stories, rendered, failedFeeds, recentImages, coverImage, sponsor, sponsorProblems, videos, track, amt, weather, imageWarnings } = await produce(edition, now);
+  const { stories, rendered, failedFeeds, recentImages, coverImage, sponsor, sponsorProblems, videos, track, amt, weather, imageWarnings, writer } = await produce(edition, now, waitForText ? { until: waitForText } : {});
   const { musicIssue, ...uploaded } = await uploadEdition(key, edition.slot, rendered, videos ? { videos, track } : undefined);
   const voice = videos ? {} : await narrated(key, edition, rendered, stories, sponsor, weather);
   const manifest: Manifest = {
@@ -372,6 +396,7 @@ export async function prepareEdition(edition: Edition, now: Date): Promise<Manif
     ...(amt ? { amt: amt.no } : {}),
     ...(voice.info ? { narration: voice.info } : {}),
     ...(weather ? { weather } : {}),
+    ...(writer ? { writer } : {}),
   };
   await storage.saveJson(key, 'manifest', manifest);
   if (voice.mp4 && voice.info) {
@@ -406,6 +431,7 @@ export async function prepareEdition(edition: Edition, now: Date): Promise<Manif
           ? `\n\n🎵 Müzik: ${manifest.music} (story'ler sesli video olarak yayınlanacak)`
           : '') +
       (weather ? `\n\n🌤️ Hava karesi kapaktan sonra: ${escapeHtml(weather.condition)}, ${weather.low}…${weather.high} °C${weather.alerts[0] ? ` · ⚠️ ${escapeHtml(weather.alerts[0].title)}` : ''} (DWD)` : '') +
+      (usesSubscription(edition) ? `\n\n✍️ Metni yazan: ${writer === 'abonelik' ? 'Claude aboneliği' : 'ücretli API (abonelik metni gelmedi ya da kullanılamadı)'}` : '') +
       (sponsor ? `\n\n📢 Sponsor: ${sponsor.marka} (reklam karesi en sonda)` : ''),
   );
   console.log(`Prepared ${stories.length} stories for ${key}`);

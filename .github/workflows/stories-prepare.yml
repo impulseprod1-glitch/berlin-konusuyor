@@ -45,7 +45,7 @@ jobs:
     defaults:
       run:
         working-directory: instagram-stories
-    timeout-minutes: 30 # the animated lunch edition renders for a few minutes
+    timeout-minutes: 45 # waits up to 17 minutes for the scheduled task's text (abonelik.ts), then renders
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
