@@ -3,8 +3,9 @@ name: 'Stories: reels'
 # Reels (instagram-stories/src/reels/): Mondays the event calendar, Fridays one
 # story of the day, researched that afternoon. Prepare makes the video and
 # sends it to Telegram; publish posts it at 18:30 unless /noR<month><day> came
-# back. Started on time by "Stories: scheduler". By hand: "publish" posts a
-# Reel that was held back and has its /okR<month><day> by now.
+# back. A Reel finished by hand (reels-hazir/) is shown a day ahead and waits
+# for its /okR<month><day>. Started on time by "Stories: scheduler". By hand:
+# "publish" posts a Reel that was held back and has its /okR<month><day> by now.
 on:
   workflow_dispatch:
     inputs:
@@ -13,6 +14,10 @@ on:
         type: choice
         options: [prepare, publish]
         default: prepare
+      date:
+        description: 'Day of the Reel, YYYY-MM-DD (empty = the latest one)'
+        type: string
+        required: false
       force:
         description: 'prepare: make it again (an earlier answer no longer counts)'
         type: boolean
@@ -49,11 +54,12 @@ jobs:
         run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
       - name: Run the reels step
         run: >-
-          npx tsx src/cli.ts "reels-$STEP"
+          npx tsx src/cli.ts "reels-$STEP" ${DATE:+--date "$DATE"}
           ${{ inputs.scheduled && '--scheduled' || '' }}
           ${{ inputs.force && '--force' || '' }}
         env:
           STEP: ${{ inputs.step }}
+          DATE: ${{ inputs.date }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }} # Friday's voice; without it music and text only
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }} # fallback voice

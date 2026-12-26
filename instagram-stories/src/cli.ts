@@ -207,7 +207,7 @@ async function main(): Promise<void> {
     case 'reels-publish': {
       requireEnv(...ALL_SECRETS);
       const step = command === 'reels-prepare' ? 'prepare' : 'publish';
-      const edition = flag('--scheduled') ? dueReel(step, now) : latestReel(isoDate);
+      const edition = flag('--scheduled') ? dueReel(step, now, isoDate) : latestReel(isoDate);
       if (!edition) {
         console.log(`No Reel due for ${step} now – skipping`);
         return;
