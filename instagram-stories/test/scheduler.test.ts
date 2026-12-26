@@ -77,9 +77,23 @@ describe('Monday Reel steps', () => {
   });
 
   it('starts on 4 January and stays on Mondays', () => {
-    expect(reels('2026-12-20T00:00:00Z', '2027-01-04T00:00:00Z')).toEqual([]);
+    expect(reels('2026-12-30T00:00:00Z', '2027-01-04T00:00:00Z')).toEqual([]);
     expect(reels('2027-01-05T00:00:00Z', '2027-01-08T00:00:00Z')).toEqual([]);
     expect(reels('2027-01-08T00:00:00Z', '2027-01-08T17:31:00Z')).toEqual(['2027-01-08T15:00 reels prepare reels stories-reels.yml', '2027-01-08T17:30 reels publish reels stories-reels.yml']);
+  });
+});
+
+describe('Reel finished by hand', () => {
+  it('is shown a day ahead and posted at its own time, each step with its day', () => {
+    const steps = stepsBetween(at('2026-12-27T00:00:00Z'), at('2026-12-30T00:00:00Z')).filter((s) => s.workflow === 'stories-reels.yml');
+    expect(steps.map((s) => `${s.at.toISOString().slice(0, 16)} ${s.name}`)).toEqual([
+      '2026-12-28T11:00 reels prepare',
+      '2026-12-29T11:00 reels publish',
+      '2026-12-29T11:40 reels publish',
+      '2026-12-29T12:40 reels publish',
+      '2026-12-29T14:10 reels publish',
+    ]);
+    expect(steps.every((s) => s.inputs.date === '2026-12-29' && s.inputs.scheduled === 'true')).toBe(true);
   });
 });
 

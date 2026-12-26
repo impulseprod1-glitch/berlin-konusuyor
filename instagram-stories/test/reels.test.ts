@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { readdirSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { EventPick } from '../src/events/types.ts';
 
 /* Reels: honest calendar claims, informing texts, checked news, and posting unless stopped. */
@@ -38,6 +40,7 @@ const telegram = await import('../src/telegram.ts');
 const instagram = await import('../src/instagram.ts');
 const { loadCurated, reelContent, toReelEvent, varied } = await import('../src/reels/icerik.ts');
 const { dueReel, latestReel, reelCode, reelKind, showsGerman } = await import('../src/reels/plan.ts');
+const { loadReady } = await import('../src/reels/hazir.ts');
 const { buildCalendar, dateLabel } = await import('../src/reels/takvim.ts');
 const { trackFor } = await import('../src/reels/video.ts');
 const { reelCaption, soundsGeneric } = await import('../src/reels/aciklama.ts');
@@ -322,5 +325,47 @@ describe('publishing', () => {
     expect(dueReel('publish', EVENING)).toEqual(JAN4);
     expect(dueReel('publish', new Date('2027-01-05T17:30:00Z'))).toBeNull();
     expect(dueReel('publish', new Date('2026-12-28T17:30:00Z'))).toBeNull();
+  });
+});
+
+describe('Reels finished by hand', () => {
+  const DEC29 = { isoDate: '2026-12-29' };
+  const DAY_BEFORE = new Date('2026-12-28T11:01:00Z');
+  const TIME = new Date('2026-12-29T11:00:30Z');
+
+  it('are all complete', () => {
+    const { reels, problems } = loadReady();
+    expect(problems).toEqual([]);
+    expect(reels.get('2026-12-29')).toMatchObject({ hour: 12, minute: 0 });
+  });
+
+  it('report a broken folder without stopping', () => {
+    const dir = `${mkdtempSync(join(tmpdir(), 'hazir-'))}/`;
+    mkdirSync(`${dir}2027-02-01`);
+    writeFileSync(`${dir}2027-02-01/reel.json`, JSON.stringify({ baslik: 'A', saat: '12:00', aciklama: 'x' }));
+    mkdirSync(`${dir}yarin`);
+    const { reels, problems } = loadReady(dir);
+    expect(reels.size).toBe(0);
+    expect(problems).toEqual(['2027-02-01: reel.mp4 yok', 'yarin: klasör adı 2026-12-29 biçiminde olmalı']);
+  });
+
+  it('are due a day ahead for the preview and at their own time for posting', () => {
+    expect(reelKind('2026-12-29')).toBe('hazir');
+    expect(reelKind('2026-12-28')).toBeNull();
+    expect(dueReel('prepare', DAY_BEFORE, '2026-12-29')).toEqual(DEC29);
+    expect(dueReel('publish', DAY_BEFORE, '2026-12-29')).toBeNull();
+    expect(dueReel('publish', TIME, '2026-12-29')).toEqual(DEC29);
+    expect(dueReel('publish', new Date('2026-12-30T11:00:00Z'), '2026-12-29')).toBeNull();
+  });
+
+  it('go out only after a yes', async () => {
+    await prepareReel(DEC29, DAY_BEFORE);
+    expect(messages()[0]).toContain('onayını bekliyor: /okR1229');
+    await publishDueReel(DEC29, TIME);
+    expect(instagram.publishReel).not.toHaveBeenCalled();
+    say('/okR1229');
+    await publishDueReel(DEC29, TIME);
+    expect(instagram.publishReel).toHaveBeenCalledTimes(1);
+    expect(instagram.publishReel).toHaveBeenCalledWith('https://storage/reels.mp4', expect.stringContaining('Böller'), 'https://storage/kapak.jpg');
   });
 });

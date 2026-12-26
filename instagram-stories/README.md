@@ -404,6 +404,9 @@ cümlelerdir. Kalıp cümleler ("unutulmaz", "sizi bekliyor" gibi) koddan geçme
 **Bir haftayı elle yazmak:** `assets/etkinlik/reels/2027-01-04.json` (o pazartesinin tarihi) seçimin yerine geçer.
 **Deneme:** `npx tsx src/cli.ts reels-preview --date 2027-01-04` → `out/reels-R0104.mp4`, hiçbir yere gönderilmez. Cuma düzenine
 anahtarsız bakmak için `--date 2027-01-08 --sample`.
+**Hazır Reels:** Elle yapılmış bir video `reels-hazir/2026-12-29/` klasörüne konur: `reel.mp4`, `kapak.jpg` (1080×1920) ve
+`reel.json` (`baslik`, `saat`, `aciklama`, isteğe bağlı `kontrol`). O gün otomatik Reels varsa onun yerine geçer. Bir gün önce aynı
+saatte Telegram'a gelir ve **`/okR1229` yazılmadan yayınlanmaz**. Depo herkese açık: video yayından önce de görülebilir.
 **Yeniden hazırlamak:** *Actions → Stories: reels → prepare*, `force` işaretli; önceki karar geçersiz olur.
 
 ## Kurulum (bir kerelik)

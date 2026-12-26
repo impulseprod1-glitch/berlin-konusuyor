@@ -340,6 +340,8 @@ export const config = {
       /** Late enough for the day's news, early enough to be seen before it goes out. */
       haber: { weekday: 5, prepareLeadMinutes: 150 },
     },
+    /** Reels finished by hand (reels-hazir/) are shown a day ahead. */
+    readyLeadMinutes: 1440,
     /** A Reel goes out only after the preview has been on Telegram for this long. */
     vetoMinutes: 20,
     newsMaxAgeHours: 24,

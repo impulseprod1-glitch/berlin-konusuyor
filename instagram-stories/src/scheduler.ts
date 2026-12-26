@@ -4,7 +4,7 @@ import { config } from './config.ts';
 import { carouselKey } from './karusel/yayin.ts';
 import { loadCarousels, type CarouselPost } from './karusel/takvim.ts';
 import { eventsKey, eventsPublishAt, kindOn, type EventsEdition } from './events/schedule.ts';
-import { reelKey, reelKind, reelPublishAt, type ReelEdition, type ReelKind } from './reels/plan.ts';
+import { prepareLead, reelKey, reelKind, reelPublishAt, type ReelEdition, type ReelKind } from './reels/plan.ts';
 import { ACTIVE_SLOTS, publishAt, editionKey, type Edition } from './schedule.ts';
 import { addDays, localParts, sleep } from './time.ts';
 
@@ -65,9 +65,9 @@ const CAROUSEL_PLAN = [
   ...config.carousel.attemptMinutes.map((offset) => ({ name: 'carousel publish', offset, step: 'publish' })),
 ];
 
-/** A Reel day: made some hours before, then the publish attempts. */
+/** A Reel day: made some hours before (shown a day ahead when finished by hand), then the publish attempts. */
 const reelsPlan = (kind: ReelKind) => [
-  { name: 'reels prepare', offset: -config.reels.kinds[kind].prepareLeadMinutes, step: 'prepare' },
+  { name: 'reels prepare', offset: -prepareLead(kind), step: 'prepare' },
   ...config.reels.attemptMinutes.map((offset) => ({ name: 'reels publish', offset, step: 'publish' })),
 ];
 
@@ -98,7 +98,7 @@ export function stepsBetween(from: Date, until: Date, carousels: CarouselPost[] 
       const edition: ReelEdition = { isoDate };
       for (const p of reelsPlan(reel)) {
         const at = new Date(reelPublishAt(edition).getTime() + p.offset * 60_000);
-        if (at > from && at <= until) steps.push({ at, edition, name: p.name, workflow: 'stories-reels.yml', inputs: { step: p.step, scheduled: 'true' } });
+        if (at > from && at <= until) steps.push({ at, edition, name: p.name, workflow: 'stories-reels.yml', inputs: { step: p.step, date: isoDate, scheduled: 'true' } });
       }
     }
   }
