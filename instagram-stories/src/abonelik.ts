@@ -114,7 +114,11 @@ async function git(...args: string[]): Promise<string> {
   return stdout.trim();
 }
 
-/** One JSON file as a commit of its own, without history and without touching the working tree. */
+/**
+ * One JSON file as a commit of its own, without touching the working tree.
+ * `force` drops what was there; otherwise the commit follows it, because the
+ * scheduled task may neither force-push nor delete a branch.
+ */
 async function pushJson(branch: string, name: string, value: unknown, force = false): Promise<void> {
   mkdirSync(DIR, { recursive: true });
   const path = `${DIR}/gonderilen-${name}`;
@@ -123,7 +127,8 @@ async function pushJson(branch: string, name: string, value: unknown, force = fa
   const mktree = run('git', ['mktree']);
   mktree.child.stdin?.end(`100644 blob ${blob}\t${name}\n`);
   const tree = (await mktree).stdout.trim();
-  const commit = await git('commit-tree', tree, '-m', `${name} [skip ci]`);
+  const parent = !force && (await readJson(branch, name)) !== null ? ['-p', await git('rev-parse', 'FETCH_HEAD')] : [];
+  const commit = await git('commit-tree', tree, ...parent, '-m', `${name} [skip ci]`);
   await git('push', '--quiet', ...(force ? ['--force'] : []), 'origin', `${commit}:refs/heads/${branch}`);
 }
 
@@ -137,6 +142,12 @@ async function readJson(branch: string, name: string): Promise<unknown> {
     if (!/couldn't find remote ref/i.test(message)) console.warn(`${branch}: ${message.slice(0, 200)}`);
     return null;
   }
+}
+
+/** The answer to exactly this list; one to an earlier list of the same edition does not count. */
+async function readAnswer(input: EditionInput): Promise<unknown> {
+  const output = (await readJson(OUTPUT_PREFIX + input.key, OUTPUT_FILE)) as { id?: unknown } | null;
+  return output?.id === input.id ? output : null;
 }
 
 /** Answers older than some days. Only branches this file made match the pattern. */
@@ -167,7 +178,7 @@ export async function subscriptionText(edition: Edition, until?: Date): Promise<
     return null;
   }
   for (;;) {
-    const output = await readJson(OUTPUT_PREFIX + key, OUTPUT_FILE);
+    const output = await readAnswer(input);
     if (output) {
       try {
         const text = readOutput(input, output);
@@ -229,7 +240,7 @@ export async function fetchTask(now = new Date()): Promise<void> {
     const input = (await readJson(config.abonelik.inputBranch, INPUT_FILE)) as EditionInput | null;
     const age = input ? (Date.now() - Date.parse(input.createdAt)) / 60_000 : Infinity;
     if (input && input.isoDate === today && age <= config.abonelik.maxInputAgeMinutes) {
-      if (await readJson(OUTPUT_PREFIX + input.key, OUTPUT_FILE)) {
+      if (await readAnswer(input)) {
         console.log(`BİTTİ: ${input.key} için metin zaten gönderilmiş. Yapılacak iş yok.`);
         return;
       }
