@@ -10,7 +10,8 @@ name: 'Stories: scheduler'
 #
 # Start: Actions → "Stories: scheduler" → Run workflow (leave the field empty).
 # Stop:  Actions → "Stories: scheduler" → ⋯ → Disable workflow.
-# The cron below only restarts the chain if it ever breaks.
+# A cancelled run hands over too. The cron keeps a second run waiting, which
+# takes over at once if the running one dies without handing over.
 on:
   workflow_dispatch:
     inputs:
@@ -19,7 +20,7 @@ on:
         type: string
         default: ''
   schedule:
-    - cron: '17 */6 * * *'
+    - cron: '17 */2 * * *'
 
 # One run at a time. A waiting run is replaced by a newer one, so a late cron
 # run and the successor of the running chain never both start.
@@ -55,7 +56,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Hand over to the next run
-        if: success() || failure()
+        # Also after a cancel: on 27 December one left four hours without a scheduler.
+        if: always()
         run: |
           # A failing run waits before handing over, so a broken run cannot loop fast.
           if [ "${{ job.status }}" = failure ]; then sleep 600; fi
