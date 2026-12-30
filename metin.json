@@ -1,0 +1,83 @@
+{
+ "id": "3e37afde40833fbf",
+ "draft": {
+  "stories": [
+   {
+    "sourceIds": [
+     "n16",
+     "n64"
+    ],
+    "category": "ALMANYA",
+    "topic": "almanya-genel",
+    "kicker": "Velten",
+    "headline": "Velten'de Müslümanlar belediye binasındaki ibadet yerini kaybediyor",
+    "summary": "Velten belediye meclisi, AfD'nin önerisiyle Müslümanların cuma namazı kıldığı belediye binasının kirasını sonlandırdı. Müslüman ve Hristiyan din görevlileri tepki gösterdi, Protestan Kilisesi yer önerdi.",
+    "figure": null,
+    "narration": "Velten belediye meclisi, AfD'nin önerisiyle cuma namazı kılınan binanın kirasını sonlandırdı. Müslüman ve Hristiyan din görevlileri karara tepki gösterdi, Protestan Kilisesi ise ibadet için yer önerdi. Haber, Almanya'daki Müslümanları yakından ilgilendiriyor.",
+    "title": "Velten'de namaz mekânı kapanıyor",
+    "hook": "Velten'de Müslümanlar ibadet yerini kaybediyor.",
+    "visual": null
+   },
+   {
+    "sourceIds": [
+     "n13",
+     "n39",
+     "n7",
+     "n12"
+    ],
+    "category": "DÜNYA",
+    "topic": "dunya",
+    "kicker": "Küba",
+    "headline": "BM Güvenlik Konseyi'nde ABD'nin Küba saldırısına sert eleştiri",
+    "summary": "Olağanüstü BM toplantısında Çin ve Rusya ABD'yi sert eleştirdi; Guterres saldırının uluslararası hukuku ihlal ettiğini söyledi. ABD ise Küba'nın kendisi için tehlikeli bir cephanelik kurduğunu savundu.",
+    "figure": null,
+    "narration": "ABD, Küba saldırısı yüzünden Birleşmiş Milletler Güvenlik Konseyi'nde sert eleştirildi. Çin ve Rusya karşı çıktı, Guterres uluslararası hukukun ihlal edildiğini söyledi. ABD ise Küba'nın tehlikeli bir cephanelik kurduğunu savundu.",
+    "title": "ABD, BM'de Küba için eleştirildi",
+    "hook": null,
+    "visual": null
+   },
+   {
+    "sourceIds": [
+     "n79"
+    ],
+    "category": "BERLİN",
+    "topic": "berlin-genel",
+    "kicker": "Çöp",
+    "headline": "Berlin'de 2026'da yaklaşık 96.000 yasa dışı çöp vakası kaydedildi",
+    "summary": "Berlin ilçeleri bu yıl belirgin biçimde daha fazla yasa dışı çöpü temizledi. Sorumlular da daha sık bulunup para cezası aldı.",
+    "figure": {
+     "value": "96.000",
+     "label": "kayıtlı yasa dışı çöp vakası"
+    },
+    "narration": "Berlin'de ilçeler 2026'da yaklaşık 96.000 yasa dışı çöp vakası kaydetti. Ekipler eskisinden belirgin biçimde daha fazla çöp temizledi. Sorumlular da daha sık bulunup para cezası aldı.",
+    "title": "Berlin'de 96.000 çöp vakası",
+    "hook": null,
+    "visual": {
+     "tur": "sayi",
+     "eski": null,
+     "yeni": "96.000",
+     "etiket": "yasa dışı çöp vakası"
+    }
+   }
+  ]
+ },
+ "images": {
+  "choices": [
+   {
+    "id": 1,
+    "image": "YOK",
+    "reason": "Adaylar genel Berlin sokak ve mimari fotoğrafları; Velten'deki ibadet yeri haberini doğru göstermiyor."
+   },
+   {
+    "id": 2,
+    "image": "dunya/delegates-walking-in-atrium.jpg",
+    "reason": "Uluslararası bir toplantıya katılan delegeleri gösteriyor, BM Güvenlik Konseyi toplantısı haberine uygun."
+   },
+   {
+    "id": 3,
+    "image": "YOK",
+    "reason": "Çöp ya da temizlik gösteren aday yok; genel sokak fotoğrafları haberi yanlış gösterir."
+   }
+  ]
+ }
+}
