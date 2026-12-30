@@ -1,0 +1,106 @@
+{
+ "id": "c84da440e08f2714",
+ "draft": {
+  "stories": [
+   {
+    "sourceIds": [
+     "n42",
+     "n89",
+     "n70",
+     "n57"
+    ],
+    "category": "ALMANYA",
+    "topic": "polis-guvenlik",
+    "kicker": "Leverkusen",
+    "headline": "Leverkusen'de çöken binada ölü sayısı sekize yükseldi",
+    "summary": "50 saat süren aramanın ardından kayıp kalmadı. Binada yaşayan biri hakkında soruşturma yürütülüyor, komşu binalar sakinlere şimdilik kapalı.",
+    "figure": null,
+    "narration": "Leverkusen'de çöken binada ölü sayısı sekiz oldu, 50 saat süren arama sona erdi. Kimse kayıp değil, binada yaşayan biri hakkında soruşturma yürütülüyor. Komşu binalara sakinler şimdilik giremiyor.",
+    "title": "Leverkusen'de arama sona erdi",
+    "hook": null,
+    "visual": null
+   },
+   {
+    "sourceIds": [
+     "n16",
+     "n22",
+     "n26",
+     "n37"
+    ],
+    "category": "ALMANYA",
+    "topic": "siyaset-almanya",
+    "kicker": "Küba",
+    "headline": "Almanya, Amerika'nın Küba saldırısından açıkça uzaklaştı",
+    "summary": "Alman hükümeti, ABD'nin Küba'ya yönelik askeri saldırısı için uluslararası hukukta şimdilik bir dayanak görmediğini söyledi. Berlin gerilimin tırmandırılmaması çağrısını yineledi.",
+    "figure": null,
+    "narration": "Alman hükümeti, Amerika'nın Küba'ya yönelik askeri saldırısını uluslararası hukuka uygun bulmadığını söyledi. Berlin, gerilimin tırmanmaması çağrısını yineledi. Hükümet ilk açıklamasında daha temkinli konuşmuştu.",
+    "title": "Almanya Küba saldırısından uzaklaşıyor",
+    "hook": "Almanya, Küba saldırısından uzaklaştı.",
+    "visual": null
+   },
+   {
+    "sourceIds": [
+     "n31",
+     "n39"
+    ],
+    "category": "DÜNYA",
+    "topic": "dunya",
+    "kicker": "Ukrayna",
+    "headline": "Ukrayna ile Rusya 1.400 savaş esirini takas ediyor",
+    "summary": "İki ülke yeni yıla kadar toplam 1.400 savaş esirini serbest bırakmayı planlıyor. Şimdiye kadar anlaşılan en büyük takasın son etabı başladı.",
+    "figure": {
+     "value": "1.400 kişi",
+     "label": "serbest kalacak savaş esiri"
+    },
+    "narration": "Ukrayna ile Rusya, 1.400 savaş esirini serbest bırakmak için takasın son etabına başladı. Esirler iki gün içinde serbest kalacak. Bu, şimdiye kadar anlaşılan en büyük takas.",
+    "title": "1.400 savaş esiri serbest kalacak",
+    "hook": "1.400 esir için takas başladı.",
+    "visual": {
+     "tur": "sayi",
+     "eski": null,
+     "yeni": "1.400 kişi",
+     "etiket": "serbest kalacak savaş esiri"
+    }
+   },
+   {
+    "sourceIds": [
+     "n47"
+    ],
+    "category": "BERLİN",
+    "topic": "berlin-genel",
+    "kicker": "Mahkeme",
+    "headline": "Yapay zekâ başvuruları sosyal mahkemeleri zorluyor",
+    "summary": "Berlin ve Brandenburg'daki sosyal mahkemelerde dava sayısı çarpıcı biçimde arttı, en çok acil başvurular etkileniyor. Kaynak, nedenin yapay zekâyla hazırlanan başvurular olduğunu belirtiyor.",
+    "figure": null,
+    "narration": "Berlin ve Brandenburg'daki sosyal mahkemelere yapay zekayla hazırlanan başvurular yağıyor. Dava sayısı çarpıcı biçimde arttı, en çok acil başvurular etkileniyor. Bu, mahkemelerde iş yükünü artırıyor.",
+    "title": "Mahkemeler yapay zekâ başvurularıyla doldu",
+    "hook": "Mahkemelere yapay zekâ başvuruları yağıyor.",
+    "visual": null
+   }
+  ]
+ },
+ "images": {
+  "choices": [
+   {
+    "id": 1,
+    "image": "polis-guvenlik/fire-truck-parked-on-street.jpg",
+    "reason": "Bina çökmesi sonrası arama kurtarma çalışmasını itfaiye aracı anlatıyor."
+   },
+   {
+    "id": 2,
+    "image": "siyaset-almanya/basbakanlik-cephe.jpg",
+    "reason": "Alman hükümetinin açıklaması; Şansölyelik binası hükümeti temsil ediyor."
+   },
+   {
+    "id": 3,
+    "image": "YOK",
+    "reason": "Esir takasını gösteren uygun aday yok."
+   },
+   {
+    "id": 4,
+    "image": "YOK",
+    "reason": "Mahkeme gösteren uygun aday yok."
+   }
+  ]
+ }
+}
