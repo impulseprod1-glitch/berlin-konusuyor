@@ -1,7 +1,139 @@
 {
-  "lastUpdated": "2026-12-29T21:13:48.031Z",
+  "lastUpdated": "2026-12-30T02:42:48.575Z",
   "count": 20,
   "articles": [
+    {
+      "title": "US-Außenminister Rubios Rolle bei Trumps Kuba-Projekt",
+      "description": "US-Außenminister Rubio ist der bekannteste Politiker des Landes mit kubanischen Wurzeln. Allerdings gilt er in Sachen Kuba als eher vorsichtig. Zumal Trumps Politik für Rubios mögliche Ambitionen schädlich sein könnte. Von Carsten Kühntopp.",
+      "url": "https://www.tagesschau.de/ausland/amerika/usa-kuba-rubio-100.html",
+      "image": "",
+      "date": "2026-12-30T00:39:41.000Z",
+      "source": "tagesschau",
+      "lang": "de",
+      "category": "gundem",
+      "type": "rss"
+    },
+    {
+      "title": "ABD'de bomba ihbarı yapılan yolcu uçağı New York'taki havalimanına indi",
+      "description": "ABD'de Frontier Airlines'a ait yolcu uçağı, bomba ihbarı üzerine New York'taki havalimanına güvenli şekilde iniş yaptı.",
+      "url": "https://www.aa.com.tr/tr/dunya/abdde-bomba-ihbari-yapilan-yolcu-ucagi-new-yorktaki-havalimanina-indi/4175151",
+      "image": "",
+      "date": "2026-12-29T23:18:20.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "Volleyball: Netzhoppers KW verlieren Marathon gegen Freiburg",
+      "description": "",
+      "url": "https://www.rbb24.de/sport/beitrag/2026/12/volleyball-bundesliga-netzhopppers-kw-freiburg.html",
+      "image": "",
+      "date": "2026-12-29T22:43:52.000Z",
+      "source": "RBB24 Berlin",
+      "lang": "de",
+      "category": "berlin",
+      "type": "rss"
+    },
+    {
+      "title": "UKMTO: Hürmüz Boğazı'nda bir tankere tanımlanamayan bir mühimmat isabet etti",
+      "description": "İngiltere Deniz Ticaret Örgütü (UKMTO), Hürmüz Boğazı'nda seyir halindeki bir tankerin niteliği tanımlanamayan bir mühimmatla vurulduğunu bildirdi.",
+      "url": "https://www.aa.com.tr/tr/dunya/ukmto-hurmuz-bogazinda-bir-tankere-tanimlanamayan-bir-muhimmat-isabet-etti/4175145",
+      "image": "",
+      "date": "2026-12-29T22:41:56.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "İngiltere'de geçen yıl çocukların ebeveynlerine karşı işlediği suçlar 18 bini aştı",
+      "description": "İngiltere'de geçen yıl çocukların anne ve babalarına karşı işlediği suçlar, 10 yıl öncesine kıyasla 5 kattan fazla artarak 18 bini aştı.",
+      "url": "https://www.aa.com.tr/tr/dunya/ingilterede-gecen-yil-cocuklarin-ebeveynlerine-karsi-isledigi-suclar-18-bini-asti/4175140",
+      "image": "",
+      "date": "2026-12-29T22:18:07.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "Johnson & Johnson'ın talk davalarında 5,5 milyar dolarlık uzlaşma süreci ilerliyor ",
+      "description": "ABD merkezli Johnson & Johnson, bebek pudrası ve talk bazlı diğer ürünlerinin yumurtalık kanserine yol açtığı iddiasıyla açılan davalar kapsamında öngörülen yaklaşık 5,5 milyar dolarlık uzlaşma çerçevesinde, ilk ödemeyi 2027'de yapacağını bildirdi.",
+      "url": "https://www.aa.com.tr/tr/ekonomi/johnson-johnsonin-talk-davalarinda-5-5-milyar-dolarlik-uzlasma-sureci-ilerliyor-/4175139",
+      "image": "",
+      "date": "2026-12-29T22:18:03.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "İsrail hapishanesinde tutukluyken kanser olan eski Filistinli kadın esir hayatını kaybetti",
+      "description": "Filistinli iki insan hakları kurumu, İsrail hapishanelerinde tutuklu bulunduğu dönemde kansere yakalanan ve tahliye edildikten sonra hastalığın vücuduna yayıldığı tespit edilen eski kadın esir Kerem Musa’nın hayatını kaybettiğini duyurdu.",
+      "url": "https://www.aa.com.tr/tr/dunya/israil-hapishanesinde-tutukluyken-kanser-olan-eski-filistinli-kadin-esir-hayatini-kaybetti/4175137",
+      "image": "",
+      "date": "2026-12-29T22:09:14.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "Hasta Hakları Yönetmeliği'nde yapılan değişiklik Resmi Gazete'de",
+      "description": "Hasta Hakları Yönetmeliği'nde yapılan değişiklik Resmi Gazete'de yayımlanarak yürürlüğe girdi.",
+      "url": "https://www.aa.com.tr/tr/gundem/hasta-haklari-yonetmeliginde-yapilan-degisiklik-resmi-gazetede/4175135",
+      "image": "",
+      "date": "2026-12-29T22:01:31.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "ABD'de hava üssündeki pistte 2 adet F-16 savaş uçağı çarpıştı ",
+      "description": "ABD'nin Arizona Ulusal Hava Muhafızları üssündeki pistte 2 adet F-16 savaş uçağının çarpıştığı belirtildi.",
+      "url": "https://www.aa.com.tr/tr/dunya/abdde-hava-ussundeki-pistte-2-adet-f-16-savas-ucagi-carpisti-/4175132",
+      "image": "",
+      "date": "2026-12-29T21:50:41.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "Çocuk katliamları nedeniyle İsrail'in UNICEF İcra Kurulu üyeliğine Filistin'den tepki",
+      "description": "Filistinli insan hakları savunucuları, uluslararası topluma İsrail'in Birleşmiş Milletler Çocuklara Yardım Fonu (UNICEF) İcra Kurulu üyeliğini reddederek Filistinli çocuklara karşı işlediği suçlardan dolayı hesap sorma çağrısında bulundu.",
+      "url": "https://www.aa.com.tr/tr/dunya/cocuk-katliamlari-nedeniyle-israilin-unicef-icra-kurulu-uyeligine-filistinden-tepki/4175125",
+      "image": "",
+      "date": "2026-12-29T21:21:51.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "Milli sporcu Tuana'nın hedefi judoda ilk Türk kadın olimpiyat şampiyonu olmak",
+      "description": "Bu yıl katıldığı uluslararası müsabakalarda 2 altın, 1 gümüş ve 1 bronz madalya kazanan milli judocu Tuana Gülenay, olimpiyatlarda altın madalya kazanan ilk Türk kadın judocu olmayı hedefliyor.",
+      "url": "https://www.aa.com.tr/tr/spor/milli-sporcu-tuananin-hedefi-judoda-ilk-turk-kadin-olimpiyat-sampiyonu-olmak/4175122",
+      "image": "",
+      "date": "2026-12-29T21:14:13.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
+    {
+      "title": "Sağlık Bakanlığı 29 bin 61 personel alacak",
+      "description": "Sağlık Bakanlığının merkez ve taşra teşkilatında görevlendirilmek üzere 29 bin 61 sözleşmeli personel alınmasına ilişkin ilan Resmi Gazete'de yayımlandı.",
+      "url": "https://www.aa.com.tr/tr/gundem/saglik-bakanligi-29-bin-61-personel-alacak/4175121",
+      "image": "",
+      "date": "2026-12-29T21:13:27.000Z",
+      "source": "Anadolu Ajansı",
+      "lang": "tr",
+      "category": "almanya",
+      "type": "rss"
+    },
     {
       "title": "Wegen sexuellen Missbrauchs verurteilter Kinderarzt legt Revision ein",
       "description": "",
@@ -25,61 +157,6 @@
       "type": "rss"
     },
     {
-      "title": "Milli Eğitim Bakanı Tekin: İmam hatip okullarını devam ettiren nesil olacağız",
-      "description": "Milli Eğitim Bakanı Yusuf Tekin, \"Sayın Cumhurbaşkanımız imam hatip okullarının üçüncü kurucusu olmuştur ve inşallah bizler de onu devam ettiren nesil olacağız.\" dedi.",
-      "url": "https://www.aa.com.tr/tr/gundem/milli-egitim-bakani-tekin-imam-hatip-okullarini-devam-ettiren-nesil-olacagiz/4175116",
-      "image": "",
-      "date": "2026-12-29T21:06:42.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
-      "title": "Husiler: Suudi Arabistan'ın çeşitli bölgelerinde 4 farklı noktayı hedef aldık",
-      "description": "Yemen'deki Husiler, Suudi Arabistan'da enerji tesisleri ve bir havalimanının da aralarında bulunduğu 4 noktaya yönelik saldırı düzenlediklerini iddia etti.",
-      "url": "https://www.aa.com.tr/tr/dunya/husiler-suudi-arabistanin-cesitli-bolgelerinde-4-farkli-noktayi-hedef-aldik/4175114",
-      "image": "",
-      "date": "2026-12-29T21:04:03.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
-      "title": "Cumhurbaşkanlığı İletişim Başkanı Duran: Türkiye barışı önceleyen kurucu bir konumda",
-      "description": "Cumhurbaşkanlığı İletişim Başkanı Burhanettin Duran, \"Gerek Rusya-Ukrayna arasındaki savaşta gerek ABD-İran-İsrail arasındaki savaşta Türkiye inisiyatiflerin oluşmasına katkı veren, barışı önceleyen kurucu bir konumda.\" dedi.",
-      "url": "https://www.aa.com.tr/tr/gundem/cumhurbaskanligi-iletisim-baskani-duran-turkiye-barisi-onceleyen-kurucu-bir-konumda/4175101",
-      "image": "",
-      "date": "2026-12-29T20:55:42.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
-      "title": "Sivas'ın Zara ilçesinde eğitime 1 gün ara verildi",
-      "description": "Sivas'ın Zara ilçesinde olumsuz hava koşulları nedeniyle bugün eğitime ara verildi.",
-      "url": "https://www.aa.com.tr/tr/gundem/sivasin-zara-ilcesinde-egitime-1-gun-ara-verildi/4175097",
-      "image": "",
-      "date": "2026-12-29T20:49:06.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
-      "title": "Eyüpspor'da sportif direktörlüğe Zafer Turan getirildi",
-      "description": "Trendyol Süper Lig ekibi Eyüpspor'da sportif direktörlük görevine Zafer Turan getirildi.",
-      "url": "https://www.aa.com.tr/tr/spor/eyupsporda-sportif-direktorluge-zafer-turan-getirildi/4175088",
-      "image": "",
-      "date": "2026-12-29T20:36:55.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
       "title": "Erfolgreicher Außeneinsatz: ISS-Astronauten reparieren Kühlpumpe",
       "description": "Kurz vor Weihnachten war an der internationalen Raumstation ISS einer der beiden Kühlkreisläufe ausgefallen. Zur Reparatur mussten sich zwei Astronauten dreimal nach draußen wagen. Jetzt ist der Schaden behoben.",
       "url": "https://www.tagesschau.de/ausland/raumfahrt-iss-reparatur-104.html",
@@ -91,17 +168,6 @@
       "type": "rss"
     },
     {
-      "title": "Fenerbahçe Tarfin, Yunanistan temsilcisi Panathinaikos'u 76-72 yendi",
-      "description": "Basketbol Avrupa Ligi'nin 20. haftasında Fenerbahçe Tarfin, sahasında Yunanistan temsilcisi Panathinaikos AKTOR'u 76-72 yendi.",
-      "url": "https://www.aa.com.tr/tr/spor/fenerbahce-tarfin-yunanistan-temsilcisi-panathinaikosu-76-72-yendi/4175083",
-      "image": "",
-      "date": "2026-12-29T20:31:29.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
       "title": "Angriff auf Kuba bringt USA im UN-Sicherheitsrat scharfe Kritik ein",
       "description": "Die USA bleiben auch bei einer Sondersitzung im UN-Sicherheitsrat bei ihrer Darstellung: Kuba habe ein für die USA gefährliches Arsenal aufgebaut. Insbesondere China und Russland üben scharfe Kritik am Vorgehen der Trump-Regierung.",
       "url": "https://www.tagesschau.de/ausland/amerika/usa-angriff-kuba-104.html",
@@ -110,17 +176,6 @@
       "source": "tagesschau",
       "lang": "de",
       "category": "gundem",
-      "type": "rss"
-    },
-    {
-      "title": "Hizbullah, Beyrut'taki patlamaların yaşandığı yerde İHA üretim tesisi bulunduğu iddialarını yalanladı",
-      "description": "Lübnan'daki Hizbullah, Beyrut'un güneyindeki Dahiye bölgesinde dün sabaha karşı meydana gelen patlamaların yaşandığı yerde kendilerine ait insansız hava aracı (İHA) üretim tesisinin bulunduğuna ilişkin medya haberlerini yalanladı.",
-      "url": "https://www.aa.com.tr/tr/dunya/hizbullah-beyruttaki-patlamalarin-yasandigi-yerde-iha-uretim-tesisi-bulundugu-iddialarini-yalanladi/4175080",
-      "image": "",
-      "date": "2026-12-29T20:21:41.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
       "type": "rss"
     },
     {
@@ -146,28 +201,6 @@
       "type": "rss"
     },
     {
-      "title": "Suudi Arabistan'ın Cazan kentinde erken uyarı sistemi devreye girdi",
-      "description": "Yemen'deki Husilerin hedefindeki Suudi Arabistan'ın güneybatısında bulunan Cazan kentinde saldırı tehdidine karşı erken uyarı sisteminin devreye alındığı bildirildi.",
-      "url": "https://www.aa.com.tr/tr/dunya/suudi-arabistanin-cazan-kentinde-erken-uyari-sistemi-devreye-girdi/4175075",
-      "image": "",
-      "date": "2026-12-29T20:12:00.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
-      "title": "Hatay'da bebeğin emziğini ağzına bantladığı iddia edilen hemşire görevden uzaklaştırıldı",
-      "description": "Sağlık Bakanlığı, Hatay'da bir hastanede tedavi gören 4 aylık bir bebeğin emziğini ağzına bantladığı iddia edilen hemşirenin görevden uzaklaştırıldığını bildirdi.",
-      "url": "https://www.aa.com.tr/tr/gundem/hatayda-bebegin-emzigini-agzina-bantladigi-iddia-edilen-hemsire-gorevden-uzaklastirildi/4175056",
-      "image": "",
-      "date": "2026-12-29T19:42:32.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
       "title": "Alba-Frauen gewinnen 78:65 gegen Freiburg",
       "description": "",
       "url": "https://www.rbb24.de/sport/beitrag/2026/12/basketball-alba-berlin-frauen-bundesliga-eisvoegel-freiburg.html",
@@ -179,44 +212,11 @@
       "type": "rss"
     },
     {
-      "title": "Türk Telekom, London Lions'ı farklı mağlup etti",
-      "description": "Türk Telekom Erkek Basketbol Takımı, BKT Avrupa Kupası B Grubu'ndaki 12. maçında sahasında İngiliz kulübü London Lions 92-69 yendi.",
-      "url": "https://www.aa.com.tr/tr/spor/turk-telekom-london-lionsi-farkli-maglup-etti/4175043",
-      "image": "",
-      "date": "2026-12-29T19:03:56.000Z",
-      "source": "Anadolu Ajansı",
-      "lang": "tr",
-      "category": "almanya",
-      "type": "rss"
-    },
-    {
       "title": "Am Späti in Berlin-Köpenick: \"Mindestens die Hälfte der Nachrichten müsste positiv sein\"",
       "description": "Die meisten Berliner wohnen außerhalb des Rings. Zwei rbb|24-Reporter sprechen dort Leute am Späti an und fragen, was sie umtreibt. Heute: Eine ehemalige Tanztherapeutin, die für ihre Enkel nach Berlin kam.",
       "url": "https://www.rbb24.de/panorama/thema/spaeti/berlin-koepenick-am-spaeti-tanztherapeutin.html",
       "image": "",
       "date": "2026-12-29T18:27:03.000Z",
-      "source": "RBB24 Berlin",
-      "lang": "de",
-      "category": "berlin",
-      "type": "rss"
-    },
-    {
-      "title": "\"Versuchen, Lösung zu finden\": Rauhe über Russland bei Eishockey-WM",
-      "description": "Einst Olympiasieger im Kanusport, seit Anfang September Staatsminister für Sport und Ehrenamt. Ronald Rauhe gehört seitdem zu den wichtigsten Akteuren der deutschen Sportpolitik. Im Interview mit rbb24 erzählt der gebürtige Berliner vom Beginn seiner Amtszeit.",
-      "url": "https://www.rbb24.de/sport/beitrag/2026/12/sport-sportstaatsminister-ronald-rauhe-interview-olympia-eishockey-dosb.html",
-      "image": "",
-      "date": "2026-12-29T17:52:20.000Z",
-      "source": "RBB24 Berlin",
-      "lang": "de",
-      "category": "berlin",
-      "type": "rss"
-    },
-    {
-      "title": "Silvester: Rund 4.000 Polizisten in Berlin im Einsatz",
-      "description": "",
-      "url": "https://www.rbb24.de/panorama/beitrag/2026/12/polizisten-einsatz-silvester-neujahr-berlin.html",
-      "image": "",
-      "date": "2026-12-29T17:30:14.000Z",
       "source": "RBB24 Berlin",
       "lang": "de",
       "category": "berlin",
