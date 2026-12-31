@@ -4,9 +4,10 @@ import { config } from '../src/config.ts';
 import type { Story } from '../src/editor.ts';
 import type { PoolImage } from '../src/images.ts';
 import { videoPage } from '../src/render/sesli.ts';
+import { loadPool } from '../src/images.ts';
 import { scriptText } from '../src/sabah.ts';
 import { SAMPLE_STORIES, SAMPLE_WEATHER } from '../src/sample.ts';
-import { cardTexts, coverPhoto, motionScenes, motionSections, screenTitle } from '../src/sesli.ts';
+import { backdrops, cardTexts, coverPhoto, motionScenes, motionSections, screenTitle } from '../src/sesli.ts';
 import { chooseStoryImages, storyCandidates, tagImage } from '../src/storyImages.ts';
 import { estimateSeconds, estimateWords } from '../src/tts/fake.ts';
 
@@ -134,5 +135,22 @@ describe('opening and closing cards', () => {
     expect(coverPhoto('aksam', '2026-12-22', [evening])).not.toBe(evening);
     const days = ['2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25'].map((d) => coverPhoto('aksam', d));
     expect(new Set(days).size).toBe(config.sabah.eveningCovers.length);
+  });
+
+  it('put a calm view of the story’s category behind every story without a photo', () => {
+    const list = [{ category: 'BERLİN' as const, image: 'ulasim/x.jpg' }, { category: 'BERLİN' as const }, { category: 'BERLİN' as const }, { category: 'DÜNYA' as const }];
+    for (const [look, time] of [['sabah', 'sabah'], ['aksam', 'aksam']] as const) {
+      const cover = coverPhoto(look, '2026-12-22')!;
+      const views = backdrops(look, '2026-12-22', list, [cover]);
+      expect(views[0]).toBeUndefined();
+      expect(config.sabah.backdrops.BERLİN[time]).toContain(views[1]);
+      expect(config.sabah.backdrops.DÜNYA[time]).toContain(views[3]);
+      expect(new Set([cover, ...views.slice(1)]).size).toBe(4);
+    }
+  });
+
+  it('every view on the list is in the pool', () => {
+    const pool = loadPool().map((p) => p.path);
+    for (const times of Object.values(config.sabah.backdrops)) for (const p of [...times.sabah, ...times.aksam]) expect(pool).toContain(p);
   });
 });

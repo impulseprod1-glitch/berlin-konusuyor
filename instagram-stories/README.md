@@ -66,8 +66,10 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
     ışık, sabah gün doğumu, akşam alacakaranlık ve yıldızlar (`renk.ts` → `sky`).
     Ufuk hiç kaybolmaz; selamda alçak durur, fotoğraflı haberde yükselir.
     Haberin fotoğrafı ufkun üstünü doldurur, üstüne yazı gelmez; başlık, altyazı
-    ve kaynak aşağıdaki koyu alandadır. Uygun fotoğraf yoksa başlık gökyüzünde
-    büyük durur. Haberin sayısı okunurken başlığın yerini alır. Işık sesle
+    ve kaynak aşağıdaki koyu alandadır. Konuyu gösteren fotoğraf yoksa
+    arkada havuzdan karartılmış, sakin bir manzara durur (`config.sabah.backdrops`,
+    haberin kategorisine ve günün saatine göre) ve başlık onun üstünde büyük
+    yazılır. Selam ve vedanın arkasında açılış fotoğrafı vardır; boş gökyüzü kalmaz. Haberin sayısı okunurken başlığın yerini alır. Işık sesle
     parlar, bu görünümde ayrıca ses halkası yoktur.
   - Kullanıma hazır `kelime`: okunan satır ekranı doldurur, sessiz de izlenir. Satır soluk
     gelir, kelimeler okundukça parlar; biten satır küçülüp bir satır boyu üstte

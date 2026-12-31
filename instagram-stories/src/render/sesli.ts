@@ -43,6 +43,8 @@ export interface SceneStory {
   start: number;
   end: number;
   image?: string;
+  /** Without `image`: a calm view for the background (look 'ufuk' only). */
+  backdrop?: string;
   title: string;
   /** "Berlin · Ulaşım" */
   label: string;

@@ -1,7 +1,7 @@
 import { cues } from '../animasyon.ts';
 import { config } from '../config.ts';
 import { signs } from './bulten.ts';
-import { captionHtml, cardScene, DRAW_CARDS, esc, HELPERS, json, photo, STATION_CSS, storyCredit, titleSpans } from './durak.ts';
+import { captionHtml, cardScene, DRAW_CARDS, esc, HELPERS, isGenerated, json, photo, STATION_CSS, storyCredit, titleSpans } from './durak.ts';
 import { fontFaceCss } from './fonts.ts';
 import type { RingData } from './halka.ts';
 import type { Sky } from './renk.ts';
@@ -26,6 +26,8 @@ const CSS = `
 .gk>div{position:absolute;inset:0;visibility:hidden}
 .gk .fo{position:absolute;left:0;right:0;top:0;height:1150px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 66%,transparent 96%)}
 .gk .fo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,32,36,.82) 0,rgba(28,32,36,.66) 24%,rgba(28,32,36,0) 46%)}
+.gk .fon{height:1440px;-webkit-mask-image:linear-gradient(180deg,#000 88%,transparent 98%)}
+.gk .fon::after{background:linear-gradient(180deg,rgba(28,32,36,.8) 0,rgba(28,32,36,.7) 50%,rgba(28,32,36,.28) 88%)}
 .gk .f{transform-origin:50% 45%}
 .is{mix-blend-mode:screen}
 .pa{left:0;visibility:hidden}
@@ -100,15 +102,15 @@ window.render=t=>{
  // Not before the last word has been read.
  const K=SC.map((s,i)=>i?yum((t-s.a+.35)/.95):1);let x=0,ak=0;K.forEach((k,i)=>{if(i){x+=k;if(k>=.5)ak=i;}});
  const kb=Math.floor(x),kk=x-kb,a=SC[kb],b=SC[Math.min(son,kb+1)],s=ses(t),n=t/TOP;
- const yer=c=>c.foto?YUKSEK:ALCAK,foto=ara(a.foto?1:0,b.foto?1:0,kk);
+ const yer=c=>c.foto===1?YUKSEK:ALCAK,foto=ara(a.foto,b.foto,kk);
  // Between two stories the light sinks and rises again: a small sunrise for each.
- const hy=ara(yer(a),yer(b),gc(kk))+(a.foto&&b.foto?46*Math.sin(Math.PI*kk):0);
+ const hy=ara(yer(a),yer(b),gc(kk))+(a.foto===1&&b.foto===1?46*Math.sin(Math.PI*kk):0);
  ufuk(t,hy,540+(GOK.yon*(n-.5))*420,foto,ara(GOK.guc[0],GOK.guc[1],n)*(1-.3*Math.sin(Math.PI*kk)),s);
  fot.forEach((e,i)=>{const c=SC[i],k=K[i],on=k>0&&(i===son||K[i+1]<1);e.style.visibility=on?'visible':'hidden';if(!on)return;
-  // Another photo covers this one; an empty sky does not, so it has to go by itself.
-  e.style.opacity=k*(i<son&&!SC[i+1].foto?1-yum(K[i+1]/.8):1);const f=q('.f',e);
+  // Gone before the next one is alone: its soft lower edge would let this one shine through.
+  e.style.opacity=k*(i<son?1-yum((K[i+1]-.4)/.6):1);const f=q('.f',e);
   if(f){const u=kis((t-c.a+.7)/(c.b-c.a+1));f.style.transform='scale('+(1.05+.08*u)+') translate('+(i%2?-1:1)*(1.6*u-.8)+'%,0)';}});
- pan.forEach((p,i)=>{const c=SC[i],cik2=i<son?1-yum(K[i+1]/.42):1,bas=i&&SC[i-1].foto&&!c.foto?.7:.55,gir=i?yum((K[i]-bas)/(1-bas)):1,on=gir>0&&cik2>0;p.style.visibility=on?'visible':'hidden';if(!on)return;p.style.opacity=gir*cik2;
+ pan.forEach((p,i)=>{const c=SC[i],cik2=i<son?1-yum(K[i+1]/.42):1,bas=i&&SC[i-1].foto===1&&c.foto<1?.7:.55,gir=i?yum((K[i]-bas)/(1-bas)):1,on=gir>0&&cik2>0;p.style.visibility=on?'visible':'hidden';if(!on)return;p.style.opacity=gir*cik2;
   kart(p,c,i,t);altyazi(p,t);
   // The first frame is the cover: its title stands from the start.
   if(!i)for(const e of qa('.t span',p)){e.style.opacity=1;e.style.transform='none';}
@@ -124,21 +126,25 @@ window.render=t=>{
 
 export function horizonPage(o: { sky: Sky; scenes: Scene[]; lines: Line[]; karaoke: boolean; ring?: RingData }): string {
   let ad = '';
+  const cover = o.scenes.find((s) => s.kind === 'open');
+  const view = cover?.kind === 'open' ? cover.image : undefined;
+  // A photo of the story is shown clearly (foto 1); a view is only a dark background (.5).
+  const calm = (path?: string) => (path ? `<div class="fo fon">${photo(path)}</div>` : '');
   const parts = o.scenes.map((s) => {
     const own = o.lines.filter((l) => l.start >= s.start - 0.01 && l.start < s.end - 0.01);
     const caps = captionHtml(own);
     if (s.kind !== 'story') {
-      // The sky itself is the picture of the opening and closing cards.
+      // The opening photo, darkened, stands behind the opening and closing cards.
       const { image: _photo, ...bare } = { image: undefined, ...s };
       const card = cardScene(bare as typeof s, caps);
       if (s.kind === 'close' && s.jpeg) {
         ad = card.html;
-        return { photo: '', html: caps, data: card.data };
+        return { photo: '', html: caps, data: { ...card.data, foto: 0 } };
       }
-      return { photo: '', html: card.html.replace('<div class="g1"></div>', ''), data: card.data };
+      return { photo: calm(view), html: card.html.replace('<div class="g1"></div>', ''), data: { ...card.data, foto: view ? 0.5 : 0, kaynak: isGenerated(view) ? 'Görsel: yapay zekâ' : '' } };
     }
-    const data = { a: s.start, b: s.end, pill: s.label, kaynak: storyCredit(s), haber: true, foto: Boolean(s.image) };
-    const picture = s.image ? `<div class="fo">${photo(s.image)}</div>` : '';
+    const data = { a: s.start, b: s.end, pill: s.label, kaynak: storyCredit(s.image ? s : { ...s, image: s.backdrop! }), haber: true, foto: s.image ? 1 : s.backdrop ? 0.5 : 0 };
+    const picture = s.image ? `<div class="fo">${photo(s.image)}</div>` : calm(s.backdrop);
     if (s.hook) return { photo: picture, html: `<p class="ac${s.image ? '' : ' ug'}">${own.flatMap((l) => l.words).map((w) => `<i data-a="${w.start.toFixed(3)}">${esc(w.text)}</i>`).join(' ')}</p>`, data };
     const list = signs(s.visual);
     const title = `<h1 class="t">${titleSpans(s.title)}</h1>`;

@@ -22,7 +22,8 @@ import { FALLBACK, fold, pickImages, type Pickable, type PoolImage, type Topic }
 const SYSTEM = `Sabah haber videosunun tam ekran fotoğraflarını seçiyorsun. Her haber için verilen aday dosya adlarından (dosya adı fotoğrafta ne olduğunu anlatır) haberin konusunu en iyi gösteren fotoğrafı seç ve kısa bir Türkçe gerekçe yaz.
 
 - Fotoğraf haberin kendisini göstermeli: S-Bahn arızası → tren, peron ya da istasyon; kira haberi → konut, apartman; grev → grev yapanların işyeri ya da ulaşım aracı; hastane → hastane.
-- Yalnızca konuyu andıran ama yanlış bir şey gösteren fotoğrafı seçme. Uygun aday yoksa "YOK" yaz; yanlış fotoğraf hiç fotoğraf olmamasından kötüdür.
+- Haberi doğrudan gösteren aday yoksa haberin yerini ya da kurumunu doğru gösteren genel fotoğraf da uygundur: federal siyaset → Reichstag ya da Başbakanlık; uluslararası haber → bayraklar, basın mensupları; Berlin'de şehir geneli → tanıdık bir Berlin caddesi.
+- Yalnızca konuyu andıran ama yanlış bir şey gösteren fotoğrafı seçme. Bütün adaylar yanlış izlenim veriyorsa "YOK" yaz; yanlış fotoğraf hiç fotoğraf olmamasından kötüdür.
 - Aynı dosyayı iki habere verme.
 - "(yakında kullanıldı)" işaretli adayları eşit uygunlukta başkası varsa seçme.`;
 
