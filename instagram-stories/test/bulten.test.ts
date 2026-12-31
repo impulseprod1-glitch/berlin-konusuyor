@@ -1,20 +1,29 @@
 import { describe, expect, it } from 'vitest';
 import type { Visual } from '../src/animasyon.ts';
 import { config } from '../src/config.ts';
-import { flightStops, type BulletinLook } from '../src/gorunum.ts';
+import { flightStops, type VideoLook } from '../src/gorunum.ts';
+import { loadPool } from '../src/images.ts';
 import { accentLine, bubbles, bulletinPage, signs, stressed, wordRows } from '../src/render/bulten.ts';
 import { launchBrowser } from '../src/render/render.ts';
-import { BASE, paint, PALETTES } from '../src/render/renk.ts';
+import { BASE, paint, PALETTES, type Palette } from '../src/render/renk.ts';
 import type { Line, Scene } from '../src/render/sesli.ts';
+import { horizonPage } from '../src/render/ufuk.ts';
 
 const line = (text: string, start = 0): Line => {
   const ws = text.split(' ').map((t, i) => ({ text: t, start: start + i * 0.3, end: start + i * 0.3 + 0.28 }));
   return { start, end: ws.at(-1)!.end, words: ws };
 };
 
+const page = (look: VideoLook, input: Omit<Parameters<typeof bulletinPage>[0], 'look'>) =>
+  look === 'ufuk' ? horizonPage({ ...input, sky: PALETTES.safak.sky }) : bulletinPage({ ...input, look: look as 'kelime' });
+
 describe('looks by edition', () => {
-  it('gives morning, evening and Sunday a look each, all different', () => {
-    expect(new Set(Object.values(config.sabah.looks)).size).toBe(3);
+  it('tells morning, evening and Sunday apart by look or colours', () => {
+    const keys = Object.keys(config.sabah.looks) as (keyof typeof config.sabah.looks)[];
+    expect(new Set(keys.map((k) => `${config.sabah.looks[k]} ${config.sabah.colors[k]}`)).size).toBe(3);
+  });
+  it('gives the horizon a sky in its edition’s colours', () => {
+    for (const k of ['sabah', 'aksam', 'hafta'] as const) if (config.sabah.looks[k] === 'ufuk') expect((PALETTES[config.sabah.colors[k]] as Palette).sky).toBeDefined();
   });
 });
 
@@ -78,8 +87,8 @@ describe('paint', () => {
   it.each(Object.entries(PALETTES))('%s leaves nothing of the base colours and stays readable', (_, p) => {
     const story: Scene = { kind: 'story', start: 0, end: 6, title: 'Başlık', label: 'Berlin', index: 0, total: 1, sources: ['rbb24'], place: 'ring' };
     const ring = { fps: 5, bands: [Array<number>(24).fill(0.4)], rms: [0.5], lead: 0, seconds: 1 };
-    for (const look of ['kelime', 'balon', 'maket'] as const) {
-      const html = paint(bulletinPage({ look, scenes: [story], lines: [line('Merhaba Berlin.')], karaoke: true, ring }), p).toLowerCase();
+    for (const look of ['kelime', 'balon', 'maket', 'ufuk'] as const) {
+      const html = paint(page(look, { scenes: [story], lines: [line('Merhaba Berlin.')], karaoke: true, ring }), p).toLowerCase();
       for (const old of [BASE.accent, BASE.dark, ...Object.values(BASE.model)]) expect(html).not.toContain(old.toLowerCase());
       expect(html).not.toMatch(/240,\s*120,\s*56|28,\s*32,\s*36/);
     }
@@ -107,18 +116,21 @@ describe('in the browser', () => {
   const lines = scenes.flatMap((s) => [line('Bilet ocaktan itibaren 66,80 euro oluyor.', s.start + 0.3), line('Vatandaşlık başvurusunda gerekenler değişiyor.', s.start + 3)]);
   const ring = { fps: 5, bands: Array.from({ length: total * 5 }, () => Array<number>(24).fill(0.4)), rms: Array<number>(total * 5).fill(0.5), lead: 0.3, seconds: total - 1 };
 
-  it.each<BulletinLook>(['kelime', 'balon', 'maket'])('%s: every scene shows its text inside the safe area, never two texts at once', async (look) => {
-    const html = bulletinPage({ look, scenes, lines, karaoke: true, ring });
+  it.each<[string, VideoLook, boolean]>([['kelime', 'kelime', false], ['balon', 'balon', false], ['maket', 'maket', false], ['ufuk', 'ufuk', false], ['ufuk with photos', 'ufuk', true]])('%s: every scene shows its text inside the safe area, never two texts at once', async (_, look, withPhotos) => {
+    // With photos the horizon stands higher and the words move below it.
+    const photos = loadPool().slice(0, 3).map((p) => p.path);
+    const own = withPhotos ? scenes.map((s, i) => (s.kind === 'story' && i !== 4 ? { ...s, image: photos[i % 3]!, ...(i === 1 ? { hook: true } : {}) } : s)) : scenes;
+    const html = page(look, { scenes: own, lines, karaoke: true, ring });
     expect(html).not.toContain('<b>Başlık');
     const browser = await launchBrowser();
     try {
-      const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+      const tab = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
       const errors: string[] = [];
-      page.on('pageerror', (e) => errors.push(e.message));
-      await page.setContent(html, { waitUntil: 'load' });
-      const seen = (await page.evaluate(`(()=>{
+      tab.on('pageerror', (e) => errors.push(e.message));
+      await tab.setContent(html, { waitUntil: 'load' });
+      const seen = (await tab.evaluate(`(()=>{
         const gor=e=>{let o=1;for(let x=e;x&&x!==document.body;x=x.parentElement){const c=getComputedStyle(x);if(c.visibility==='hidden')return 0;o*=+c.opacity;}return o;};
-        const kutu='.bn,.gb,.sb span,.pl,.t,.cap p';const out=[];
+        const kutu='.bn,.gb,.sb span,.pl,.ac,.t,.cap p';const out=[];
         for(let i=0;i<${scenes.length};i++){
           window.render(i*6+4.9);
           const p=document.querySelectorAll('.pa')[i],E=[...p.querySelectorAll(kutu)].filter(e=>gor(e)>.5);
@@ -141,6 +153,21 @@ describe('in the browser', () => {
       await browser.close();
     }
   }, 90_000);
+
+  it('ufuk: the sponsor’s slide covers the horizon at the end, and only there', async () => {
+    const jpeg = Buffer.from('sponsor');
+    const html = page('ufuk', { scenes: [scenes[0]!, { kind: 'close', start: 6, end: 12, title: '', pill: '', jpeg }], lines: lines.slice(0, 4), karaoke: true, ring });
+    const browser = await launchBrowser();
+    try {
+      const tab = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+      await tab.setContent(html, { waitUntil: 'load' });
+      const at = (t: number) => tab.evaluate(`(()=>{window.render(${t});const c=getComputedStyle(document.querySelector('.rk'));return c.visibility==='hidden'?0:+c.opacity;})()`);
+      expect(await at(4)).toBe(0);
+      expect(await at(8)).toBe(1);
+    } finally {
+      await browser.close();
+    }
+  }, 30_000);
 
   it('kelime: a line stays readable until the line after it has been read', async () => {
     const own = [line('Yerine otobüs seferleri', 0.4), line('çıkmadan önce BVG uygulamasına', 1.6), line('bakmakta fayda var.', 2.9)];

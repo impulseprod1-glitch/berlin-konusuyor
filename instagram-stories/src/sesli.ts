@@ -9,7 +9,8 @@ import { ffmpeg, narrationTrack, type Look } from './narration.ts';
 import { decodePcm, voiceBands } from './render/halka.ts';
 import { stationPage } from './render/durak.ts';
 import { bulletinPage } from './render/bulten.ts';
-import { paint, PALETTES } from './render/renk.ts';
+import { horizonPage } from './render/ufuk.ts';
+import { paint, PALETTES, type Palette } from './render/renk.ts';
 import { mixArgs, readFile, renderPage, tmpDir, videoPage, type CardText, type Line, type Scene } from './render/sesli.ts';
 import { captions, editionScript, fitSpeech, fitStories, ofTheDay, scriptText, scriptWords, sentenceTimes, timeline, type MorningVideo, type Section } from './sabah.ts';
 import { timeLabel } from './schedule.ts';
@@ -147,11 +148,12 @@ export async function renderMotion(o: {
     await writeFile(voice, o.speech.mp3);
     // The voice is already paid for: if a look fails to render, keep the edition in a plainer one.
     const first = config.sabah.looks[o.look ?? 'sabah'];
+    const palette: Palette = PALETTES[config.sabah.colors[o.look ?? 'sabah']];
     const tries = [first, 'durak', 'foto'].slice(first === 'foto' ? 2 : 0).filter((l, k, all) => all.indexOf(l) === k) as VideoLook[];
     for (const [i, look] of tries.entries()) {
       try {
-        const page = look === 'foto' ? videoPage(pageInput) : look === 'durak' ? stationPage(pageInput) : bulletinPage({ ...pageInput, look });
-        await renderPage(paint(page, PALETTES[config.sabah.colors[o.look ?? 'sabah']]), total, silent);
+        const page = look === 'foto' ? videoPage(pageInput) : look === 'durak' ? stationPage(pageInput) : look === 'ufuk' ? horizonPage({ ...pageInput, sky: palette.sky ?? PALETTES.safak.sky }) : bulletinPage({ ...pageInput, look });
+        await renderPage(paint(page, palette), total, silent);
         break;
       } catch (err) {
         if (i === tries.length - 1) throw err;
