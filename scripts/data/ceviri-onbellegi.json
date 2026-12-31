@@ -27,7 +27,7 @@
   "relevant": true,
   "scope": "berlin",
   "incident": false,
-  "seen": "2026-12-31T09:28:28.366Z"
+  "seen": "2026-12-31T17:56:10.015Z"
  },
  "https://www.rbb24.de/panorama/beitrag/2026/12/silvester-jahreswechsel-2026-2027-neujahr-ticker-newsblog.html": {
   "title_tr": "Berlin Polisi yılbaşı gecesi binlerce görevliyle sahada olacak",
@@ -37,7 +37,7 @@
   "relevant": true,
   "scope": "berlin",
   "incident": false,
-  "seen": "2026-12-31T09:28:28.366Z"
+  "seen": "2026-12-31T17:56:10.015Z"
  },
  "https://www.tagesschau.de/ausland/europa/schweiz-katastrophe-crans-montana-ein-jahr-danach-100.html": {
   "title_tr": "Crans-Montana'daki bar yangınının üzerinden bir yıl geçti",
@@ -47,7 +47,7 @@
   "relevant": true,
   "scope": "dunya",
   "incident": false,
-  "seen": "2026-12-31T09:28:28.366Z"
+  "seen": "2026-12-31T17:56:10.015Z"
  },
  "https://www.aa.com.tr/tr/spor/basketbol-super-liginde-14-haftanin-perdesi-yarin-acilacak/4176678": {
   "title_tr": "Basketbol Süper Ligi'nde 14. hafta yarın tek maçla başlıyor",
@@ -77,7 +77,7 @@
   "relevant": true,
   "scope": "berlin",
   "incident": false,
-  "seen": "2026-12-31T09:28:28.366Z"
+  "seen": "2026-12-31T17:56:10.015Z"
  },
  "https://www.tagesschau.de/ausland/europa/bus-unglueck-tuerkei-100.html": {
   "title_tr": "Türkiye'de yılbaşı yolculuğundaki otobüs kazasında en az 23 kişi öldü",
@@ -167,7 +167,7 @@
   "relevant": true,
   "scope": "berlin",
   "incident": true,
-  "seen": "2026-12-31T09:28:28.366Z"
+  "seen": "2026-12-31T17:56:10.015Z"
  },
  "https://www.rbb24.de/panorama/beitrag/2026/12/berlin-brandenburg-silvester-regeln-feuerwerk-verkauf-verbot-zonen-party.html": {
   "title_tr": "Berlin ve Brandenburg'da yılbaşı: havai fişek, yasak bölgeleri, partiler",
@@ -257,7 +257,7 @@
   "relevant": true,
   "scope": "dunya",
   "incident": false,
-  "seen": "2026-12-31T09:28:28.366Z"
+  "seen": "2026-12-31T17:56:10.015Z"
  },
  "https://www.tagesschau.de/ausland/europa/frankreich-cyberangriffe-100.html": {
   "title_tr": "Fransa'ya yeni siber saldırı dalgası: Başbakan Lecornu uyardı",
@@ -267,7 +267,7 @@
   "relevant": true,
   "scope": "dunya",
   "incident": false,
-  "seen": "2026-12-31T09:28:28.366Z"
+  "seen": "2026-12-31T17:56:10.015Z"
  },
  "https://www.tagesschau.de/ausland/europa/italien-meloni-bauamnestie-100.html": {
   "title_tr": "Meloni'nin yapı affı planı İtalya'da tartışma yaratıyor",
@@ -277,7 +277,7 @@
   "relevant": false,
   "scope": "dunya",
   "incident": false,
-  "seen": "2026-12-31T09:28:28.366Z"
+  "seen": "2026-12-31T17:56:10.015Z"
  },
  "https://www.tagesschau.de/ausland/europa/rueckblick-2026-bewegende-begegnungen-100.html": {
   "title_tr": "ARD muhabirlerini 2026'da etkileyen karşılaşmalar",
@@ -287,7 +287,7 @@
   "relevant": true,
   "scope": "dunya",
   "incident": false,
-  "seen": "2026-12-31T09:28:28.366Z"
+  "seen": "2026-12-31T17:56:10.015Z"
  },
  "https://www.tagesschau.de/ausland/europa/spanien-regierungsbildung-fejioo-100.html": {
   "title_tr": "İspanya Kralı Feijóo'ya hükümet kurma görevi verdi",
@@ -298,5 +298,215 @@
   "scope": "dunya",
   "incident": false,
   "seen": "2026-12-31T09:28:28.366Z"
+ },
+ "https://www.aa.com.tr/tr/dunya/kuba-lideri-diaz-canel-tehditler-ve-tehlikelerin-sona-ermedigi-uyarisinda-bulundu/4177370": {
+  "title_tr": "Diaz-Canel: Tehditler ve tehlikeler sona ermedi",
+  "summary_tr": "Küba Devlet Başkanı Miguel Diaz-Canel, ABD'nin ülkesine yönelik saldırılarına ilişkin \"Ne tehditler ne de tehlikeler sona erdi\" dedi. Açıklama Anadolu Ajansı'nda yer aldı.",
+  "category": "politics",
+  "importance": 5,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2026-12-31T17:56:10.015Z"
+ },
+ "https://www.aa.com.tr/tr/kultur/dijital-sanatin-oncu-isimleri-essentia-sergisinde-bir-araya-geldi/4177368": {
+  "title_tr": "İstanbul'da dijital sanat sergisi \"Essentia\" açıldı",
+  "summary_tr": "İstanbul Alışveriş Merkezi, yerli ve yabancı 8 sanatçı ve stüdyonun eserlerinden oluşan \"Essentia: Değerin Yeni Anlamı / Rethinking Value\" sergisine ev sahipliği yapıyor. Sergide dijital sanatın öncü isimlerinin çalışmaları yer alıyor.",
+  "category": "culture",
+  "importance": 2,
+  "relevant": false,
+  "scope": "turkiye",
+  "incident": false,
+  "seen": "2026-12-31T17:56:10.015Z"
+ },
+ "https://www.aa.com.tr/tr/dunya/iran-devrim-muhafizlari-hurmuz-bogazinda-gun-icinde-4-petrol-tankerinde-patlama-meydana-geldi/4177360": {
+  "title_tr": "İran Devrim Muhafızları: Hürmüz Boğazı'nda 4 tankerde patlama",
+  "summary_tr": "İran Devrim Muhafızları Ordusu, Hürmüz Boğazı'nın doğu ve batısında ile Umman'a ait Ganem Adası'nın kuzeyinde gün içinde 4 petrol tankerinde patlama ve yangın meydana geldiğini duyurdu. Açıklama Anadolu Ajansı'na göre yapıldı.",
+  "category": "gundem",
+  "importance": 7,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2026-12-31T17:56:10.015Z"
+ },
+ "https://www.aa.com.tr/tr/ekonomi/epdkden-akilli-sayac-alimlarina-iliskin-duzenleme/4177347": {
+  "title_tr": "EPDK akıllı sayaç alımlarına ilişkin usul ve esasları belirledi",
+  "summary_tr": "EPDK, elektrik dağıtım şirketlerinin Milli Akıllı Sayaç Sistemi (MASS) kapsamındaki satın alma işlemlerine ilişkin usul ve esasları belirledi. Düzenleme dağıtım şirketlerinin alımlarını kapsıyor.",
+  "category": "economy",
+  "importance": 2,
+  "relevant": false,
+  "scope": "turkiye",
+  "incident": false,
+  "seen": "2026-12-31T17:56:10.015Z"
+ },
+ "https://www.aa.com.tr/tr/dunya/bm-filistin-topraklarini-gasbeden-israilliler-bati-seriada-2026da-2-bin-650-saldiri-gerceklestirdi/4177341": {
+  "title_tr": "BM: Batı Şeria'da 2026'da İsraillilerce 2 bin 650 saldırı düzenlendi",
+  "summary_tr": "BM İnsan Hakları Yüksek Komiserliği Filistin Ofisi, 2026'da Batı Şeria'da İsraillilerin 2 bin 650 saldırı düzenlediğini açıkladı. Ofise göre İsrail saldırı ve yıkımlarıyla 5 bin 200 Filistinli yerinden edildi.",
+  "category": "politics",
+  "importance": 5,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2026-12-31T17:56:10.015Z"
+ },
+ "https://www.aa.com.tr/tr/gundem/kapadokyada-ortahisar-kalesine-filistine-destek-icin-kefiye-asildi/4177340": {
+  "title_tr": "Ortahisar Kalesi'ne Filistin'e destek için kefiye asıldı",
+  "summary_tr": "Kapadokya'da TÜGVA üyeleri, yarın Galata Köprüsü'nde düzenlenecek Gazze'ye destek yürüyüşü öncesinde Ortahisar Kalesi'ne Filistin kefiyesi astı. Yürüyüş yarın düzenlenecek.",
+  "category": "gundem",
+  "importance": 1,
+  "relevant": false,
+  "scope": "turkiye",
+  "incident": false,
+  "seen": "2026-12-31T17:56:10.015Z"
+ },
+ "https://www.tagesschau.de/ausland/ozeanien/silvester-weltweit-138.html": {
+  "title_tr": "2027 yılı ilk ülkelerde kutlandı",
+  "summary_tr": "Kiritimati Atolü'nde 2027, Almanya saatiyle 11'de başladı, kısa süre sonra başka adalar izledi. Yeni Zelanda, Avustralya ve diğer ülkelerde yeni yıl büyük havai fişek gösterileriyle karşılandı.",
+  "category": "gundem",
+  "importance": 3,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2026-12-31T17:56:10.015Z"
+ },
+ "https://www.aa.com.tr/tr/gundem/urdun-bahreyn-ve-hamastan-erzurumdaki-otobus-kazasinda-hayatini-kaybedenler-icin-taziye-mesajlari/4177335": {
+  "title_tr": "Erzurum'daki otobüs kazası için Ürdün, Bahreyn ve Hamas'tan taziye",
+  "summary_tr": "Ürdün, Bahreyn ve Hamas, Erzurum'da tur otobüsünün devrilmesi sonucu hayatını kaybedenler için Türkiye'ye taziye mesajları iletti. Kazada can kayıpları yaşanmıştı.",
+  "category": "gundem",
+  "importance": 3,
+  "relevant": false,
+  "scope": "turkiye",
+  "incident": true,
+  "seen": "2026-12-31T17:56:10.015Z"
+ },
+ "https://www.aa.com.tr/tr/bilim-teknoloji/getty-imagesin-yeniden-yapilandirma-plani-mahkeme-tarafindan-onaylandi/4177334": {
+  "title_tr": "Getty Images'ın yeniden yapılandırma planı mahkemece onaylandı",
+  "summary_tr": "Getty Images, yeniden yapılandırma planının mahkeme tarafından onaylandığını duyurdu. Böylece şirketin iflas koruma sürecinden Ocak 2027'nin başında çıkmasının önü açıldı.",
+  "category": "economy",
+  "importance": 3,
+  "relevant": false,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2026-12-31T17:56:10.015Z"
+ },
+ "https://www.aa.com.tr/tr/gundem/baskentte-yilbasi-tedbirleri-kgys-merkezinden-takip-ediliyor/4177332": {
+  "title_tr": "Ankara'da yılbaşı denetimleri 19 bin 363 personelle sürecek",
+  "summary_tr": "Ankara Emniyet Müdürlüğünün yılbaşı denetimleri, 19 bin 363 personelle 641 uygulama noktasında sabaha kadar sürecek. Tedbirler KGYS Merkezi'nden takip ediliyor.",
+  "category": "gundem",
+  "importance": 1,
+  "relevant": false,
+  "scope": "turkiye",
+  "incident": false,
+  "seen": "2026-12-31T17:56:10.015Z"
+ },
+ "https://www.tagesschau.de/ausland/europa/wien-neujahrskonzert-boykott-100.html": {
+  "title_tr": "Ukrayna yayıncısı Viyana Yeni Yıl Konseri'ni yayınlamayacak",
+  "summary_tr": "Viyana Filarmoni Orkestrası'nı bu kez bir Rus şef yönettiği için Ukrayna'nın yayıncı kuruluşu konserin yayınını iptal etti. Birkaç Baltık ülkesi dayanışma amacıyla katıldı, orkestra ise bu duruma şaşkınlıkla karşılık verdi.",
+  "category": "culture",
+  "importance": 4,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2026-12-31T17:56:10.015Z"
+ },
+ "https://www.tagesschau.de/ausland/europa/ukraine-silvester-waffenruhe-kriegsgefangene-100.html": {
+  "title_tr": "Ukrayna'da yılbaşı: esir takası ve kısmen uyulan ateşkes",
+  "summary_tr": "Yılbaşında esir takaslarının yapıldığı Ukrayna'da Kiev'de insanlar saldırısız bir gece umuyor. Ateşkes ise yalnızca kısmen uygulanıyor.",
+  "category": "politics",
+  "importance": 6,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2026-12-31T17:56:10.015Z"
+ },
+ "https://www.aa.com.tr/tr/ekonomi/bakan-bayraktar-turkiyenin-2027de-enerji-ve-madencilikte-yeni-hedeflere-ulasacagini-belirtti/4177300": {
+  "title_tr": "Bakan Bayraktar: Türkiye 2027'de enerji ve madencilikte yeni hedeflere ulaşacak",
+  "summary_tr": "Enerji ve Tabii Kaynaklar Bakanı Alparslan Bayraktar, 2026'nın enerjide önemli bir yıl olduğunu belirtti. Bayraktar, yeni yılda da enerji ve maden alanında önemli hedeflere ulaşılacağını söyledi.",
+  "category": "economy",
+  "importance": 2,
+  "relevant": false,
+  "scope": "turkiye",
+  "incident": false,
+  "seen": "2026-12-31T17:56:10.015Z"
+ },
+ "https://www.rbb24.de/politik/beitrag/2026/12/brandenburg-it-landtag-cyberangriff-dienste-offline.html": {
+  "title_tr": "Brandenburg Eyalet Meclisi siber saldırıdan etkilendi",
+  "summary_tr": "Brandenburg Eyalet Meclisi'nin görünüşe göre siber saldırıdan etkilendiği bildirildi. Bazı hizmetler çevrimdışı.",
+  "category": "gundem",
+  "importance": 6,
+  "relevant": true,
+  "scope": "berlin",
+  "incident": false,
+  "seen": "2026-12-31T17:56:10.015Z"
+ },
+ "https://www.rbb24.de/sport/beitrag/2026/12/basketball-bundesliga-alba-berlin-rostock-seawolves-bbl.html": {
+  "title_tr": "Alba Berlin, Rostock'a yenildi",
+  "summary_tr": "Alba Berlin, Rostock karşısında mağlup oldu. Kaynakta başka ayrıntı yer almıyor.",
+  "category": "gundem",
+  "importance": 2,
+  "relevant": true,
+  "scope": "berlin",
+  "incident": false,
+  "seen": "2026-12-31T17:56:10.015Z"
+ },
+ "https://www.tagesschau.de/ausland/asien/indien-kaschmir-lawinenunglueck-100.html": {
+  "title_tr": "Keşmir'de çığ: en az 65 kişinin öldüğü tahmin ediliyor",
+  "summary_tr": "Hindistan'ın kontrolündeki Keşmir'de yoğun kar yağışı birçok yerleşimi dış dünyadan kopardı. Gurez Vadisi'nde çığ bir köyü kapattı ve yetkililer en az 65 kişinin öldüğünü düşünüyor.",
+  "category": "gundem",
+  "importance": 6,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2026-12-31T17:56:10.015Z"
+ },
+ "https://www.tagesschau.de/ausland/amerika/kuba-usa-drohnen-100.html": {
+  "title_tr": "ABD medyası: CIA raporu Trump'ın Küba saldırısı gerekçesiyle çelişiyor",
+  "summary_tr": "ABD medyasına göre bir CIA raporu, Başkan Trump'ın Küba'ya saldırı gerekçesini çürütüyor. Rapora göre Küba insansız hava araçlarından kaynaklanan acil bir tehlike yoktu.",
+  "category": "politics",
+  "importance": 6,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2026-12-31T17:56:10.015Z"
+ },
+ "https://www.rbb24.de/panorama/beitrag/2026/12/erpressungsversuch-berlin-neukoelln-verhaftung.html": {
+  "title_tr": "Berlin-Neukölln'de şantaj girişiminin ardından bir kişi tutuklandı",
+  "summary_tr": "Berlin-Neukölln'de şantaj girişiminin ardından bir erkek gözaltına alındı. Kaynakta başka ayrıntı yer almıyor.",
+  "category": "gundem",
+  "importance": 2,
+  "relevant": true,
+  "scope": "berlin",
+  "incident": true,
+  "seen": "2026-12-31T17:56:10.015Z"
+ },
+ "https://www.rbb24.de/sport/beitrag/2026/12/fussball-bundesliga-frauen-union-berlin-hinrundenbilanz-ausblick-rueckrunde.html": {
+  "title_tr": "Union Berlin kadın takımı sezonda beklediği performansı gösteremedi",
+  "summary_tr": "1. FC Union Berlin kadın futbolcularının bu sezon Bundesliga'da tablonun üst sıralarına oynaması bekleniyordu, ancak durum farklı gelişti. Köpenick'te yine de seçilen yoldan vazgeçilmiyor.",
+  "category": "gundem",
+  "importance": 2,
+  "relevant": true,
+  "scope": "berlin",
+  "incident": false,
+  "seen": "2026-12-31T17:56:10.015Z"
+ },
+ "https://www.rbb24.de/panorama/beitrag/2026/12/afrikanische-schweinepest-mol-ausbruch.html": {
+  "title_tr": "Märkisch-Oderland'da yeni Afrika domuz vebası vakası",
+  "summary_tr": "Brandenburg'daki Märkisch-Oderland bölgesinde yeni bir Afrika domuz vebası vakası bildirildi. Kaynakta başka ayrıntı yer almıyor.",
+  "category": "gundem",
+  "importance": 4,
+  "relevant": true,
+  "scope": "berlin",
+  "incident": false,
+  "seen": "2026-12-31T17:56:10.015Z"
+ },
+ "https://www.rbb24.de/kultur/beitrag/2026/12/clubkultur-clubraeume-berlin-nachtleben-schwuz-renate-watergate.html": {
+  "title_tr": "Berlin'de kulüp kültürü: Gece kimin?",
+  "summary_tr": "Watergate, Schwuz ve Griessmühle gibi çok sayıda Berlin kulübü son yıllarda kapılarını kapattı. Haber, parti bittikten sonra bu mekânlara ne olduğunu soruyor.",
+  "category": "culture",
+  "importance": 5,
+  "relevant": true,
+  "scope": "berlin",
+  "incident": false,
+  "seen": "2026-12-31T17:56:10.015Z"
  }
 }
