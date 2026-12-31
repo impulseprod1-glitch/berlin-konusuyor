@@ -314,7 +314,7 @@ export async function produce(edition: Edition, now: Date, subscription?: { unti
   const ready = subscription && usesSubscription(edition) ? await subscriptionText(edition, subscription.until) : null;
   const news = ready?.input ?? (await gatherNews(edition, now, previous));
   const { failed } = news;
-  const written = ready?.text.stories ?? (await writeStories(news.items, { ...news, isoDate: edition.isoDate }));
+  const written = ready?.text.stories ?? (await writeStories(news.items, { createdAt: now.toISOString(), ...news, isoDate: edition.isoDate }));
   if (written.length < config.minStoryCount) {
     throw new Error(`Only ${written.length} usable stories – not enough for an edition`);
   }

@@ -83,6 +83,8 @@ const SYSTEM = `Sen "Berlin Konuşuyor" adlı Instagram sayfasının editörüs�
 
 Seçim:
 - İstenen sayıda haber seç. Önce Berlin, sonra Almanya: varsa en az bir BERLİN haberi, geri kalanı ağırlıkla ALMANYA. Önemli bir uluslararası gelişme varsa (savaş ve ateşkes, seçim, büyük afet, küresel ekonomi, AB kararı, Türkiye'yi ilgilendiren gelişme) bültende bir DÜNYA haberine yer ver; yoksa zorlama. Önem sırasına göre sırala; en önemli haber ilk sırada.
+- Son dakika: "yeni": true satırları son ${config.freshHours} saatte yayımlandı. Seçime onlardan başla. Aralarında önemli bir gelişme varsa bültene al; daha önemliyse ilk sıraya koy ve yerine en zayıf haberi çıkar. Yeni olmak tek başına yetmez: önemsiz ya da henüz belirsiz bir gelişme için güçlü bir haberi çıkarma. Süren bir olayda en son bilgiyi veren satırı esas al.
+- Dünyadan ilginç bir haber: gerçekten şaşırtan ya da gülümseten bir haber varsa (bilim ve uzay keşfi, arkeoloji, doğa, kültür, ilginç bir rekor ya da buluş) bültende en fazla birine yer ver ve son sıraya koy. Önemli bir haberin yerini almasın; böyle bir haber yoksa zorlama.
 - Gerçekten ilgi çekici olanı seç: okurun bugün birine anlatacağı, kaydedeceği ya da planını değiştireceği haber. Rutin açıklama, protokol haberi, sonuçsuz siyasi atışma ve küçük yerel olay yerine somut bir değişiklik, karar, rakam ya da yenilik getiren haberi tercih et.
 - Öncelik okurun hayatına dokunan haberlerde: yasalar ve yönetmelikler, fiyatlar ve vergiler, kira ve konut, ulaşım ve grevler, sağlık, eğitim, göç ve oturum hakkı, hava uyarıları, Berlin siyaseti.
 - Uluslararası gelişmeleri Almanya, Avrupa ve özellikle Türkiye açısından tart. Türk bakanların ve devlet adamlarının Almanya ve AB ziyaretleri (örneğin Dışişleri Bakanı'nın Berlin ziyareti), Türkiye–AB ve Türkiye–Almanya ilişkileri, vize, göç ve ticaret anlaşmaları, Avrupa'yı etkileyen AB kararları öne çıkar. Türkiye'nin ve Almanya'daki Türklerin başarılarını (bilim, spor, kültür, ekonomi) haber değeri taşıyorsa değerlendir.
@@ -131,7 +133,13 @@ export interface EditorOptions {
   previousHeadlines: string[];
   brief?: string;
   count?: number;
+  /** When the list was made; without it nothing is marked as new. */
+  createdAt?: string;
 }
+
+/** Published within the last `freshHours` before the list was made. */
+export const isFresh = (item: Pick<NewsItem, 'publishedAt'>, createdAt: string): boolean =>
+  Date.parse(createdAt) - Date.parse(item.publishedAt) <= config.freshHours * 3_600_000;
 
 /** The rules and the news of one edition, for the API call and for the scheduled task (abonelik.ts). */
 export function editorPrompt(items: NewsItem[], options: EditorOptions): { system: string; user: string } {
@@ -144,6 +152,7 @@ export function editorPrompt(items: NewsItem[], options: EditorOptions): { syste
       source: item.source,
       region: item.region,
       published: item.publishedAt,
+      ...(options.createdAt && isFresh(item, options.createdAt) ? { yeni: true } : {}),
       title: item.title,
       summary: item.summary,
     }),

@@ -90,6 +90,8 @@ export const config = {
   /** Default news window when no edition is given (tests, previews). */
   maxItemAgeHours: 20,
   maxItemsPerFeed: 25,
+  /** News this young is marked "yeni" for the writer, so that a late development is not overlooked. */
+  freshHours: 3,
 
   brand: {
     name: 'Berlin Konuşuyor',
@@ -109,8 +111,12 @@ export const config = {
     enabled: true,
     slots: ['sabah', 'aksam'],
     inputBranch: 'bulten-girdi',
-    /** The news list is made this early; the task starts about 18 minutes later. */
-    listLeadMinutes: 100,
+    /**
+     * The news list is made this early: late enough for the last news before
+     * the bulletin, early enough for the task, which starts about 10 minutes
+     * later and needs 2–3. Moving it means moving the scheduled tasks as well.
+     */
+    listLeadMinutes: 72,
     /** Prepare looks for the text until then, and then asks the API. */
     waitUntilMinutes: 38,
     /** The task waits this long for a list and ignores one older than that. */
@@ -131,6 +137,8 @@ export const config = {
    * example, licenses its feed for non-commercial use only.
    */
   feeds: [
+    // The front page: breaking news appears here first.
+    { name: 'tagesschau', url: 'https://www.tagesschau.de/index~rss2.xml', region: 'MIXED' },
     { name: 'tagesschau', url: 'https://www.tagesschau.de/inland/index~rss2.xml', region: 'DE' },
     { name: 'tagesschau', url: 'https://www.tagesschau.de/ausland/index~rss2.xml', region: 'WORLD' },
     { name: 'rbb24', url: 'https://www.rbb24.de/aktuell/index.xml/feed=rss.xml', region: 'BERLIN' },
@@ -139,6 +147,9 @@ export const config = {
     { name: 'TRT Deutsch', url: 'https://www.trtdeutsch.com/feed/rss.xml', region: 'MIXED' },
     // Pro-government line: the model should confirm its claims with a second outlet.
     { name: 'Sabah Avrupa', url: 'https://www.sabah.com.tr/rss/avrupa.xml', region: 'MIXED' },
+    // Discoveries and curiosities, for the one light story a bulletin may carry.
+    { name: 'tagesschau', url: 'https://www.tagesschau.de/wissen/index~rss2.xml', region: 'WORLD' },
+    { name: 'BBC News', url: 'https://feeds.bbci.co.uk/news/science_and_environment/rss.xml', region: 'WORLD' },
     { name: 'Al Jazeera', url: 'https://www.aljazeera.com/xml/rss/all.xml', region: 'WORLD' },
   ] satisfies FeedSource[],
 

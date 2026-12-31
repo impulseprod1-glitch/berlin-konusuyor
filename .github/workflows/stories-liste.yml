@@ -3,7 +3,7 @@ name: 'Stories: haber listesi'
 # Collects the news of the next bulletin and puts them on the branch
 # bulten-girdi, where the Claude scheduled task reads them and writes the
 # texts on the subscription (instagram-stories/ABONELIK.md). Started by
-# "Stories: scheduler" 100 minutes before the publish time. If this run fails
+# "Stories: scheduler" 72 minutes before the publish time. If this run fails
 # or no text comes back, "Stories: prepare" writes the bulletin with the API.
 on:
   workflow_dispatch:

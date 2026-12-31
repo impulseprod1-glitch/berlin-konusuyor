@@ -5,13 +5,16 @@ kullanım hakkıyla çalışan bir **zamanlanmış görev** yazar.
 
 | Yayından önce | Kim | Ne yapar |
 | --- | --- | --- |
-| 100 dk | *Stories: haber listesi* (GitHub) | Haberleri toplar, `bulten-girdi` dalına koyar |
-| ~82 dk | Zamanlanmış görev (Claude) | Haberleri seçer, metni yazar, fotoğrafları seçer, `claude/bulten-<tarih>` dalına gönderir |
+| 72 dk | *Stories: haber listesi* (GitHub) | Haberleri toplar, son 3 saatin haberlerini "yeni" diye işaretler, `bulten-girdi` dalına koyar |
+| ~62 dk | Zamanlanmış görev (Claude) | Haberleri seçer, metni yazar, fotoğrafları seçer, `claude/bulten-<tarih>` dalına gönderir |
 | 55–38 dk | *Stories: prepare* (GitHub) | Metni bekler, aynı kontrollerden geçirir, videoyu hazırlar, Telegram'a ön izleme yollar |
 | 0 | *Stories: publish* (GitHub) | Yayınlar |
 
 Metin gelmezse ya da kontrolden geçmezse bülteni API yazar (bakiye varsa).
 Telegram ön izlemesindeki „✍️ Metni yazan" satırı hangisinin yazdığını gösterir.
+Liste saati (`abonelik.listLeadMinutes`) değişirse zamanlanmış görevlerin saati de
+değişmeli: görev listeyi en çok 8 dakika bekler.
+
 Kapatmak için: `src/config.ts` → `abonelik.enabled: false`. Bu dosya ve kod
 `src/abonelik.ts` içindedir. Görev hiçbir gizli anahtar kullanmaz.
 
