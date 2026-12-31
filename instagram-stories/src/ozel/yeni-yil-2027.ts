@@ -80,10 +80,10 @@ export const SCRIPT = SCENES.map((_, i) => PHRASES.filter((p) => p.scene === i).
 const DELIVERY: Delivery = {
   tag: '[warm, sincere, calm, talking to a friend]',
   settings: { stability: 0.45 },
-  /** The read is kept at his own rate; `breathe` sets the pauses. */
+  /** `breathe` sets the pauses; the read itself runs 4 % above his own rate. */
   maxPause: 1.2,
-  pace: 0,
-  maxTempo: 1,
+  pace: 99,
+  maxTempo: 1.04,
   tone: 'highpass=f=70,equalizer=f=3200:t=q:w=1.1:g=1.2,acompressor=threshold=0.12:ratio=2:attack=12:release=160',
 };
 
@@ -196,6 +196,7 @@ function guessed(): WordTiming[] {
 
 /** The paid read, kept untouched next to its timings: pace, pauses and tone are applied when the film is made. */
 const VOICE = join(ASSETS, 'ozel/yeni-yil-2027/ses.flac');
+const TRACK = join(ASSETS, 'ozel/yeni-yil-2027/muzik.mp3');
 const TIMES = join(ASSETS, 'ozel/yeni-yil-2027/ses.json');
 
 async function record(): Promise<void> {
@@ -219,7 +220,7 @@ async function recorded(): Promise<Speech> {
 }
 
 /** Pause wanted after a word, by how it ends; the longest where the scene changes. */
-const breath = (word: string, sceneEnds: boolean) => (/[.]$/.test(word) ? (sceneEnds ? 0.95 : 0.72) : /[,:]$/.test(word) ? 0.42 : 0);
+const breath = (word: string, sceneEnds: boolean) => (/[.]$/.test(word) ? (sceneEnds ? 0.82 : 0.6) : /[,:]$/.test(word) ? 0.36 : 0);
 
 /** Lengthens the pauses at the ends of sentences: silence goes into the middle of the pause the voice made itself. */
 function breathe(speech: Speech): Speech {
@@ -296,15 +297,17 @@ async function main(): Promise<void> {
     console.log(`total ${total.toFixed(1)} s · ${timed(words).map((x) => x.from.toFixed(1)).join(' ')}`);
     return;
   }
-  await tmpDir(async (dir) => {
-    const silent = join(dir, 'v.mp4');
-    const out = 'out/yeni-yil-2027.mp4';
-    await renderPage(html, total, silent);
-    if (!mp3) return writeFileSync(out, readFileSync(silent));
-    writeFileSync(join(dir, 'ses.mp3'), mp3);
-    await ffmpeg(mixArgs({ video: silent, voice: join(dir, 'ses.mp3'), lead: LEAD, track: join(ASSETS, 'muzik/anlatim.mp3'), total, out, musicVolume: 0.26 }));
+  const silent = 'out/yeni-yil-2027-sessiz.mp4';
+  if (!process.argv.includes('--yalniz-ses')) await renderPage(html, total, silent);
+  if (!mp3) return;
+  // Several tracks (comma-separated) give one film each, to compare by ear.
+  const tracks = (opt('--muzik') ?? TRACK).split(',');
+  for (const [i, track] of tracks.entries()) {
+    const out = `out/yeni-yil-2027${tracks.length > 1 ? `-${i + 1}` : ''}.mp4`;
+    writeFileSync('out/yeni-yil-2027.mp3', mp3);
+    await ffmpeg(mixArgs({ video: silent, voice: 'out/yeni-yil-2027.mp3', lead: LEAD, track, total, out, musicVolume: 0.34 }));
     console.log(`${out}  ${(readFileSync(out).length / 1e6).toFixed(1)} MB, ${total.toFixed(1)} s`);
-  });
+  }
 }
 
 await main();
