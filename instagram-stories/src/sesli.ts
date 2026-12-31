@@ -9,6 +9,7 @@ import { ffmpeg, narrationTrack, type Look } from './narration.ts';
 import { decodePcm, voiceBands } from './render/halka.ts';
 import { stationPage } from './render/durak.ts';
 import { bulletinPage } from './render/bulten.ts';
+import { glassPage } from './render/cam.ts';
 import { horizonPage } from './render/ufuk.ts';
 import { paint, PALETTES, type Palette } from './render/renk.ts';
 import { mixArgs, readFile, renderPage, tmpDir, videoPage, type CardText, type Line, type Scene } from './render/sesli.ts';
@@ -171,7 +172,7 @@ export async function renderMotion(o: {
     const tries = [first, 'durak', 'foto'].slice(first === 'foto' ? 2 : 0).filter((l, k, all) => all.indexOf(l) === k) as VideoLook[];
     for (const [i, look] of tries.entries()) {
       try {
-        const page = look === 'foto' ? videoPage(pageInput) : look === 'durak' ? stationPage(pageInput) : look === 'ufuk' ? horizonPage({ ...pageInput, sky: palette.sky ?? PALETTES.safak.sky }) : bulletinPage({ ...pageInput, look });
+        const page = look === 'foto' ? videoPage(pageInput) : look === 'durak' ? stationPage(pageInput) : look === 'cam' ? glassPage({ ...pageInput, neon: palette.neon ?? PALETTES.buz.neon }) : look === 'ufuk' ? horizonPage({ ...pageInput, sky: palette.sky ?? PALETTES.safak.sky }) : bulletinPage({ ...pageInput, look });
         await renderPage(paint(page, palette), total, silent);
         break;
       } catch (err) {

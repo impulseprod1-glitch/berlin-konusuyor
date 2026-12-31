@@ -20,16 +20,7 @@ import type { Line, Scene } from './sesli.ts';
  * page exposes window.render(t), a pure function of the video second.
  */
 
-const CSS = `
-.gk,.is,.yr{position:absolute;left:0;top:0;width:1080px;height:1920px}
-.gk{overflow:hidden}
-.gk>div{position:absolute;inset:0;visibility:hidden}
-.gk .fo{position:absolute;left:0;right:0;top:0;height:1150px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 66%,transparent 96%)}
-.gk .fo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,32,36,.82) 0,rgba(28,32,36,.66) 24%,rgba(28,32,36,0) 46%)}
-.gk .fon{height:1440px;-webkit-mask-image:linear-gradient(180deg,#000 88%,transparent 98%)}
-.gk .fon::after{background:linear-gradient(180deg,rgba(28,32,36,.8) 0,rgba(28,32,36,.7) 50%,rgba(28,32,36,.28) 88%)}
-.gk .f{transform-origin:50% 45%}
-.is{mix-blend-mode:screen}
+export const WORDS_CSS = `
 .pa{left:0;visibility:hidden}
 .ust,.kay{z-index:6}
 .pa .blok{top:344px;bottom:auto}
@@ -49,6 +40,18 @@ const CSS = `
 .rk{position:absolute;inset:0;z-index:9;visibility:hidden}
 `;
 
+const CSS = `
+.gk,.is,.yr{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.gk{overflow:hidden}
+.gk>div{position:absolute;inset:0;visibility:hidden}
+.gk .fo{position:absolute;left:0;right:0;top:0;height:1150px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 66%,transparent 96%)}
+.gk .fo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,32,36,.82) 0,rgba(28,32,36,.66) 24%,rgba(28,32,36,0) 46%)}
+.gk .fon{height:1440px;-webkit-mask-image:linear-gradient(180deg,#000 88%,transparent 98%)}
+.gk .fon::after{background:linear-gradient(180deg,rgba(28,32,36,.8) 0,rgba(28,32,36,.7) 50%,rgba(28,32,36,.28) 88%)}
+.gk .f{transform-origin:50% 45%}
+.is{mix-blend-mode:screen}
+${WORDS_CSS}`;
+
 /** Light of the sky. d = distance above the horizon in screen widths; the rest falls off from there. */
 const SHADER = `#version 300 es
 precision highp float;out vec4 o;
@@ -66,8 +69,29 @@ void main(){vec2 p=vec2(gl_FragCoord.x,960.-gl_FragCoord.y)/540.;vec2 c=vec2(.5,
  f*=guc;f=max(mix(vec3(dot(f,vec3(.25,.6,.15))),f,1.3),0.);f=f*(1.+f*.12)/(1.+f*.5);f=pow(f,vec3(1./2.2));
  o=vec4(f+(h(gl_FragCoord.xy)-.5)*.014,1.);}`;
 
-const SCRIPT = `${HELPERS}${DRAW_CARDS}
-const pan=qa('.pa'),fot=qa('.gk>div'),ust=q('.ust'),kay=q('.kay'),son=SC.length-1,ara=(a,b,k)=>a+(b-a)*k,yum=x=>{x=kis(x);return x*x*(3-2*x);};
+/** Every word on screen: yazilar(t, scene progress, position, scene shown, change). Shared with cam.ts. */
+export const WORDS_SCRIPT = `${HELPERS}${DRAW_CARDS}
+const pan=qa('.pa'),ust=q('.ust'),kay=q('.kay'),son=SC.length-1,ara=(a,b,k)=>a+(b-a)*k,yum=x=>{x=kis(x);return x*x*(3-2*x);};
+let hazir=false;
+function kur(){hazir=true;basliklar();
+ for(const e of qa('.pl,.ac')){const max=e.matches('.ug')?560:e.matches('.ac')?400:e.closest('.gok')?560:232;let z=parseFloat(getComputedStyle(e).fontSize);while((e.offsetHeight>max||e.scrollWidth>e.clientWidth+1)&&z>40){z-=2;e.style.fontSize=z+'px';}}}
+function yazilar(t,K,x,ak,kk){
+ pan.forEach((p,i)=>{const c=SC[i],cik2=i<son?1-yum(K[i+1]/.42):1,bas=i&&SC[i-1].foto===1&&c.foto<1?.7:.55,gir=i?yum((K[i]-bas)/(1-bas)):1,on=gir>0&&cik2>0;p.style.visibility=on?'visible':'hidden';if(!on)return;p.style.opacity=gir*cik2;
+  kart(p,c,i,t);altyazi(p,t);
+  // The first frame is the cover: its title stands from the start.
+  if(!i)for(const e of qa('.t span',p)){e.style.opacity=1;e.style.transform='none';}
+  if(c.haber){const C=c.c||[],P=qa('.pl',p),T=q('.t',p);if(T)T.style.opacity=P.length?1-yum((t-C[0]+.5)/.3):1;
+   P.forEach((e,j)=>{const o=yum((t-C[j]+.2)/.4)*(1-yum((t-(C[j+1]??1e9)+.5)/.3));e.style.opacity=o;e.style.transform='translateY('+26*(1-yum((t-C[j]+.2)/.55))+'px)';});}
+  // The hook stands from the first frame, dim; each word lights up as it is read.
+  for(const w of qa('.ac i',p))w.style.opacity=KAR?.62+.38*yum((t-+w.dataset.a+.1)/.2):1;});
+ const go=SC[son].reklam?1-kis(x-son+1):1,et=kk>0&&kk<1?Math.abs(kk-.5)*2:1,e=q('span',ust),c=SC[ak];
+ e.textContent=c.pill;kay.textContent=c.kaynak;e.style.opacity=yum(et);kay.style.opacity=yum(et)*go;ust.style.opacity=go;
+ const rk=q('.rk');if(rk){rk.style.visibility=go<1?'visible':'hidden';rk.style.opacity=1-go;}
+}
+`;
+
+const SCRIPT = `${WORDS_SCRIPT}
+const fot=qa('.gk>div');
 const cv=q('.is'),gl=cv.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false}),y=q('.yr').getContext('2d'),U={};
 if(!gl)throw new Error('WebGL2 yok');
 {const pr=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,'#version 300 es\\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}'],[gl.FRAGMENT_SHADER,FS]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));gl.attachShader(pr,x);}
@@ -78,9 +102,7 @@ if(!gl)throw new Error('WebGL2 yok');
 const LD=[];{let l=0;for(const r of SES?SES.rms:[]){l=r>l?ara(l,r,.4):ara(l,r,.1);LD.push(l);}}
 const ses=t=>{const nefes=.16+.05*Math.sin(t*1.5);if(!SES)return nefes;const p=(t-SES.lead)*SES.fps,i=Math.floor(p);if(i<0||i>=LD.length)return nefes;return Math.max(nefes,ara(LD[i],LD[Math.min(LD.length-1,i+1)],p-i));};
 const YD=Array.from({length:70},(_,i)=>{const r=n=>{const x=Math.sin((i+1)*n)*43758.5453;return x-Math.floor(x);};return[r(12.98)*1080,r(78.23)*980,.6+1.1*r(37.7),r(93.9)*6.3];});
-const ALCAK=1290,YUKSEK=1000;let hazir=false;
-function kur(){hazir=true;basliklar();
- for(const e of qa('.pl,.ac')){const max=e.matches('.ug')?560:e.matches('.ac')?400:e.closest('.gok')?560:232;let z=parseFloat(getComputedStyle(e).fontSize);while((e.offsetHeight>max||e.scrollWidth>e.clientWidth+1)&&z>40){z-=2;e.style.fontSize=z+'px';}}}
+const ALCAK=1290,YUKSEK=1000;
 const rgba=(h,a)=>'rgba('+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',')+','+a+')';
 function ufuk(t,hy,sx,foto,guc,s){
  gl.uniform1f(U.hy,hy/1080);gl.uniform1f(U.sx,sx/1080);gl.uniform1f(U.foto,foto);gl.uniform1f(U.guc,guc);
@@ -110,21 +132,15 @@ window.render=t=>{
   // Gone before the next one is alone: its soft lower edge would let this one shine through.
   e.style.opacity=k*(i<son?1-yum((K[i+1]-.4)/.6):1);const f=q('.f',e);
   if(f){const u=kis((t-c.a+.7)/(c.b-c.a+1));f.style.transform='scale('+(1.05+.08*u)+') translate('+(i%2?-1:1)*(1.6*u-.8)+'%,0)';}});
- pan.forEach((p,i)=>{const c=SC[i],cik2=i<son?1-yum(K[i+1]/.42):1,bas=i&&SC[i-1].foto===1&&c.foto<1?.7:.55,gir=i?yum((K[i]-bas)/(1-bas)):1,on=gir>0&&cik2>0;p.style.visibility=on?'visible':'hidden';if(!on)return;p.style.opacity=gir*cik2;
-  kart(p,c,i,t);altyazi(p,t);
-  // The first frame is the cover: its title stands from the start.
-  if(!i)for(const e of qa('.t span',p)){e.style.opacity=1;e.style.transform='none';}
-  if(c.haber){const C=c.c||[],P=qa('.pl',p),T=q('.t',p);if(T)T.style.opacity=P.length?1-yum((t-C[0]+.5)/.3):1;
-   P.forEach((e,j)=>{const o=yum((t-C[j]+.2)/.4)*(1-yum((t-(C[j+1]??1e9)+.5)/.3));e.style.opacity=o;e.style.transform='translateY('+26*(1-yum((t-C[j]+.2)/.55))+'px)';});}
-  // The hook stands from the first frame, dim; each word lights up as it is read.
-  for(const w of qa('.ac i',p))w.style.opacity=KAR?.45+.55*yum((t-+w.dataset.a+.1)/.2):1;});
- const go=SC[son].reklam?1-kis(x-son+1):1,et=kk>0&&kk<1?Math.abs(kk-.5)*2:1,e=q('span',ust),c=SC[ak];
- e.textContent=c.pill;kay.textContent=c.kaynak;e.style.opacity=yum(et);kay.style.opacity=yum(et)*go;ust.style.opacity=go;
- const rk=q('.rk');if(rk){rk.style.visibility=go<1?'visible':'hidden';rk.style.opacity=1-go;}
+ yazilar(t,K,x,ak,kk);
 };
 `;
 
-export function horizonPage(o: { sky: Sky; scenes: Scene[]; lines: Line[]; karaoke: boolean; ring?: RingData }): string {
+/**
+ * Markup and scene data of every scene. `below`: the words never stand on the
+ * photo, whether or not it is the story's own (cam.ts).
+ */
+export function wordScenes(o: { scenes: Scene[]; lines: Line[]; below?: boolean }): { parts: { photo: string; html: string; data: Record<string, unknown>; image?: string }[]; ad: string } {
   let ad = '';
   const cover = o.scenes.find((s) => s.kind === 'open');
   const view = cover?.kind === 'open' ? cover.image : undefined;
@@ -141,19 +157,28 @@ export function horizonPage(o: { sky: Sky; scenes: Scene[]; lines: Line[]; karao
         ad = card.html;
         return { photo: '', html: caps, data: { ...card.data, foto: 0 } };
       }
-      return { photo: calm(view), html: card.html.replace('<div class="g1"></div>', ''), data: { ...card.data, foto: view ? 0.5 : 0, kaynak: isGenerated(view) ? 'Görsel: yapay zekâ' : '' } };
+      return { photo: calm(view), ...(view ? { image: view } : {}), html: card.html.replace('<div class="g1"></div>', ''), data: { ...card.data, foto: view ? 0.5 : 0, kaynak: isGenerated(view) ? 'Görsel: yapay zekâ' : '' } };
     }
     const data = { a: s.start, b: s.end, pill: s.label, kaynak: storyCredit(s.image ? s : { ...s, image: s.backdrop! }), haber: true, foto: s.image ? 1 : s.backdrop ? 0.5 : 0 };
     const picture = s.image ? `<div class="fo">${photo(s.image)}</div>` : calm(s.backdrop);
-    if (s.hook) return { photo: picture, html: `<p class="ac${s.image ? '' : ' ug'}">${own.flatMap((l) => l.words).map((w) => `<i data-a="${w.start.toFixed(3)}">${esc(w.text)}</i>`).join(' ')}</p>`, data };
+    const under = o.below || Boolean(s.image);
+    const path = s.image ?? s.backdrop;
+    const shown = path ? { image: path } : {};
+    if (s.hook) return { photo: picture, ...shown, html: `<p class="ac${under ? '' : ' ug'}">${own.flatMap((l) => l.words).map((w) => `<i data-a="${w.start.toFixed(3)}">${esc(w.text)}</i>`).join(' ')}</p>`, data };
     const list = signs(s.visual);
     const title = `<h1 class="t">${titleSpans(s.title)}</h1>`;
     return {
       photo: picture,
-      html: `<div class="${s.image ? 'hb' : 'gok'}">${s.image ? title : `<div class="blok">${title}</div>`}${list.map((x) => `<div class="pl${x.big ? ' by' : ''}">${x.small ? `<small>${esc(x.small)}</small>` : ''}${esc(x.text)}</div>`).join('')}</div>${caps}`,
+      ...shown,
+      html: `<div class="${under ? 'hb' : 'gok'}">${under ? title : `<div class="blok">${title}</div>`}${list.map((x) => `<div class="pl${x.big ? ' by' : ''}">${x.small ? `<small>${esc(x.small)}</small>` : ''}${esc(x.text)}</div>`).join('')}</div>${caps}`,
       data: { ...data, ...(s.visual && list.length > 0 ? { c: cues(s.visual, own.flatMap((l) => l.words), s.start, s.end) } : {}) },
     };
   });
+  return { parts, ad };
+}
+
+export function horizonPage(o: { sky: Sky; scenes: Scene[]; lines: Line[]; karaoke: boolean; ring?: RingData }): string {
+  const { parts, ad } = wordScenes(o);
   const voice = o.ring ? { fps: o.ring.fps, rms: o.ring.rms, lead: o.ring.lead } : null;
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${STATION_CSS}${CSS}</style></head><body>
 <div class="gk">${parts.map((p) => `<div>${p.photo}</div>`).join('')}</div><canvas class="is" width="540" height="960"></canvas><canvas class="yr" width="1080" height="1920"></canvas>
