@@ -62,7 +62,7 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
 - **Her bültenin kendi görünümü** (`config.sabah.looks`, `src/gorunum.ts`,
   `src/render/bulten.ts`): Bir bülten baştan sona tek görünümde kalır; izleyici
   hangi bülten olduğunu ilk saniyede tanır.
-  - Sabah ve akşam `cam` (`src/render/cam.ts`): görsel ekranı doldurur, üstünden
+  - Kullanıma hazır `cam` (`src/render/cam.ts`): görsel ekranı doldurur, üstünden
     neon bir çizgi geçer. Çizgi sesin kendisidir, konuşmayla dalgalanır. Altında
     aynı görsel buzlu camın arkasında sürer; bütün yazılar camın üstündedir,
     görselin üstüne yazı gelmez. Haber değişirken çizgiden ikinci bir çizgi
@@ -78,11 +78,13 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
     haberin kategorisine ve günün saatine göre) ve başlık onun üstünde büyük
     yazılır. Selam ve vedanın arkasında açılış fotoğrafı vardır; boş gökyüzü kalmaz. Haberin sayısı okunurken başlığın yerini alır. Işık sesle
     parlar, bu görünümde ayrıca ses halkası yoktur.
-  - Kullanıma hazır `kelime`: okunan satır ekranı doldurur, sessiz de izlenir. Satır soluk
+  - Sabah (yeşil) ve akşam (lavanta) `kelime`: okunan satır ekranı doldurur, sessiz de izlenir.
+    Arkada her haberde görsel vardır; konuyu gösteren fotoğraf yoksa genel bir manzara
+    gelir (`config.sabah.backdrops`). Satır soluk
     gelir, kelimeler okundukça parlar; biten satır küçülüp bir satır boyu üstte
     kalır. Haberin
     sayısı okunurken (yoksa bir haberin son cümlesinde) vurgu rengi, bültende bir
-    kez, ekranı kaplar. Satırdaki sayı ya da tek kelimelik ad vurgu şeridi alır.
+    kez, ekranı kaplar; görsel arkasından hafifçe görünür. Satırdaki sayı ya da tek kelimelik ad vurgu şeridi alır.
   - Kullanıma hazır `maket`: alacakaranlıkta Berlin maketi üzerinde kesintisiz tek uçuş,
     her haberde bir durak (`src/render/maket.ts`, sahne `src/render/sahne.js`,
     three.js). Bülten boyunca hava kararır, pencereler yanar; her durakta bir

@@ -43,7 +43,7 @@ export interface SceneStory {
   start: number;
   end: number;
   image?: string;
-  /** Without `image`: a calm view for the background (looks 'cam' and 'ufuk'). */
+  /** Without `image`: a calm view for the background (every look but 'maket'). */
   backdrop?: string;
   title: string;
   /** "Berlin · Ulaşım" */

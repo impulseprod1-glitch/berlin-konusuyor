@@ -120,7 +120,13 @@ describe('in the browser', () => {
   const lines = scenes.flatMap((s) => [line('Bilet ocaktan itibaren 66,80 euro oluyor.', s.start + 0.3), line('Vatandaşlık başvurusunda gerekenler değişiyor.', s.start + 3)]);
   const ring = { fps: 5, bands: Array.from({ length: total * 5 }, () => Array<number>(24).fill(0.4)), rms: Array<number>(total * 5).fill(0.5), lead: 0.3, seconds: total - 1 };
 
-  it.each<[string, VideoLook, boolean]>([['kelime', 'kelime', false], ['balon', 'balon', false], ['maket', 'maket', false], ['ufuk', 'ufuk', false], ['ufuk with photos', 'ufuk', true], ['cam', 'cam', false], ['cam with photos', 'cam', true]])('%s: every scene shows its text inside the safe area, never two texts at once', async (_, look, withPhotos) => {
+  it.each(['kelime', 'balon'] as const)('%s: a story without a photo stands on its general view', (look) => {
+    const view = loadPool()[0]!.path;
+    const own = scenes.map((s) => (s.kind === 'story' ? { ...s, backdrop: view } : s));
+    const count = (h: string) => h.split('class="f"').length;
+    expect(count(page(look, { scenes: own, lines, karaoke: true }))).toBe(count(page(look, { scenes, lines, karaoke: true })) + scenes.filter((s) => s.kind === 'story' && !s.image).length);
+  });
+  it.each<[string, VideoLook, boolean]>([['kelime', 'kelime', false], ['kelime with photos', 'kelime', true], ['balon', 'balon', false], ['maket', 'maket', false], ['ufuk', 'ufuk', false], ['ufuk with photos', 'ufuk', true], ['cam', 'cam', false], ['cam with photos', 'cam', true]])('%s: every scene shows its text inside the safe area, never two texts at once', async (_, look, withPhotos) => {
     // With photos the horizon stands higher and the words move below it.
     const photos = loadPool().slice(0, 3).map((p) => p.path);
     const own = withPhotos ? scenes.map((s, i) => (s.kind === 'story' && i !== 4 ? { ...s, image: photos[i % 3]!, ...(i === 1 ? { hook: true } : {}) } : s)) : scenes;

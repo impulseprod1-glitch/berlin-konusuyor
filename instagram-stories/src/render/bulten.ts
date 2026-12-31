@@ -34,13 +34,14 @@ const CSS = `
 .gb{position:absolute;left:72px;top:352px;width:880px;overflow:hidden;border-radius:50px;background:var(--bg);box-shadow:0 14px 40px rgba(0,0,0,.24);transform-origin:0 100%}
 .gb .gv{top:0;left:0;right:auto;width:1080px;transform:scale(.8148);transform-origin:0 0}
 .gb .li{top:34px}
-.kg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,32,36,.66) 0,rgba(28,32,36,.56) 30%,rgba(28,32,36,.6) 66%,rgba(28,32,36,.88) 88%)}
+.kg{position:absolute;inset:0;background:linear-gradient(90deg,rgba(28,32,36,.52) 0,rgba(28,32,36,.4) 45%,rgba(28,32,36,0) 88%),linear-gradient(180deg,rgba(28,32,36,.62) 0,rgba(28,32,36,.46) 30%,rgba(28,32,36,.5) 66%,rgba(28,32,36,.86) 88%)}
 .kt{position:absolute;left:0;top:0;width:200px;height:200px;margin:-100px;border-radius:50%;background:var(--or)}
 .sb{position:absolute;left:72px;top:0;display:flex;flex-direction:column;gap:8px;transform-origin:0 0}
 .sb div{white-space:nowrap}
 .sb span{display:inline-block;clip-path:inset(-7% -30% -15% -30%);padding-right:.05em;font-family:'Montserrat';font-weight:800;font-size:100px;line-height:1.04;letter-spacing:-.05em}
 .sb i{display:inline-block;font-style:normal;will-change:transform}
 .sb .vu{padding:0 .13em;margin:0 -.04em 0 -.02em;border-radius:.14em;background:linear-gradient(var(--or),var(--or)) no-repeat 0 60%/0 86%}
+.sb:not(.an) i:not(.vu){text-shadow:0 0 22px rgba(28,32,36,.55)}
 .sb.an .vu{background-image:linear-gradient(var(--bg),var(--bg))}
 .mk,.mf,.mi{position:absolute;inset:0;width:1080px;height:1920px}
 .mf{mask-image:linear-gradient(180deg,#000 0,#000 16%,transparent 34%,transparent 60%,#000 82%)}
@@ -188,14 +189,14 @@ const GOR={
   if(KAR)okunan(p,t,.38);
   if(g){g.style.opacity=k;g.style.transform='translateY('+50*(1-k)+'px)';CIZ[s.v](p,s.d,s.c,t,s.a);}},
  kelime(p,s,t){const S=qa('.sb',p),A=S.map(e=>+e.dataset.a),d=q('.kt',p),k=s.tur?gc((t-s.tur+.55)/1):0;s.acik=k;
-  d.style.transform='translate(952px,281px) scale('+20*k+')';d.style.opacity=k>0?1:0;
+  d.style.transform='translate(952px,281px) scale('+20*k+')';d.style.opacity=k>0?.84:0;
   // A read line is not taken away: it shrinks to the top and stays there until the next one is read too.
   const ust=i=>380+(i?(1130-s.sh[i-1]*KUCUK-44-s.sh[i])/2+s.sh[i-1]*KUCUK+44:(1130-s.sh[i])/2);
   S.forEach((e,i)=>{const n=A[i+1]??1e9,n2=A[i+2]??1e9,bas=i?A[i]+.02:s.a?A[i]+.1:-1,on=t>bas-.02&&t<n2-.02;e.style.visibility=on?'inherit':'hidden';if(!on)return;
    const m=gc((t-n+.36)/.44),x=yum((t-n2+.36)/.3),y=ara(ust(i),i+1<S.length?ust(i+1)-44-s.sh[i]*KUCUK:0,m)-50*x;
    e.style.transform='translateY('+y+'px) scale('+ara(1,KUCUK,m)+')';e.style.opacity=ara(1,.62,m)*(1-x);e.style.color=renk(k);
    // The whole line rises at once, still dim (the opening line stands from the first frame); each word lights up as it is spoken.
-   qa('i',e).forEach((w,j)=>{const a=+w.dataset.a,o=cik((t-bas-j*.045)/.42),l=KAR?yum((t-a+.12)/.2):1;w.style.opacity=kis(o*2.5)*(.4+.6*l);w.style.transform='translateY('+1.08*(1-o)+'em) rotate('+3.5*(1-o)+'deg)';
+   qa('i',e).forEach((w,j)=>{const a=+w.dataset.a,o=cik((t-bas-j*.045)/.42),l=KAR?yum((t-a+.12)/.2):1;w.style.opacity=kis(o*2.5)*(.48+.52*l);w.style.transform='translateY('+1.08*(1-o)+'em) rotate('+3.5*(1-o)+'deg)';
     if(w.classList.contains('vu')){const v=gc((t-Math.max(a,bas+.2)-.02)/.45);w.style.backgroundSize=100*v+'% 86%';w.style.color=renk(e.classList.contains('an')?1-yum((v-.2)/.5):Math.max(k,yum((v-.2)/.5)));}});});},
  maket(p,s,t,i){kart(p,s,1,t);altyazi(p,t);const n=window.__maket.yer(i);
   qa('.pl',p).forEach((e,i)=>{const o=yum((t-s.c[i]+.15)/.45)*(1-yum((t-(s.c[i+1]??1e9)+.4)/.3)),w=e.offsetWidth/2,X=kis(n.x,w+72,1008-w),Y=kis(n.y-e.offsetHeight-26,570,1330-e.offsetHeight);
@@ -230,7 +231,10 @@ export function bulletinPage(o: { look: BulletinLook; scenes: Scene[]; lines: Li
   const stories = o.scenes.filter((s) => s.kind === 'story' && !s.hook) as SceneStory[];
   const read = (s: Scene) => o.lines.filter((l) => l.start >= s.start - 0.01 && l.start < s.end - 0.01);
   const accent = stories.find((s) => s.visual?.tur === 'sayi' && read(s).some(hasNumber)) ?? stories.find((s) => read(s).some(hasNumber)) ?? stories.find((s) => s.visual?.tur === 'sayi') ?? stories[0];
-  const parts = o.scenes.map((s) => {
+  const parts = o.scenes.map((scene) => {
+    // A story without a photo of its own stands on a general view (config.sabah.backdrops); the model needs none.
+    const view = scene.kind === 'story' && !flying ? (scene.image ?? scene.backdrop) : undefined;
+    const s = view ? { ...(scene as SceneStory), image: view } : scene;
     const own = read(s);
     const caps = captionHtml(own);
     if (s.kind !== 'story') {
@@ -240,8 +244,8 @@ export function bulletinPage(o: { look: BulletinLook; scenes: Scene[]; lines: Li
       const card = cardScene(bare as typeof s, caps);
       return { ...card, html: card.html.replace('<div class="g1"></div>', '<div class="mb"></div>') };
     }
-    const scene = flying ? modelScene(s, own, caps) : o.look === 'kelime' ? wordScene(s, own, s === accent) : bubbleScene(s, own);
-    return { html: scene.html, data: { a: s.start, b: s.end, pill: s.label, kaynak: storyCredit(flying ? { ...s, image: undefined } : s), gor: o.look, ...scene.data } };
+    const body = flying ? modelScene(s, own, caps) : o.look === 'kelime' ? wordScene(s, own, scene === accent) : bubbleScene(s, own);
+    return { html: body.html, data: { a: s.start, b: s.end, pill: s.label, kaynak: storyCredit(flying ? { ...s, image: undefined } : s), gor: o.look, ...body.data } };
   });
   const ring = o.ring ? ringParts(o.ring, { maxScale: 1.25 }) : null;
   const glide = ring ? `window.__yer=(t,k,a,b,go)=>window.${ring.fn}(t,{cx:ara(a.cx,b.cx,k),cy:ara(a.cy,b.cy,k),scale:ara(a.scale,b.scale,k),alpha:go});` : '';
