@@ -9,7 +9,7 @@ import { mixArgs, renderPage, tmpDir } from '../render/sesli.ts';
 import { ffmpeg } from '../narration.ts';
 import { speak, wavSeconds, type Alignment, type Speech } from '../tts.ts';
 import { wavToMp3 } from '../tts/audio.ts';
-import { deliver, type Delivery } from '../tts/delivery.ts';
+import { deliver, pauses, type Delivery } from '../tts/delivery.ts';
 import { wordsFromAlignment } from '../tts/elevenlabs.ts';
 import type { WordTiming } from '../tts/types.ts';
 
@@ -80,9 +80,10 @@ export const SCRIPT = SCENES.map((_, i) => PHRASES.filter((p) => p.scene === i).
 const DELIVERY: Delivery = {
   tag: '[warm, sincere, calm, talking to a friend]',
   settings: { stability: 0.45 },
-  maxPause: 0.6,
-  pace: 15.6,
-  maxTempo: 1.1,
+  /** The read is kept at his own rate; `breathe` sets the pauses. */
+  maxPause: 1.2,
+  pace: 0,
+  maxTempo: 1,
   tone: 'highpass=f=70,equalizer=f=3200:t=q:w=1.1:g=1.2,acompressor=threshold=0.12:ratio=2:attack=12:release=160',
 };
 
@@ -217,6 +218,44 @@ async function recorded(): Promise<Speech> {
   });
 }
 
+/** Pause wanted after a word, by how it ends; the longest where the scene changes. */
+const breath = (word: string, sceneEnds: boolean) => (/[.]$/.test(word) ? (sceneEnds ? 0.95 : 0.72) : /[,:]$/.test(word) ? 0.42 : 0);
+
+/** Lengthens the pauses at the ends of sentences: silence goes into the middle of the pause the voice made itself. */
+function breathe(speech: Speech): Speech {
+  const { wav, alignment: a } = speech;
+  const rate = wav.readUInt32LE(24);
+  const silent = pauses(wav);
+  const words = wordsFromAlignment(a!);
+  const lastWords = new Set<number>();
+  let count = 0;
+  PHRASES.forEach((p, i) => {
+    count += spoken(p).split(' ').length;
+    if (PHRASES[i + 1]?.scene !== p.scene) lastWords.add(count - 1);
+  });
+  const extra: { at: number; add: number; from: number }[] = [];
+  words.slice(0, -1).forEach((w, i) => {
+    const want = breath(w.word, lastWords.has(i));
+    const next = words[i + 1]!.start;
+    const gap = silent.filter(([x, y]) => y > w.end - 0.35 && x < next + 0.35).sort((p, q) => q[1] - q[0] - (p[1] - p[0]))[0];
+    if (gap && want > gap[1] - gap[0]) extra.push({ at: (gap[0] + gap[1]) / 2, add: want - (gap[1] - gap[0]), from: next });
+  });
+  const head = wav.indexOf('data', 12, 'ascii') + 8;
+  const parts: Buffer[] = [];
+  let at = head;
+  for (const e of extra) {
+    const cut = head + Math.round(e.at * rate) * 2;
+    parts.push(wav.subarray(at, cut), Buffer.alloc(Math.round(e.add * rate) * 2));
+    at = cut;
+  }
+  const body = Buffer.concat([...parts, wav.subarray(at)]);
+  const start = Buffer.from(wav.subarray(0, head));
+  start.writeUInt32LE(head - 8 + body.length, 4);
+  start.writeUInt32LE(body.length, head - 4);
+  const move = (from: number) => (t: number) => t + extra.reduce((sum, e) => sum + (from >= e.from - 0.001 ? e.add : 0), 0);
+  return { wav: Buffer.concat([start, body]), alignment: { characters: a!.characters, starts: a!.starts.map((t) => move(t)(t)), ends: a!.ends.map((t, i) => move(a!.starts[i]!)(t)) } };
+}
+
 async function main(): Promise<void> {
   if (process.argv.includes('--ses')) return record();
   const opt = (n: string) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : undefined);
@@ -233,7 +272,7 @@ async function main(): Promise<void> {
     const loud = Array.from({ length: n }, (_, i) => (words.some((w) => i / fps >= w.start && i / fps <= w.end) ? 0.45 + 0.35 * Math.abs(Math.sin(i * 0.41)) : 0));
     ring = { fps, bands: loud.map((v, i) => Array.from({ length: 24 }, (_, q) => v * (0.5 + 0.5 * Math.abs(Math.sin(i * 0.13 + q))))), rms: loud, lead: LEAD, seconds };
   } else {
-    const speech = await deliver(await recorded(), SCRIPT, DELIVERY);
+    const speech = await deliver(breathe(await recorded()), SCRIPT, DELIVERY);
     words = wordsFromAlignment(speech.alignment!);
     seconds = wavSeconds(speech.wav);
     mp3 = await wavToMp3(speech.wav);
