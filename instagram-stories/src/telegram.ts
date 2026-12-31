@@ -38,11 +38,13 @@ export const RETRY_DELAYS_MS = [2_000, 8_000];
  * is already saved when the preview goes out, and one reset connection must
  * not mark the whole run as failed. Other errors (bad token, bad chat) are final.
  */
-async function call<T>(method: string, body: Record<string, unknown>): Promise<T> {
+const call = <T>(method: string, body: Record<string, unknown>) => retrying(method, () => callOnce<T>(method, body));
+
+async function retrying<T>(method: string, send: () => Promise<T>, attempts = RETRY_DELAYS_MS.length + 1): Promise<T> {
   for (let attempt = 0; ; attempt++) {
-    const delay = RETRY_DELAYS_MS[attempt];
+    const delay = attempt + 1 < attempts ? RETRY_DELAYS_MS[attempt] : undefined;
     try {
-      return await callOnce<T>(method, body);
+      return await send();
     } catch (err) {
       if (delay === undefined || !(err instanceof Transient)) throw err instanceof Transient ? err.cause : err;
       console.warn(`Telegram ${method}: ${(err.cause as Error).message} – retrying in ${delay / 1000} s`);
@@ -53,14 +55,13 @@ async function call<T>(method: string, body: Record<string, unknown>): Promise<T
 
 class Transient extends Error {}
 
-async function callOnce<T>(method: string, body: Record<string, unknown>): Promise<T> {
+const callOnce = <T>(method: string, body: Record<string, unknown>): Promise<T> =>
+  post<T>(method, { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+
+async function post<T>(method: string, init: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`https://api.telegram.org/bot${env('TELEGRAM_BOT_TOKEN')}/${method}`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-    });
+    res = await fetch(`https://api.telegram.org/bot${env('TELEGRAM_BOT_TOKEN')}/${method}`, { method: 'POST', ...init });
   } catch (err) {
     throw new Transient('network', { cause: err }); // reset, timeout, DNS
   }
@@ -110,15 +111,16 @@ export async function sendAudioFile(audio: Buffer, filename: string, caption?: s
   await upload('sendAudio', 'audio', new Blob([new Uint8Array(audio)], { type }), filename, caption ? { caption } : {});
 }
 
+/** A hanging upload is cut off here; without it fetch waits five minutes (31 December 2026). */
+const UPLOAD_TIMEOUT_MS = 120_000;
+
+/** Files get one second attempt: a hanging upload must not eat the time before the publish. */
 async function upload(method: string, field: string, file: Blob, filename: string, extra: Record<string, string>): Promise<void> {
   const form = new FormData();
   form.append('chat_id', String(env('TELEGRAM_CHAT_ID')));
   for (const [k, v] of Object.entries(extra)) form.append(k, v);
   form.append(field, file, filename);
-  const res = await fetch(`https://api.telegram.org/bot${env('TELEGRAM_BOT_TOKEN')}/${method}`, { method: 'POST', body: form });
-  const json = (await res.json().catch(() => ({}))) as { ok?: boolean; description?: string };
-  // The URL holds the bot token, so it is never part of an error message.
-  if (!json.ok) throw new Error(`Telegram ${method} failed: ${json.description ?? `HTTP ${res.status}`}`);
+  await retrying(method, () => post(method, { body: form, signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS) }), 2);
 }
 
 export async function sendAlbum(imageUrls: string[], type: 'photo' | 'video' = 'photo'): Promise<void> {

@@ -148,7 +148,7 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
 - **Okuma tarzı** (`src/tts/delivery.ts`, `config.narration.elevenlabs.delivery`): Uzun duraklamalar kısalır, okuma hedef
   hıza (`pace`, saniyedeki karakter) çıkar, ses tonu biraz sertleşir; altyazı birlikte kayar. Farklı tarzları dinlemek için
   *Actions → Stories: TTS compare → takes*.
-- **Telegram önizlemesi:** Video ve okunan metnin tamamı gelir. `/iptal` ve
+- **Telegram önizlemesi:** Video ve okunan metnin tamamı gelir; video gitmezse (en çok iki dakika beklenir) bir kez daha gönderilir. `/iptal` ve
   `/cikar N` aynen çalışır; `/cikar` sonrası metin ve ses yeniden üretilir.
 - **Ses yoksa:** Hiç anahtar yoksa, iki servis de hata verirse ya da Instagram
   videoyu reddederse kart story'ler eskisi gibi yayınlanır; sebep Telegram'da

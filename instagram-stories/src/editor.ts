@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { loadedTerms, SELECTION_RULE, STANCE_RULE, WORDING_RULE } from './wording.ts';
+import { ACCIDENT_RULE, loadedTerms, SELECTION_RULE, STANCE_RULE, WORDING_RULE } from './wording.ts';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { visualProblem, visualText, VISUAL_RULE, VisualSchema, type Visual } from './animasyon.ts';
@@ -90,7 +90,8 @@ Seçim:
 - Uluslararası gelişmeleri Almanya, Avrupa ve özellikle Türkiye açısından tart. Türk bakanların ve devlet adamlarının Almanya ve AB ziyaretleri (örneğin Dışişleri Bakanı'nın Berlin ziyareti), Türkiye–AB ve Türkiye–Almanya ilişkileri, vize, göç ve ticaret anlaşmaları, Avrupa'yı etkileyen AB kararları öne çıkar. Türkiye'nin ve Almanya'daki Türklerin başarılarını (bilim, spor, kültür, ekonomi) haber değeri taşıyorsa değerlendir.
 - Türkiye aleyhindeki haberlerde özellikle dikkatli ol: yalnızca yorum, iddia ya da tek kaynağın nitelemesine dayananı seçme; okuru doğrudan etkileyen, doğrulanmış önemli bir gelişmeyse seç ve dengeli yaz.
 ${SELECTION_RULE}
-- Bireysel olayları seçme: tek bir trafik kazası, iş kazası, tekil suç, ev yangını, kayıp vakası. Böyle bir olay ancak toplumsal sonucu büyükse girer: çok sayıda ölü ya da yaralı, şehri veya ülkeyi etkileyen bir olay, yasa ya da politika değişikliğine yol açan bir olay.
+${ACCIDENT_RULE}
+- Bireysel olayları seçme: tekil suç, ev yangını, kayıp vakası. Böyle bir olay ancak toplumsal sonucu büyükse girer: şehri veya ülkeyi etkileyen bir olay, yasa ya da politika değişikliğine yol açan bir olay.
 - Spor sonuçları, ünlü haberleri ve yerel küçük olaylar ancak gerçekten olağanüstüyse girer.
 - Aynı olayı anlatan birden fazla kaynak varsa tek haberde birleştir ve hepsinin id'sini sourceIds'e yaz.
 - Son bir haftanın bültenlerinde yer alan konuları, önemli yeni bir gelişme yoksa tekrar etme; başka açıdan yazılmış aynı konu da tekrardır.

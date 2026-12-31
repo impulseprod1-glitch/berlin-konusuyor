@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { resolveDraft } from '../src/editor.ts';
 import type { NewsItem } from '../src/feeds.ts';
 import { resolveBubbles } from '../src/ogle.ts';
-import { loadedTerms } from '../src/wording.ts';
+import { isAccident, loadedTerms } from '../src/wording.ts';
 
 describe('loadedTerms', () => {
   it.each(['İslamcı saldırgan', 'İSLAMİ TERÖR', 'Cihatçılar', 'İslam Devleti', 'siyasal İslam', 'radikal islam', 'İslamist grup', 'Erdoğan rejimi', 'Türk rejimi', 'Ankara’daki rejimi'])('catches "%s"', (text) => {
@@ -31,5 +31,33 @@ describe('forbidden terms in drafts', () => {
     const note = { sourceIds: ['n1'], district: 'Mitte' as const, place: 'Mitte', text: 'Yeni bisiklet yolu açıldı' };
     const stories = resolveBubbles({ items: [note, { ...note, text: 'İslamcı gösteri yapıldı' }] }, [item]);
     expect(stories.map((s) => s.headline)).toEqual(['Yeni bisiklet yolu açıldı']);
+  });
+});
+
+describe('isAccident', () => {
+  it.each([
+    'Mindestens 23 Tote bei schwerem Busunglück in Erzurum',
+    'Reisebus stürzt in der Türkei Abhang hinunter - 23 Tote',
+    'Tour bus crashes in Turkey, killing 23 and injuring 25',
+    "Erzurum'da otobüs uçuruma devrildi: 23 ölü",
+    'Schwerer Verkehrsunfall in Spandau',
+    'Zwei Verletzte bei Unfällen auf der A10',
+    'Maden kazasında 5 işçi öldü',
+    'Train derails in northern Italy',
+  ])('drops "%s"', (title) => {
+    expect(isAccident({ title, summary: '' })).toBe(true);
+  });
+
+  it.each([
+    'A100 nach Unfall Richtung Süden gesperrt',
+    'Unfallversicherung wird teurer',
+    'Unglücklich verloren: Hertha 0:1',
+    'DAX stürzt nach Zollnachricht ab',
+    'Stock markets crash after tariff news',
+    'Türkiye maçı kazandı',
+    'Kazakistan ile yeni anlaşma',
+    'Bundestag beschließt Rentenpaket',
+  ])('keeps "%s"', (title) => {
+    expect(isAccident({ title, summary: '' })).toBe(false);
   });
 });

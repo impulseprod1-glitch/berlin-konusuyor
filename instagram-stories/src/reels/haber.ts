@@ -11,7 +11,7 @@ import { loadPool, TOPICS } from '../images.ts';
 import * as storage from '../storage.ts';
 import { chooseStoryImages } from '../storyImages.ts';
 import { addDays, turkishDate } from '../time.ts';
-import { loadedTerms, SELECTION_RULE, STANCE_RULE, WORDING_RULE } from '../wording.ts';
+import { ACCIDENT_RULE, loadedTerms, SELECTION_RULE, STANCE_RULE, WORDING_RULE } from '../wording.ts';
 import { CAPTION_STYLE, soundsGeneric } from './aciklama.ts';
 import { reelKey, type ReelEdition } from './plan.ts';
 
@@ -69,6 +69,7 @@ Seçim:
 - Hafta sonu hâlâ geçerli olacak bir haber seç. Birkaç saat içinde eskiyecek ya da sonucu bu akşam belli olacak haberi alma.
 - Tekil kaza, tekil suç ve magazin olmaz. Türkiye aleyhine tek kaynaklı yorum ya da iddia olmaz.
 ${SELECTION_RULE}
+${ACCIDENT_RULE}
 
 Araştırma:
 - Seçtiğin haberi web'de ara ve en az iki farklı yayın organından sayfa aç. Rakamı, tarihi ve kimi ilgilendirdiğini kontrol et; güncel olanı kullan.

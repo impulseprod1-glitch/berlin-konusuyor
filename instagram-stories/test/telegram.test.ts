@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { applyCommands, parseCommand, previewText, RETRY_DELAYS_MS, sendMessage } from '../src/telegram.ts';
+import { applyCommands, parseCommand, previewText, RETRY_DELAYS_MS, sendMessage, sendVideoFile } from '../src/telegram.ts';
 
 describe('Telegram calls', () => {
   afterEach(() => {
@@ -36,6 +36,21 @@ describe('Telegram calls', () => {
     const fetchSpy = setup({ status: 400, body: { ok: false, description: 'chat not found' } });
     await expect(sendMessage('hi')).rejects.toThrow('chat not found');
     expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends a video file a second time after a dropped upload, with a time limit', async () => {
+    const fetchSpy = setup(new TypeError('fetch failed'), { status: 200, body: { ok: true, result: {} } });
+    await sendVideoFile(Buffer.from('mp4'), 'aksam.mp4', 'Sesli');
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    const init = fetchSpy.mock.calls[1]![1] as RequestInit;
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+    expect((init.body as FormData).get('caption')).toBe('Sesli');
+  });
+
+  it('gives a video file up after the second attempt', async () => {
+    const fetchSpy = setup(new TypeError('a'), new TypeError('fetch failed'));
+    await expect(sendVideoFile(Buffer.from('mp4'), 'aksam.mp4')).rejects.toThrow('fetch failed');
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 });
 
