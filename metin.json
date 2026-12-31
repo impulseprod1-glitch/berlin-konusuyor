@@ -1,0 +1,80 @@
+{
+ "id": "3790cf0e92359176",
+ "draft": {
+  "stories": [
+   {
+    "sourceIds": [
+     "n58"
+    ],
+    "category": "ALMANYA",
+    "topic": "is-calisma",
+    "kicker": "Maaşlar",
+    "headline": "2027'de asgari ücret saatte 14,60 euro oluyor",
+    "summary": "Almanya'da 2027'de saatlik asgari ücret 14,60 euroya çıkıyor. Emekli maaşlarına yüzde 4,1 zam bekleniyor; çocuk parası ve ebeveyn yardımında da artış planlanıyor.",
+    "figure": {
+     "value": "14,60 €",
+     "label": "saatlik asgari ücret"
+    },
+    "narration": "Almanya'da yeni yılda saatlik asgari ücret 14,60 euroya çıkıyor. Emekli maaşlarına yüzde 4,1 zam bekleniyor, çocuk parası ve ebeveyn yardımında da artış planlanıyor. Cüzdanımıza doğrudan dokunan değişiklikler bunlar.",
+    "title": "Asgari ücret 14,60 euroya çıkıyor",
+    "hook": "Asgari ücret saatte 14,60 euro oluyor.",
+    "visual": {
+     "tur": "sayi",
+     "eski": null,
+     "yeni": "14,60 €",
+     "etiket": "saatlik asgari ücret"
+    }
+   },
+   {
+    "sourceIds": [
+     "n95"
+    ],
+    "category": "ALMANYA",
+    "topic": "goc-oturum",
+    "kicker": "Sığınma",
+    "headline": "Anayasa Mahkemesi: havalimanı sığınma usulünde hak ihlali",
+    "summary": "Federal Anayasa Mahkemesi, Frankfurt Havalimanı'ndaki sınır usulünde sığınma başvurusu reddedilen iki kadının davalarını haklı buldu. Etkili hukuki koruma hakkı ihlal edilmişti.",
+    "figure": null,
+    "narration": "Federal Anayasa Mahkemesi, Frankfurt Havalimanı'ndaki sınır usulünde sığınma başvurusu reddedilen iki kadını haklı buldu. Karara göre bu kadınların etkili hukuki koruma hakkı ihlal edildi. Karar, sığınma arayanların temel haklarıyla ilgili.",
+    "title": "Havalimanı sığınma usulünde hak ihlali",
+    "hook": null,
+    "visual": null
+   },
+   {
+    "sourceIds": [
+     "n45",
+     "n86"
+    ],
+    "category": "BERLİN",
+    "topic": "hava-cevre",
+    "kicker": "Hava",
+    "headline": "2026'da en az yağmur Berlin ve Brandenburg'a düştü",
+    "summary": "Alman Hava Servisi'nin (DWD) ön bilançosuna göre bölgede yıl sıcak, güneşli ve çok az yağışlı geçti; rekorlar da kırıldı. Almanya genelinde yağış ortalamanın belirgin altında kaldı.",
+    "figure": null,
+    "narration": "Berlin ve Brandenburg'da 2026 sıcak ve güneşli geçti, Almanya'da hiçbir yerde bu kadar az yağmur düşmedi. Hava servisinin ön bilançosuna göre rekorlar da kırıldı. Şemsiyeler bu yıl dolapta rahat etti.",
+    "title": "Berlin'de 2026 sıcak, güneşli ve kuru geçti",
+    "hook": null,
+    "visual": null
+   }
+  ]
+ },
+ "images": {
+  "choices": [
+   {
+    "id": 1,
+    "image": "is-calisma/ofis-kulesi-sabah-yogunlugu.jpg",
+    "reason": "Asgari ücret ve maaş haberi için çalışma hayatını gösteren ofis kulesi."
+   },
+   {
+    "id": 2,
+    "image": "YOK",
+    "reason": "Havalimanı sığınma usulü ve mahkeme kararına uygun aday yok; yanlış fotoğraf yerine YOK."
+   },
+   {
+    "id": 3,
+    "image": "hava-cevre/street-with-autumn-leaves.jpg",
+    "reason": "Hava bilançosu haberi için yağmursuz, nötr bir hava fotoğrafı."
+   }
+  ]
+ }
+}
