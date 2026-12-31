@@ -248,6 +248,10 @@ başarısız run için e-posta gönderir.
 
 ## Haftalık etkinlikler: „Bu hafta Berlin'de"
 
+**Kapalı (31 Aralık 2026'dan beri):** Haftalık web taraması API faturasının en büyük kalemiydi. `src/config.ts` → `events.enabled: true`
+ile yeniden açılır. Kapalıyken perşembe serisi, pazartesi karesi ve sitedeki etkinlik bölümünün güncellemesi durur; pazartesi Reels'i
+yalnızca o tarih için `assets/etkinlik/reels/<tarih>.json` varsa hazırlanır. Actions'tan elle çalıştırma açıktır ve tarama ücretini yazar.
+
 Her perşembe Berlin'deki Türk topluluğuna ve ailelere uygun 5 etkinlik; pazartesi
 de haftanın kalanı tek karede. Kod: `src/events/`, kareler: `src/render/etkinlik.ts`.
 

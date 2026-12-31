@@ -1,5 +1,4 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
@@ -15,7 +14,7 @@ import { POOL_DIR } from '../images.ts';
 import * as storage from '../storage.ts';
 import { addDays } from '../time.ts';
 import { CAPTION_STYLE, soundsGeneric } from './aciklama.ts';
-import { reelKey, type ReelEdition } from './plan.ts';
+import { CURATED_DIR, curatedFile, reelKey, type ReelEdition } from './plan.ts';
 
 /*
  * What the Monday calendar Reel shows: three events. They come from Thursday's
@@ -55,8 +54,6 @@ export interface ReelContent {
   checkedOn: string;
 }
 
-const CURATED_DIR = fileURLToPath(new URL('../../assets/etkinlik/reels/', import.meta.url));
-
 const Curated = z.strictObject({
   etkinlikler: z
     .array(
@@ -84,7 +81,7 @@ const Curated = z.strictObject({
 
 /** The hand-written content of one Monday, or null when there is none. */
 export function loadCurated(isoDate: string, dir = CURATED_DIR): ReelContent | null {
-  const file = `${dir}${isoDate}.json`;
+  const file = curatedFile(isoDate, dir);
   if (!existsSync(file)) return null;
   const parsed = Curated.safeParse(JSON.parse(readFileSync(file, 'utf8')));
   if (!parsed.success) throw new Error(`${isoDate}.json: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`);

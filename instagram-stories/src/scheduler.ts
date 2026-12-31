@@ -85,7 +85,7 @@ export function stepsBetween(from: Date, until: Date, carousels: CarouselPost[] 
       }
     }
     const isoDate = addDays(first, d);
-    const kind = kindOn(isoDate);
+    const kind = config.events.enabled ? kindOn(isoDate) : null;
     if (kind) {
       const edition = { isoDate, kind };
       for (const p of EVENTS_PLAN(edition)) {

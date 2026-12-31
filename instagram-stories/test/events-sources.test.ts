@@ -6,6 +6,9 @@ import { isoFromGerman, parseOpenData } from '../src/events/sources/opendata.ts'
 import { artistQueries, dateInQuote, loadArtists, noFetchDomains, sameUrl, verifySuggestions, type Suggestion } from '../src/events/sources/websearch.ts';
 import { mergeLog } from '../src/commands.ts';
 import type { RawEvent } from '../src/events/types.ts';
+import { config } from '../src/config.ts';
+
+const weekly = config.events as { enabled: boolean };
 
 describe('open data', () => {
   it('reads both SimpleSearch lists', () => {
@@ -168,6 +171,9 @@ describe('events schedule', () => {
   });
 
   it('is due for prepare at 17:00 and for publish from 19:20 on Thursday (CET)', () => {
+    weekly.enabled = false;
+    expect(dueEventsPrepare(new Date('2026-12-17T16:00:00Z'))).toBeNull();
+    weekly.enabled = true;
     expect(dueEventsPrepare(new Date('2026-12-17T16:00:00Z'))).toEqual({ isoDate: '2026-12-17', kind: 'seri' });
     expect(dueEventsPrepare(new Date('2026-12-17T12:00:00Z'))).toBeNull();
     expect(dueEventsPublish(new Date('2026-12-17T18:40:00Z'))).toEqual({ isoDate: '2026-12-17', kind: 'seri' });
