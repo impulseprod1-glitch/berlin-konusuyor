@@ -4,7 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildInput, checkTask, draftProblems, fetchTask, oldAnswers, parseDraft, publishInput, readOutput, sendTask, subscriptionText, taskText, usesSubscription, waitUntil } from '../src/abonelik.ts';
+import { config } from '../src/config.ts';
 import { duePrepare } from '../src/schedule.ts';
+import { editorPrompt } from '../src/editor.ts';
 import { chooseStoryImages } from '../src/storyImages.ts';
 import { localParts } from '../src/time.ts';
 
@@ -41,10 +43,18 @@ describe('text from the subscription', () => {
   it('covers the two bulletins, lists the news earlier and stops waiting before the render', () => {
     expect(usesSubscription({ isoDate: '2026-12-28', slot: 'sabah' })).toBe(true);
     expect(usesSubscription({ isoDate: '2026-12-28', slot: 'ogle' })).toBe(false);
-    const at = new Date('2026-12-28T04:50:00Z'); // 05:50, 100 minutes before 07:30
-    expect(duePrepare(at)).toBeNull();
-    expect(duePrepare(at, 115)).toEqual({ isoDate: '2026-12-28', slot: 'sabah' });
+    const at = new Date(Date.parse('2026-12-28T06:30:00Z') - config.abonelik.listLeadMinutes * 60_000); // before 07:30
+    expect(duePrepare(at, config.abonelik.listLeadMinutes + 15)).toEqual({ isoDate: '2026-12-28', slot: 'sabah' });
     expect(waitUntil({ isoDate: '2026-12-28', slot: 'sabah' }).toISOString()).toBe('2026-12-28T05:52:00.000Z');
+  });
+
+  it('marks the news of the last hours, and nothing in a list without a time', () => {
+    const at = '2026-12-28T17:18:00.000Z';
+    const [old, late] = [{ ...items[0]!, publishedAt: '2026-12-28T14:17:00.000Z' }, { ...items[1]!, publishedAt: '2026-12-28T14:18:00.000Z' }];
+    const lines = (createdAt?: string) => editorPrompt([old, late], { isoDate: '2026-12-28', previousHeadlines: [], ...(createdAt ? { createdAt } : {}) }).user.split('\n').slice(-2).map((l) => JSON.parse(l).yeni);
+    expect(lines(at)).toEqual([undefined, true]);
+    expect(lines()).toEqual([undefined, undefined]);
+    expect(taskText({ ...input, createdAt: at, items: [late] })).toContain('"yeni":true');
   });
 
   it('takes links and outlets from the list, never from the answer', () => {

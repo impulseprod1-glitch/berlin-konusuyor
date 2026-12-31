@@ -11,7 +11,7 @@ describe('scheduler steps', () => {
     expect(brief('2026-12-07T13:00:00Z', '2026-12-07T18:15:00Z')).toEqual([
       '2026-12-07T16:30 events prepare pazartesi events.yml',
       '2026-12-07T16:40 events publish pazartesi events.yml',
-      '2026-12-07T16:50 news list aksam stories-liste.yml',
+      '2026-12-07T17:18 news list aksam stories-liste.yml',
       '2026-12-07T17:30 events publish retry pazartesi events.yml',
       '2026-12-07T17:35 prepare aksam stories-prepare.yml',
       '2026-12-07T18:10 publish aksam stories-publish.yml',
@@ -21,7 +21,7 @@ describe('scheduler steps', () => {
   it('covers the morning, the weekend hour and summer time', () => {
     // Saturday 09:30 CET
     expect(brief('2026-12-05T06:00:00Z', '2026-12-05T11:00:00Z')).toEqual([
-      '2026-12-05T06:50 news list sabah stories-liste.yml',
+      '2026-12-05T07:18 news list sabah stories-liste.yml',
       '2026-12-05T07:35 prepare sabah stories-prepare.yml',
       '2026-12-05T08:10 publish sabah stories-publish.yml',
       '2026-12-05T09:00 publish retry sabah stories-publish.yml',
