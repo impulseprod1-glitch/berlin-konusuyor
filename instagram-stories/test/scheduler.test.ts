@@ -28,6 +28,7 @@ describe('scheduler steps', () => {
     ]);
     // Monday 07:30 CEST
     expect(brief('2026-07-06T04:00:00Z', '2026-07-06T05:15:00Z')).toEqual([
+      '2026-07-06T04:18 news list sabah stories-liste.yml',
       '2026-07-06T04:35 prepare sabah stories-prepare.yml',
       '2026-07-06T05:10 publish sabah stories-publish.yml',
     ]);
