@@ -1,0 +1,95 @@
+{
+ "id": "69302b9d4656632c",
+ "draft": {
+  "stories": [
+   {
+    "sourceIds": [
+     "n28",
+     "n69",
+     "n82",
+     "n85",
+     "n102"
+    ],
+    "category": "DÜNYA",
+    "topic": "turkiye",
+    "kicker": "Türkiye",
+    "headline": "Erzurum'da otobüs uçuruma devrildi, 23 kişi öldü",
+    "summary": "Yeni yılı Gürcistan'da kutlamak için Tiflis'e giden tur otobüsü Erzurum'da 50 metre derinliğindeki bir uçuruma devrildi. Kazada 23 kişi hayatını kaybetti.",
+    "figure": {
+     "value": "23 kişi",
+     "label": "hayatını kaybetti"
+    },
+    "narration": "Erzurum'da bir tur otobüsü 50 metre derinliğindeki uçuruma devrildi, 23 kişi hayatını kaybetti. Otobüs, yeni yılı kutlamak için Gürcistan'ın Tiflis kentine gidiyordu. Yakınlarını kaybedenlerin acısını paylaşıyoruz.",
+    "title": "Erzurum'da otobüs uçuruma devrildi",
+    "hook": null,
+    "visual": null
+   },
+   {
+    "sourceIds": [
+     "n48"
+    ],
+    "category": "BERLİN",
+    "topic": "ulasim",
+    "kicker": "Ulaşım",
+    "headline": "Ostkreuz'daki kapatma bir yayıncıya yönelik tacize bağlı görünüyor",
+    "summary": "Ostkreuz istasyonu Perşembe sabahı sözde bir bomba tehdidi ve büyük bir polis operasyonu nedeniyle geçici olarak kapatıldı. Olayın arkasında bir yayıncıya yönelik taciz olduğu görünüyor.",
+    "figure": null,
+    "narration": "Berlin'de Ostkreuz istasyonu, sözde bomba tehdidi ve büyük polis operasyonu nedeniyle geçici kapatıldı. Olayın arkasında bir yayıncıya yönelik taciz olduğu görülüyor.",
+    "title": "Ostkreuz geçici olarak kapatıldı",
+    "hook": null,
+    "visual": null
+   },
+   {
+    "sourceIds": [
+     "n59",
+     "n81",
+     "n96"
+    ],
+    "category": "DÜNYA",
+    "topic": "dunya",
+    "kicker": "Otomotiv",
+    "headline": "ABD, Çin bağlantılı otomobillerin ithalatını yasakladı",
+    "summary": "ABD Başkanı Trump, Çin bağlantılı otomobillerin ithalatını engelleyen yasayı imzaladı. Pekin sert tepki gösterdi ve ABD'yi korumacılıkla suçladı.",
+    "figure": null,
+    "narration": "Başkan Trump, Çin bağlantılı otomobillerin ithalatını yasaklayan yasayı imzaladı. Yasayı Cumhuriyetçiler ve Demokratlar birlikte hazırladı. Pekin ise Amerika'yı korumacılıkla suçlayarak sert tepki gösterdi.",
+    "title": "Çin bağlantılı otomobillere ABD'de yasak",
+    "hook": null,
+    "visual": null
+   },
+   {
+    "sourceIds": [
+     "n10"
+    ],
+    "category": "DÜNYA",
+    "topic": "hava-cevre",
+    "kicker": "Doğa",
+    "headline": "İngiltere'de yaban kedileri yüzyıl sonra ilk kez üredi",
+    "summary": "Nesli kritik tehlikede olan yaban kedileri, 2025'te Somerset'te doğaya salınmıştı. Bir yüzyıl sonra ilk kez İngiltere'de ürediler.",
+    "figure": null,
+    "narration": "Bir yüzyıl sonra ilk kez İngiltere'de yaban kedileri üredi. Nesli kritik tehlikede olan bu kediler, 2025'te Somerset'te doğaya salınmıştı. Yılı güzel bir haberle kapatıyoruz.",
+    "title": "Yaban kedileri yüzyıl sonra üredi",
+    "hook": null,
+    "visual": null
+   }
+  ]
+ },
+ "images": {
+  "choices": [
+   {
+    "id": 2,
+    "image": "ulasim/travelers-in-train-station.jpg",
+    "reason": "İstasyon kapatması haberi için tren istasyonundaki yolcular"
+   },
+   {
+    "id": 3,
+    "image": "dunya/international-flags-waving-in-be.jpg",
+    "reason": "ABD ve Çin arasındaki ticaret kararı için uluslararası bayraklar"
+   },
+   {
+    "id": 4,
+    "image": "YOK",
+    "reason": "Adaylar arasında yaban hayatı ya da doğa fotoğrafı yok"
+   }
+  ]
+ }
+}
