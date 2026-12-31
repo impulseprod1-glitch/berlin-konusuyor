@@ -12,12 +12,17 @@ on:
         description: Compare ways of reading (pace, tone) with the ElevenLabs voice instead of the services
         type: boolean
         default: false
+      yeni_yil:
+        description: Only have the 2027 New Year greeting read, once, and save it on this branch
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   compare:
+    if: ${{ !inputs.yeni_yil }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -40,3 +45,31 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+  yeni-yil:
+    if: ${{ inputs.yeni_yil && github.ref != 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: instagram-stories
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: instagram-stories/package-lock.json
+      - run: npm ci
+      - run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
+      - run: npx tsx src/ozel/yeni-yil-2027.ts --ses
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/ozel
+          git commit -m 'New Year greeting: the read'
+          git push origin "HEAD:$GITHUB_REF"
