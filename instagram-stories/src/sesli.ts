@@ -9,6 +9,7 @@ import { ffmpeg, narrationTrack, type Look } from './narration.ts';
 import { decodePcm, voiceBands } from './render/halka.ts';
 import { stationPage } from './render/durak.ts';
 import { bulletinPage } from './render/bulten.ts';
+import { glassPage } from './render/cam.ts';
 import { horizonPage } from './render/ufuk.ts';
 import { paint, PALETTES, type Palette } from './render/renk.ts';
 import { mixArgs, readFile, renderPage, tmpDir, videoPage, type CardText, type Line, type Scene } from './render/sesli.ts';
@@ -40,6 +41,24 @@ export function coverPhoto(look: Look, isoDate: string, used: (string | undefine
   const fits = look === 'sabah' ? paths.filter((p) => /sabah/i.test(p)).sort() : config.sabah.eveningCovers.filter((p) => paths.includes(p));
   const free = fits.filter((p) => !used.includes(p));
   return ofTheDay(free.length ? free : fits, isoDate);
+}
+
+/**
+ * A calm view from the pool for every story without a photo of its own: of its
+ * category, by turns from day to day, and never one the video already shows.
+ */
+export function backdrops(look: Look, isoDate: string, stories: Pick<Story, 'category' | 'image'>[], used: (string | undefined)[] = [], pool = loadPool()): (string | undefined)[] {
+  const paths = new Set(pool.map((p) => p.path));
+  const taken = new Set([...used, ...stories.map((s) => s.image)]);
+  return stories.map((s) => {
+    if (s.image) return undefined;
+    const time = look === 'sabah' ? 'sabah' : 'aksam';
+    const own = config.sabah.backdrops[s.category][time].filter((p) => paths.has(p));
+    const free = [own, config.sabah.backdrops.BERLİN[time].filter((p) => paths.has(p))].map((l) => l.filter((p) => !taken.has(p))).find((l) => l.length > 0);
+    const pick = ofTheDay(free ?? own, isoDate);
+    if (pick) taken.add(pick);
+    return pick;
+  });
 }
 
 /** Titles and labels of the opening and closing cards. */
@@ -77,6 +96,7 @@ export function motionScenes(o: {
   const sentences = sentenceTimes(o.sections, o.speech.seconds, o.speech.words);
   const t = timeline(o.sections, sentences, o.speech.seconds);
   const stops = flightStops(o.stories);
+  const calm = backdrops(o.look ?? 'sabah', o.isoDate, o.stories, [o.coverImage]);
   const scenes: Scene[] = t.shots.map((shot, i) => {
     const start = t.starts[i]!;
     const end = t.starts[i + 1] ?? t.total;
@@ -92,7 +112,7 @@ export function motionScenes(o: {
       };
     if (shot === hookShot(o.stories)) {
       const lead = o.stories[0]!;
-      return { kind: 'story', hook: true, start, end, ...(lead.image ? { image: lead.image } : {}), title: screenTitle(lead), label: 'Günün haberi', index: 0, total: o.stories.length, sources: lead.sources, place: stops[0]! };
+      return { kind: 'story', hook: true, start, end, ...(lead.image ? { image: lead.image } : calm[0] ? { backdrop: calm[0] } : {}), title: screenTitle(lead), label: 'Günün haberi', index: 0, total: o.stories.length, sources: lead.sources, place: stops[0]! };
     }
     const story = o.stories[shot - 1];
     if (!story) return { kind: 'close', start, end, ...cards.close, ...(o.sponsorJpeg ? { jpeg: o.sponsorJpeg } : {}) };
@@ -101,7 +121,7 @@ export function motionScenes(o: {
       kind: 'story',
       start,
       end,
-      ...(story.image ? { image: story.image } : {}),
+      ...(story.image ? { image: story.image } : calm[shot - 1] ? { backdrop: calm[shot - 1]! } : {}),
       title: screenTitle(story),
       label: story.kicker ? `${CATEGORY_NAME[story.category]} · ${story.kicker}` : CATEGORY_NAME[story.category],
       index: shot - 1,
@@ -152,7 +172,7 @@ export async function renderMotion(o: {
     const tries = [first, 'durak', 'foto'].slice(first === 'foto' ? 2 : 0).filter((l, k, all) => all.indexOf(l) === k) as VideoLook[];
     for (const [i, look] of tries.entries()) {
       try {
-        const page = look === 'foto' ? videoPage(pageInput) : look === 'durak' ? stationPage(pageInput) : look === 'ufuk' ? horizonPage({ ...pageInput, sky: palette.sky ?? PALETTES.safak.sky }) : bulletinPage({ ...pageInput, look });
+        const page = look === 'foto' ? videoPage(pageInput) : look === 'durak' ? stationPage(pageInput) : look === 'cam' ? glassPage({ ...pageInput, neon: palette.neon ?? PALETTES.buz.neon }) : look === 'ufuk' ? horizonPage({ ...pageInput, sky: palette.sky ?? PALETTES.safak.sky }) : bulletinPage({ ...pageInput, look });
         await renderPage(paint(page, palette), total, silent);
         break;
       } catch (err) {

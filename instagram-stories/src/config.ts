@@ -1,3 +1,4 @@
+import type { Category } from './editor.ts';
 import type { VideoLook } from './gorunum.ts';
 import type { Look } from './narration.ts';
 import type { PaletteName } from './render/renk.ts';
@@ -265,13 +266,13 @@ export const config = {
     ring: true,
     /**
      * One look per edition, kept from start to end (src/gorunum.ts). Morning
-     * and evening share the glowing horizon, once as sunrise and once at
-     * dusk (`colors`). Sunday's recap: speech bubbles. A look that fails
-     * to render falls back to 'durak', then to 'foto'.
+     * and evening share the neon line over frosted glass, once ice blue and
+     * once electric blue (`colors`). Sunday's recap: speech bubbles. A look
+     * that fails to render falls back to 'durak', then to 'foto'.
      */
-    looks: { sabah: 'ufuk', aksam: 'ufuk', hafta: 'balon' } as Record<Look, VideoLook>,
+    looks: { sabah: 'cam', aksam: 'cam', hafta: 'balon' } as Record<Look, VideoLook>,
     /** Colours of the video, by edition (src/render/renk.ts → PALETTES). */
-    colors: { sabah: 'safak', aksam: 'alacakaranlik', hafta: 'lavanta' } as Record<Look, PaletteName>,
+    colors: { sabah: 'buz', aksam: 'elektrik', hafta: 'lavanta' } as Record<Look, PaletteName>,
     /**
      * Last sentences, by edition. `gunler` (0 = Sunday … 6 = Saturday) and
      * `tarihler` (MM-DD) win over `her`, which takes turns day by day.
@@ -301,6 +302,24 @@ export const config = {
       },
       hafta: { her: ['Haftanın özeti böyle. İyi akşamlar, yarın sabah yeni haftada görüşürüz.'], gunler: {}, tarihler: {} },
     } as Record<'sabah' | 'aksam' | 'hafta', { her: string[]; gunler: Record<number, string>; tarihler: Record<string, string> }>,
+    /**
+     * Calm views behind a story without a photo of its own (looks 'cam' and 'ufuk'):
+     * places, not a picture of the news. By day and after dark.
+     */
+    backdrops: {
+      BERLİN: {
+        sabah: ['berlin-genel/karl-marx-allee-sabah.jpg', 'berlin-genel/sisli-cadde-safak.jpg', 'berlin-genel/friedrichstraße-and-unter-den-li.jpg', 'berlin-genel/moabit-kiez-along-spree-river.jpg', 'berlin-genel/mediaspree-riverside-district-in.jpg', 'berlin-genel/modern-glass-architecture-near-b.jpg'],
+        aksam: ['berlin-genel/pedestrian-bridge-over-berlin-av.jpg', 'berlin-genel/kurfürstendamm-rainy-night-neon.jpg', 'berlin-genel/sony-center-illuminated-tent-roof.jpg', 'hava-cevre/vintage-streetlamp-with-winter-m.jpg', 'berlin-genel/zafer-aniti-safak.jpg'],
+      },
+      ALMANYA: {
+        sabah: ['siyaset-almanya/german-bundestag-building-exteri.jpg', 'dunya/european-house-at-pariser-platz.jpg', 'siyaset-almanya/basbakanlik-cephe.jpg'],
+        aksam: ['dunya/television-news-van-parked.jpg', 'siyaset-almanya/bundestag-genel-kurul-bos.jpg', 'siyaset-almanya/german-bundestag-building-exteri.jpg'],
+      },
+      DÜNYA: {
+        sabah: ['dunya/international-flags-waving-in-be.jpg', 'dunya/press-gathered-outside-foreign-o.jpg', 'dunya/european-house-at-pariser-platz.jpg'],
+        aksam: ['dunya/digital-news-ticker-on-building.jpg', 'dunya/kuresel-zirve-salonu.jpg', 'dunya/international-flags-waving-in-be.jpg'],
+      },
+    } as Record<Category, Record<'sabah' | 'aksam', string[]>>,
     /** Opening photo of the evening video (Berlin after dark), one per day in turn; the morning takes the pool's "sabah" photos. */
     eveningCovers: [
       'berlin-genel/kurfürstendamm-rainy-night-neon.jpg',

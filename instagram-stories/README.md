@@ -62,12 +62,21 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
 - **Her bültenin kendi görünümü** (`config.sabah.looks`, `src/gorunum.ts`,
   `src/render/bulten.ts`): Bir bülten baştan sona tek görünümde kalır; izleyici
   hangi bülten olduğunu ilk saniyede tanır.
-  - Sabah ve akşam `ufuk` (`src/render/ufuk.ts`): dünyanın kenarı ve ardındaki
+  - Sabah ve akşam `cam` (`src/render/cam.ts`): görsel ekranı doldurur, üstünden
+    neon bir çizgi geçer. Çizgi sesin kendisidir, konuşmayla dalgalanır. Altında
+    aynı görsel buzlu camın arkasında sürer; bütün yazılar camın üstündedir,
+    görselin üstüne yazı gelmez. Haber değişirken çizgiden ikinci bir çizgi
+    yükselir ve yeni görseli açar. Sabah buz mavisi, akşam elektrik mavisi
+    (`renk.ts` → `neon`). Konuyu gösteren fotoğraf yoksa haberin kategorisine ve
+    günün saatine uygun genel bir manzara gelir (`config.sabah.backdrops`).
+  - Kullanıma hazır `ufuk` (`src/render/ufuk.ts`): dünyanın kenarı ve ardındaki
     ışık, sabah gün doğumu, akşam alacakaranlık ve yıldızlar (`renk.ts` → `sky`).
     Ufuk hiç kaybolmaz; selamda alçak durur, fotoğraflı haberde yükselir.
     Haberin fotoğrafı ufkun üstünü doldurur, üstüne yazı gelmez; başlık, altyazı
-    ve kaynak aşağıdaki koyu alandadır. Uygun fotoğraf yoksa başlık gökyüzünde
-    büyük durur. Haberin sayısı okunurken başlığın yerini alır. Işık sesle
+    ve kaynak aşağıdaki koyu alandadır. Konuyu gösteren fotoğraf yoksa
+    arkada havuzdan karartılmış, sakin bir manzara durur (`config.sabah.backdrops`,
+    haberin kategorisine ve günün saatine göre) ve başlık onun üstünde büyük
+    yazılır. Selam ve vedanın arkasında açılış fotoğrafı vardır; boş gökyüzü kalmaz. Haberin sayısı okunurken başlığın yerini alır. Işık sesle
     parlar, bu görünümde ayrıca ses halkası yoktur.
   - Kullanıma hazır `kelime`: okunan satır ekranı doldurur, sessiz de izlenir. Satır soluk
     gelir, kelimeler okundukça parlar; biten satır küçülüp bir satır boyu üstte
@@ -85,7 +94,7 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
   - Sert kesme yok: sahneler yaklaşık bir saniyede birbirine erir, eski metin
     gitmeden yenisi gelmez, sesin ışığı ya da halkası hep ekranda kalır.
   - Renkler: `config.sabah.colors`, bülten başına bir palet (`src/render/renk.ts`).
-  - Değiştirmek için `looks` satırına `ufuk`, `kelime`, `balon`, `maket`, `durak` ya da
+  - Değiştirmek için `looks` satırına `cam`, `ufuk`, `kelime`, `balon`, `maket`, `durak` ya da
     `foto` yaz. Üretilemeyen görünümün yerine önce `durak`, sonra `foto` geçer.
 - **Tren yolculuğu görünümü, birinci yedek** (`durak`, `src/render/durak.ts`):
   Sahneler yan yana durur, kamera turuncu hat boyunca duraktan durağa kayar;

@@ -7,6 +7,7 @@ import { accentLine, bubbles, bulletinPage, signs, stressed, wordRows } from '..
 import { launchBrowser } from '../src/render/render.ts';
 import { BASE, paint, PALETTES, type Palette } from '../src/render/renk.ts';
 import type { Line, Scene } from '../src/render/sesli.ts';
+import { glassPage } from '../src/render/cam.ts';
 import { horizonPage } from '../src/render/ufuk.ts';
 
 const line = (text: string, start = 0): Line => {
@@ -15,7 +16,7 @@ const line = (text: string, start = 0): Line => {
 };
 
 const page = (look: VideoLook, input: Omit<Parameters<typeof bulletinPage>[0], 'look'>) =>
-  look === 'ufuk' ? horizonPage({ ...input, sky: PALETTES.safak.sky }) : bulletinPage({ ...input, look: look as 'kelime' });
+  look === 'cam' ? glassPage({ ...input, neon: PALETTES.buz.neon }) : look === 'ufuk' ? horizonPage({ ...input, sky: PALETTES.safak.sky }) : bulletinPage({ ...input, look: look as 'kelime' });
 
 describe('looks by edition', () => {
   it('tells morning, evening and Sunday apart by look or colours', () => {
@@ -24,6 +25,9 @@ describe('looks by edition', () => {
   });
   it('gives the horizon a sky in its edition’s colours', () => {
     for (const k of ['sabah', 'aksam', 'hafta'] as const) if (config.sabah.looks[k] === 'ufuk') expect((PALETTES[config.sabah.colors[k]] as Palette).sky).toBeDefined();
+  });
+  it('gives the glass a neon line in its edition’s colours', () => {
+    for (const k of ['sabah', 'aksam', 'hafta'] as const) if (config.sabah.looks[k] === 'cam') expect((PALETTES[config.sabah.colors[k]] as Palette).neon).toHaveLength(4);
   });
 });
 
@@ -87,7 +91,7 @@ describe('paint', () => {
   it.each(Object.entries(PALETTES))('%s leaves nothing of the base colours and stays readable', (_, p) => {
     const story: Scene = { kind: 'story', start: 0, end: 6, title: 'Başlık', label: 'Berlin', index: 0, total: 1, sources: ['rbb24'], place: 'ring' };
     const ring = { fps: 5, bands: [Array<number>(24).fill(0.4)], rms: [0.5], lead: 0, seconds: 1 };
-    for (const look of ['kelime', 'balon', 'maket', 'ufuk'] as const) {
+    for (const look of ['kelime', 'balon', 'maket', 'ufuk', 'cam'] as const) {
       const html = paint(page(look, { scenes: [story], lines: [line('Merhaba Berlin.')], karaoke: true, ring }), p).toLowerCase();
       for (const old of [BASE.accent, BASE.dark, ...Object.values(BASE.model)]) expect(html).not.toContain(old.toLowerCase());
       expect(html).not.toMatch(/240,\s*120,\s*56|28,\s*32,\s*36/);
@@ -116,7 +120,7 @@ describe('in the browser', () => {
   const lines = scenes.flatMap((s) => [line('Bilet ocaktan itibaren 66,80 euro oluyor.', s.start + 0.3), line('Vatandaşlık başvurusunda gerekenler değişiyor.', s.start + 3)]);
   const ring = { fps: 5, bands: Array.from({ length: total * 5 }, () => Array<number>(24).fill(0.4)), rms: Array<number>(total * 5).fill(0.5), lead: 0.3, seconds: total - 1 };
 
-  it.each<[string, VideoLook, boolean]>([['kelime', 'kelime', false], ['balon', 'balon', false], ['maket', 'maket', false], ['ufuk', 'ufuk', false], ['ufuk with photos', 'ufuk', true]])('%s: every scene shows its text inside the safe area, never two texts at once', async (_, look, withPhotos) => {
+  it.each<[string, VideoLook, boolean]>([['kelime', 'kelime', false], ['balon', 'balon', false], ['maket', 'maket', false], ['ufuk', 'ufuk', false], ['ufuk with photos', 'ufuk', true], ['cam', 'cam', false], ['cam with photos', 'cam', true]])('%s: every scene shows its text inside the safe area, never two texts at once', async (_, look, withPhotos) => {
     // With photos the horizon stands higher and the words move below it.
     const photos = loadPool().slice(0, 3).map((p) => p.path);
     const own = withPhotos ? scenes.map((s, i) => (s.kind === 'story' && i !== 4 ? { ...s, image: photos[i % 3]!, ...(i === 1 ? { hook: true } : {}) } : s)) : scenes;
@@ -154,9 +158,9 @@ describe('in the browser', () => {
     }
   }, 90_000);
 
-  it('ufuk: the sponsor’s slide covers the horizon at the end, and only there', async () => {
+  it.each(['ufuk', 'cam'] as const)('%s: the sponsor’s slide covers the scene at the end, and only there', async (look) => {
     const jpeg = Buffer.from('sponsor');
-    const html = page('ufuk', { scenes: [scenes[0]!, { kind: 'close', start: 6, end: 12, title: '', pill: '', jpeg }], lines: lines.slice(0, 4), karaoke: true, ring });
+    const html = page(look, { scenes: [scenes[0]!, { kind: 'close', start: 6, end: 12, title: '', pill: '', jpeg }], lines: lines.slice(0, 4), karaoke: true, ring });
     const browser = await launchBrowser();
     try {
       const tab = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
