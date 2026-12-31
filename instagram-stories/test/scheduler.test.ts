@@ -15,7 +15,8 @@ beforeEach(() => {
 describe('without the weekly events', () => {
   it('starts neither slot, and only the Monday Reel written by hand', () => {
     weekly.enabled = false;
-    const week = brief('2026-12-31T00:00:00Z', '2027-01-12T00:00:00Z');
+    // After 1 January, which has a Reel finished by hand (reels-hazir/).
+    const week = brief('2027-01-02T00:00:00Z', '2027-01-12T00:00:00Z');
     expect(week.filter((s) => s.includes('events.yml'))).toEqual([]);
     expect(week.filter((s) => s.includes('reels prepare')).map((s) => s.slice(0, 10))).toEqual(['2027-01-04', '2027-01-08']);
   });
@@ -94,7 +95,9 @@ describe('Monday Reel steps', () => {
   });
 
   it('starts on 4 January and stays on Mondays', () => {
-    expect(reels('2026-12-30T00:00:00Z', '2027-01-04T00:00:00Z')).toEqual([]);
+    // The only one before is the New Year greeting, finished by hand.
+    expect(new Set(reels('2026-12-30T00:00:00Z', '2027-01-04T00:00:00Z').map((x) => x.slice(0, 10)))).toEqual(new Set(['2026-12-31', '2027-01-01']));
+    expect(reels('2027-01-02T00:00:00Z', '2027-01-04T00:00:00Z')).toEqual([]);
     expect(reels('2027-01-05T00:00:00Z', '2027-01-08T00:00:00Z')).toEqual([]);
     expect(reels('2027-01-08T00:00:00Z', '2027-01-08T17:31:00Z')).toEqual(['2027-01-08T15:00 reels prepare reels stories-reels.yml', '2027-01-08T17:30 reels publish reels stories-reels.yml']);
   });
