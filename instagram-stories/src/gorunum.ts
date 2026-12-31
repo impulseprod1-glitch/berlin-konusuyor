@@ -9,11 +9,12 @@ import type { Topic } from './images.ts';
  * - kelime: the spoken words fill the screen
  * - balon: the narration rises as speech bubbles, the story's graphic in one of its own
  * - maket: one unbroken evening flight over a model of Berlin, from place to place
+ * - ufuk: one glowing horizon, sunrise or dusk; photos in the sky, words below (src/render/ufuk.ts)
  * - durak: the train ride (src/render/durak.ts)
  * - foto: plain photos (src/render/sesli.ts)
  */
 export type BulletinLook = 'kelime' | 'balon' | 'maket';
-export type VideoLook = BulletinLook | 'durak' | 'foto';
+export type VideoLook = BulletinLook | 'ufuk' | 'durak' | 'foto';
 
 /** Places the city model can fly to (src/render/maket.ts). */
 export const PLACES_IN_MODEL = ['kule', 'nehir', 'konut', 'ring', 'daire'] as const;

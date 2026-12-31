@@ -151,12 +151,12 @@ export function graphic(v: Visual): { html: string; data: object } {
 export const HELPERS = `
 const kis=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),cik=x=>1-Math.pow(1-kis(x),3),gc=x=>{x=kis(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
 const q=(s,r=document)=>r.querySelector(s),qa=(s,r=document)=>[...r.querySelectorAll(s)];
+const giris=(e,k,y=46)=>{e.style.opacity=k;e.style.transform='translateY('+y*(1-k)+'px)';};
 `;
 
 /** Draws one graphic: CIZ[tur](panel, data, cues, t, scene start). */
 export const DRAW_GRAPHICS = `
 const yaz=(v,k)=>v.pre+(v.digits?k.toFixed(v.digits).replace('.',','):Math.round(k).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g,'.'))+v.post;
-const giris=(e,k,y=46)=>{e.style.opacity=k;e.style.transform='translateY('+y*(1-k)+'px)';};
 const CIZ={
  sayi(p,d,c,t){const n=q('.ye',p),e=q('.es',p),at=c[c.length-1],k=gc((t-at+.1)/1.1),from=d.old?d.old.n:0,v=from+(d.now.n-from)*k;
   giris(q('.et',p),cik((t-c[0]+.5)/.4));

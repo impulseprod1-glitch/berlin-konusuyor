@@ -62,12 +62,19 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
 - **Her bültenin kendi görünümü** (`config.sabah.looks`, `src/gorunum.ts`,
   `src/render/bulten.ts`): Bir bülten baştan sona tek görünümde kalır; izleyici
   hangi bülten olduğunu ilk saniyede tanır.
-  - Sabah `kelime`: okunan satır ekranı doldurur, sessiz de izlenir. Satır soluk
+  - Sabah ve akşam `ufuk` (`src/render/ufuk.ts`): dünyanın kenarı ve ardındaki
+    ışık, sabah gün doğumu, akşam alacakaranlık ve yıldızlar (`renk.ts` → `sky`).
+    Ufuk hiç kaybolmaz; selamda alçak durur, fotoğraflı haberde yükselir.
+    Haberin fotoğrafı ufkun üstünü doldurur, üstüne yazı gelmez; başlık, altyazı
+    ve kaynak aşağıdaki koyu alandadır. Uygun fotoğraf yoksa başlık gökyüzünde
+    büyük durur. Haberin sayısı okunurken başlığın yerini alır. Işık sesle
+    parlar, bu görünümde ayrıca ses halkası yoktur.
+  - Kullanıma hazır `kelime`: okunan satır ekranı doldurur, sessiz de izlenir. Satır soluk
     gelir, kelimeler okundukça parlar; biten satır küçülüp bir satır boyu üstte
     kalır. Haberin
     sayısı okunurken (yoksa bir haberin son cümlesinde) vurgu rengi, bültende bir
     kez, ekranı kaplar. Satırdaki sayı ya da tek kelimelik ad vurgu şeridi alır.
-  - Akşam `maket`: alacakaranlıkta Berlin maketi üzerinde kesintisiz tek uçuş,
+  - Kullanıma hazır `maket`: alacakaranlıkta Berlin maketi üzerinde kesintisiz tek uçuş,
     her haberde bir durak (`src/render/maket.ts`, sahne `src/render/sahne.js`,
     three.js). Bülten boyunca hava kararır, pencereler yanar; her durakta bir
     hareket vardır (tren istasyona girer, kuyruk ilerler, tekne geçer). Fotoğraf yok;
@@ -76,9 +83,9 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
   - Pazar özeti `balon`: üç noktalı küçük balon cümleye açılır ve yükselir, haberin
     grafiği kendi balonunda canlanır.
   - Sert kesme yok: sahneler yaklaşık bir saniyede birbirine erir, eski metin
-    gitmeden yenisi gelmez, ses halkası hep ekranda kalır.
+    gitmeden yenisi gelmez, sesin ışığı ya da halkası hep ekranda kalır.
   - Renkler: `config.sabah.colors`, bülten başına bir palet (`src/render/renk.ts`).
-  - Değiştirmek için `looks` satırına `kelime`, `balon`, `maket`, `durak` ya da
+  - Değiştirmek için `looks` satırına `ufuk`, `kelime`, `balon`, `maket`, `durak` ya da
     `foto` yaz. Üretilemeyen görünümün yerine önce `durak`, sonra `foto` geçer.
 - **Tren yolculuğu görünümü, birinci yedek** (`durak`, `src/render/durak.ts`):
   Sahneler yan yana durur, kamera turuncu hat boyunca duraktan durağa kayar;

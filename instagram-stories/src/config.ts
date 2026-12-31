@@ -264,14 +264,14 @@ export const config = {
     /** Voice ring above the scenes (src/render/halka.ts); false → the video without it. */
     ring: true,
     /**
-     * One look per edition, kept from start to end (src/gorunum.ts). Morning:
-     * giant words, read without sound on the way to work. Evening: a flight
-     * over the city model. Sunday's recap: speech bubbles. A look that fails
+     * One look per edition, kept from start to end (src/gorunum.ts). Morning
+     * and evening share the glowing horizon, once as sunrise and once at
+     * dusk (`colors`). Sunday's recap: speech bubbles. A look that fails
      * to render falls back to 'durak', then to 'foto'.
      */
-    looks: { sabah: 'kelime', aksam: 'maket', hafta: 'balon' } as Record<Look, VideoLook>,
+    looks: { sabah: 'ufuk', aksam: 'ufuk', hafta: 'balon' } as Record<Look, VideoLook>,
     /** Colours of the video, by edition (src/render/renk.ts → PALETTES). */
-    colors: { sabah: 'yosun', aksam: 'lavanta', hafta: 'lavanta' } as Record<Look, PaletteName>,
+    colors: { sabah: 'safak', aksam: 'alacakaranlik', hafta: 'lavanta' } as Record<Look, PaletteName>,
     /**
      * Last sentences, by edition. `gunler` (0 = Sunday … 6 = Saturday) and
      * `tarihler` (MM-DD) win over `her`, which takes turns day by day.
