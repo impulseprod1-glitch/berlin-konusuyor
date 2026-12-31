@@ -259,9 +259,10 @@ export async function renderPage(html: string, seconds: number, out: string, fps
         return page;
       }),
     );
+    // The rate limit keeps a minute under 40 MB; Telegram takes 50.
     const ff = spawn(
       'ffmpeg',
-      ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', String(fps), out],
+      ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-maxrate', '5M', '-bufsize', '10M', '-pix_fmt', 'yuv420p', '-r', String(fps), out],
       { stdio: ['pipe', 'ignore', 'pipe'] },
     );
     let err = '';
