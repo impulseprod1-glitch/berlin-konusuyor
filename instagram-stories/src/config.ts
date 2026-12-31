@@ -267,12 +267,12 @@ export const config = {
     /**
      * One look per edition, kept from start to end (src/gorunum.ts). Morning
      * and evening share the big words that light up as they are read, once
-     * green and once lavender (`colors`). Sunday's recap: speech bubbles. A look
+     * green and once night blue with pearl (`colors`). Sunday's recap: speech bubbles. A look
      * that fails to render falls back to 'durak', then to 'foto'.
      */
     looks: { sabah: 'kelime', aksam: 'kelime', hafta: 'balon' } as Record<Look, VideoLook>,
     /** Colours of the video, by edition (src/render/renk.ts → PALETTES). */
-    colors: { sabah: 'yosun', aksam: 'lavanta', hafta: 'lavanta' } as Record<Look, PaletteName>,
+    colors: { sabah: 'yosun', aksam: 'gece', hafta: 'lavanta' } as Record<Look, PaletteName>,
     /**
      * Last sentences, by edition. `gunler` (0 = Sunday … 6 = Saturday) and
      * `tarihler` (MM-DD) win over `her`, which takes turns day by day.

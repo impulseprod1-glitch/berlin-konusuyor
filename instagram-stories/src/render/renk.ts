@@ -39,7 +39,10 @@ export const PALETTES = {
   yosun: { accent: '#8FCB7A', dark: '#17231D', model: { haze: '#304739', sun: '#e0f0d6', sky: '#a3c4aa', ground: '#94a598', water: '#355c4c' } },
   sari: { accent: '#FFD23F', dark: '#1B1D21', model: { haze: '#3B414B', sun: '#f1f0ea', sky: '#a9b4c2', ground: '#9aa0a8', water: '#4a5668' } },
   lavanta: { accent: '#B9A2FF', dark: '#1D1930', model: { haze: '#3E3860', sun: '#ffc6bd', sky: '#b0a4e4', ground: '#9a94b3', water: '#4a4482' } },
-  // Sunrise: gold at the horizon, coral and pink above it, morning blue on top; the light grows.
+  // Evening: night blue with pearl labels, to match the pearl and gold voice threads.
+  gece: {
+    accent: '#F8F3E8', dark: '#0F1A2E', model: { haze: '#26364F', sun: '#fff1d4', sky: '#8fa9d6', ground: '#8590a6', water: '#2b4a78' },
+  },
   buz: {
     accent: '#B9E6FF', dark: '#0F1B25', model: { haze: '#294456', sun: '#dff1ff', sky: '#93c4e2', ground: '#8fa3b0', water: '#2c6480' },
     neon: ['#5AC2FF', '#B1EDFF', '#5AE6FF', '#2BB1F9'],
@@ -48,6 +51,7 @@ export const PALETTES = {
     accent: '#B8C8FF', dark: '#0F1226', model: { haze: '#2A3160', sun: '#d5dcff', sky: '#93a2ea', ground: '#8a90b5', water: '#2f3f92' },
     neon: ['#3465FF', '#518FFF', '#346FFF', '#4151F9'],
   },
+  // Sunrise: gold at the horizon, coral and pink above it, morning blue on top; the light grows.
   safak: {
     accent: '#FFC6B0', dark: '#120E24', model: { haze: '#3A2F58', sun: '#ffd9c4', sky: '#b9a6dc', ground: '#a096b0', water: '#4a4278' },
     sky: { isik: ['#FFF1D2', '#FFC46B', '#FF6F7D', '#C44AA8', '#3E4FC4'], yon: 1, guc: [0.92, 1.18], yildiz: false },

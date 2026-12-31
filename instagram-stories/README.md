@@ -78,7 +78,7 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
     haberin kategorisine ve günün saatine göre) ve başlık onun üstünde büyük
     yazılır. Selam ve vedanın arkasında açılış fotoğrafı vardır; boş gökyüzü kalmaz. Haberin sayısı okunurken başlığın yerini alır. Işık sesle
     parlar, bu görünümde ayrıca ses halkası yoktur.
-  - Sabah (yeşil) ve akşam (lavanta) `kelime`: okunan satır ekranı doldurur, sessiz de izlenir.
+  - Sabah (yeşil) ve akşam (gece mavisi, inci) `kelime`: okunan satır ekranı doldurur, sessiz de izlenir.
     Arkada her haberde görsel vardır; konuyu gösteren fotoğraf yoksa genel bir manzara
     gelir (`config.sabah.backdrops`). Satır soluk
     gelir, kelimeler okundukça parlar; biten satır küçülüp bir satır boyu üstte
