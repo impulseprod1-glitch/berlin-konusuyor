@@ -159,6 +159,8 @@ export interface RingPlace {
   scale: number;
   /** 0–1; 0 hides it. */
   alpha?: number;
+  /** 0–1; 1 draws it dark, for a light background. */
+  koyu?: number;
 }
 
 /**
@@ -211,22 +213,23 @@ export function ringParts(data: RingData, o: { id?: string; maxScale?: number; z
 
 /**
  * Drawing code, one ring per call of ringParts. DATA, SIZE, ID and NAME are
- * filled in there. place: {cx, cy, scale, alpha} in page pixels.
+ * filled in there. place: {cx, cy, scale, alpha, koyu} in page pixels; koyu
+ * (0–1) turns the threads dark for a light background.
  *
- * One colour (the profile orange), no gloss: a flat core with five bars that
- * speak, and fine strands weaving around it. Each strand is a circle bent by
- * six sine waves, one per group of voice bands, so it stays smooth at any
- * loudness and never leaves RING_RADIUS.
+ * Silk threads: fine closed lines woven into one ribbon, pearl white with a
+ * touch of gold that travels slowly around it. Each thread is a circle bent
+ * by sine waves, one per group of voice bands, so the ribbon stays smooth at
+ * any loudness and never leaves RING_RADIUS. In silence it only breathes.
  */
 const DRAW = String.raw`{
 
 const RD=DATA,BOX=SIZE,HB=BOX/2,cv=document.getElementById(ID),g=cv.getContext('2d'),cam=document.getElementById(ID+'-cam');
-const lerp=(a,b,k)=>a+(b-a)*k,OR='240,120,56',INK='#1C2024';
+const lerp=(a,b,k)=>a+(b-a)*k,INCI='255,253,248',GUMUS='214,220,230',ALTIN='236,186,84',N=36;
 // Six voice groups; fast attack, slow release, so shapes settle instead of flickering.
-const GR=[],LD=[];{let p=new Array(6).fill(0),l=0;RD.bands.forEach((raw,i)=>{p=p.map((x,q)=>{const v=(raw[q*4]+raw[q*4+1]+raw[q*4+2]+raw[q*4+3])/4;return v>x?lerp(x,v,.5):lerp(x,v,.14);});GR.push(p);const r=RD.rms[i];l=r>l?lerp(l,r,.45):lerp(l,r,.12);LD.push(l);});}
+const GR=[],LD=[];{let p=new Array(6).fill(0),l=0;RD.bands.forEach((raw,i)=>{p=p.map((x,q)=>{const v=(raw[q*4]+raw[q*4+1]+raw[q*4+2]+raw[q*4+3])/4;return v>x?lerp(x,v,.45):lerp(x,v,.13);});GR.push(p);const r=RD.rms[i];l=r>l?lerp(l,r,.4):lerp(l,r,.11);LD.push(l);});}
 const at=(arr,v,mix,zero)=>{if(v<0||v>=RD.seconds)return zero;const n=arr.length,p=v*RD.fps,i=Math.floor(p);return mix(arr[Math.min(n-1,i)],arr[Math.min(n-1,i+1)],p-i);};
 window[NAME]=(t,place)=>{
-  const cx=place.cx,cy=place.cy,sc=place.scale,alpha=place.alpha??1,v=t-RD.lead;
+  const cx=place.cx,cy=place.cy,sc=place.scale,alpha=place.alpha??1,koyu=place.koyu??0,v=t-RD.lead;
   // Fades to stillness over the last moments of the voice instead of stopping dead.
   const end=Math.max(0,Math.min(1,(RD.seconds-v)/.35));
   const gr=at(GR,v,(a,b,k)=>a.map((x,q)=>lerp(x,b[q],k)*end),[0,0,0,0,0,0]),ld=at(LD,v,(a,b,k)=>lerp(a,b,k)*end,0);
@@ -234,29 +237,30 @@ window[NAME]=(t,place)=>{
   const gs=324*sc;Object.assign(cam.style,{width:gs+'px',height:gs+'px',left:(cx-gs/2)+'px',top:(cy-gs/2)+'px',opacity:alpha});
   g.clearRect(0,0,BOX,BOX);if(alpha<=0)return;
   g.save();g.translate(HB,HB);g.scale(sc,sc);
-  const core=60+ld*3,breath=Math.sin(t*1.7)*1.5;
-  // One closed voice line: a circle of radius base bent by the six groups.
-  const line=(base,amp,ph,dir)=>{
-    g.beginPath();
-    for(let j=0;j<=240;j++){
-      const a=j/240*Math.PI*2;let w=0;
-      for(let m=0;m<6;m++)w+=gr[m]*[.55,.8,1,1,.85,.7][m]*Math.sin((m+3)*a+dir*t*(1.1+m*.3)*(m%2?-1:1)+ph*(m+1));
-      const r=Math.min(158,Math.max(core+2,base+amp*w));
-      j?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r);
+  // A soft shade keeps the threads clear on a bright photo.
+  if(koyu<1){const q=g.createRadialGradient(0,0,0,0,0,160);q.addColorStop(0,'rgba(28,32,36,0)');q.addColorStop(.36,'rgba(28,32,36,.05)');q.addColorStop(.66,'rgba(28,32,36,.34)');q.addColorStop(1,'rgba(28,32,36,0)');g.globalAlpha=1-koyu;g.fillStyle=q;g.beginPath();g.arc(0,0,160,0,7);g.fill();}
+  const L=[];
+  for(let k=0;k<N;k++){
+    const f=k/(N-1),p=new Path2D();
+    for(let j=0;j<=200;j++){
+      const a=j/200*Math.PI*2;let w=0;
+      for(let m=0;m<5;m++)w+=(.17+gr[m]*.95)*[1,.8,.7,.55,.4][m]*Math.sin((m+2)*a+t*(.8+m*.3)*(m%2?-1:1)+f*2.6*(m%2?-1:1.4));
+      const r=Math.max(20,Math.min(158,94+ld*12+w*19*(.35+f*.9)+12*(f-.5)*Math.sin(2*a-t*.6)));
+      j?p.lineTo(Math.cos(a)*r,Math.sin(a)*r):p.moveTo(Math.cos(a)*r,Math.sin(a)*r);
     }
-    g.closePath();
-  };
-  // soft body, then fine strands that weave through each other
-  const base=core+16+ld*17+breath;
-  g.fillStyle='rgba('+OR+',.20)';line(base+5,7,0,1);g.fill();
-  g.fillStyle='rgba('+OR+',.32)';line(base-5,5,.9,-1);g.fill();
-  g.lineJoin='round';
-  [[13,.8,1,1.6,.30],[11,1.7,-1,1.8,.45],[9,0,1,2.4,.85]].forEach(([amp,ph,dir,w,al],k)=>{line(base+9-k*2,amp,ph,dir);g.lineWidth=w;g.strokeStyle='rgba(243,243,241,'+al*(.35+.65*Math.min(1,ld*1.6))+')';g.stroke();});
-  // core
-  g.beginPath();g.arc(0,0,core,0,7);g.fillStyle='rgb('+OR+')';g.fill();
-  // five bars, tallest in the middle
-  g.fillStyle=INK;
-  [3,1,0,2,4].forEach((q,i)=>{const h=11+[24,42,60,42,24][i]*Math.min(1,gr[q]*1.25);g.beginPath();g.roundRect((i-2)*15-4.5,-h/2,9,h,4.5);g.fill();});
+    p.closePath();L.push(p);
+  }
+  // Small in the corner, the threads are drawn a little stronger.
+  g.lineWidth=1.3*Math.pow(Math.min(1,sc),-.4);
+  if(koyu<1){
+    // Two soft arcs of gold; every third thread stays pure pearl, so the gold shimmers instead of filling.
+    const inci=g.createConicGradient(t*.25,0,0),altin=g.createConicGradient(t*.25,0,0);
+    [[0,INCI],[.3,GUMUS],[.55,INCI],[.8,GUMUS],[1,INCI]].forEach(([p,c])=>inci.addColorStop(p,'rgb('+c+')'));
+    [[0,INCI],[.06,INCI],[.16,ALTIN],[.24,ALTIN],[.36,INCI],[.58,GUMUS],[.68,ALTIN],[.8,INCI],[1,INCI]].forEach(([p,c])=>altin.addColorStop(p,'rgb('+c+')'));
+    g.globalAlpha=(1-koyu)*(.5+.35*ld);
+    L.forEach((p,k)=>{g.strokeStyle=k%3===1?inci:altin;g.stroke(p);});
+  }
+  if(koyu>0){g.globalAlpha=koyu*(.4+.35*ld);g.strokeStyle='#1C2024';L.forEach(p=>g.stroke(p));}
   g.restore();
 };
 }

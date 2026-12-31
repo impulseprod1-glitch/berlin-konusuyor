@@ -221,7 +221,7 @@ window.render=t=>{
  const ac=ara(a.acik||0,b.acik||0,kk);q('b',ust).style.color=renk(ac);kay.style.color=ac>.02?renk(ac):'';q('b',ust).style.textShadow=ac>.5?'none':'';
  // Label and source change while nobody can read them.
  const et=kk>0&&kk<1?Math.abs(kk-.5)*2:1,e=q('span',ust),c=SC[ak];e.textContent=c.pill;kay.textContent=c.kaynak;e.style.opacity=yum(et);kay.style.opacity=yum(et)*go;ust.style.opacity=go;
- if(window.__yer)window.__yer(t,yum(kk),YER[kb],YER[Math.min(son,kb+1)],go);
+ if(window.__yer)window.__yer(t,yum(kk),YER[kb],YER[Math.min(son,kb+1)],go,ac);
 };
 `;
 
@@ -248,7 +248,7 @@ export function bulletinPage(o: { look: BulletinLook; scenes: Scene[]; lines: Li
     return { html: body.html, data: { a: s.start, b: s.end, pill: s.label, kaynak: storyCredit(flying ? { ...s, image: undefined } : s), gor: o.look, ...body.data } };
   });
   const ring = o.ring ? ringParts(o.ring, { maxScale: 1.25 }) : null;
-  const glide = ring ? `window.__yer=(t,k,a,b,go)=>window.${ring.fn}(t,{cx:ara(a.cx,b.cx,k),cy:ara(a.cy,b.cy,k),scale:ara(a.scale,b.scale,k),alpha:go});` : '';
+  const glide = ring ? `window.__yer=(t,k,a,b,go,koyu)=>window.${ring.fn}(t,{cx:ara(a.cx,b.cx,k),cy:ara(a.cy,b.cy,k),scale:ara(a.scale,b.scale,k),alpha:go,koyu});` : '';
   const flight = flying ? modelScript(o.scenes.map((s) => ({ start: s.start, end: s.end, ...(s.kind === 'story' ? { place: s.place ?? 'kule' } : {}) })), cover?.kind === 'open' ? cover.weather?.icon : undefined) : '';
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${fontFaceCss()}${STATION_CSS}${CSS}${ring?.css ?? ''}</style></head><body>${flying ? '<canvas class="mk" width="1080" height="1920"></canvas><canvas class="mf" width="540" height="960"></canvas><canvas class="mi" width="270" height="480"></canvas>' : ''}${parts.map((p) => `<section class="pa">${p.html}</section>`).join('')}${ring?.html ?? ''}
 <div class="ust"><b>${esc(config.brand.wordmark.toLocaleUpperCase('tr-TR'))}</b><span></span></div><p class="kay"></p>
