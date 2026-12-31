@@ -37,7 +37,9 @@ export function eventsTimeLabel(e: EventsEdition): string {
   return `${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
 }
 
+/** Scheduled runs only; a run by hand does not ask. */
 function today(now: Date): EventsEdition | null {
+  if (!config.events.enabled) return null;
   const isoDate = localParts(now).isoDate;
   const kind = kindOn(isoDate);
   return kind ? { isoDate, kind } : null;

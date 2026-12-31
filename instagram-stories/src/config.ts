@@ -369,6 +369,12 @@ export const config = {
   },
 
   events: {
+    /**
+     * Off since 31 December 2026: the weekly web search was the largest item
+     * on the API bill. While off, neither slot runs by itself and a Monday Reel
+     * is made only from a file in assets/etkinlik/reels/. Runs by hand still work.
+     */
+    enabled: false as boolean,
     /** Day of week as in Date.getUTCDay(): 0 = Sunday, 1 = Monday, 4 = Thursday. */
     seri: { weekday: 4, hour: 20, minute: 0, prepareLeadMinutes: 180 },
     pazartesi: { weekday: 1, hour: 18, minute: 0, prepareLeadMinutes: 30 },

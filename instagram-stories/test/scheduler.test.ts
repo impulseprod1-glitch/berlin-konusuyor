@@ -1,9 +1,25 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { config } from '../src/config.ts';
 import { startFrom, stepsBetween } from '../src/scheduler.ts';
+
+const weekly = config.events as { enabled: boolean };
 
 const at = (iso: string) => new Date(iso);
 const brief = (from: string, until: string) =>
   stepsBetween(at(from), at(until)).map((s) => `${s.at.toISOString().slice(0, 16)} ${s.name} ${'slot' in s.edition ? s.edition.slot : 'kind' in s.edition ? s.edition.kind : 'code' in s.edition ? s.edition.code : 'reels'} ${s.workflow}`);
+
+beforeEach(() => {
+  weekly.enabled = true;
+});
+
+describe('without the weekly events', () => {
+  it('starts neither slot, and only the Monday Reel written by hand', () => {
+    weekly.enabled = false;
+    const week = brief('2026-12-31T00:00:00Z', '2027-01-12T00:00:00Z');
+    expect(week.filter((s) => s.includes('events.yml'))).toEqual([]);
+    expect(week.filter((s) => s.includes('reels prepare')).map((s) => s.slice(0, 10))).toEqual(['2027-01-04', '2027-01-08']);
+  });
+});
 
 describe('scheduler steps', () => {
   it('starts a winter evening edition on time (19:30 CET = 18:30 UTC)', () => {
