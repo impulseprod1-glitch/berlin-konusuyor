@@ -78,7 +78,7 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
     haberin kategorisine ve günün saatine göre) ve başlık onun üstünde büyük
     yazılır. Selam ve vedanın arkasında açılış fotoğrafı vardır; boş gökyüzü kalmaz. Haberin sayısı okunurken başlığın yerini alır. Işık sesle
     parlar, bu görünümde ayrıca ses halkası yoktur.
-  - Sabah (yeşil) ve akşam (lavanta) `kelime`: okunan satır ekranı doldurur, sessiz de izlenir.
+  - Sabah (yeşil) ve akşam (gece mavisi, inci) `kelime`: okunan satır ekranı doldurur, sessiz de izlenir.
     Arkada her haberde görsel vardır; konuyu gösteren fotoğraf yoksa genel bir manzara
     gelir (`config.sabah.backdrops`). Satır soluk
     gelir, kelimeler okundukça parlar; biten satır küçülüp bir satır boyu üstte
@@ -102,9 +102,10 @@ sesli video story** olarak yayınlanır (en fazla 58 saniye, 9:16):
   Sahneler yan yana durur, kamera turuncu hat boyunca duraktan durağa kayar;
   hat aynı zamanda ilerleme çubuğudur. Haberin grafiği varsa önce fotoğraf
   görünür, sonra kararır ve grafik okunan kelimeyle birlikte canlanır.
-  - Ses halkası (`src/render/halka.ts`): turuncu çekirdekte sesle oynayan beş
-    çubuk, çevresinde okuyanın sesini izleyen ince çizgiler. Açılış ve
-    kapanışta büyük; haberlerde sağ üst köşeye küçülür.
+  - Ses halkası (`src/render/halka.ts`): ipek gibi örülü 36 ince tel, inci beyazı,
+    üstünde yavaşça dolaşan hafif altın. Okuyanın sesiyle dalgalanır, sessizlikte
+    yalnızca nefes alır; renkli zeminde koyulaşır. Açılış ve kapanışta büyük,
+    haberlerde sağ üst köşeye küçülür. Rengi her bültende aynıdır.
   - Türler (`src/animasyon.ts`): sayı (eski → yeni), karşılaştırma, harita,
     takvim, liste, açıklama. Türü ve içeriği haberi yazan aynı Claude çağrısı
     seçer (`visual`); ek çağrı ve ek ses karakteri yoktur.
