@@ -35,29 +35,28 @@ ${WORDS_CSS}
 
 const SHADER = `#version 300 es
 precision highp float;out vec4 o;
-uniform float v[64],T,L,X,Y,Z0,Z1;uniform vec3 c0,c1,c2,c3,K;uniform sampler2D F,G;
+uniform float v[64],T,L,X,Y,Z0,Z1;uniform vec3 c0,c1,c2,c3,K;uniform sampler2D F,G,FB,GB;
 const vec3 W=vec3(1);
 float S(float a,float b,float x){return smoothstep(a,b,x);}
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float E(float u){float x=clamp(u,0.,1.)*60.+1.;int i=int(x);float t=x-float(i),q=1.-t;return(q*q*q*v[i-1]+(3.*t*t*t-6.*t*t+4.)*v[i]+(-3.*t*t*t+3.*t*t+3.*t+1.)*v[i+1]+t*t*t*v[i+2])/6.;}
-float Es(float u){return(E(u-.05)+E(u-.025)+E(u)+E(u+.025)+E(u+.05))/5.;}
 vec3 ton(float t){t=clamp(t,0.,1.)*3.;return t<1.?mix(c0,c1,t):t<2.?mix(c1,c2,t-1.):mix(c2,c3,t-2.);}
 float lu(vec3 c){return dot(c,vec3(.25,.6,.15));}
 // Neon: white-hot core, coloured halo, wide spill.
 vec3 neon(float d,vec3 c,float g){d=abs(d);return(mix(c,W,.72)*exp(-pow(d*330.,2.))*2.2+c*exp(-d*85.)*.95+c*exp(-d*22.)*.30+c*exp(-d*6.5)*.075)*g;}
 // The voice line, calm at both ends.
-float dal(float x){return-.15*(Es(x)-.28)*S(0.,.16,x)*S(1.,.84,x)+.013*sin(x*6.+T*1.1)+.007*sin(x*11.-T*.8);}
+float dal(float x){return-.15*(E(x)-.28)*S(0.,.16,x)*S(1.,.84,x)+.013*sin(x*6.+T*1.1)+.007*sin(x*11.-T*.8);}
 // The second line, from the voice line to above the frame.
 float ust(float x,float y){float k=X*X*(3.-2.*X);return mix(y,-.22,k)+.05*sin(x*4.+T*1.5+1.)*S(0.,.25,X);}
 // While the line stands high, the photo moves up with it, so that its middle stays in view.
 vec2 zm(vec2 q,float z){vec2 m=vec2(.5,.8);q=(q+vec2(0.,(1.055-Y)*.45)-m)/(1.02+z)+m;q.y/=1.77778;return clamp(q,.002,.998);}
-vec3 al(vec2 q,bool b,float l){return pow(b?textureLod(G,zm(q,Z1),l).rgb:textureLod(F,zm(q,Z0),l).rgb,vec3(2.2));}
-vec3 bul(vec2 q){vec3 a=vec3(0);float m=S(0.,.5,X);for(int i=0;i<6;i++){float r=float(i)*1.047;vec2 u=q+vec2(cos(r),sin(r))*.024;if(m<1.)a+=al(u,false,3.6)*(1.-m);if(m>0.)a+=al(u,true,3.6)*m;}return a/6.;}
+vec3 al(sampler2D s,vec2 q,float z){return pow(textureLod(s,zm(q,z),0.).rgb,vec3(2.2));}
+vec3 bul(vec2 q){float m=S(0.,.5,X);return m<=0.?al(FB,q,Z0):m>=1.?al(GB,q,Z1):mix(al(FB,q,Z0),al(GB,q,Z1),m);}
 void main(){vec2 p=vec2(gl_FragCoord.x,1920.-gl_FragCoord.y)/1080.;
  float y=Y+dal(p.x),q=(dal(p.x+.005)-dal(p.x-.005))/.01,e=p.y-y;
  // True distance near the line, plain height further off: the wide glow stays free of streaks.
  float d=e/mix(1.,sqrt(1.+q*q),exp(-abs(e)*22.));vec3 c=ton(p.x),f;
- if(d<0.)f=al(p,X>0.&&p.y>ust(p.x,y),0.)*(1.-.62*S(.44,.16,p.y))*(1.-.3*exp(d*7.));
+ if(d<0.)f=(X>0.&&p.y>ust(p.x,y)?al(G,p,Z1):al(F,p,Z0))*(1.-.62*S(.44,.16,p.y))*(1.-.3*exp(d*7.));
  else{vec3 b=bul(vec2(p.x,p.y-.10*exp(-d*9.)-.05)),k=mix(ton(.5),c,.6);
   // Bright photos are held back, so that white words stay readable on every one.
   b*=min(1.,.14/max(lu(b),.001));
@@ -73,13 +72,16 @@ if(!gl)throw new Error('WebGL2 yok');
 const lin=h=>[1,3,5].map(i=>Math.pow(parseInt(h.slice(i,i+2),16)/255,2.2));
 {const pr=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,'#version 300 es\\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}'],[gl.FRAGMENT_SHADER,FS]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));gl.attachShader(pr,x);}
  gl.bindAttribLocation(pr,0,'a');gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
- for(const n of['v','T','L','X','Y','Z0','Z1','c0','c1','c2','c3','K','F','G'])U[n]=gl.getUniformLocation(pr,n);
- NEON.forEach((c,i)=>gl.uniform3fv(U['c'+i],lin(c)));gl.uniform3fv(U.K,lin(ZEMIN).map(x=>x*.9));gl.uniform1i(U.F,0);gl.uniform1i(U.G,1);}
-// One texture per photo, made at the first frame, once the photos have loaded; without any photo at all the glass stands on the plain background.
+ for(const n of['v','T','L','X','Y','Z0','Z1','c0','c1','c2','c3','K','F','G','FB','GB'])U[n]=gl.getUniformLocation(pr,n);
+ NEON.forEach((c,i)=>gl.uniform3fv(U['c'+i],lin(c)));gl.uniform3fv(U.K,lin(ZEMIN).map(x=>x*.9));['F','G','FB','GB'].forEach((n,i)=>gl.uniform1i(U[n],i));}
+// Two textures per photo, sharp and as seen through the glass, made at the first
+// frame, once the photos have loaded. Without any photo: the plain background.
 let DOKU;
-const dokular=()=>(qa('.res').length?qa('.res'):[null]).map(e=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);
- if(e)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,e);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([...[1,3,5].map(i=>parseInt(ZEMIN.slice(i,i+2),16)),255]));
- gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);for(const w of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,w,gl.CLAMP_TO_EDGE);return x;});
+const doku=e=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,e);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);for(const w of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,w,gl.CLAMP_TO_EDGE);return x;};
+const dokular=()=>(qa('.res').length?qa('.res'):[null]).map(e=>{const c=document.createElement('canvas'),y=c.getContext('2d');c.width=270;c.height=480;
+ if(!e){y.fillStyle=ZEMIN;y.fillRect(0,0,270,480);return[doku(c),doku(c)];}
+ y.filter='blur(6px)';y.drawImage(e,-14,-24,298,528);return[doku(e),doku(c)];});
 // Loudness, evened out over a quarter of a second; without a voice the line only breathes.
 const LD=SES?SES.rms.map((_,i)=>{let s=0,n=0;const r=Math.round(SES.fps*.12);for(let j=i-r;j<=i+r;j++)if(SES.rms[j]!==undefined){s+=SES.rms[j];n++;}return s/n;}):[];
 const ses=t=>{const nefes=.16+.05*Math.sin(t*1.5);if(!SES)return nefes;const p=(t-SES.lead)*SES.fps,i=Math.floor(p);if(i<0||i>=LD.length)return nefes;return Math.max(nefes,ara(LD[i],LD[Math.min(LD.length-1,i+1)],p-i));};
@@ -92,8 +94,8 @@ window.render=t=>{
  // The next photo takes a little longer than the words.
  let i0=0,X=0;SC.forEach((s,i)=>{const k=i?kis((t-s.a+.45)/1.2):1;if(k>=1)i0=i;else if(k>0)X=k;});
  const a=SC[i0],b=SC[Math.min(son,i0+1)],yakin=c=>.09*kis((t-c.a+.5)/(c.b-c.a+1.5));
- gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,DOKU[a.f]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,DOKU[b.f]);
- gl.uniform1fv(U.v,Array.from({length:64},(_,i)=>ses(t+(i-32)*.045)));
+ [DOKU[a.f][0],DOKU[b.f][0],DOKU[a.f][1],DOKU[b.f][1]].forEach((x,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x);});
+ {const h=Array.from({length:72},(_,i)=>ses(t+(i-36)*.045));gl.uniform1fv(U.v,Array.from({length:64},(_,i)=>(h[i+1]+h[i+2]+h[i+4]+h[i+6]+h[i+7])/5));}
  for(const[n,z]of[['T',t],['L',ses(t)],['X',X],['Y',ara(YER(a),YER(b),yum(X))],['Z0',yakin(a)],['Z1',yakin(b)]])gl.uniform1f(U[n],z);
  gl.drawArrays(gl.TRIANGLES,0,3);gl.finish();
  yazilar(t,K,x,ak,kk);
