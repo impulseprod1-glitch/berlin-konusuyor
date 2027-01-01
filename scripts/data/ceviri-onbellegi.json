@@ -37,7 +37,7 @@
   "relevant": true,
   "scope": "berlin",
   "incident": false,
-  "seen": "2027-01-01T06:56:34.299Z"
+  "seen": "2027-01-01T16:43:24.181Z"
  },
  "https://www.tagesschau.de/ausland/europa/schweiz-katastrophe-crans-montana-ein-jahr-danach-100.html": {
   "title_tr": "Crans-Montana'daki bar yangınının üzerinden bir yıl geçti",
@@ -47,7 +47,7 @@
   "relevant": true,
   "scope": "dunya",
   "incident": false,
-  "seen": "2027-01-01T06:56:34.299Z"
+  "seen": "2027-01-01T16:43:24.181Z"
  },
  "https://www.aa.com.tr/tr/spor/basketbol-super-liginde-14-haftanin-perdesi-yarin-acilacak/4176678": {
   "title_tr": "Basketbol Süper Ligi'nde 14. hafta yarın tek maçla başlıyor",
@@ -167,7 +167,7 @@
   "relevant": true,
   "scope": "berlin",
   "incident": true,
-  "seen": "2027-01-01T06:56:34.299Z"
+  "seen": "2027-01-01T16:43:24.181Z"
  },
  "https://www.rbb24.de/panorama/beitrag/2026/12/berlin-brandenburg-silvester-regeln-feuerwerk-verkauf-verbot-zonen-party.html": {
   "title_tr": "Berlin ve Brandenburg'da yılbaşı: havai fişek, yasak bölgeleri, partiler",
@@ -247,7 +247,7 @@
   "relevant": true,
   "scope": "berlin",
   "incident": false,
-  "seen": "2026-12-31T09:28:28.366Z"
+  "seen": "2027-01-01T16:43:24.181Z"
  },
  "https://www.tagesschau.de/ausland/europa/eu-erweiterung-erwartungen-kos-100.html": {
   "title_tr": "AB genişlemesi 2027'de de Brüksel'in ana gündemlerinden olacak",
@@ -257,7 +257,7 @@
   "relevant": true,
   "scope": "dunya",
   "incident": false,
-  "seen": "2027-01-01T06:56:34.299Z"
+  "seen": "2027-01-01T16:43:24.181Z"
  },
  "https://www.tagesschau.de/ausland/europa/frankreich-cyberangriffe-100.html": {
   "title_tr": "Fransa'ya yeni siber saldırı dalgası: Başbakan Lecornu uyardı",
@@ -267,7 +267,7 @@
   "relevant": true,
   "scope": "dunya",
   "incident": false,
-  "seen": "2027-01-01T06:56:34.299Z"
+  "seen": "2027-01-01T16:43:24.181Z"
  },
  "https://www.tagesschau.de/ausland/europa/italien-meloni-bauamnestie-100.html": {
   "title_tr": "Meloni'nin yapı affı planı İtalya'da tartışma yaratıyor",
@@ -517,7 +517,7 @@
   "relevant": true,
   "scope": "berlin",
   "incident": false,
-  "seen": "2027-01-01T06:56:34.299Z"
+  "seen": "2027-01-01T16:43:24.181Z"
  },
  "https://www.aa.com.tr/tr/gundem/milli-piyangonun-yilbasi-ozel-cekilisi/4177572": {
   "title_tr": "Milli Piyango yılbaşı özel çekilişinin sonuçları açıklandı",
@@ -738,5 +738,215 @@
   "scope": "dunya",
   "incident": false,
   "seen": "2027-01-01T06:56:34.299Z"
+ },
+ "https://www.tagesschau.de/ausland/europa/crans-montana-gedenken-104.html": {
+  "title_tr": "Crans-Montana yangınının birinci yılında anma töreni",
+  "summary_tr": "Crans-Montana'da bir yıl önce yılbaşı partisinde çıkan yangında 41 kişi hayatını kaybetmişti. Hayatta kalanlar ve yakınlar barın önünde ve törende kurbanları andı.",
+  "category": "gundem",
+  "importance": 4,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": true,
+  "seen": "2027-01-01T16:43:24.181Z"
+ },
+ "https://www.rbb24.de/panorama/beitrag/2027/01/ziltendorf-oder-spree-auto-faehrt-fussgaenger-an-ein-toter.html": {
+  "title_tr": "Oder-Spree'de araç yayaya çarptı: 1 kişi öldü",
+  "summary_tr": "Oder-Spree bölgesinde bir sürücü yayaya çarptı. Kazada bir kişi hayatını kaybetti.",
+  "category": "gundem",
+  "importance": 2,
+  "relevant": true,
+  "scope": "berlin",
+  "incident": true,
+  "seen": "2027-01-01T16:43:24.181Z"
+ },
+ "https://www.aa.com.tr/tr/ekonomi/binance-wallet-guvenlik-olayi-sonrasi-blokzincirler-arasi-kripto-transferlerinde-onlem-aldi/4178199": {
+  "title_tr": "Binance Wallet, zincirler arası transferlerde önlem aldı",
+  "summary_tr": "Binance Wallet, Relay Protocol'de yaşanan güvenlik olayı nedeniyle bu platformun sağladığı işlem rotasını devre dışı bıraktı. Üçüncü taraf köprü hizmeti sağlayıcısındaki olay önlemin gerekçesi olarak açıklandı.",
+  "category": "economy",
+  "importance": 2,
+  "relevant": false,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-01T16:43:24.181Z"
+ },
+ "https://www.aa.com.tr/tr/dunya/fko-ulusal-konseyi-dunyanin-gazzedeki-olumleri-durdurmakta-aciz-kalmasi-guvenilirligini-zedeliyor/4178194": {
+  "title_tr": "FKÖ Ulusal Konseyi Başkanı: Uluslararası toplum Gazze'de etkisiz kalıyor",
+  "summary_tr": "FKÖ Ulusal Konseyi Başkanı Ruhi Fettuh, Gazze'de Filistinlilerin öldürülmeye devam etmesinin uluslararası toplumun İsrail saldırılarını durdurmadaki yetersizliğini gösterdiğini söyledi. Fettuh bunun uluslararası toplumun güvenilirliğini zedelediğini belirtti.",
+  "category": "politics",
+  "importance": 3,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-01T16:43:24.181Z"
+ },
+ "https://www.tagesschau.de/ausland/europa/generationen-rauchverbot-grossbrannien-100.html": {
+  "title_tr": "Britanya'da 2009 ve sonrası doğanlara tütün satışı yasağı başladı",
+  "summary_tr": "Britanya'da uzun vadede dumansız bir toplum hedefleyen yasa yürürlüğe girdi. Yasa, 1 Ocak 2009 ve sonrasında doğan herkese tütün satışını yasaklıyor.",
+  "category": "lifestyle",
+  "importance": 5,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-01T16:43:24.181Z"
+ },
+ "https://www.aa.com.tr/tr/dunya/israil-lubnanin-guneyinde-bomba-yuklu-5-ihayi-infilak-ettirerek-saldirilar-duzenledi/4178184": {
+  "title_tr": "İsrail ordusu Lübnan'ın güneyinde Nabatiye'yi İHA'larla vurdu",
+  "summary_tr": "İsrail ordusu, ateşkes ve çerçeve anlaşmasına rağmen Nabatiye'de iki binanın çatısında bomba yüklü 5 İHA'yı infilak ettirdi. Saldırılar Lübnan'ın güneyinde gerçekleşti.",
+  "category": "politics",
+  "importance": 6,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-01T16:43:24.181Z"
+ },
+ "https://www.aa.com.tr/tr/spor/genc-milli-satranccilar-dunya-siralamasinda-1-ve-2-numaraya-yukseldi/4178176": {
+  "title_tr": "Yağız Kaan Erdoğmuş ve Ediz Gürel FIDE sıralamasında 1. ve 2. oldu",
+  "summary_tr": "FIDE'nin Ocak 2027 dünya sıralamasında Büyükusta Yağız Kaan Erdoğmuş birinci, Ediz Gürel ikinci sıraya yerleşti. İki genç milli satranççı listenin başında yer aldı.",
+  "category": "culture",
+  "importance": 5,
+  "relevant": true,
+  "scope": "turkiye",
+  "incident": false,
+  "seen": "2027-01-01T16:43:24.181Z"
+ },
+ "https://www.aa.com.tr/tr/gundem/emine-erdogan-rize-kultur-ve-sanat-merkezini-ziyaret-etti/4178172": {
+  "title_tr": "Emine Erdoğan Rize Kültür ve Sanat Merkezi'ni ziyaret etti",
+  "summary_tr": "Emine Erdoğan, merkezdeki Gençlik Konağı-Kitap Kafe, Sanat Akademisi Konağı ve Müze Konağı'nı gezdi. Sanat ve Zanaat Çarşısı'ndaki atölyelerde yürütülen çalışmaları inceledi.",
+  "category": "culture",
+  "importance": 1,
+  "relevant": false,
+  "scope": "turkiye",
+  "incident": false,
+  "seen": "2027-01-01T16:43:24.181Z"
+ },
+ "https://www.aa.com.tr/tr/dunya/ingilterede-2009-ve-sonrasinda-doganlara-sigara-satisi-yasagi-yururluge-girdi/4178170": {
+  "title_tr": "İngiltere'de 2009 ve sonrası doğanlara sigara satışı yasağı yürürlükte",
+  "summary_tr": "İngiltere'de 1 Ocak 2009 ve sonrasında doğanlara ömür boyu sigara ve diğer tütün ürünlerinin satışını yasaklayan düzenleme yürürlüğe girdi.",
+  "category": "lifestyle",
+  "importance": 5,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-01T16:43:24.181Z"
+ },
+ "https://www.aa.com.tr/tr/ekonomi/tarim-ve-orman-bakanligindan-beyaz-et-uretimi-ve-arzina-iliskin-aciklama/4178163": {
+  "title_tr": "Tarım Bakanlığı: Üretim durdurma girişimi beyaz et arzını kesintiye uğratmayacak",
+  "summary_tr": "Tarım ve Orman Bakanlığı, Türkiye Kanatlı Hayvan Eti Üreticileri Merkez Birliğinin bugünden itibaren üretimi durdurma girişimini değerlendirdi. Bakanlık, mevcut katılım düzeyiyle beyaz et arzında kesinti beklenmediğini bildirdi.",
+  "category": "economy",
+  "importance": 3,
+  "relevant": false,
+  "scope": "turkiye",
+  "incident": false,
+  "seen": "2027-01-01T16:43:24.181Z"
+ },
+ "https://www.tagesschau.de/ausland/amerika/usa-kalifornien-todesstrafe-umwandlung-100.html": {
+  "title_tr": "ABD mahkemesi Kaliforniya'daki idam cezalarının çevrilmesini engelledi",
+  "summary_tr": "Kaliforniya Valisi Newsom eyaletteki tüm idam cezalarını müebbet hapse çevirmek istemişti. Yüksek Mahkeme bu girişime izin vermedi.",
+  "category": "politics",
+  "importance": 3,
+  "relevant": false,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-01T16:43:24.181Z"
+ },
+ "https://www.aa.com.tr/tr/gundem/sinop-ta-2026-da-uyusturucu-operasyonlarinda-62-supheli-tutuklandi/4178153": {
+  "title_tr": "Sinop'ta 2026'da uyuşturucu operasyonlarında 62 şüpheli tutuklandı",
+  "summary_tr": "Sinop'ta 2026 yılında yapılan uyuşturucu operasyonlarında yakalanan 62 şüpheli tutuklandı.",
+  "category": "gundem",
+  "importance": 1,
+  "relevant": false,
+  "scope": "turkiye",
+  "incident": false,
+  "seen": "2027-01-01T16:43:24.181Z"
+ },
+ "https://www.aa.com.tr/tr/dunya/abd-ordusu-irana-karsi-abluka-dahil-gorevlerde-20den-fazla-gemisinin-oldugunu-acikladi/4178152": {
+  "title_tr": "CENTCOM: İran'a karşı abluka dahil görevlerde 20'den fazla gemi var",
+  "summary_tr": "ABD Merkez Kuvvetler Komutanlığı, İran'a karşı uygulanan deniz ablukasını desteklemek dahil çeşitli görevlerde 20'den fazla gemisi bulunduğunu bildirdi.",
+  "category": "politics",
+  "importance": 6,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-01T16:43:24.181Z"
+ },
+ "https://www.aa.com.tr/tr/gundem/amasyada-425-konutluk-toki-projesinin-yuzde-88i-tamamlandi/4178151": {
+  "title_tr": "Amasya'da 425 konutluk TOKİ projesinin yüzde 88'i tamamlandı",
+  "summary_tr": "Amasya İpekköy Mahallesi'nde TOKİ'nin yaptığı 425 konutluk projede fiziki gerçekleşme oranı yüzde 88'e ulaştı.",
+  "category": "gundem",
+  "importance": 1,
+  "relevant": false,
+  "scope": "turkiye",
+  "incident": false,
+  "seen": "2027-01-01T16:43:24.181Z"
+ },
+ "https://www.rbb24.de/panorama/beitrag/2026/12/berlin-brandenburg-kindergeld-akkus-bundeswehr-musterung-fuehrerschein.html": {
+  "title_tr": "2027'de Berlin ve Brandenburg'da tüketicileri neler bekliyor",
+  "summary_tr": "Askeri yoklamanın zorunlu hale gelmesi, akülerin değiştirilebilir olması ve ehliyetin ucuzlaması planlanıyor. Bu ve diğer değişiklikler 2027'de Berlin ve Brandenburg'daki insanları bekliyor.",
+  "category": "lifestyle",
+  "importance": 8,
+  "relevant": true,
+  "scope": "berlin",
+  "incident": false,
+  "seen": "2027-01-01T16:43:24.181Z"
+ },
+ "https://www.tagesschau.de/ausland/amerika/usa-venezuela-kuba-interview-100.html": {
+  "title_tr": "Trump yönetiminin baskısı Venezuela ve Küba'yı nasıl değiştiriyor",
+  "summary_tr": "Trump yönetimi altında ABD, Latin Amerika'daki nüfuzunu önemli ölçüde artırmaya çalışıyor. Siyaset bilimci Tobias Lambert Venezuela ve Küba örneklerini ve Venezuela'daki gelişmeleri anlatıyor.",
+  "category": "politics",
+  "importance": 4,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-01T16:43:24.181Z"
+ },
+ "https://www.rbb24.de/sport/beitrag/2027/01/sport-highlights-berlin-istaf-nfl-darts-fussball-turnen-reiten-marathon-dfb-pokal-tennis.html": {
+  "title_tr": "2027'de Berlin ve Brandenburg'da spor takvimi",
+  "summary_tr": "Berlin ve Brandenburg'da 2027'de Olympiastadion ve Velodrom'daki büyük etkinliklerin yanı sıra pek bilinmeyen spor etkinlikleri de var.",
+  "category": "culture",
+  "importance": 4,
+  "relevant": true,
+  "scope": "berlin",
+  "incident": false,
+  "seen": "2027-01-01T16:43:24.181Z"
+ },
+ "https://www.tagesschau.de/ausland/europa/ukraine-feuerpause-jahreswechsel-100.html": {
+  "title_tr": "Yeni yıl ateşkesine rağmen Kiev'e göre Rus saldırılarında 6 sivil öldü",
+  "summary_tr": "Rusya-Ukrayna savaşında yeni yıl için ilan edilen ateşkese rağmen yeni saldırılar yaşandı. Kiev'in bildirdiğine göre Ukrayna'da altı sivil hayatını kaybetti.",
+  "category": "politics",
+  "importance": 6,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-01T16:43:24.181Z"
+ },
+ "https://www.rbb24.de/panorama/beitrag/2027/01/toter-boellerunfall-brandenburg-prignitz-kopfverletzungen.html": {
+  "title_tr": "Brandenburg'da 31 yaşındaki adam havai fişek patlatırken öldü",
+  "summary_tr": "Polis bilgisine göre Brandenburg'da bir adam kugelbombe türü havai fişek patlatırken başından ağır yaralanarak öldü. Berlin'de yalnızca Unfallkrankenhaus Berlin'de 20 kişi havai fişek yaralanmasıyla tedavi edildi.",
+  "category": "gundem",
+  "importance": 4,
+  "relevant": true,
+  "scope": "berlin",
+  "incident": true,
+  "seen": "2027-01-01T16:43:24.181Z"
+ },
+ "https://www.tagesschau.de/ausland/europa/niederlande-silvester-boellerverbot-toter-100.html": {
+  "title_tr": "Hollanda'da yasağa rağmen havai fişek: 1 ölü, yaralılar var",
+  "summary_tr": "Hollanda'da ilk kez havai fişek satışı ve kullanımına kapsamlı yasak getirildi. Yine de çok sayıda kişi havai fişek aldı ve bir adam hayatını kaybetti.",
+  "category": "gundem",
+  "importance": 3,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-01T16:43:24.181Z"
+ },
+ "https://www.tagesschau.de/ausland/europa/schweiz-katastrophe-crans-montana-ein-jahr-danach-102.html": {
+  "title_tr": "Crans-Montana felaketinin yıl dönümünde kurbanlar anıldı",
+  "summary_tr": "Bir yıl önce İsviçre'nin Crans-Montana kayak merkezindeki yılbaşı partisi felaketle bitmiş, 41 kişi ölmüş, 115 kişi yaralanmıştı. Yıl dönümünde kurbanlar anılıyor.",
+  "category": "gundem",
+  "importance": 4,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": true,
+  "seen": "2027-01-01T16:43:24.181Z"
  }
 }
