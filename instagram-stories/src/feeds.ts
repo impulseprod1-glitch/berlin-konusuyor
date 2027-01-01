@@ -1,5 +1,6 @@
 import Parser from 'rss-parser';
 import { config, type FeedSource, type Region } from './config.ts';
+import { isAccident } from './wording.ts';
 
 export interface NewsItem {
   /** Short stable handle ("n12") the editor model cites back. */
@@ -75,7 +76,7 @@ export function normalizeEntries(feed: FeedSource, entries: RawEntry[]): Candida
   return out.slice(0, config.maxItemsPerFeed);
 }
 
-/** Fresh items only, duplicates removed, newest first, with short ids. */
+/** Fresh items only, no accidents, duplicates removed, newest first, with short ids. */
 export function selectRecent(
   candidates: Candidate[],
   now: Date,
@@ -88,7 +89,7 @@ export function selectRecent(
   return candidates
     .filter((c) => {
       const t = Date.parse(c.publishedAt);
-      return t >= cutoff && t <= now.getTime() + 3_600_000;
+      return t >= cutoff && t <= now.getTime() + 3_600_000 && !isAccident(c);
     })
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
     .filter((c) => {

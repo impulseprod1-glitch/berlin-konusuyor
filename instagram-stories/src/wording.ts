@@ -49,3 +49,19 @@ export function loadedTerms(text: string): string[] {
   const folded = fold(text);
   return PATTERNS.map((p) => folded.match(p)?.[0]).filter((m): m is string => m !== undefined);
 }
+
+/**
+ * No accident news (the editor's rule, 31 December 2026): neither single
+ * crashes nor ones with many victims. The feeds already lose such items here,
+ * so the writer never sees them. An item about a closed road or line stays:
+ * the closure is the news then, and ACCIDENT_RULE says how to write it.
+ */
+export const ACCIDENT_RULE = `- Kaza haberi seçme: trafik, otobüs, tren, uçak, gemi, iş ve ev kazaları, çok sayıda ölü ya da yaralı olsa da, nerede olursa olsun bültene girmez. Tek istisna, kaza yüzünden Berlin'de bir yolun ya da hattın hâlâ kapalı olması: o zaman haberin konusu kapanma ve etkisidir, kaza ve kurbanları anlatılmaz.`;
+
+const ACCIDENT =
+  /(?<!\p{L})(?:\p{L}*unf[aä]ll(?!vers|stat|kass|chir)\p{L}*|\p{L}*ungl[uü]ck(?!lich)\p{L}*|verungl[uü]ck\p{L}*|flugzeugabst[uü]rz\p{L}*|massenkarambolage\p{L}*|entgleis\p{L}*|\p{L}*(?:bus|zug|auto|wagen|lkw|flugzeug|hubschrauber|transporter|schiff|boot) (?:\P{L}|\p{L}){0,30}?(?:stürzt|prallt|kollidiert|kippt|verunglückt)|(?:car|bus|coach|train|plane|jet|helicopter|lorry|truck|road|tram|boat|ferry|air) (?:crash(?:es|ed)?|accidents?|collisions?)|derail\p{L}*|plane crash\p{L}*|kaza(?:da|sı|sında|sından|sının|lar|larda|ya|nın)?|(?:uçuruma|şarampole) \p{L}+|(?:otobüs|uçak|helikopter|tren|gemi|tekne|kamyon|minibüs)\p{L}* (?:devrildi|düştü|çarpıştı|battı))(?!\p{L})/iu;
+const CLOSURE = /gesperrt|sperrung|vollsperrung|unterbrochen|kapatıldı|kapalı|trafiğe kapa|closed|closure/iu;
+
+/** True for a news item about an accident that is not about a closed road or line. */
+export const isAccident = (item: { title: string; summary: string }): boolean =>
+  ACCIDENT.test(`${item.title} ${item.summary}`) && !CLOSURE.test(item.title);
