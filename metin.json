@@ -1,0 +1,107 @@
+{
+ "id": "081c095cf578c455",
+ "draft": {
+  "stories": [
+   {
+    "sourceIds": [
+     "n61",
+     "n43"
+    ],
+    "category": "ALMANYA",
+    "topic": "ekonomi-fiyatlar",
+    "kicker": "Akaryakıt",
+    "headline": "Tankrabatt bitti, akaryakıt fiyatları yaklaşık 17 cent arttı",
+    "summary": "Yakıt indirimi Tankrabatt yılbaşında sona erdi. ADAC'a göre istasyonlarda fiyatlar hemen yaklaşık 17 cent yükseldi.",
+    "figure": {
+     "value": "17 cent",
+     "label": "yakıt fiyatı artışı"
+    },
+    "narration": "Yakıt indirimi Tankrabatt yılbaşında sona erdi ve akaryakıt fiyatları yaklaşık 17 cent sıçradı. Depoyu doldururken bunu hemen cebimizde hissedeceğiz.",
+    "title": "Tankrabatt bitti, yakıt 17 cent pahalandı",
+    "hook": "Tankrabatt bitti, pompada zam var.",
+    "visual": {
+     "tur": "sayi",
+     "eski": null,
+     "yeni": "17 cent",
+     "etiket": "yakıt fiyat artışı"
+    }
+   },
+   {
+    "sourceIds": [
+     "n14",
+     "n33"
+    ],
+    "category": "BERLİN",
+    "topic": "polis-guvenlik",
+    "kicker": "Yılbaşı",
+    "headline": "Berlin'de yılbaşı gecesi 400'den fazla gözaltı",
+    "summary": "Polis ve itfaiye geniş kadroyla görev yaptı. rbb24'ün canlı yayınına göre Berlin'de 400'den fazla kişi gözaltına alındı, Berlin ve Brandenburg'da onlarca kişi havai fişek nedeniyle yaralandı.",
+    "figure": {
+     "value": "400'den fazla",
+     "label": "gözaltı, Berlin"
+    },
+    "narration": "Berlin'de yılbaşı gecesi 400'den fazla kişi gözaltına alındı. Berlin ve Brandenburg'da onlarca kişi de havai fişek yüzünden yaralandı, polis ve itfaiye yoğun mesai yaptı.",
+    "title": "Berlin'de yılbaşında 400'den fazla gözaltı",
+    "hook": null,
+    "visual": null
+   },
+   {
+    "sourceIds": [
+     "n79"
+    ],
+    "category": "DÜNYA",
+    "topic": "dunya",
+    "kicker": "Enerji",
+    "headline": "AB, Rus sıvılaştırılmış gaz ithalatını yasakladı",
+    "summary": "AB yılbaşında Rusya'dan sıvılaştırılmış gaz ithalatını yasakladı. Birlik, enerjide bağımlılığı azaltmak ve Moskova'nın savaşı finanse eden gelirlerini kısmak istiyor.",
+    "figure": null,
+    "narration": "Avrupa Birliği yılbaşında Rusya'dan sıvılaştırılmış gaz ithalatını yasakladı. Amaç, enerjide Rusya'ya bağımlılığı azaltmak ve Moskova'nın savaş gelirlerini kısmak.",
+    "title": "AB Rus sıvılaştırılmış gazı yasakladı",
+    "hook": null,
+    "visual": null
+   },
+   {
+    "sourceIds": [
+     "n9"
+    ],
+    "category": "DÜNYA",
+    "topic": "saglik",
+    "kicker": "Sigara",
+    "headline": "İngiltere'de 2009 ve sonrasında doğanlara tütün satışı yasaklandı",
+    "summary": "İngiltere'de yürürlüğe giren yasa uzun vadede dumansız bir toplum hedefliyor. Yasa, 1 Ocak 2009'da ve sonrasında doğan herkese tütün satışını yasaklıyor.",
+    "figure": {
+     "value": "1 Ocak 2009",
+     "label": "sonrası doğanlara tütün yasağı"
+    },
+    "narration": "İngiltere'de yeni bir yasa yürürlüğe girdi, 1 Ocak 2009'da ve sonrasında doğanlar artık tütün satın alamayacak. Hedef, uzun vadede sigarasız bir toplum yaratmak.",
+    "title": "2009 sonrası doğanlara tütün yasağı",
+    "hook": null,
+    "visual": null
+   }
+  ]
+ },
+ "images": {
+  "choices": [
+   {
+    "id": 1,
+    "image": "YOK",
+    "reason": "Adaylar yiyecek ve kafe fotoğrafları; akaryakıt haberini göstermiyor."
+   },
+   {
+    "id": 2,
+    "image": "polis-guvenlik/police-officers-on-foot-patrol.jpg",
+    "reason": "Yılbaşı gecesi polis görevi ve gözaltılar."
+   },
+   {
+    "id": 3,
+    "image": "dunya/international-flags-waving-in-be.jpg",
+    "reason": "Uluslararası bayraklar, AB kararı için genel görsel."
+   },
+   {
+    "id": 4,
+    "image": "saglik/berlin-pharmacy-storefront-with.jpg",
+    "reason": "Sağlık konusunda tütün yasası için eczane."
+   }
+  ]
+ }
+}
