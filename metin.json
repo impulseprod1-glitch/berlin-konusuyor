@@ -1,0 +1,78 @@
+{
+ "id": "cad2da81cb585da3",
+ "draft": {
+  "stories": [
+   {
+    "sourceIds": [
+     "n86"
+    ],
+    "category": "ALMANYA",
+    "topic": "ekonomi-fiyatlar",
+    "kicker": "Akaryakıt",
+    "headline": "Yakıt indirimi Tankrabatt bitti, benzin fiyatları artabilir",
+    "summary": "Tankrabatt adlı yakıt indirimi yıl sonunda sona erdi. Akaryakıt fiyatlarının büyük olasılıkla yükselmesi bekleniyor; ocaktan itibaren istasyonlar fiyatı günün her saatinde yeniden artırabilecek.",
+    "figure": null,
+    "narration": "Yakıt indirimi Tankrabatt yıl sonunda sona erdi, pompada fiyatların büyük olasılıkla yükselmesini bekliyoruz. Ocaktan itibaren istasyonlar fiyatı günün her saatinde yeniden artırabilecek. Depoyu doldurmadan önce tabelaya bakmakta fayda var.",
+    "title": "Yakıt indirimi bitti, fiyatlar artabilir",
+    "hook": "Yeni yıl, benzin pompasında zamla başlayabilir.",
+    "visual": null
+   },
+   {
+    "sourceIds": [
+     "n6",
+     "n19"
+    ],
+    "category": "BERLİN",
+    "topic": "berlin-genel",
+    "kicker": "Yılbaşı",
+    "headline": "Berlin yeni yılı kutladı, havai fişek saldırılarında onlarca gözaltı",
+    "summary": "Berlin ve Brandenburg yeni yıla kutlamalarla girdi; Brandenburg Kapısı önünde binlerce kişi toplandı. Havai fişeklerle yapılan saldırılar nedeniyle onlarca kişi gözaltına alındı.",
+    "figure": null,
+    "narration": "Berlin ve Brandenburg yeni yıla havai fişeklerle girdi, Brandenburg Kapısı önünde binlerce kişi yılbaşını birlikte karşıladı. Polis ve itfaiye büyük kadroyla görev yaptı, havai fişekli saldırılar yüzünden onlarca kişi gözaltına alındı.",
+    "title": "Berlin'de yılbaşı gecesi onlarca gözaltı",
+    "hook": null,
+    "visual": null
+   },
+   {
+    "sourceIds": [
+     "n36",
+     "n69",
+     "n61",
+     "n46"
+    ],
+    "category": "DÜNYA",
+    "topic": "dunya",
+    "kicker": "Ukrayna",
+    "headline": "Yılbaşı ateşkesi büyük ölçüde sürüyor, esir takası yapıldı",
+    "summary": "48 saatlik ateşkes, iki tarafın ihlal iddialarına rağmen büyük ölçüde sürüyor. Rusya ve Ukrayna bir esir takası daha yaptı; Ukrayna ilk gün üç kişinin öldüğünü bildirdi.",
+    "figure": {
+     "value": "48 saat",
+     "label": "ateşkesin süresi"
+    },
+    "narration": "Ukrayna'da yılbaşı için ilan edilen 48 saatlik ateşkes, karşılıklı ihlal iddialarına rağmen büyük ölçüde sürüyor. Rusya ve Ukrayna bir esir takası daha yaptı. Ukrayna, ateşkesin ilk gününde üç kişinin öldüğünü bildiriyor.",
+    "title": "Ukrayna'da ateşkes büyük ölçüde sürüyor",
+    "hook": null,
+    "visual": null
+   }
+  ]
+ },
+ "images": {
+  "choices": [
+   {
+    "id": 1,
+    "image": "YOK",
+    "reason": "Adaylar fırın, kafe ve market; akaryakıt haberini göstermiyor, yanlış izlenim verir."
+   },
+   {
+    "id": 2,
+    "image": "berlin-genel/straße-des-17-juni-view.jpg",
+    "reason": "Brandenburg Kapısı'na uzanan cadde, yılbaşı kutlamasının yapıldığı bölgeyi andırıyor."
+   },
+   {
+    "id": 3,
+    "image": "dunya/international-flags-waving-in-be.jpg",
+    "reason": "Uluslararası haber için genel bayrak fotoğrafı."
+   }
+  ]
+ }
+}
