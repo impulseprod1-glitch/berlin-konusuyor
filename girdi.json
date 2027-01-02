@@ -1,0 +1,982 @@
+{
+ "id": "489f23e0ed526121",
+ "key": "2027-01-02",
+ "isoDate": "2027-01-02",
+ "createdAt": "2027-01-02T07:18:20.642Z",
+ "items": [
+  {
+   "id": "n1",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "Liveblog: ++ US-Geheimdienste: Iran forcierte Chemiewaffen-Programm ++",
+   "summary": "Die US-Geheimdienste werfen Iran vor, die Entwicklung von Chemiewaffen zuletzt beschleunigt zu haben. Die IAEA bittet Iran um Informationen zur nuklearen Sicherheit nach Angriff auf Atomanlagen.",
+   "link": "https://www.tagesschau.de/newsticker/liveblog-iran-108.html",
+   "publishedAt": "2027-01-02T07:15:35.000Z"
+  },
+  {
+   "id": "n2",
+   "source": "BBC News",
+   "region": "WORLD",
+   "title": "Storm Eric brings snow and ice for parts of the UK",
+   "summary": "Temperatures dropped as low as -5 or -6C (23 or 21F) in rural parts of northern England and Scotland overnight into Saturday, the Met Office said.",
+   "link": "https://www.bbc.co.uk/news/articles/c9vgg7l80jjdo?at_medium=RSS&at_campaign=rss",
+   "publishedAt": "2027-01-02T07:05:48.000Z"
+  },
+  {
+   "id": "n3",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "Altersarmut bedroht Millionen ältere Menschen in der Türkei",
+   "summary": "Mehr als zwei Millionen ältere Menschen in der Türkei sind von Armut oder sozialer Ausgrenzung bedroht. Die Rente reicht oft nicht für die Grundbedürfnisse. Von Gabriele Dunkel und Yasemin Öymen.",
+   "link": "https://www.tagesschau.de/wirtschaft/weltwirtschaft/tuerkei-altersarmut-inflation-100.html",
+   "publishedAt": "2027-01-02T07:02:27.000Z"
+  },
+  {
+   "id": "n4",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "Livestream: Aktuelle Informationen und Hintergründe zu den Angriffen",
+   "summary": "Die USA und Israel haben erneut Iran angegriffen - das Land antwortet mit Gegenangriffen in der ganzen Region. Tagesschau live sendet bei Phoenix aktuelle Informationen, Hintergründe und Analysen.",
+   "link": "https://www.tagesschau.de/tagesschau-live-phoenix-livestream-100.html",
+   "publishedAt": "2027-01-02T07:00:19.000Z"
+  },
+  {
+   "id": "n5",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "Condemn loudly, act never: Why the US gets away with striking Cuba",
+   "summary": "China and Russia's reluctance to challenge Washington is giving Trump a free hand in Latin America.",
+   "link": "https://www.aljazeera.com/opinions/2027/1/2/condemn-loudly-act-never-why-the-us-gets-away-with-striking-cuba?traffic_source=rss",
+   "publishedAt": "2027-01-02T07:00:06.000Z"
+  },
+  {
+   "id": "n6",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "Trump wants all of Latin America to do as he says",
+   "summary": "The bombing of Cuba is the latest attempt to enforce a 200-year-old vision of US dominance over the Americas.",
+   "link": "https://www.aljazeera.com/opinions/2027/1/2/trump-wants-all-of-latin-america-to-do-as-he-says?traffic_source=rss",
+   "publishedAt": "2027-01-02T06:55:13.000Z"
+  },
+  {
+   "id": "n7",
+   "source": "BBC News",
+   "region": "WORLD",
+   "title": "Watch: Moment strikes hit Iran, sending clouds of smoke into sky",
+   "summary": "The US and Israel launched missile and drone strikes on Friday night against Iran.",
+   "link": "https://www.bbc.co.uk/news/videos/cw622nvrj0r2o?at_medium=RSS&at_campaign=rss",
+   "publishedAt": "2027-01-02T06:53:12.000Z"
+  },
+  {
+   "id": "n8",
+   "source": "BBC News",
+   "region": "WORLD",
+   "title": "Turbulent times for farming and environment - but what's ahead?",
+   "summary": "After enduring a testing year, some of those in the sectors set out hopes and expectations for 2027.",
+   "link": "https://www.bbc.co.uk/news/articles/c6d011gn00njo?at_medium=RSS&at_campaign=rss",
+   "publishedAt": "2027-01-02T06:50:25.000Z"
+  },
+  {
+   "id": "n9",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "USA und Israel greifen Iran an",
+   "summary": "Die USA und Israel haben Ziele in Iran angegriffen. Aus mehreren Großstädten in dem Land wurden Explosionen gemeldet. Iran reagierte mit Raketenbeschuss auf Israel.",
+   "link": "https://www.tagesschau.de/ausland/asien/usa-iran-angriffe-128.html",
+   "publishedAt": "2027-01-02T06:49:03.000Z"
+  },
+  {
+   "id": "n10",
+   "source": "TRT Deutsch",
+   "region": "MIXED",
+   "title": "Staatsmedien melden mindestens 13 Tote bei US-israelischen Angriffen im Süden des Iran",
+   "summary": "Die USA und Israel haben erneut Ziele in Iran angegriffen. Allein in der südlichen Provinz Fars wurden laut iranischen Staatsmedien mindestens 13 Menschen getötet und mehr als 20 weitere verletzt.",
+   "link": "https://www.trtdeutsch.com/article/7b06d646fc01",
+   "publishedAt": "2027-01-02T06:41:27.000Z"
+  },
+  {
+   "id": "n11",
+   "source": "BBC News",
+   "region": "WORLD",
+   "title": "What we know about US and Israel's latest strikes on Iran",
+   "summary": "US says it dropped the 'Mother of All Bombs' on Iran, reported to be their most powerful non-nuclear munition.",
+   "link": "https://www.bbc.co.uk/news/articles/ck9ddqxx042do?at_medium=RSS&at_campaign=rss",
+   "publishedAt": "2027-01-02T06:21:36.000Z"
+  },
+  {
+   "id": "n12",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "Wahljahr in Frankreich: Starke Vorbehalte gegen Deutschland und die EU",
+   "summary": "Wenn Frankreich im Frühjahr einen neuen Präsidenten wählt, müssen sich Deutschland und die EU auf schwierige Zeiten einstellen. Die führenden Kandidaten Le Pen und Mélenchon setzen auf strikte Distanz zu Berlin und Brüssel. Von J. Borutta.",
+   "link": "https://www.tagesschau.de/ausland/europa/frankreich-wahljahr-deutschland-eu-100.html",
+   "publishedAt": "2027-01-02T06:19:38.000Z"
+  },
+  {
+   "id": "n13",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "Das ändert sich 2027 in der Klimapolitik",
+   "summary": "Nach langem Streit hat die Bundesregierung wichtige Entscheidungen für 2027 getroffen: Die Stromsteuer soll sinken, Solaranlagen werden doch weiter gefördert. Wer seine Heizung austauschen möchte, muss einiges beachten. Von Lara Shehada.",
+   "link": "https://www.tagesschau.de/inland/innenpolitik/klimapolitik-ausblick-2027-100.html",
+   "publishedAt": "2027-01-02T06:15:52.000Z"
+  },
+  {
+   "id": "n14",
+   "source": "TRT Deutsch",
+   "region": "MIXED",
+   "title": "Nach US-israelischen Angriffen: Irans Parlamentspräsident kündigt Vergeltung an",
+   "summary": "Nach den erneuten Angriffen der USA und Israels hat Irans Parlamentspräsident Ghalibaf mit „verheerenden Schlägen“ gedroht. Teheran fordert zudem eine Dringlichkeitssitzung des UN-Sicherheitsrats.",
+   "link": "https://www.trtdeutsch.com/article/2aefbaab4d0d",
+   "publishedAt": "2027-01-02T06:15:08.000Z"
+  },
+  {
+   "id": "n15",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "Democrats pledge congressional push against new US-Israeli attacks on Iran",
+   "summary": "Representatives Khanna and Gonzales-Torres to introduce impeachment articles as Congress eyes blocking war funding.",
+   "link": "https://www.aljazeera.com/news/2027/1/2/democrats-pledge-congressional-push-against-new-us-israeli-attacks-on-iran?traffic_source=rss",
+   "publishedAt": "2027-01-02T06:01:19.000Z"
+  },
+  {
+   "id": "n16",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "Mamelodi Sundowns’ Arthur Sales dies aged 24 after training-ground injury",
+   "summary": "Sales made his last appearance for Sundowns in their 2-0 defeat by PSG last month at the Intercontinental Cup in Qatar.",
+   "link": "https://www.aljazeera.com/sports/2027/1/2/mamelodi-sundowns-arthur-sales-brazil-dead-training-ground-injury?traffic_source=rss",
+   "publishedAt": "2027-01-02T05:59:33.000Z"
+  },
+  {
+   "id": "n17",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "Krieg gegen die Ukraine: Waffenruhe endet - Raketenalarm ausgelöst",
+   "summary": "Die Feuerpause war brüchig - seit heute Nacht ist die Waffenruhe zwischen Russland und der Ukraine auch offiziell beendet. Die ukrainische Flugabwehr löste umgehend Raketenalarm aus.",
+   "link": "https://www.tagesschau.de/ausland/europa/ukraine-waffenruhe-164.html",
+   "publishedAt": "2027-01-02T05:47:44.000Z"
+  },
+  {
+   "id": "n18",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "Why did Trump attack Iran now?",
+   "summary": "Al Jazeera’s John Holman examines the possible reasons behind the timing of Trump’s latest strikes on Iran",
+   "link": "https://www.aljazeera.com/video/newsfeed/2027/1/2/why-did-trump-attack-iran-now?traffic_source=rss",
+   "publishedAt": "2027-01-02T05:47:36.000Z"
+  },
+  {
+   "id": "n19",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "Lamine Yamal available for Barcelona derby after month out with injury",
+   "summary": "Teenage prodigy Lamine Yamal has 15 goals and 16 assists in 19 games in all competitions for Barcelona this season.",
+   "link": "https://www.aljazeera.com/sports/2027/1/2/lamine-yamal-barcelona-espanyol-injury-available-la-liga-spain?traffic_source=rss",
+   "publishedAt": "2027-01-02T05:37:43.000Z"
+  },
+  {
+   "id": "n20",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "US and Israel attack Iran again: What we know so far",
+   "summary": "Israel reportedly tried to kill Iran's supreme leader as Tehran fires missiles and Gulf states brace for attacks.",
+   "link": "https://www.aljazeera.com/news/2027/1/2/us-and-israel-attack-iran-again-what-we-know-so-far?traffic_source=rss",
+   "publishedAt": "2027-01-02T04:35:53.000Z"
+  },
+  {
+   "id": "n21",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "Eyewitness captures moment US-Israel strike hits Iran",
+   "summary": "Eyewitness footage from Iran’s northeastern city of Mashhad captures the moment US-Israeli strike hits Iran.",
+   "link": "https://www.aljazeera.com/video/newsfeed/2027/1/2/eyewitness-captures-moment-us-israel-strike-hits-iran?traffic_source=rss",
+   "publishedAt": "2027-01-02T04:03:12.000Z"
+  },
+  {
+   "id": "n22",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "US-Israel strikes target Iran’s supreme leader and other officials",
+   "summary": "Iran’s former chief nuclear negotiator Saeed Jalili is killed in renewed US-Israeli attack.",
+   "link": "https://www.aljazeera.com/news/2027/1/2/us-israel-strikes-target-irans-supreme-leader-and-other-officials-reports?traffic_source=rss",
+   "publishedAt": "2027-01-02T03:52:07.000Z"
+  },
+  {
+   "id": "n23",
+   "source": "BBC News",
+   "region": "WORLD",
+   "title": "Analysis: Trump reignites Iran war and readies for fight with Congress",
+   "summary": "The president has launched major military actions in Cuba and Iran just days before Democrats take control of Congress, writes Anthony Zurcher.",
+   "link": "https://www.bbc.co.uk/news/articles/cmkggry0lkxgo?at_medium=RSS&at_campaign=rss",
+   "publishedAt": "2027-01-02T03:28:53.000Z"
+  },
+  {
+   "id": "n24",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "Explosions rock Baghdad’s Green Zone after strikes on PMF headquarters",
+   "summary": "Footage shows smoke rising over Baghdad as explosions and sirens are heard in the Iraqi capital’s Green Zone",
+   "link": "https://www.aljazeera.com/video/newsfeed/2027/1/2/explosions-rock-baghdads-green-zone-after-strikes-on-pmf-headquarters?traffic_source=rss",
+   "publishedAt": "2027-01-02T02:47:19.000Z"
+  },
+  {
+   "id": "n25",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "Brighton vs Manchester United: Premier League – teams, prediction, lineups",
+   "summary": "Man United seek to build on consecutive EPL wins when they travel to Brighton, who are eyeing a surprise title bid.",
+   "link": "https://www.aljazeera.com/sports/2027/1/2/brighton-vs-manchester-united-premier-league-teams-prediction-lineups?traffic_source=rss",
+   "publishedAt": "2027-01-02T02:43:38.000Z"
+  },
+  {
+   "id": "n26",
+   "source": "BBC News",
+   "region": "WORLD",
+   "title": "Myanmar rings in new year with Rain, the biggest K-pop act to perform since the coup",
+   "summary": "The performance has stirred controversy because Myanmar's government has been largely shunned for years.",
+   "link": "https://www.bbc.co.uk/news/articles/ck9ddqyqg8gwo?at_medium=RSS&at_campaign=rss",
+   "publishedAt": "2027-01-02T02:33:52.000Z"
+  },
+  {
+   "id": "n27",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "France reels as ‘unprecedented’ Storm Eric leaves 550,000 without power",
+   "summary": "Three people injured, two of them seriously, as strong winds, heavy rain and snow lash the country.",
+   "link": "https://www.aljazeera.com/news/2027/1/2/france-reels-as-unprecedented-storm-eric-leaves-550000-without-power?traffic_source=rss",
+   "publishedAt": "2027-01-02T02:06:00.000Z"
+  },
+  {
+   "id": "n28",
+   "source": "BBC News",
+   "region": "WORLD",
+   "title": "'Elbows up': How Carney's Canada is pushing back against Trump",
+   "summary": "Can Canada resist the pressure from its next-door neighbour, asks Lyse Doucet.",
+   "link": "https://www.bbc.co.uk/news/articles/crq8ljw2wx9xo?at_medium=RSS&at_campaign=rss",
+   "publishedAt": "2027-01-02T01:47:25.000Z"
+  },
+  {
+   "id": "n29",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "US Media reports Israel tried to assassinate Iran’s Supreme Leader",
+   "summary": "Fox News and Axios are reporting the latest attacks by Israel on Iran attempted to assassinate Iran’s Supreme Leader.",
+   "link": "https://www.aljazeera.com/video/newsfeed/2027/1/2/us-media-reports-israel-tried-to-assassinate-irans-supreme-leader?traffic_source=rss",
+   "publishedAt": "2027-01-02T01:30:16.000Z"
+  },
+  {
+   "id": "n30",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "Iran fires missiles at Israel in retaliation to US-Israeli strikes",
+   "summary": "Iran has fired missiles towards Israel as US-Israeli strikes resume on Iran.",
+   "link": "https://www.aljazeera.com/video/newsfeed/2027/1/2/iran-fires-missiles-at-israel-in-retaliation-to-us-israeli-strikes?traffic_source=rss",
+   "publishedAt": "2027-01-02T01:29:08.000Z"
+  },
+  {
+   "id": "n31",
+   "source": "BBC News",
+   "region": "WORLD",
+   "title": "Another solar eclipse? Five celestial highlights to look forward to in 2027",
+   "summary": "A remarkable solar eclipse, summer shooting stars and an unusually low full Moon are among the astronomical highlights of 2027.",
+   "link": "https://www.bbc.co.uk/weather/articles/cj7520xvewpwo?at_medium=RSS&at_campaign=rss",
+   "publishedAt": "2027-01-02T01:17:07.000Z"
+  },
+  {
+   "id": "n32",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "California hit by flash floods on New Year’s Day",
+   "summary": "A powerful winter storm is wreaking havoc across California, flooding streets in Los Angeles and triggering mudslides.",
+   "link": "https://www.aljazeera.com/video/newsfeed/2027/1/2/california-hit-by-flash-floods-on-new-years-day?traffic_source=rss",
+   "publishedAt": "2027-01-02T01:07:09.000Z"
+  },
+  {
+   "id": "n33",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "Uganda’s Mount Elgon families fight to keep their land",
+   "summary": "Residents facing eviction over landslide risks say government payouts are too little to start anew.",
+   "link": "https://www.aljazeera.com/news/2027/1/2/ugandas-mount-elgon-families-fight-to-keep-their-land?traffic_source=rss",
+   "publishedAt": "2027-01-02T00:55:24.000Z"
+  },
+  {
+   "id": "n34",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "Korrespondent Dake über die Situation in Tel Aviv",
+   "summary": "Korrespondent Dake über die Situation in Tel Aviv",
+   "link": "https://www.tagesschau.de/video/video-1709534.html",
+   "publishedAt": "2027-01-02T00:52:37.000Z"
+  },
+  {
+   "id": "n35",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "USA-Korrespondent Heussen zu den Hintergründen des Angriffs",
+   "summary": "Die Zeichen hätten sich verdichtet, aber dass nun mit dieser Wucht zugeschlagen werde, sei überraschend gekommen, sagt ARD-Korrespondent Michael Heussen. Das liege wohl auch daran, dass sich am Sonntag die Machtverhältnisse im US-Kongress änderten.",
+   "link": "https://www.tagesschau.de/video/video-1709532.html",
+   "publishedAt": "2027-01-02T00:47:08.000Z"
+  },
+  {
+   "id": "n36",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "Explosions reported in Tel Aviv and Jerusalem",
+   "summary": "Loud explosions have been heard in Tel Aviv, Jerusalem after the US and Israel resumed strikes on Iran.",
+   "link": "https://www.aljazeera.com/video/newsfeed/2027/1/2/explosions-reported-in-tel-aviv-and-jerusalem?traffic_source=rss",
+   "publishedAt": "2027-01-02T00:24:43.000Z"
+  },
+  {
+   "id": "n37",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "Iran war live: Trump’s US, Israel launch attacks on Iran; IRGC hits back",
+   "summary": "The US and Israel have launched air attacks on Iran, prompting Iranian retaliation against targets across region.",
+   "link": "https://www.aljazeera.com/news/liveblog/2027/1/2/iran-war-live-us-israel-launch-fresh-air-strikes-as-blasts-rock-iran?traffic_source=rss",
+   "publishedAt": "2027-01-02T00:00:00.000Z"
+  },
+  {
+   "id": "n38",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "Trump says US and Israel have resumed strikes on Iran",
+   "summary": "US President Donald Trump says the US and Israel have resumed strikes on Iran.",
+   "link": "https://www.aljazeera.com/video/newsfeed/2027/1/1/trump-says-us-and-israel-have-resumed-strikes-on-iran?traffic_source=rss",
+   "publishedAt": "2027-01-01T23:42:40.000Z"
+  },
+  {
+   "id": "n39",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "Missile alerts issued across Ukraine after New Year ceasefire ends",
+   "summary": "Both Russia and Ukraine have accused each other of thousands of violations of the US-brokered ceasefire.",
+   "link": "https://www.aljazeera.com/news/2027/1/1/missile-alerts-issued-across-ukraine-after-new-year-ceasefire-ends?traffic_source=rss",
+   "publishedAt": "2027-01-01T23:37:25.000Z"
+  },
+  {
+   "id": "n40",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "Celebration and fear collide on Cuba’s revolutionary anniversary",
+   "summary": "Cubans mark the anniversary of the 1959 revolution amid economic hardship, US sanctions and fears of further attacks.",
+   "link": "https://www.aljazeera.com/news/2027/1/1/celebration-and-fear-collide-on-cubas-revolutionary-anniversary?traffic_source=rss",
+   "publishedAt": "2027-01-01T23:32:57.000Z"
+  },
+  {
+   "id": "n41",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "Iran fires missiles in response to new joint US-Israeli attack",
+   "summary": "Tehran has vowed 'crushing' response as it attacks Israel as well as US defence sites in the Gulf countries.",
+   "link": "https://www.aljazeera.com/news/2027/1/1/explosions-heard-in-tehran-mashhad-and-other-iranian-cities?traffic_source=rss",
+   "publishedAt": "2027-01-01T23:14:56.000Z"
+  },
+  {
+   "id": "n42",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "UK migrant crossings fall to lowest level in six years in 2026",
+   "summary": "About 25,600 people crossed in small boats, 38 percent fewer than in 2025, as smugglers use larger boats and new routes.",
+   "link": "https://www.aljazeera.com/news/2027/1/1/uk-migrant-crossings-fall-to-lowest-level-in-six-years-in-2026?traffic_source=rss",
+   "publishedAt": "2027-01-01T22:52:42.000Z"
+  },
+  {
+   "id": "n43",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "Lettische Stadt Liepāja wird eine von zwei Kulturhauptstädten 2027",
+   "summary": "Lettische Stadt Liepāja wird eine von zwei Kulturhauptstädten 2027",
+   "link": "https://www.tagesschau.de/tagesthemen/video-1709522.html",
+   "publishedAt": "2027-01-01T22:36:42.000Z"
+  },
+  {
+   "id": "n44",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "Sturmtief \"Eric\" fegt mit heftigen Windböen über Teile Englands und Frankreichs hinweg",
+   "summary": "Sturmtief \"Eric\" fegt mit heftigen Windböen über Teile Englands und Frankreichs hinweg",
+   "link": "https://www.tagesschau.de/tagesthemen/video-1709524.html",
+   "publishedAt": "2027-01-01T22:34:48.000Z"
+  },
+  {
+   "id": "n45",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "Did Iran supply Cuba with drones? What we know about US claims",
+   "summary": "The claims linking Iran to a Cuban drone programme date back to a July 2025 State Department report.",
+   "link": "https://www.aljazeera.com/news-analysis/2027/1/1/did-iran-supply-cuba-with-drones-what-we-know-about-us-claims?traffic_source=rss",
+   "publishedAt": "2027-01-01T22:32:50.000Z"
+  },
+  {
+   "id": "n46",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "Etwa 20 Tote nach israelischen Angriffen im Gazastreifen",
+   "summary": "Etwa 20 Tote nach israelischen Angriffen im Gazastreifen",
+   "link": "https://www.tagesschau.de/tagesthemen/video-1709520.html",
+   "publishedAt": "2027-01-01T22:32:40.000Z"
+  },
+  {
+   "id": "n47",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "tagesthemen",
+   "summary": "tagesthemen",
+   "link": "https://www.tagesschau.de/tagesthemen/tt-13080.html",
+   "publishedAt": "2027-01-01T22:32:39.000Z"
+  },
+  {
+   "id": "n48",
+   "source": "BBC News",
+   "region": "WORLD",
+   "title": "Kashmir's locals become lifeline for tourists stranded in snowfall",
+   "summary": "Tourists stranded by heavy snowfall in Indian-administered Kashmir say they found kindness and support from locals.",
+   "link": "https://www.bbc.co.uk/news/articles/c5x220xz21k4o?at_medium=RSS&at_campaign=rss",
+   "publishedAt": "2027-01-01T22:23:24.000Z"
+  },
+  {
+   "id": "n49",
+   "source": "BBC News",
+   "region": "WORLD",
+   "title": "Israeli attacks kill 20 Palestinians in Gaza, medics and witnesses say",
+   "summary": "There have been near daily attacks since Israeli Prime Minister Gadi Eisenkot took office vowing to end Hamas rule.",
+   "link": "https://www.bbc.co.uk/news/articles/cmzxx0gyj8k0o?at_medium=RSS&at_campaign=rss",
+   "publishedAt": "2027-01-01T22:20:53.000Z"
+  },
+  {
+   "id": "n50",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "Bilanz der Silvesternacht am Brandenburger Tor",
+   "summary": "Bilanz der Silvesternacht am Brandenburger Tor",
+   "link": "https://www.tagesschau.de/tagesthemen/video-1709516.html",
+   "publishedAt": "2027-01-01T22:19:09.000Z"
+  },
+  {
+   "id": "n51",
+   "source": "Al Jazeera",
+   "region": "WORLD",
+   "title": "Several injured after truck explodes in New York",
+   "summary": "At least eight people have been injured, two seriously, after a box truck exploded in Manhattan on New Year’s Day.",
+   "link": "https://www.aljazeera.com/video/newsfeed/2027/1/1/several-injured-after-truck-explodes-in-new-york?traffic_source=rss",
+   "publishedAt": "2027-01-01T21:49:52.000Z"
+  },
+  {
+   "id": "n52",
+   "source": "BBC News",
+   "region": "WORLD",
+   "title": "Rose Bowl halted for first time ever as tornado and heavy rain slam Los Angeles",
+   "summary": "Flooding, evacuations and a tornado threat forced the first-ever postponement of the New Year's Day game in its more than 100-year history.",
+   "link": "https://www.bbc.co.uk/news/articles/cw622g1xkmn2o?at_medium=RSS&at_campaign=rss",
+   "publishedAt": "2027-01-01T21:48:47.000Z"
+  },
+  {
+   "id": "n53",
+   "source": "rbb24",
+   "region": "BERLIN",
+   "title": "Silvester-Ticker: ++ Teils schwere Verletzungen durch Böller ++ Mehr als 400 Festnahmen in Berlin ++",
+   "summary": "Mit Feiern und Feuerwerk haben Berlin und Brandenburg das Jahr 2027 begrüßt. Polizei und Feuerwehr waren mit einem Großaufgebot im Einsatz. Dutzende Menschen wurden durch Pyro-Technik verletzt, ein Mensch in der Prignitz starb. Alle aktuellen Informationen im Liveticker.",
+   "link": "https://www.rbb24.de/panorama/beitrag/2026/12/silvester-jahreswechsel-2026-2027-neujahr-ticker-newsblog.html",
+   "publishedAt": "2027-01-01T20:41:42.000Z"
+  },
+  {
+   "id": "n54",
+   "source": "BBC News",
+   "region": "WORLD",
+   "title": "Celebratory gunfire during Texas new year celebrations leaves one dead and eight hurt",
+   "summary": "The series of shootings across Texas included several children being hurt by gunfire that fell from the sky.",
+   "link": "https://www.bbc.co.uk/news/articles/cre339210x1ko?at_medium=RSS&at_campaign=rss",
+   "publishedAt": "2027-01-01T19:52:32.000Z"
+  },
+  {
+   "id": "n55",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "Sturmtief: Stromausfälle in Frankreich - Unwetterwarnungen für Deutschland",
+   "summary": "Ein schwerer Sturm hat Frankreich getroffen, Hunderttausende Haushalte waren ohne Strom. Das Sturmtief zog weiter Richtung Süddeutschland. In den Alpen mussten Seilbahnen den Betrieb einstellen, auch die Vierschanzentournee war betroffen.",
+   "link": "https://www.tagesschau.de/inland/unwetter-warnung-sturm-100.html",
+   "publishedAt": "2027-01-01T19:52:14.000Z"
+  },
+  {
+   "id": "n56",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "Start des staatlich geförderten Altersvorsorgedepots",
+   "summary": "Start des staatlich geförderten Altersvorsorgedepots",
+   "link": "https://www.tagesschau.de/tagesschau_20_uhr/video-1709494.html",
+   "publishedAt": "2027-01-01T19:46:27.000Z"
+  },
+  {
+   "id": "n57",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "Vor Fraktionsklausur in Seeon: CSU will nur E-Autos aus der EU fördern",
+   "summary": "Kommende Woche trifft sich die CSU zu ihrer traditionellen Klausur - und da soll es auch um die Autoindustrie gehen. Um den Verkauf heimischer E-Autos voranzubringen, will die CSU die staatliche Förderung am Produktionsstandort ausrichten.",
+   "link": "https://www.tagesschau.de/inland/innenpolitik/csu-e-autos-100.html",
+   "publishedAt": "2027-01-01T19:41:36.000Z"
+  },
+  {
+   "id": "n58",
+   "source": "rbb24",
+   "region": "BERLIN",
+   "title": "Union Berlin verpflichtet Ex-Herthaner Davie Selke",
+   "summary": "",
+   "link": "https://www.rbb24.de/sport/beitrag/2027/01/fussball-union-berlin-verpflichtet-davie-selke.html",
+   "publishedAt": "2027-01-01T19:41:00.000Z"
+  },
+  {
+   "id": "n59",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "tagesschau 20:00 Uhr",
+   "summary": "Mehr als 400 Festnahmen an Silvester in Berlin, Gedenken an die Opfer der Brandkatastrophe im Schweizer Skiort Crans-Montana, Tote bei israelischen Angriffen im Gazastreifen, Papst Leo XIV. ruft zum neuen Jahr zu Frieden und Versöhnung auf, Spritpreise nach Ende des sogenannten Tankrabatts sind zum Jahreswechsel gestiegen, Das neue staatlich geförderte Altersvorsorgedepot startet, Musikwelt geden…",
+   "link": "https://www.tagesschau.de/tagesschau_20_uhr/video-1709502.html",
+   "publishedAt": "2027-01-01T19:32:04.000Z"
+  },
+  {
+   "id": "n60",
+   "source": "rbb24",
+   "region": "BERLIN",
+   "title": "Mann hantiert in Berliner U-Bahn mit Schreckschusswaffen - 33-Jähriger festgenommen",
+   "summary": "",
+   "link": "https://www.rbb24.de/panorama/beitrag/2027/01/berlin-u-bahn-schreckschusswaffen-mann-festgenommen.html",
+   "publishedAt": "2027-01-01T19:19:13.000Z"
+  },
+  {
+   "id": "n61",
+   "source": "rbb24",
+   "region": "BERLIN",
+   "title": "Darts-Weltrangliste: Schindler ist erster Deutscher in den Top 10",
+   "summary": "",
+   "link": "https://www.rbb24.de/sport/beitrag/2027/01/darts-wm-martin-schindler-top-10-erster-deutscher-weltrangliste.html",
+   "publishedAt": "2027-01-01T19:00:53.000Z"
+  },
+  {
+   "id": "n62",
+   "source": "rbb24",
+   "region": "BERLIN",
+   "title": "Jens Voigt beim Neujahrslauf: \"Möchte die Weihnachtsgans verbrennen\"",
+   "summary": "Der Silvesterlauf im Grunewald und der Neujahrslauf rund um das Brandenburger Tor gehören zum sportlichen Pflichtprogramm für viele Berliner rund um den Jahreswechsel. Auch Ex-Radprofi Jens Voigt war in diesem Jahr bei beiden Läufen dabei.",
+   "link": "https://www.rbb24.de/sport/beitrag/2027/01/berlin-laufen-silvesterlauf-neujahrslauf-sven-voigt-interview.html",
+   "publishedAt": "2027-01-01T18:44:38.000Z"
+  },
+  {
+   "id": "n63",
+   "source": "BBC News",
+   "region": "WORLD",
+   "title": "Kashmir avalanches kill at least 72 people",
+   "summary": "The death toll is expected to go up as rescue operations continue at the remote village in Indian-administered Kashmir.",
+   "link": "https://www.bbc.co.uk/news/articles/cw0778394981o?at_medium=RSS&at_campaign=rss",
+   "publishedAt": "2027-01-01T18:29:39.000Z"
+  },
+  {
+   "id": "n64",
+   "source": "TRT Deutsch",
+   "region": "MIXED",
+   "title": "EU und Indonesien bauen Zölle ab",
+   "summary": "Europäische Maschinen und viele Lebensmittel kommen in Indonesien leichter auf den Markt. Was das neue Handelsabkommen für Europas Exporteure und den Zugang zu wichtigen Rohstoffen bedeuten soll.",
+   "link": "https://www.trtdeutsch.com/article/2f7593f54e53",
+   "publishedAt": "2027-01-01T18:22:53.000Z"
+  },
+  {
+   "id": "n65",
+   "source": "rbb24",
+   "region": "BERLIN",
+   "title": "Rohrbruch in Berlin-Friedrichsfelde behoben: 600 Wohnungen zeitweise ohne Wasser",
+   "summary": "Ein Rohrbruch hat rund 600 Wohnungen im Ortteil Friedrichsfelde am Neujahrsmorgen von der Wasserversorgung abgeschnitten. Am späten Nachmittag hatten die betroffenen Anwohner dann wieder Leitungswasser.",
+   "link": "https://www.rbb24.de/panorama/beitrag/2027/01/rohrbruch-berlin-friedrichsfelde-wasserversorgung-wasser.html",
+   "publishedAt": "2027-01-01T18:21:38.000Z"
+  },
+  {
+   "id": "n66",
+   "source": "BBC News",
+   "region": "WORLD",
+   "title": "Cuba says drones targeted in US strikes were for 'defensive' use",
+   "summary": "The head of the military complex said it housed up to 30 aerial and 50 naval drones, none of which were intended for offensive use.",
+   "link": "https://www.bbc.co.uk/news/articles/c94ggked2rzjo?at_medium=RSS&at_campaign=rss",
+   "publishedAt": "2027-01-01T18:18:02.000Z"
+  },
+  {
+   "id": "n67",
+   "source": "TRT Deutsch",
+   "region": "MIXED",
+   "title": "Sturm in Frankreich: 400.000 Haushalte ohne Strom",
+   "summary": "Sturm „Eric“ trifft Frankreich mit heftigen Böen: Hunderttausende Haushalte sind ohne Strom, viele Züge fahren nicht. Auch ein wichtiges Wahrzeichen ist von Einschränkungen betroffen.",
+   "link": "https://www.trtdeutsch.com/article/33cf6d71228f",
+   "publishedAt": "2027-01-01T18:14:01.000Z"
+  },
+  {
+   "id": "n68",
+   "source": "TRT Deutsch",
+   "region": "MIXED",
+   "title": "Angebliche US-Pläne für neue Angriffe auf Iran sorgen für Unruhe und Preissprung beim Öl",
+   "summary": "US-Präsident Donald Trump erwägt Medienberichten zufolge neue Angriffe auf den Iran. Teheran warnt vor den Folgen einer erneuten Eskalation. Die Sorge um die Straße von Hormus treibt den Ölpreis in die Höhe.",
+   "link": "https://www.trtdeutsch.com/article/7adf4c62a94d",
+   "publishedAt": "2027-01-01T18:10:48.000Z"
+  },
+  {
+   "id": "n69",
+   "source": "TRT Deutsch",
+   "region": "MIXED",
+   "title": "Fidan bekräftigt Unterstützung für Palästina",
+   "summary": "Rund 670.000 Menschen haben sich zum Jahresauftakt auf der Galatabrücke in Istanbul mit Palästina solidarisiert. Außenminister Hakan Fidan bekräftigte die Entschlossenheit von Türkiye, den Freiheitskampf der Palästinenser weiter zu unterstützen.",
+   "link": "https://www.trtdeutsch.com/article/905bf63a63d6",
+   "publishedAt": "2027-01-01T18:05:10.000Z"
+  },
+  {
+   "id": "n70",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "Gedenken ein Jahr nach Brandkatastrophe von Crans-Montana",
+   "summary": "41 Menschen starben vor einem Jahr, als bei einer Silvesterparty in Crans-Montana ein Feuer ausbrach. Vor der Bar und bei einer bewegenden Trauerfeier erinnerten nun Überlebende und Angehörige an die Opfer. Von P. Verne, S. Dodt und A. Knake",
+   "link": "https://www.tagesschau.de/ausland/europa/crans-montana-gedenken-104.html",
+   "publishedAt": "2027-01-01T17:45:53.000Z"
+  },
+  {
+   "id": "n71",
+   "source": "BBC News",
+   "region": "WORLD",
+   "title": "At least 31 dead and dozens missing after avalanche buries Kashmir village",
+   "summary": "Search and rescue operations are taking place after avalanches struck a valley.",
+   "link": "https://www.bbc.co.uk/news/articles/cwlyy8dexke3o?at_medium=RSS&at_campaign=rss",
+   "publishedAt": "2027-01-01T17:44:05.000Z"
+  },
+  {
+   "id": "n72",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "Debatte über Böllerverbot auch zu Neujahr",
+   "summary": "Buntes Feuerwerk und friedliche Feiern, aber auch Verletzungen durch Böller und Angriffe auf Einsatzkräfte - die Silvester-Bilanz fällt gemischt aus. Und auch zu Neujahr wird weiter über ein Böllerverbot diskutiert, das andere Länder haben.",
+   "link": "https://www.tagesschau.de/inland/gesellschaft/silvester-feuerwerk-debatte-100.html",
+   "publishedAt": "2027-01-01T17:38:20.000Z"
+  },
+  {
+   "id": "n73",
+   "source": "BBC News",
+   "region": "WORLD",
+   "title": "Kashmir villagers tell BBC they dug for avalanche survivors for days",
+   "summary": "Local people were left to search for survivors on their own as mobile networks were down and roads blocked.",
+   "link": "https://www.bbc.co.uk/news/articles/cmx22q790zl6o?at_medium=RSS&at_campaign=rss",
+   "publishedAt": "2027-01-01T17:37:50.000Z"
+  },
+  {
+   "id": "n74",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "Vierschanzentournee: Hoffnungsschimmer der DSV-Adler beim Windlotto in Garmisch",
+   "summary": "Die bisher so gebeutelten DSV-Adler sind beim Neujahrsspringen in Garmisch-Partenkirchen bei schwierigsten Windbedingungen zurück in die erweiterte Weltspitze geflogen.",
+   "link": "https://www.sportschau.de/wintersport/skispringen/hoffnungsschimmer-der-dsv-adler-beim-windlotto-in-garmisch,vierschanzentournee-weltcup-garmisch-partenkirchen-maenner-100.html",
+   "publishedAt": "2027-01-01T16:54:03.000Z"
+  },
+  {
+   "id": "n75",
+   "source": "rbb24",
+   "region": "BERLIN",
+   "title": "Autofahrer fährt Fußgänger in Oder-Spree an - ein Mensch tot",
+   "summary": "",
+   "link": "https://www.rbb24.de/panorama/beitrag/2027/01/ziltendorf-oder-spree-auto-faehrt-fussgaenger-an-ein-toter.html",
+   "publishedAt": "2027-01-01T16:30:29.000Z"
+  },
+  {
+   "id": "n76",
+   "source": "TRT Deutsch",
+   "region": "MIXED",
+   "title": "Trotz Waffenruhe: Kiew meldet sechs getötete Zivilisten",
+   "summary": "Eine von den USA vermittelte Feuerpause sollte die Kämpfe über Silvester und Neujahr dämpfen. Kiew meldet dennoch Tote und Verletzte – wie stark beruhigte sich die Front tatsächlich?",
+   "link": "https://www.trtdeutsch.com/article/247815fdc3d9",
+   "publishedAt": "2027-01-01T16:28:31.000Z"
+  },
+  {
+   "id": "n77",
+   "source": "TRT Deutsch",
+   "region": "MIXED",
+   "title": "Zivilschutz: 15 Tote bei israelischen Angriffen im Gazastreifen - zwei Kinder darunter",
+   "summary": "Trotz der Waffenruhe setzt Israel seine Angriffe auf Gaza fort. Allein am Neujahrstag wurden mindestens 15 Menschen getötet, darunter zwei Kinder. Es ist der bislang tödlichste Tag seit dem Amtsantritt von Gadi Eisenkot.",
+   "link": "https://www.trtdeutsch.com/article/65d2f4127dd1",
+   "publishedAt": "2027-01-01T16:21:01.000Z"
+  },
+  {
+   "id": "n78",
+   "source": "tagesschau",
+   "region": "MIXED",
+   "title": "Tabak-Kaufverbot für jüngere Jahrgänge in Großbritannien",
+   "summary": "In Großbritannien ist ein Gesetz in Kraft getreten, mit dem langfristig eine rauchfreie Gesellschaft geschaffen werden soll. Seit heute gilt ein Tabak-Kaufverbot für alle Menschen, die am oder nach dem 1. Januar 2009 geboren wurden.",
+   "link": "https://www.tagesschau.de/ausland/europa/generationen-rauchverbot-grossbrannien-100.html",
+   "publishedAt": "2027-01-01T16:09:13.000Z"
+  },
+  {
+   "id": "n79",
+   "source": "BBC News",
+   "region": "WORLD",
+   "title": "Storm Eric brings New Year's Day snow and wind warnings for parts of UK",
+   "summary": "Some snow, ice and strong winds are in the forecast as people celebrate the new year.",
+   "link": "https://www.bbc.co.uk/weather/articles/crvgg8jelg1xo?at_medium=RSS&at_campaign=rss",
+   "publishedAt": "2027-01-01T15:42:07.000Z"
+  },
+  {
+   "id": "n80",
+   "source": "BBC News",
+   "region": "WORLD",
+   "title": "'Every step we take is a victory': One year on from deadly Swiss ski resort fire",
+   "summary": "As Crans-Montana remembers the 41 people killed, those left with life-changing injuries are still rebuilding their lives.",
+   "link": "https://www.bbc.co.uk/news/articles/cmy44k8v3pk1o?at_medium=RSS&at_campaign=rss",
+   "publishedAt": "2027-01-01T15:21:46.000Z"
+  },
+  {
+   "id": "n81",
+   "source": "tagesschau",
+   "region": "WORLD",
+   "title": "US-Gericht blockiert Umwandlung von Todesstrafen in Kalifornien",
+   "summary": "Kaliforniens Gouverneur Newsom wollte alle Todesurteile im Bundesstaat in lebenslange Haftstrafen umwandeln lassen. Doch das Oberste Gericht erteilte dem Vorhaben eine Absage.",
+   "link": "https://www.tagesschau.de/ausland/amerika/usa-kalifornien-todesstrafe-umwandlung-100.html",
+   "publishedAt": "2027-01-01T15:20:02.000Z"
+  },
+  {
+   "id": "n82",
+   "source": "rbb24",
+   "region": "BERLIN",
+   "title": "Bildergalerie | Silvester 2026/27 in Berlin und Brandenburg",
+   "summary": "Partys zwischen Brandenburger Tor und Siegessäule, Geböller auf den Straßen: Eindrücke vom Jahreswechsel 2026/27 in Berlin und Brandenburg.",
+   "link": "https://www.rbb24.de/panorama/beitrag/2026/12/berlin-brandenburg-silvester-neujahr-jahreswechsel-2027-bilder.html",
+   "publishedAt": "2027-01-01T15:14:05.000Z"
+  },
+  {
+   "id": "n83",
+   "source": "DW Türkçe",
+   "region": "MIXED",
+   "title": "Almanya'da 2027: Benzin, toplu taşıma ve sigaraya zam",
+   "summary": "Almanya'da 2027 zamlarla başladı. Benzin, sigara ve toplu taşıma pahalanırken uçak yolcularına yeni haklar, nakit ödemelere 10 bin euro sınırı geliyor. Bazı değişiklikler Türk vatandaşlarını da etkileyecek.",
+   "link": "https://www.dw.com/tr/almanya-da-2027-benzin-toplu-taşıma-ve-sigaraya-zam/a-80311849?maca=tur-rss-tur-all-1495-rdf",
+   "publishedAt": "2027-01-01T15:08:00.000Z"
+  },
+  {
+   "id": "n84",
+   "source": "DW Türkçe",
+   "region": "MIXED",
+   "title": "BM Barış Gücü Lübnan'dan çekilme sürecine başladı",
+   "summary": "Türk askerlerinin de bulunduğu BM Barış Gücü, yeni yılla birlikte Lübnan'dan çekilme sürecini başlattı.",
+   "link": "https://www.dw.com/tr/bm-barış-gücü-lübnan-dan-çekilme-sürecine-başladı/a-80331945?maca=tur-rss-tur-all-1495-rdf",
+   "publishedAt": "2027-01-01T15:03:00.000Z"
+  },
+  {
+   "id": "n85",
+   "source": "rbb24",
+   "region": "BERLIN",
+   "title": "E-Scooter, Musterung, Klassenarbeiten: Das ändert sich für Verbraucher 2027",
+   "summary": "Die Musterung beim Bund soll verpflichtend, Akkus austauschbar und der Führerschein künftig billiger werden. Diese und weitere Änderungen warten 2027 auf die Menschen in Berlin und Brandenburg.",
+   "link": "https://www.rbb24.de/panorama/beitrag/2026/12/berlin-brandenburg-kindergeld-akkus-bundeswehr-musterung-fuehrerschein.html",
+   "publishedAt": "2027-01-01T14:55:11.000Z"
+  },
+  {
+   "id": "n86",
+   "source": "tagesschau",
+   "region": "DE",
+   "title": "Neujahrsfeiern: Deutschland begrüßt das neue Jahr",
+   "summary": "Millionen Menschen haben um Mitternacht das Jahr 2027 begrüßt - die größte Silvesterfeier gab es in Berlin. Die Feiern fanden meist friedlich statt, aber es gab auch Zwischenfälle und Festnahmen. Zwei Menschen starben.",
+   "link": "https://www.tagesschau.de/inland/gesellschaft/neues-jahr-deutschland-2027-berlin-100.html",
+   "publishedAt": "2027-01-01T14:06:00.000Z"
+  },
+  {
+   "id": "n87",
+   "source": "Sabah Avrupa",
+   "region": "MIXED",
+   "title": "Almanya'da yılbaşı kutlamaları can aldı",
+   "summary": "Almanya'da yılbaşı gecesi meydana gelen havai fişek kazalarında 2 kişi öldü, çok sayıda kişi yaralandı. En az 200 kişi tehlikeli havai fişek kullanımı, güvenlik güçlerine saldırı ve silah ile patlayıcı...Devamı için tıklayınız",
+   "link": "https://www.sabah.com.tr/avrupa/2027/01/01/almanyada-yilbasi-kutlamalari-can-aldi",
+   "publishedAt": "2027-01-01T13:57:03.000Z"
+  },
+  {
+   "id": "n88",
+   "source": "DW Türkçe",
+   "region": "MIXED",
+   "title": "Gazze yeni yıla saldırılarla girdi: Can kaybı 18'e yükseldi",
+   "summary": "İsrail askerlerince yeni yılın ilk günü Gazze'de öldürülenlerin sayısı 18'e yükseldi. Bu, İsrail'de yeni Başbakan Eisenkot göreve geldiğinden beri en kanlı gün oldu.",
+   "link": "https://www.dw.com/tr/gazze-yeni-yıla-saldırılarla-girdi-can-kaybı-18-e-yükseldi/a-80330460?maca=tur-rss-tur-all-1495-rdf",
+   "publishedAt": "2027-01-01T13:48:00.000Z"
+  },
+  {
+   "id": "n89",
+   "source": "tagesschau",
+   "region": "WORLD",
+   "title": "Wie der Druck der USA unter Trump Venezuela und Kuba verändert",
+   "summary": "Erst Venezuela, jetzt Kuba: Unter der Trump-Regierung versuchen die USA, in Lateinamerika ihren Einfluss massiv auszubauen. Politologe Tobias Lambert erklärt beide Fälle - und wie sich Venezuela seit dem Politikwechsel entwickelt hat.",
+   "link": "https://www.tagesschau.de/ausland/amerika/usa-venezuela-kuba-interview-100.html",
+   "publishedAt": "2027-01-01T13:35:37.000Z"
+  },
+  {
+   "id": "n90",
+   "source": "rbb24",
+   "region": "BERLIN",
+   "title": "Stars und Stimmung: Sport-Highlights 2027 in Berlin und Brandenburg",
+   "summary": "Auf Berlin und Brandenburg warten auch im Jahr 2027 wieder sportliche Höchstleistungen. Neben den ganz großen Events im Olympiastadion oder Velodrom gibt es aber auch ein paar Geheimtipps.",
+   "link": "https://www.rbb24.de/sport/beitrag/2027/01/sport-highlights-berlin-istaf-nfl-darts-fussball-turnen-reiten-marathon-dfb-pokal-tennis.html",
+   "publishedAt": "2027-01-01T13:12:01.000Z"
+  },
+  {
+   "id": "n91",
+   "source": "DW Türkçe",
+   "region": "MIXED",
+   "title": "İstanbul'da yeni yılın ilk günü Gazze mitingi",
+   "summary": "İstanbul'da yeni yılın ilk günü, geçen senelerde olduğu gibi Gazze'ye destek mitingi düzenlendi. Organizatörler katılımcı sayısını 670 bin olarak duyurdu.",
+   "link": "https://www.dw.com/tr/i̇stanbul-da-yeni-yılın-ilk-günü-gazze-mitingi/a-80331398?maca=tur-rss-tur-all-1495-rdf",
+   "publishedAt": "2027-01-01T12:14:00.000Z"
+  },
+  {
+   "id": "n92",
+   "source": "TRT Deutsch",
+   "region": "MIXED",
+   "title": "ADAC: Spritpreise springen um knapp 17 Cent hoch",
+   "summary": "Zu Beginn des neuen Jahres steigen die Preise an den Tankstellen kräftig. Das Ende des Tankrabatts macht sich sofort bemerkbar.",
+   "link": "https://www.trtdeutsch.com/article/ad2e319bc25c",
+   "publishedAt": "2027-01-01T11:41:46.000Z"
+  },
+  {
+   "id": "n93",
+   "source": "tagesschau",
+   "region": "DE",
+   "title": "Was die AfD im Westen vom Osten lernen will",
+   "summary": "2026 war ein Jahr, in dem die AfD so erfolgreich war wie nie - vor allem im Osten. Sie stellt zum ersten Mal eine Landesregierung. Was lernt die Partei daraus für die Wahlen im neuen Jahr, die alle im Westen stattfinden? Von Gabor Halasz.",
+   "link": "https://www.tagesschau.de/inland/innenpolitik/afd-superwahljahr-landtagswahlen-100.html",
+   "publishedAt": "2027-01-01T11:25:19.000Z"
+  }
+ ],
+ "failed": [],
+ "weekly": false,
+ "brief": "Sabah bülteni: gece ve sabah saatlerindeki gelişmeleri ve günün gündemini ver. Yalnız 3 haber var; ilk sıraya okurun günündeki en çarpıcı olanı koy, bülten onun hook cümlesiyle açılıyor. Bu bültende narration haber başına 22–32 kelime olsun: fazladan yer, haberin okur için ne anlama geldiğine ayrılsın. Yayın saati: 09:30.",
+ "count": 3,
+ "previousHeadlines": [
+  "Tankrabatt bitti, akaryakıt fiyatları yaklaşık 17 cent arttı",
+  "Berlin'de yılbaşı gecesi 400'den fazla gözaltı",
+  "AB, Rus sıvılaştırılmış gaz ithalatını yasakladı",
+  "İngiltere'de 2009 ve sonrasında doğanlara tütün satışı yasaklandı",
+  "Yakıt indirimi Tankrabatt bitti, benzin fiyatları artabilir",
+  "Berlin yeni yılı kutladı, havai fişek saldırılarında onlarca gözaltı",
+  "Yılbaşı ateşkesi büyük ölçüde sürüyor, esir takası yapıldı",
+  "Erzurum'da otobüs uçuruma devrildi, 23 kişi öldü",
+  "Ostkreuz'daki kapatma bir yayıncıya yönelik tacize bağlı görünüyor",
+  "ABD, Çin bağlantılı otomobillerin ithalatını yasakladı",
+  "İngiltere'de yaban kedileri yüzyıl sonra ilk kez üredi",
+  "2027'de asgari ücret saatte 14,60 euro oluyor",
+  "Anayasa Mahkemesi: havalimanı sığınma usulünde hak ihlali",
+  "2026'da en az yağmur Berlin ve Brandenburg'a düştü",
+  "Leverkusen'de çöken binada ölü sayısı sekize yükseldi",
+  "Almanya, Amerika'nın Küba saldırısından açıkça uzaklaştı",
+  "Ukrayna ile Rusya 1.400 savaş esirini takas ediyor",
+  "Yapay zekâ başvuruları sosyal mahkemeleri zorluyor",
+  "Velten'de Müslümanlar belediye binasındaki ibadet yerini kaybediyor",
+  "BM Güvenlik Konseyi'nde ABD'nin Küba saldırısına sert eleştiri",
+  "Berlin'de 2026'da yaklaşık 96.000 yasa dışı çöp vakası kaydedildi",
+  "Silvester'de Berlin'de 4.000 polis görev yapacak",
+  "Londra, ABD'nin Küba saldırısını desteklemiyor",
+  "Tegel'de mülteciler için karşılama merkezi açılıyor",
+  "Mahkeme anne ve kızının Suriye'ye gönderilmesini onayladı",
+  "Leverkusen'de bina çöktü, en az iki kişi öldü",
+  "Giffey, kapalı ICC'yi kriz merkezine çevirmeyi öneriyor",
+  "UNICEF: Gelecek yıl 200 milyondan fazla çocuğa yardım gerekecek",
+  "ABD Havana limanındaki askeri tesislere saldırdı",
+  "Almanya silah ihracatında rekor düzeyde izin verdi",
+  "Wedding'de bir evde 132 kilo patlayıcı bulundu",
+  "2027'de askerlik yoklaması zorunlu, ehliyet ucuz olacak",
+  "Yakıt indirimi Tankrabatt yıl sonunda bitiyor",
+  "Berlin'de boğmaca vakaları çocuklarda belirgin arttı",
+  "Sırbistan'da öğrencilerin adayı Saičić seçimi kazandı",
+  "Telefonla hastalık raporu 1 Ocak'ta kalkacak mı belirsiz",
+  "Bakımevi masraflarında 100.000 euro gelir sınırı korunuyor",
+  "Berlin'de yılbaşında yalnızca üç havai fişek yasağı bölgesi olacak",
+  "Noel ateşkesi sona erdi, Kiev yeniden füzelerle vuruldu",
+  "Rigaer Straße 94'te 24 dairenin elektriği kesildi",
+  "İsrail saldırısında Hizbullah'ın genelkurmay başkanı öldü",
+  "Sırbistan yeni cumhurbaşkanını seçiyor",
+  "Berlin'de 2026'da yalnızca 16 kilometre bisiklet yolu yapıldı",
+  "2027'de yasal sağlık sigortalılarını değişiklikler bekliyor",
+  "Hollanda'da mahkeme Meta akıllı gözlüklerinin satışını yasakladı",
+  "Kongo'da Ebola salgınında ölü sayısı 7.000'i aştı",
+  "Finlandiya, Rus uçağının hava sahasına girdiğini bildirdi",
+  "Ateşkes biter bitmez Rus füzeleri yeniden Kiev'i vurdu",
+  "Berlin ve Brandenburg'da tatil için beş sergi önerisi"
+ ],
+ "recent": [
+  "hava-cevre/snowy-neighborhood-street-with-b.jpg",
+  "dunya/european-house-at-pariser-platz.jpg",
+  "polis-guvenlik/security-checkpoint-outside-dipl.jpg",
+  "ulasim/traffic-on-frankfurter-allee.jpg",
+  "polis-guvenlik/police-van-at-street-intersection.jpg",
+  "ulasim/tram-passing-rosenthaler-straße.jpg",
+  "ekonomi-fiyatlar/coffee-cup-on-stone-ledge.jpg",
+  "dunya/press-gathered-outside-foreign-o.jpg",
+  "polis-guvenlik/berlin-police-station-exterior-a.jpg",
+  "polis-guvenlik/police-officers-riding-bicycles.jpg",
+  "ulasim/commuters-riding-bicycles-in-berlin.jpg",
+  "konut-kira/apartment-complex-near-spree-river.jpg",
+  "ekonomi-fiyatlar/cube-berlin-glass-building-refle.jpg",
+  "ekonomi-fiyatlar/street-market-with-cyclists.jpg",
+  "ulasim/pedestrians-and-cyclists-on-street.jpg",
+  "konut-kira/housing-development-with-rooftop.jpg",
+  "ekonomi-fiyatlar/doner-kosesi-aksam.jpg",
+  "ulasim/u-bahn-entrance-sign-condensation.jpg",
+  "siyaset-almanya/bundestag-plenary-hall-with-seats.jpg",
+  "konut-kira/altbau-cephe.jpg",
+  "egitim/students-walking-in-university-c.jpg",
+  "polis-guvenlik/police-car-parked-near-alexander.jpg",
+  "turkiye/tbmm-genel-kurul.jpg",
+  "saglik/eczane-aksam.jpg",
+  "ekonomi-fiyatlar/kanal-kenari-pazar.jpg",
+  "siyaset-almanya/bundestag-genel-kurul-bos.jpg",
+  "ulasim/schönhauser-allee-under-u-bahn-v.jpg",
+  "siyaset-almanya/government-press-conference-room.jpg",
+  "siyaset-almanya/german-bundestag-building-exteri.jpg",
+  "turkiye/bogaz-gun-batimi.jpg",
+  "kultur-yasam/street-life-on-bergmannstraße.jpg",
+  "konut-kira/renovated-apartment-blocks-with.jpg",
+  "ulasim/train-crossing-bridge-over-river.jpg",
+  "siyaset-almanya/people-holding-banners-at-gate.jpg",
+  "ulasim/train-arriving-at-elevated-station.jpg",
+  "ulasim/travelers-at-airport-terminal.jpg",
+  "saglik/ambulance-parked-outside-hospita.jpg",
+  "kultur-yasam/konser-salon-tarihi-tiyatro.foto.jpg",
+  "berlin-genel/sony-center-illuminated-tent-roof.jpg",
+  "berlin-genel/unter-den-linden-boulevard-berlin.jpg",
+  "berlin-genel/karl-marx-allee-symmetrical-aven.jpg",
+  "hava-cevre/perspective-down-damp-berlin-all.jpg",
+  "berlin-genel/sisli-cadde-safak.jpg",
+  "berlin-genel/kurfürstendamm-rainy-night-neon.jpg",
+  "berlin-genel/pedestrian-bridge-over-berlin-av.jpg",
+  "kultur-yasam/visitors-admiring-contemporary-a.jpg",
+  "berlin-genel/street-in-berlin-mitte.jpg",
+  "ulasim/cyclists-on-wet-berlin-street.jpg",
+  "berlin-genel/modern-glass-architecture-near-b.jpg",
+  "konut-kira/berlin-residential-apartment-bui.jpg",
+  "dunya/television-news-van-parked.jpg",
+  "saglik/hospital-facade-with-ambulance-e.jpg",
+  "polis-guvenlik/police-officers-patrolling-berli.jpg",
+  "dunya/digital-news-ticker-on-building.jpg",
+  "berlin-genel/zafer-aniti-safak.jpg",
+  "berlin-genel/cast-iron-street-bollard.jpg",
+  "berlin-genel/moabit-kiez-along-spree-river.jpg",
+  "berlin-genel/modern-architecture-in-berlin.jpg",
+  "berlin-genel/mediaspree-riverside-district-in.jpg",
+  "dunya/kuresel-zirve-salonu.jpg",
+  "goc-oturum/burgeramt-giris.jpg",
+  "goc-oturum/aile-kiez-yuruyus.jpg",
+  "berlin-genel/potsdamer-straße-berlin-street-s.jpg",
+  "dunya/delegates-walking-in-atrium.jpg",
+  "berlin-genel/friedrichstraße-and-unter-den-li.jpg",
+  "polis-guvenlik/fire-truck-parked-on-street.jpg",
+  "siyaset-almanya/basbakanlik-cephe.jpg",
+  "berlin-genel/street-in-berlin-with-buildings.jpg",
+  "is-calisma/ofis-kulesi-sabah-yogunlugu.jpg",
+  "hava-cevre/street-with-autumn-leaves.jpg",
+  "berlin-genel/karl-marx-allee-sabah.jpg",
+  "kultur-yasam/park-festivali@türk.jpg",
+  "ulasim/travelers-in-train-station.jpg",
+  "berlin-genel/bikini-berlin-rooftop-overlookin.jpg",
+  "berlin-genel/straße-des-17-juni-view.jpg",
+  "berlin-genel/savignyplatz-side-street-in-berlin.jpg",
+  "polis-guvenlik/police-officers-on-foot-patrol.jpg",
+  "dunya/international-flags-waving-in-be.jpg",
+  "saglik/berlin-pharmacy-storefront-with.jpg",
+  "berlin-genel/leipziger-straße-modern-buildings.jpg"
+ ]
+}
