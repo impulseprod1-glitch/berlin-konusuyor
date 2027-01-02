@@ -37,7 +37,7 @@
   "relevant": true,
   "scope": "berlin",
   "incident": false,
-  "seen": "2027-01-01T23:40:08.410Z"
+  "seen": "2027-01-02T06:18:15.842Z"
  },
  "https://www.tagesschau.de/ausland/europa/schweiz-katastrophe-crans-montana-ein-jahr-danach-100.html": {
   "title_tr": "Crans-Montana'daki bar yangınının üzerinden bir yıl geçti",
@@ -47,7 +47,7 @@
   "relevant": true,
   "scope": "dunya",
   "incident": false,
-  "seen": "2027-01-01T23:40:08.410Z"
+  "seen": "2027-01-02T06:18:15.842Z"
  },
  "https://www.aa.com.tr/tr/spor/basketbol-super-liginde-14-haftanin-perdesi-yarin-acilacak/4176678": {
   "title_tr": "Basketbol Süper Ligi'nde 14. hafta yarın tek maçla başlıyor",
@@ -167,7 +167,7 @@
   "relevant": true,
   "scope": "berlin",
   "incident": true,
-  "seen": "2027-01-01T23:40:08.410Z"
+  "seen": "2027-01-02T06:18:15.842Z"
  },
  "https://www.rbb24.de/panorama/beitrag/2026/12/berlin-brandenburg-silvester-regeln-feuerwerk-verkauf-verbot-zonen-party.html": {
   "title_tr": "Berlin ve Brandenburg'da yılbaşı: havai fişek, yasak bölgeleri, partiler",
@@ -257,7 +257,7 @@
   "relevant": true,
   "scope": "dunya",
   "incident": false,
-  "seen": "2027-01-01T23:40:08.410Z"
+  "seen": "2027-01-02T06:18:15.842Z"
  },
  "https://www.tagesschau.de/ausland/europa/frankreich-cyberangriffe-100.html": {
   "title_tr": "Fransa'ya yeni siber saldırı dalgası: Başbakan Lecornu uyardı",
@@ -267,7 +267,7 @@
   "relevant": true,
   "scope": "dunya",
   "incident": false,
-  "seen": "2027-01-01T23:40:08.410Z"
+  "seen": "2027-01-02T06:18:15.842Z"
  },
  "https://www.tagesschau.de/ausland/europa/italien-meloni-bauamnestie-100.html": {
   "title_tr": "Meloni'nin yapı affı planı İtalya'da tartışma yaratıyor",
@@ -517,7 +517,7 @@
   "relevant": true,
   "scope": "berlin",
   "incident": false,
-  "seen": "2027-01-01T23:40:08.410Z"
+  "seen": "2027-01-02T06:18:15.842Z"
  },
  "https://www.aa.com.tr/tr/gundem/milli-piyangonun-yilbasi-ozel-cekilisi/4177572": {
   "title_tr": "Milli Piyango yılbaşı özel çekilişinin sonuçları açıklandı",
@@ -747,7 +747,7 @@
   "relevant": true,
   "scope": "dunya",
   "incident": true,
-  "seen": "2027-01-01T23:40:08.410Z"
+  "seen": "2027-01-02T06:18:15.842Z"
  },
  "https://www.rbb24.de/panorama/beitrag/2027/01/ziltendorf-oder-spree-auto-faehrt-fussgaenger-an-ein-toter.html": {
   "title_tr": "Oder-Spree'de araç yayaya çarptı: 1 kişi öldü",
@@ -757,7 +757,7 @@
   "relevant": true,
   "scope": "berlin",
   "incident": true,
-  "seen": "2027-01-01T23:40:08.410Z"
+  "seen": "2027-01-02T06:18:15.842Z"
  },
  "https://www.aa.com.tr/tr/ekonomi/binance-wallet-guvenlik-olayi-sonrasi-blokzincirler-arasi-kripto-transferlerinde-onlem-aldi/4178199": {
   "title_tr": "Binance Wallet, zincirler arası transferlerde önlem aldı",
@@ -787,7 +787,7 @@
   "relevant": true,
   "scope": "dunya",
   "incident": false,
-  "seen": "2027-01-01T23:40:08.410Z"
+  "seen": "2027-01-02T06:18:15.842Z"
  },
  "https://www.aa.com.tr/tr/dunya/israil-lubnanin-guneyinde-bomba-yuklu-5-ihayi-infilak-ettirerek-saldirilar-duzenledi/4178184": {
   "title_tr": "İsrail ordusu Lübnan'ın güneyinde Nabatiye'yi İHA'larla vurdu",
@@ -847,7 +847,7 @@
   "relevant": false,
   "scope": "dunya",
   "incident": false,
-  "seen": "2027-01-01T23:40:08.410Z"
+  "seen": "2027-01-02T06:18:15.842Z"
  },
  "https://www.aa.com.tr/tr/gundem/sinop-ta-2026-da-uyusturucu-operasyonlarinda-62-supheli-tutuklandi/4178153": {
   "title_tr": "Sinop'ta 2026'da uyuşturucu operasyonlarında 62 şüpheli tutuklandı",
@@ -887,7 +887,7 @@
   "relevant": true,
   "scope": "berlin",
   "incident": false,
-  "seen": "2027-01-01T23:40:08.410Z"
+  "seen": "2027-01-02T06:18:15.842Z"
  },
  "https://www.tagesschau.de/ausland/amerika/usa-venezuela-kuba-interview-100.html": {
   "title_tr": "Trump yönetiminin baskısı Venezuela ve Küba'yı nasıl değiştiriyor",
@@ -937,7 +937,7 @@
   "relevant": true,
   "scope": "dunya",
   "incident": false,
-  "seen": "2027-01-01T23:40:08.410Z"
+  "seen": "2027-01-02T06:18:15.842Z"
  },
  "https://www.tagesschau.de/ausland/europa/schweiz-katastrophe-crans-montana-ein-jahr-danach-102.html": {
   "title_tr": "Crans-Montana felaketinin yıl dönümünde kurbanlar anıldı",
@@ -947,7 +947,7 @@
   "relevant": true,
   "scope": "dunya",
   "incident": true,
-  "seen": "2027-01-01T23:40:08.410Z"
+  "seen": "2027-01-02T06:18:15.842Z"
  },
  "https://www.tagesschau.de/ausland/asien/usa-iran-angriffe-128.html": {
   "title_tr": "ABD ve İsrail İran'daki hedefleri vurdu, İran İsrail'e füzeyle karşılık verdi",
@@ -957,7 +957,7 @@
   "relevant": true,
   "scope": "dunya",
   "incident": false,
-  "seen": "2027-01-01T23:40:08.410Z"
+  "seen": "2027-01-02T06:18:15.842Z"
  },
  "https://www.aa.com.tr/tr/dunya/israil-basini-abd-orta-dogudaki-askeri-uslerinden-israile-yakit-ikmal-ucaklari-gonderdi/4178403": {
   "title_tr": "İsrail basını: ABD, İsrail'e yakıt ikmal uçakları gönderdi",
@@ -1057,7 +1057,7 @@
   "relevant": true,
   "scope": "berlin",
   "incident": false,
-  "seen": "2027-01-01T23:40:08.410Z"
+  "seen": "2027-01-02T06:18:15.842Z"
  },
  "https://www.rbb24.de/panorama/beitrag/2027/01/berlin-u-bahn-schreckschusswaffen-mann-festgenommen.html": {
   "title_tr": "Berlin metrosunda gaz tabancalarıyla ortalıkta dolaşan 33 yaşındaki adam gözaltında",
@@ -1067,7 +1067,7 @@
   "relevant": true,
   "scope": "berlin",
   "incident": true,
-  "seen": "2027-01-01T23:40:08.410Z"
+  "seen": "2027-01-02T06:18:15.842Z"
  },
  "https://www.aa.com.tr/tr/dunya/abd-istihbaratina-gore-kuba-insansiz-hava-araclari-konusunda-hizla-ilerliyor/4178282": {
   "title_tr": "ABD istihbaratı: Küba İHA konusunda \"hızla ilerliyor\"",
@@ -1087,7 +1087,7 @@
   "relevant": true,
   "scope": "almanya",
   "incident": false,
-  "seen": "2027-01-01T23:40:08.410Z"
+  "seen": "2027-01-02T06:18:15.842Z"
  },
  "https://www.rbb24.de/sport/beitrag/2027/01/berlin-laufen-silvesterlauf-neujahrslauf-sven-voigt-interview.html": {
   "title_tr": "Jens Voigt yeni yıl koşusunda: \"Noel kazını yakmak istiyorum\"",
@@ -1097,7 +1097,7 @@
   "relevant": true,
   "scope": "berlin",
   "incident": false,
-  "seen": "2027-01-01T23:40:08.410Z"
+  "seen": "2027-01-02T06:18:15.842Z"
  },
  "https://www.rbb24.de/panorama/beitrag/2027/01/rohrbruch-berlin-friedrichsfelde-wasserversorgung-wasser.html": {
   "title_tr": "Friedrichsfelde'de boru patlağı giderildi, 600 konutta su kesilmişti",
@@ -1107,6 +1107,46 @@
   "relevant": true,
   "scope": "berlin",
   "incident": false,
-  "seen": "2027-01-01T23:40:08.410Z"
+  "seen": "2027-01-02T06:18:15.842Z"
+ },
+ "https://www.tagesschau.de/ausland/europa/ukraine-waffenruhe-164.html": {
+  "title_tr": "Rusya ile Ukrayna arasındaki ateşkes resmen sona erdi, hava saldırısı alarmı verildi",
+  "summary_tr": "Tagesschau'ya göre kırılgan olan ateşkes, dün geceden itibaren resmen sona erdi. Ukrayna hava savunması hemen füze alarmı verdi.",
+  "category": "politics",
+  "importance": 8,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-02T06:18:15.842Z"
+ },
+ "https://www.aa.com.tr/tr/dunya/abdden-katardaki-vatandaslarina-bulunduklari-yerlerde-kalmalari-cagrisi/4178956": {
+  "title_tr": "ABD Doha Büyükelçiliği personeline ve vatandaşlarına bulundukları yerde kalma çağrısı",
+  "summary_tr": "ABD-İsrail saldırıları ve İran'ın misillemelerinin ardından ABD'nin Doha Büyükelçiliği, Katar'daki tüm personeline bulundukları yerlerde kalmaları talimatını verdi. Büyükelçilik, ülkedeki ABD vatandaşlarına da aynı yönde çağrıda bulundu.",
+  "category": "politics",
+  "importance": 7,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-02T06:18:15.842Z"
+ },
+ "https://www.aa.com.tr/tr/dunya/iran-atom-enerjisi-kurumu-fordo-nukleer-tesisi-abd-ve-israil-tarafindan-saldiriya-ugradi/4178949": {
+  "title_tr": "İran Atom Enerjisi Kurumu: Fordo Nükleer Tesisi'ne saldırı düzenlendi",
+  "summary_tr": "İran Atom Enerjisi Kurumu, ABD ve İsrail'in Kum kentindeki Fordo Nükleer Tesisi'ne saldırı düzenlediğini açıkladı. Açıklama Anadolu Ajansı tarafından aktarıldı.",
+  "category": "politics",
+  "importance": 8,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-02T06:18:15.842Z"
+ },
+ "https://www.aa.com.tr/tr/dunya/abd-ordusu-irana-yonelik-saldirida-bir-adaya-yaklasik-10-tonluk-tum-bombalarin-anasi-atildi/4178917": {
+  "title_tr": "ABD ordusu İran'a yönelik saldırıda 10 tonluk GBU-43/B bombası kullandığını açıkladı",
+  "summary_tr": "ABD ordusu, Hürmüz Boğazı'ndaki trafiği tehdit etmek için İran Devrim Muhafızları'nın kullandığını öne sürdüğü bir adaya yaklaşık 10 tonluk GBU-43/B (MOAB) bombası atıldığını açıkladı. İddia ABD ordusuna aittir.",
+  "category": "politics",
+  "importance": 8,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-02T06:18:15.842Z"
  }
 }
