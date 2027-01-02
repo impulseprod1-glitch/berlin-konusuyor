@@ -1,0 +1,77 @@
+{
+ "id": "489f23e0ed526121",
+ "draft": {
+  "stories": [
+   {
+    "sourceIds": [
+     "n9",
+     "n10",
+     "n14",
+     "n30"
+    ],
+    "category": "DÜNYA",
+    "topic": "dunya",
+    "kicker": "İran",
+    "headline": "ABD ve İsrail İran'a yeniden saldırdı, Tahran karşılık verdi",
+    "summary": "ABD ve İsrail İran'daki hedefleri vurdu. İran devlet medyası güneydeki Fars eyaletinde en az 13 kişinin öldüğünü bildirdi; Tahran İsrail'e füzelerle karşılık verdi.",
+    "figure": null,
+    "narration": "ABD ve İsrail İran'daki hedefleri yeniden vurdu, İran da İsrail'e füzelerle karşılık verdi. İran devlet medyası Fars eyaletinde en az 13 kişinin öldüğünü söyledi. Bölgedeki gerilimin nasıl tırmanacağını hep birlikte izliyoruz.",
+    "title": "ABD ve İsrail İran'ı vurdu",
+    "hook": null,
+    "visual": null
+   },
+   {
+    "sourceIds": [
+     "n55",
+     "n27",
+     "n67",
+     "n44"
+    ],
+    "category": "ALMANYA",
+    "topic": "hava-cevre",
+    "kicker": "Hava",
+    "headline": "Fırtına Eric Fransa'yı vurdu, Almanya için uyarı var",
+    "summary": "Eric adlı fırtına Fransa'da yüz binlerce haneyi elektriksiz bıraktı. Fırtına Güney Almanya'ya ilerledi; Alpler'de teleferikler durdu, Almanya için hava uyarıları verildi.",
+    "figure": null,
+    "narration": "Eric adlı fırtına Fransa'da yüz binlerce haneyi elektriksiz bıraktı, ardından Güney Almanya'ya doğru ilerledi. Alpler'de teleferikler çalışmayı durdurdu, Almanya için de hava uyarıları var. Yola çıkacaksanız güncel uyarılara bir göz atın.",
+    "title": "Fırtına Eric Güney Almanya'ya yöneldi",
+    "hook": "Fırtına Güney Almanya'ya ilerledi.",
+    "visual": null
+   },
+   {
+    "sourceIds": [
+     "n13"
+    ],
+    "category": "ALMANYA",
+    "topic": "ekonomi-fiyatlar",
+    "kicker": "Enerji",
+    "headline": "Elektrik vergisine indirim planı, güneş desteği sürüyor",
+    "summary": "Federal hükümet uzun tartışmanın ardından 2027 kararlarını verdi: Elektrik vergisinin (Stromsteuer) düşürülmesi planlanıyor, güneş enerjisi sistemlerine destek sürecek.",
+    "figure": null,
+    "narration": "Federal hükümet uzun tartışmanın ardından 2027 kararlarını verdi. Elektrik vergisinin yani Stromsteuer'in düşürülmesi planlanıyor, güneş enerjisi sistemlerine destek de sürecek. Isıtma sistemini değiştirecekler, bazı kurallara dikkat etmeli.",
+    "title": "2027 için enerji kararları belli",
+    "hook": "Elektrik vergisinde indirim planlanıyor.",
+    "visual": null
+   }
+  ]
+ },
+ "images": {
+  "choices": [
+   {
+    "id": 1,
+    "image": "dunya/international-flags-waving-in-be.jpg",
+    "reason": "Uluslararası gelişme için genel bayrak fotoğrafı; konuya uygun başka aday yok."
+   },
+   {
+    "id": 2,
+    "image": "hava-cevre/raindrops-on-glass-bus-shelter.jpg",
+    "reason": "Yağmurlu, fırtınalı havayı gösteriyor."
+   },
+   {
+    "id": 3,
+    "image": "YOK",
+    "reason": "Enerji ve vergi haberine uyan aday yok; gıda ve kafe fotoğrafları yanlış izlenim verir."
+   }
+  ]
+ }
+}
