@@ -47,7 +47,7 @@
   "relevant": true,
   "scope": "dunya",
   "incident": false,
-  "seen": "2027-01-02T06:18:15.842Z"
+  "seen": "2027-01-02T15:21:41.037Z"
  },
  "https://www.aa.com.tr/tr/spor/basketbol-super-liginde-14-haftanin-perdesi-yarin-acilacak/4176678": {
   "title_tr": "Basketbol Süper Ligi'nde 14. hafta yarın tek maçla başlıyor",
@@ -257,7 +257,7 @@
   "relevant": true,
   "scope": "dunya",
   "incident": false,
-  "seen": "2027-01-02T06:18:15.842Z"
+  "seen": "2027-01-02T15:21:41.037Z"
  },
  "https://www.tagesschau.de/ausland/europa/frankreich-cyberangriffe-100.html": {
   "title_tr": "Fransa'ya yeni siber saldırı dalgası: Başbakan Lecornu uyardı",
@@ -787,7 +787,7 @@
   "relevant": true,
   "scope": "dunya",
   "incident": false,
-  "seen": "2027-01-02T06:18:15.842Z"
+  "seen": "2027-01-02T15:21:41.037Z"
  },
  "https://www.aa.com.tr/tr/dunya/israil-lubnanin-guneyinde-bomba-yuklu-5-ihayi-infilak-ettirerek-saldirilar-duzenledi/4178184": {
   "title_tr": "İsrail ordusu Lübnan'ın güneyinde Nabatiye'yi İHA'larla vurdu",
@@ -937,7 +937,7 @@
   "relevant": true,
   "scope": "dunya",
   "incident": false,
-  "seen": "2027-01-02T06:18:15.842Z"
+  "seen": "2027-01-02T15:21:41.037Z"
  },
  "https://www.tagesschau.de/ausland/europa/schweiz-katastrophe-crans-montana-ein-jahr-danach-102.html": {
   "title_tr": "Crans-Montana felaketinin yıl dönümünde kurbanlar anıldı",
@@ -947,7 +947,7 @@
   "relevant": true,
   "scope": "dunya",
   "incident": true,
-  "seen": "2027-01-02T06:18:15.842Z"
+  "seen": "2027-01-02T15:21:41.037Z"
  },
  "https://www.tagesschau.de/ausland/asien/usa-iran-angriffe-128.html": {
   "title_tr": "ABD ve İsrail İran'daki hedefleri vurdu, İran İsrail'e füzeyle karşılık verdi",
@@ -1148,5 +1148,255 @@
   "scope": "dunya",
   "incident": false,
   "seen": "2027-01-02T06:18:15.842Z"
+ },
+ "https://www.rbb24.de/panorama/beitrag/2027/01/berlin-lichterfelde-mercator-grundschule-pyrotechnik-silvester-sprengung.html": {
+  "title_tr": "Lichterfelde'de okul binasına havai fişekle zarar verildi",
+  "summary_tr": "Yılbaşı gecesi Berlin-Lichterfelde'de bilinmeyen kişiler bir okul binasına girip havai fişek patlattı. Bir sınıfın pencere cephesi patlamayla söküldü.",
+  "category": "gundem",
+  "importance": 3,
+  "relevant": true,
+  "scope": "berlin",
+  "incident": true,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.rbb24.de/panorama/beitrag/2027/01/flughafen-ber-fluege-naher-osten-krieg-.html": {
+  "title_tr": "BER'den Orta Doğu'ya bazı uçuşlar iptal edildi",
+  "summary_tr": "ABD ve İsrail'in İran'a saldırısı bölgedeki uçuş trafiğini etkiledi. BER'den Orta Doğu'ya yapılacak bazı uçuşlar iptal edildi.",
+  "category": "lifestyle",
+  "importance": 7,
+  "relevant": true,
+  "scope": "berlin",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.tagesschau.de/ausland/asien/usa-iran-angriffe-130.html": {
+  "title_tr": "İran, ABD ve İsrail saldırılarına karşı saldırılarla karşılık verdi",
+  "summary_tr": "ABD ve İsrail gece İran'a saldırdı; İran'ın verdiği bilgiye göre yaklaşık 100 kişi öldü. İran karşılık verdi, uluslararası alanda eleştiriler var.",
+  "category": "politics",
+  "importance": 10,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.aa.com.tr/tr/dunya/israil-basbakani-irana-saldirilarin-kapsaminin-sinirli-oldugunu-ancak-daha-da-buyuyebilecegini-savundu/4180336": {
+  "title_tr": "İsrail Başbakanı: İran'a saldırıların kapsamı sınırlı ama büyüyebilir",
+  "summary_tr": "Anadolu Ajansı'na göre İsrail Başbakanı Gadi Eisenkot, ABD ile başlattıkları ortak saldırıların kapsamının sınırlı olduğunu söyledi. Eisenkot saldırıların şiddetlenip büyüyebileceğini de ileri sürdü.",
+  "category": "politics",
+  "importance": 8,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.rbb24.de/panorama/beitrag/2027/01/berlin-silvester-muell-880-kubikmeter-bsr-stadtreinigung.html": {
+  "title_tr": "BSR bu yıl geçen yıla göre çok daha fazla yılbaşı çöpü topladı",
+  "summary_tr": "BSR, önceki yıllara ve özellikle geçen yıla kıyasla çok daha fazla havai fişek ve yılbaşı çöpü topladı. Sokak temizliği cumartesi günü de sürecek.",
+  "category": "lifestyle",
+  "importance": 3,
+  "relevant": true,
+  "scope": "berlin",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.aa.com.tr/tr/gundem/bakan-fidan-r4-ulkelerinin-disisleri-bakanlari-ile-cevrim-ici-acil-toplanti-duzenledi/4180297": {
+  "title_tr": "Fidan, R4 ülkeleri dışişleri bakanlarıyla acil çevrim içi toplantı yaptı",
+  "summary_tr": "Dışişleri Bakanı Hakan Fidan, Pakistan, Suudi Arabistan ve Mısır dışişleri bakanlarıyla çevrim içi acil toplantı gerçekleştirdi. Kaynakta toplantının içeriğine dair ayrıntı yer almıyor.",
+  "category": "politics",
+  "importance": 5,
+  "relevant": true,
+  "scope": "turkiye",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.aa.com.tr/tr/gundem/iletisim-baskani-durandan-abd-ve-israilin-irana-yonelik-saldirilarina-iliskin-aciklama/4180283": {
+  "title_tr": "İletişim Başkanı Duran'dan İran'a saldırılara ilişkin açıklama",
+  "summary_tr": "İletişim Başkanı Duran, Türkiye'nin bölgede kalıcı barış, güvenlik ve istikrar için diplomatik girişimleri desteklemeyi sürdüreceğini söyledi. Açıklama ABD ve İsrail'in İran'a yönelik saldırılarına ilişkindi.",
+  "category": "politics",
+  "importance": 5,
+  "relevant": true,
+  "scope": "turkiye",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.aa.com.tr/tr/gundem/turkiyenin-bagdat-buyukelciliginden-iraktaki-turk-vatandaslarina-guvenlik-uyarisi/4180274": {
+  "title_tr": "Bağdat Büyükelçiliğinden Irak'taki Türk vatandaşlarına güvenlik uyarısı",
+  "summary_tr": "Türkiye'nin Bağdat Büyükelçiliği, Irak'ta güvenlik şartlarının hızla kötüleştiğini belirtti. Vatandaşlar kalabalık alanlardan, askeri bölgelerden ve kritik altyapı tesislerinden uzak durmaya çağrıldı.",
+  "category": "gundem",
+  "importance": 6,
+  "relevant": true,
+  "scope": "turkiye",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.tagesschau.de/ausland/amerika/bombe-gbu-43-superbombe-100.html": {
+  "title_tr": "ABD'nin kullandığı \"GBU-43\" bombası nasıl etki ediyor?",
+  "summary_tr": "ABD ordusu İran saldırılarında cephaneliğindeki en büyük konvansiyonel bomba olan ve \"Mutter aller Bomben\" de denen GBU-43'ü kullandı. Haber bombanın nasıl çalıştığını ve kullanımının ne anlama geldiğini anlatıyor.",
+  "category": "gundem",
+  "importance": 5,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.aa.com.tr/tr/dunya/litvanyada-2-9-milyon-kisi-ve-sirkete-ait-verilerin-siber-saldirida-ele-gecirildigi-belirtildi/4180211": {
+  "title_tr": "Litvanya'da siber saldırıda 2,9 milyon kişi ve şirketin verisi ele geçirildi",
+  "summary_tr": "Litvanya'da Elektronik Devlet Portalı'na yönelik siber saldırıda yaklaşık 2,9 milyon kişi ve şirkete ait veriler ele geçirildi. Bilgi yetkililerin açıklamasına dayanıyor.",
+  "category": "gundem",
+  "importance": 4,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.aa.com.tr/tr/dunya/israilli-sozcu-eisenkot-ile-trumpin-irana-saldiri-konusunda-abdde-anlastiklarini-soyledi/4180199": {
+  "title_tr": "İsrailli sözcü: Eisenkot ve Trump İran'a ortak saldırıda anlaştı",
+  "summary_tr": "Daniel Hagari, Eisenkot ile Trump'ın Mar-a-Lago'daki yüz yüze görüşmesinde İran'a ortak saldırı konusunda anlaştıklarını açıkladı. Açıklama Anadolu Ajansı'na yansıdı.",
+  "category": "politics",
+  "importance": 6,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.aa.com.tr/tr/gundem/israil-ordusu-dmmnin-aciklamasinin-ardindan-irana-saldirilarla-ilgili-paylasimini-kaldirdi/4180189": {
+  "title_tr": "İsrail ordusu, DMM açıklamasının ardından İran'la ilgili paylaşımını kaldırdı",
+  "summary_tr": "İsrail ordusu, Dezenformasyonla Mücadele Merkezi'nin Türkiye'nin İran sınırındaki hudut kapılarına ilişkin açıklamasının ardından hava saldırılarını gösteren çizimli paylaşımını kaldırdı.",
+  "category": "politics",
+  "importance": 4,
+  "relevant": true,
+  "scope": "turkiye",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.aa.com.tr/tr/dunya/iran-disisleri-bakani-erakci-iran-liderinin-oldugu-iddialarini-reddetti/4180176": {
+  "title_tr": "İran Dışişleri Bakanı Erakçi, liderin öldüğü iddialarını reddetti",
+  "summary_tr": "Abbas Erakçi, Mücteba Hamaney'in \"iyi\" olduğunu söyledi. Saldırıların başlamasından sonra onunla temas kurmadığını da belirtti.",
+  "category": "politics",
+  "importance": 6,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.rbb24.de/wirtschaft/beitrag/2026/10/ab-januar-keine-berliner-taxis-ber.html": {
+  "title_tr": "Berlin taksileri 2027'den itibaren BER'de yolcu alamayacak",
+  "summary_tr": "Berlin taksileri 2027'den itibaren BER'de yolcu alamayacak ve boş dönmek zorunda kalacak. Dahme-Spreewald ilçesine göre taksi talebi, trenle ulaşımın iyileşmesi gibi nedenlerle belirgin biçimde azaldı.",
+  "category": "lifestyle",
+  "importance": 6,
+  "relevant": true,
+  "scope": "berlin",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.rbb24.de/wirtschaft/beitrag/2027/01/brandenburg-lausitz-strukturwandel-bahn-forschung-gaskraftwerke-leag.html": {
+  "title_tr": "Lausitz'te yapısal dönüşümün 2027'de hız kazanması bekleniyor",
+  "summary_tr": "Bundestag 2020'de kömürden çıkışa ve etkilenen bölgelere destek verilmesine karar vermişti. Altı yıl sonra tek sanayili Lausitz bölgesi için kömür sonrası bir gelecek görünmeye başladı.",
+  "category": "economy",
+  "importance": 4,
+  "relevant": true,
+  "scope": "almanya",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.aa.com.tr/tr/gundem/turkiyeden-abd-israil-ve-irana-ateskes-cagrisi/4180137": {
+  "title_tr": "Türkiye'den ABD, İsrail ve İran'a ateşkes çağrısı",
+  "summary_tr": "Dışişleri Bakanlığı, Türkiye'nin bölgedeki her türlü savaşa karşı olduğunu belirtti. Bakanlık tarafları hızla ateşkes ilan etmeye, diyalog ve diplomasiye fırsat tanımaya çağırdı.",
+  "category": "politics",
+  "importance": 7,
+  "relevant": true,
+  "scope": "turkiye",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.aa.com.tr/tr/gundem/-60-saniyede-bugun-02-ocak-2027/4180071": {
+  "title_tr": "60 saniyede bugün (2 Ocak 2027)",
+  "summary_tr": "Türkiye ve dünya gündeminin 60 saniyelik özeti yayımlandı. Kaynakta ayrıntı verilmiyor.",
+  "category": "gundem",
+  "importance": 1,
+  "relevant": false,
+  "scope": "turkiye",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.rbb24.de/panorama/beitrag/2027/01/potsdam-stromausfall-edis-wustermark-geltow-blackout.html": {
+  "title_tr": "Potsdam'da yılbaşı akşamı elektrik kesintisi inceleniyor",
+  "summary_tr": "Potsdam'da yılbaşı akşamı elektrik kesintisi yaşandı. Şebeke işletmecisi kesintinin nedenini inceliyor.",
+  "category": "lifestyle",
+  "importance": 3,
+  "relevant": true,
+  "scope": "berlin",
+  "incident": true,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.rbb24.de/panorama/beitrag/2027/01/berlin-baustellen-ringbahnbruecke-westbahnbruecke-stadtbahn.html": {
+  "title_tr": "2027'de Berlin'in büyük inşaat alanlarında neler olacak?",
+  "summary_tr": "Berlin'de otoyollarda, köprülerde ve demiryolu hatlarında çok sayıda inşaat sürüyor. Haber hangi büyük inşaatların yakında biteceğini, hangilerinin 2027'de de süreceğini ele alıyor.",
+  "category": "lifestyle",
+  "importance": 6,
+  "relevant": true,
+  "scope": "berlin",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.rbb24.de/panorama/beitrag/2027/01/berlin-oberschoeneweide-treptow-koepenick-feuerwehr-brand-pflegeheim.html": {
+  "title_tr": "Bakım dairelerinin bulunduğu evdeki yangında dört kişi yaralandı",
+  "summary_tr": "Bakım dairelerinin bulunduğu bir evde çıkan yangında dört kişi yaralandı. Kaynakta başka ayrıntı yer almıyor.",
+  "category": "gundem",
+  "importance": 3,
+  "relevant": true,
+  "scope": "berlin",
+  "incident": true,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.tagesschau.de/ausland/asien/angriffe-iran-interview-scheller-100.html": {
+  "title_tr": "Uzman Scheller: İran saldırılarında net hedefler belirtilmedi",
+  "summary_tr": "Orta Doğu uzmanı Scheller, yeni saldırılarla siyasi ve stratejik olarak neyin amaçlandığının belirsiz olduğunu söyledi. Scheller'e göre Trump ve Eisenkot farklı nedenlerle hareket ediyor.",
+  "category": "politics",
+  "importance": 5,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.rbb24.de/wirtschaft/beitrag/2027/01/flughafen-berlin-brandenburg-fluggaeste-zahlen-2026.html": {
+  "title_tr": "BER'de yolcu sayısı 2026'da hafif geriledi",
+  "summary_tr": "BER'deki yolcu sayısı 2026'da hafif biçimde azaldı. Kaynakta ayrıntı verilmiyor.",
+  "category": "economy",
+  "importance": 4,
+  "relevant": true,
+  "scope": "berlin",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.rbb24.de/sport/beitrag/2027/01/hertha-bsc-2-bundesliga-max-moerstedt-leihe-tsg-hoffenheim-bundesliga.html": {
+  "title_tr": "Hertha, Moerstedt'i Hoffenheim'dan kiraladı",
+  "summary_tr": "Hertha, oyuncu Moerstedt'i Bundesliga ekibi Hoffenheim'dan kiraladı. Kaynakta başka ayrıntı yok.",
+  "category": "gundem",
+  "importance": 2,
+  "relevant": true,
+  "scope": "berlin",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.tagesschau.de/ausland/amerika/usa-kongress-jeffries-100.html": {
+  "title_tr": "ABD Kongresi'nde yeni dönem: Hakeem Jeffries Meclis Başkanı seçilecek",
+  "summary_tr": "Yeni ABD Kongresi yarın toplanıyor ve Temsilciler Meclisi Hakeem Jeffries'i başkan seçecek. Jeffries bu görevdeki ilk siyahi isim olacak.",
+  "category": "politics",
+  "importance": 4,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
+ },
+ "https://www.tagesschau.de/ausland/europa/frankreich-wahljahr-deutschland-eu-100.html": {
+  "title_tr": "Fransa'da seçim yılı: Almanya ve AB'ye yönelik güçlü çekinceler",
+  "summary_tr": "Fransa baharda yeni cumhurbaşkanını seçecek. Önde gelen adaylar Le Pen ve Mélenchon, Berlin ve Brüksel'e karşı mesafeli bir çizgi izliyor.",
+  "category": "politics",
+  "importance": 6,
+  "relevant": true,
+  "scope": "dunya",
+  "incident": false,
+  "seen": "2027-01-02T15:21:41.037Z"
  }
 }
